@@ -208,6 +208,26 @@ render_check :: proc(out: string) -> int {
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-compact.ppm"}, context.temp_allocator)) do return 1
 	settings().compact = false
 	ui.compact_hold = false
+	// the chat screen: the same window, then a tall one that shows the whole conversation
+	tokens_init()
+	chat, cpins, cchats := chat_sample()
+	for f in 0 ..< 3 {
+		frame_begin(W, H, SCALE)
+		draw_chat(lw, lh, &chat, cpins[:], cchats[:], 0.4)
+		frame_scene_done()
+		free_all(context.temp_allocator)
+	}
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat.ppm"}, context.temp_allocator), 100) do return 1
+	TH :: i32(1400)
+	gl.BindTexture(gl.TEXTURE_2D, tex)
+	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1280, TH, 0, gl.RGBA, gl.UNSIGNED_BYTE, nil)
+	for f in 0 ..< 3 {
+		frame_begin(1280, TH, 1)
+		draw_chat(1280, f32(TH), &chat, cpins[:], cchats[:], 0.4)
+		frame_scene_done()
+		free_all(context.temp_allocator)
+	}
+	if !save_frame(fbo, 1280, TH, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-tall.ppm"}, context.temp_allocator), 100) do return 1
 	if problems > 0 do return 1
 	fmt.println("render check: the chrome answers clicks and keys")
 	return 0

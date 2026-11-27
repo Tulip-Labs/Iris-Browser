@@ -50,7 +50,7 @@ Renderer :: struct {
 	query_formats:   proc "c" (d: egl.Display, max: i32, formats: ^i32, n: ^i32) -> b32,
 	query_modifiers: proc "c" (d: egl.Display, format: i32, max: i32, mods: ^u64, external_only: ^b32, n: ^i32) -> b32,
 	vao, vbo:        u32,
-	fill, tex, glass, dawn, down, ring: Program,
+	fill, tex, glass, dawn, down, ring, dots: Program,
 	scene_fbo:       [3]u32, // full, half, quarter
 	scene_tex:       [3]u32,
 	sizes:           [3][2]i32,
@@ -114,6 +114,20 @@ void main() {
 	vec4 c = mix(u_color, u_color2, t);
 	float a = u_soft > 0.0 ? 1.0 - smoothstep(-u_soft, u_soft, d) : clamp(0.5 - d, 0.0, 1.0);
 	o = c * a;
+}`
+
+DOTS_FRAG :: `#version 300 es
+precision highp float;
+in vec2 v_px;
+out vec4 o;
+uniform vec4 u_color;   // premultiplied
+uniform vec4 u_box;     // the canvas: x, y, w, h in pixels
+uniform float u_step;   // the grid, pixels
+uniform float u_r;      // a dot's radius, pixels
+void main() {
+	vec2 q = mod(v_px - u_box.xy + u_step * 0.5, u_step) - u_step * 0.5;
+	float a = clamp(u_r + 0.5 - length(q), 0.0, 1.0);
+	o = u_color * a;
 }`
 
 TEX_FRAG :: `#version 300 es
@@ -335,6 +349,7 @@ renderer_init :: proc(d: egl.Display) {
 	rnd.glass = compile(GLASS_FRAG)
 	rnd.dawn = compile(DAWN_FRAG)
 	rnd.ring = compile(RING_FRAG)
+	rnd.dots = compile(DOTS_FRAG)
 	rnd.down = compile(DOWN_FRAG)
 	quad := [8]f32{0, 0, 1, 0, 0, 1, 1, 1}
 	gl.GenVertexArrays(1, &rnd.vao)
@@ -412,6 +427,18 @@ frame_scene_done :: proc(blur := true) {
 	gl.Uniform4f(loc(p, "u_rect"), x * s - m, y * s - m, w * s + 2 * m, h * s + 2 * m)
 	gl.Uniform4f(loc(p, "u_box"), x * s, y * s, w * s, h * s)
 	gl.Uniform2f(loc(p, "u_screen"), f32(rnd.sw), f32(rnd.sh))
+}
+
+/// a canvas of dots (the grid of a flow editor), one cheap quad: step and
+/// radius in logical pixels
+draw_dots :: proc(x, y, w, h, step, radius: f32, color: [4]f32) {
+	p := &rnd.dots
+	common(p, x, y, w, h)
+	c := premul(color)
+	gl.Uniform4f(loc(p, "u_color"), c.r, c.g, c.b, c.a)
+	gl.Uniform1f(loc(p, "u_step"), step * rnd.scale)
+	gl.Uniform1f(loc(p, "u_r"), radius * rnd.scale)
+	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
 }
 
 /// the backdrop behind everything, light or dark

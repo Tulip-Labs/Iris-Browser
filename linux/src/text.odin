@@ -5,12 +5,17 @@
 package iris
 
 import "core:math"
+import "core:os"
 import "core:math/linalg"
 import "core:strings"
 import "core:unicode/utf8"
 import gl "vendor:OpenGL"
 
 Weight :: enum u8 { Regular, Medium, Semibold, Bold, Heavy }
+
+/// Sans is the UI font (Instrument Sans where Iris's own fonts are found);
+/// Serif is Iris's voice: headings and the chat's own words (Instrument Serif)
+Family :: enum u8 { Sans, Serif }
 
 @(private="file") WEIGHTS := [Weight]f32{.Regular = 400, .Medium = 500, .Semibold = 600, .Bold = 700, .Heavy = 800}
 @(private="file") FC_WEIGHTS := [Weight]string{.Regular = "regular", .Medium = "medium", .Semibold = "semibold", .Bold = "bold", .Heavy = "extrabold"}
@@ -24,8 +29,10 @@ Weight :: enum u8 { Regular, Medium, Semibold, Bold, Heavy }
 }
 
 @(private="file") Font_Set :: struct {
-	faces: [dynamic]Face, // the UI font first, then fallbacks
-	ready: bool,
+	faces:    [dynamic]Face, // the UI font first, then fallbacks, then the serif
+	ready:    bool,
+	serif:    int, // index in faces, valid when serif_ok
+	serif_ok: bool,
 }
 
 @(private="file") fonts: Font_Set
@@ -109,8 +116,12 @@ fonts_init :: proc() {
 	if fonts.ready do return
 	fonts.ready = true
 	cfg := FcInitLoadConfigAndFonts()
-	// the regular face of each font, sorted by fontconfig for "sans-serif"
-	pat := FcNameParse("sans-serif:weight=regular")
+	// Iris's own fonts (the Flatpak installs them; a source tree has them in
+	// resources/fonts; IRIS_FONT_DIR names another folder)
+	for d in font_dirs() do FcConfigAppFontAddDir(cfg, strings.clone_to_cstring(d, context.temp_allocator))
+	// the regular face of each font, sorted by fontconfig: Instrument Sans
+	// where it is installed, else the desktop's sans-serif
+	pat := FcNameParse("Instrument Sans,sans-serif:weight=regular")
 	FcConfigSubstitute(cfg, pat, FcMatchPattern)
 	FcDefaultSubstitute(pat)
 	res: i32
@@ -134,7 +145,7 @@ fonts_init :: proc() {
 	main := &fonts.faces[0]
 	for w in Weight {
 		if w == .Regular do continue
-		name := strings.concatenate({"sans-serif:weight=", FC_WEIGHTS[w]}, context.temp_allocator)
+		name := strings.concatenate({"Instrument Sans,sans-serif:weight=", FC_WEIGHTS[w]}, context.temp_allocator)
 		p := FcNameParse(strings.clone_to_cstring(name, context.temp_allocator))
 		FcConfigSubstitute(cfg, p, FcMatchPattern)
 		FcDefaultSubstitute(p)
@@ -147,9 +158,38 @@ fonts_init :: proc() {
 		}
 		main.hb[w] = hb_load(path, index, w)
 	}
+	// the serif: Instrument Serif where installed, else the desktop's serif
+	{
+		sp := FcNameParse("Instrument Serif,serif:weight=regular")
+		FcConfigSubstitute(cfg, sp, FcMatchPattern)
+		FcDefaultSubstitute(sp)
+		ss := FcFontSort(cfg, sp, 1, nil, &res)
+		FcPatternDestroy(sp)
+		if ss != nil {
+			if ss.nfont > 0 {
+				if path, index, ok := fc_file(ss.fonts[0]); ok {
+					f := Face{path = path, index = index}
+					f.hb[.Regular] = hb_load(path, index, .Regular)
+					if f.hb[.Regular] != nil {
+						fonts.serif, fonts.serif_ok = len(fonts.faces), true
+						append(&fonts.faces, f)
+					}
+				}
+			}
+			FcFontSetDestroy(ss)
+		}
+	}
 	for &f in fonts.faces {
 		for w in Weight do if f.hb[w] == nil do f.hb[w] = f.hb[.Regular] == nil ? hb_load(f.path, f.index, w) : f.hb[.Regular]
 	}
+}
+
+/// where Iris's own fonts may be
+font_dirs :: proc() -> []string {
+	dirs := make([dynamic]string, context.temp_allocator)
+	if d := os.get_env("IRIS_FONT_DIR", context.temp_allocator); len(d) > 0 do append(&dirs, d)
+	append(&dirs, "resources/fonts", "../resources/fonts", "/app/share/iris/fonts", "/usr/share/iris/fonts")
+	return dirs[:]
 }
 
 // ---------------------------------------------------------------- the atlas
@@ -341,8 +381,13 @@ Shaped :: struct {
 }
 
 /// the first face (the UI font, then the fallbacks) that has the character
-@(private="file") face_for :: proc(r: rune) -> int {
+@(private="file") face_for :: proc(r: rune, fam: Family = .Sans) -> int {
+	if fam == .Serif && fonts.serif_ok {
+		g: u32
+		if hb_font_get_nominal_glyph(fonts.faces[fonts.serif].hb[.Regular], u32(r), &g) != 0 do return fonts.serif
+	}
 	for &f, i in fonts.faces {
+		if fonts.serif_ok && i == fonts.serif do continue
 		g: u32
 		if hb_font_get_nominal_glyph(f.hb[.Regular], u32(r), &g) != 0 do return i
 	}
@@ -350,7 +395,7 @@ Shaped :: struct {
 }
 
 /// text shaped at size (logical pixels), in runs of one face each
-shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := context.temp_allocator) -> (s: Shaped) {
+shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := context.temp_allocator, fam: Family = .Sans) -> (s: Shaped) {
 	s.glyphs = make([dynamic]Shaped_Glyph, allocator)
 	s.size, s.weight = size, w
 	if len(fonts.faces) == 0 || len(text) == 0 do return
@@ -358,11 +403,11 @@ shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := contex
 	i := 0
 	for i < len(text) {
 		r, n := utf8.decode_rune_in_string(text[i:])
-		face := r == ' ' ? 0 : face_for(r)
+		face := r == ' ' ? (fam == .Serif && fonts.serif_ok ? fonts.serif : 0) : face_for(r, fam)
 		j := i + n
 		for j < len(text) {
 			r2, n2 := utf8.decode_rune_in_string(text[j:])
-			if r2 != ' ' && r2 != 0x200d && r2 != 0xfe0f && face_for(r2) != face do break
+			if r2 != ' ' && r2 != 0x200d && r2 != 0xfe0f && face_for(r2, fam) != face do break
 			j += n2
 		}
 		f := &fonts.faces[face]
@@ -378,6 +423,8 @@ shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := contex
 		pos := hb_buffer_get_glyph_positions(buf, &count)
 		for g in 0 ..< int(count) {
 			adv := f32(pos[g].x_advance) * k
+			// Instrument Serif is narrow, and its space the narrowest part of it
+			if fam == .Serif && int(infos[g].cluster) < len(text) && text[infos[g].cluster] == ' ' do adv += size * 0.13
 			append(&s.glyphs, Shaped_Glyph{face = face, glyph = infos[g].codepoint, x = pen + f32(pos[g].x_offset) * k, y = -f32(pos[g].y_offset) * k, adv = adv, byte = int(infos[g].cluster)})
 			pen += adv
 		}
@@ -388,8 +435,8 @@ shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := contex
 }
 
 /// the width of text at size
-text_width :: proc(text: string, size: f32, w: Weight = .Regular) -> f32 {
-	return shape(text, size, w).width
+text_width :: proc(text: string, size: f32, w: Weight = .Regular, fam: Family = .Sans) -> f32 {
+	return shape(text, size, w, fam = fam).width
 }
 
 /// the font's line: how far its top and bottom reach from the baseline
@@ -462,10 +509,10 @@ draw_shaped :: proc(s: Shaped, x, y: f32, color: [4]f32, max_w: f32 = -1) {
 
 /// text in one line with its baseline at (x, y); an ellipsis when wider
 /// than max_w; returns its width
-draw_text :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Regular, max_w: f32 = -1) -> f32 {
-	s := shape(text, size, w)
+draw_text :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Regular, max_w: f32 = -1, fam: Family = .Sans) -> f32 {
+	s := shape(text, size, w, fam = fam)
 	if max_w > 0 && s.width > max_w {
-		e := shape("…", size, w)
+		e := shape("…", size, w, fam = fam)
 		cut := max_w - e.width
 		n := 0
 		for g, i in s.glyphs {
@@ -474,7 +521,7 @@ draw_text :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Reg
 		}
 		end := n < len(s.glyphs) ? s.glyphs[n].byte : len(text)
 		trimmed := strings.trim_right_space(text[:end])
-		s2 := shape(strings.concatenate({trimmed, "…"}, context.temp_allocator), size, w)
+		s2 := shape(strings.concatenate({trimmed, "…"}, context.temp_allocator), size, w, fam = fam)
 		draw_shaped(s2, x, y, color)
 		return s2.width
 	}
@@ -483,7 +530,7 @@ draw_text :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Reg
 }
 
 /// text wrapped at max_w into lines (by words); the lines
-wrap_text :: proc(text: string, size: f32, max_w: f32, w: Weight = .Regular) -> []string {
+wrap_text :: proc(text: string, size: f32, max_w: f32, w: Weight = .Regular, fam: Family = .Sans) -> []string {
 	lines := make([dynamic]string, context.temp_allocator)
 	for para in strings.split(text, "\n", context.temp_allocator) {
 		line_start := 0
@@ -492,7 +539,7 @@ wrap_text :: proc(text: string, size: f32, max_w: f32, w: Weight = .Regular) -> 
 		for i <= len(para) {
 			at_end := i == len(para)
 			if at_end || para[i] == ' ' {
-				if text_width(para[line_start:i], size, w) > max_w && last_break > line_start {
+				if text_width(para[line_start:i], size, w, fam) > max_w && last_break > line_start {
 					append(&lines, para[line_start:last_break])
 					line_start = last_break + 1
 				}
