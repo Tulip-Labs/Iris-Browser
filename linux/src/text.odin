@@ -14,8 +14,9 @@ import gl "vendor:OpenGL"
 Weight :: enum u8 { Regular, Medium, Semibold, Bold, Heavy }
 
 /// Sans is the UI font: Inter, built in (it has Latin and Greek). Serif and
-/// Hand are kept as names and draw in Inter too (the design is one grotesque)
-Family :: enum u8 { Sans, Serif, Hand }
+/// Hand are kept as names and draw in Inter too (the design is one grotesque);
+/// Mono is DejaVu Sans Mono, built in, for the ASCII portrait
+Family :: enum u8 { Sans, Serif, Hand, Mono }
 
 @(private="file") WEIGHTS := [Weight]f32{.Regular = 400, .Medium = 500, .Semibold = 600, .Bold = 700, .Heavy = 800}
 @(private="file") FC_WEIGHTS := [Weight]string{.Regular = "regular", .Medium = "medium", .Semibold = "semibold", .Bold = "bold", .Heavy = "extrabold"}
@@ -160,8 +161,8 @@ fonts_init :: proc() {
 		main.hb[w] = hb_load(path, index, w)
 	}
 	// the serif and the pen: Iris's own where installed, else the desktop's serif
-	for fam in Family.Serif ..= Family.Hand {
-		sp := FcNameParse("Inter Variable,Inter,sans-serif:weight=regular")
+	for fam in Family.Serif ..= Family.Mono {
+		sp := FcNameParse(fam == .Mono ? "DejaVu Sans Mono,monospace:weight=regular" : "Inter Variable,Inter,sans-serif:weight=regular")
 		FcConfigSubstitute(cfg, sp, FcMatchPattern)
 		FcDefaultSubstitute(sp)
 		ss := FcFontSort(cfg, sp, 1, nil, &res)
@@ -197,6 +198,7 @@ font_dirs :: proc() -> []string {
 
 @(private="file") EMBEDDED_FONTS := [?]struct{ name: string, data: []u8 }{
 	{"InterVariable.ttf", #load("../resources/fonts/InterVariable.ttf")},
+	{"DejaVuSansMono.ttf", #load("../resources/fonts/DejaVuSansMono.ttf")},
 }
 
 /// the fonts built into Iris, written to its data folder when missing or
@@ -408,7 +410,7 @@ Shaped :: struct {
 		if hb_font_get_nominal_glyph(fonts.faces[fonts.own[fam]].hb[.Regular], u32(r), &g) != 0 do return fonts.own[fam]
 	}
 	for &f, i in fonts.faces {
-		if (fonts.own_ok[.Serif] && i == fonts.own[.Serif]) || (fonts.own_ok[.Hand] && i == fonts.own[.Hand]) do continue
+		if (fonts.own_ok[.Serif] && i == fonts.own[.Serif]) || (fonts.own_ok[.Hand] && i == fonts.own[.Hand]) || (fonts.own_ok[.Mono] && i == fonts.own[.Mono]) do continue
 		g: u32
 		if hb_font_get_nominal_glyph(f.hb[.Regular], u32(r), &g) != 0 do return i
 	}

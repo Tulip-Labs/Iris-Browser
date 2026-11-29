@@ -211,6 +211,13 @@ render_check :: proc(out: string) -> int {
 	expect(button_rect_for_check(.Chat_Chip).z > 0, "the chat has no command chips", &problems)
 	expect(button_rect_for_check(.Chat_Pin).z > 0, "the chat's rail shows no space", &problems)
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-empty.ppm"}, context.temp_allocator)) do return 1
+	theme.dark = true
+	palette_apply()
+	redraw(W, H, lw, lh)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-empty-night.ppm"}, context.temp_allocator)) do return 1
+	theme.dark = false
+	palette_apply()
+	redraw(W, H, lw, lh)
 	chat_submit("/searchyoutube RAG explained in 7 minutes")
 	chat_submit("what is the capital of france")
 	chat_submit("/agent")

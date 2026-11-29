@@ -1442,12 +1442,12 @@ Pill :: struct {
 		append(&items, Item{kind = .Head, text = "New tab in"})
 		row(&items, .Globe, "No Container", {op = .New_Tab})
 		containers_ensure()
-		for k in containers do row(&items, container_icon(k.icon), k.name, {op = .New_Tab_In, s = keep(k.id)}, color = parse_color(k.color))
+		for k in containers do row(&items, container_icon(k.icon), k.name, {op = .New_Tab_In, s = keep(k.id)}, color = space_color(k.color))
 		row(&items, .Mask, "Private", {op = .New_Tab_In, s = PRIVATE_ID}, color = {0.36, 0.38, 0.42, 1})
 		if ui.panel_tab != -1 && t != nil && len(t.url) > 0 {
 			append(&items, Item{kind = .Sep}, Item{kind = .Head, text = "Open this page in"})
 			if len(t.container) > 0 do row(&items, .Globe, "No Container", {op = .Open_In, n = t.id, s = ""})
-			for k in containers do if k.id != t.container do row(&items, container_icon(k.icon), k.name, {op = .Open_In, n = t.id, s = keep(k.id)}, color = parse_color(k.color))
+			for k in containers do if k.id != t.container do row(&items, container_icon(k.icon), k.name, {op = .Open_In, n = t.id, s = keep(k.id)}, color = space_color(k.color))
 		}
 		append(&items, Item{kind = .Sep})
 		row(&items, .Plus, "New Container…", {op = .New_Container})
@@ -1486,7 +1486,7 @@ Pill :: struct {
 		width = 290
 		append(&items, Item{kind = .Title, text = "Remove a Container"})
 		append(&items, Item{kind = .Note, text = "Its tabs close, and its cookies, sign-ins and site data are deleted."})
-		for k in containers do row(&items, container_icon(k.icon), k.name, {op = .Remove_Container, s = keep(k.id)}, color = parse_color(k.color))
+		for k in containers do row(&items, container_icon(k.icon), k.name, {op = .Remove_Container, s = keep(k.id)}, color = space_color(k.color))
 	case .Tab_Menu:
 		width = 240
 		id := ui.panel_tab
@@ -1511,7 +1511,7 @@ Pill :: struct {
 		for k in containers do if k.id != x.container {
 			if first do append(&items, Item{kind = .Sep})
 			first = false
-			row(&items, container_icon(k.icon), fmt.tprintf("Open in %s", k.name), {op = .Open_In, n = id, s = keep(k.id)}, color = parse_color(k.color))
+			row(&items, container_icon(k.icon), fmt.tprintf("Open in %s", k.name), {op = .Open_In, n = id, s = keep(k.id)}, color = space_color(k.color))
 		}
 		append(&items, Item{kind = .Sep})
 		row(&items, .Close, "Close Other Tabs", {op = .Close_Others, n = id})
@@ -1528,7 +1528,7 @@ Pill :: struct {
 			opens := page_may_open(c.link, ct != nil ? ct.url : "")
 			if opens {
 				row(&items, .Tab, "Open Link in New Tab", {op = .Ctx_Tab, s = keep(c.link)})
-				for k in containers do if ct == nil || k.id != ct.container do row(&items, container_icon(k.icon), fmt.tprintf("Open Link in %s", k.name), {op = .Ctx_In, s = keep(c.link), s2 = keep(k.id)}, color = parse_color(k.color))
+				for k in containers do if ct == nil || k.id != ct.container do row(&items, container_icon(k.icon), fmt.tprintf("Open Link in %s", k.name), {op = .Ctx_In, s = keep(c.link), s2 = keep(k.id)}, color = space_color(k.color))
 			}
 			if opens do row(&items, .Eye, "Peek Link", {op = .Command, n = int(Command.Peek_Link), s = keep(c.link)}, "Alt+click")
 			row(&items, .Link, "Copy Link", {op = .Ctx_Copy, s = keep(c.link)})
@@ -1697,7 +1697,7 @@ Pill :: struct {
 			cols := PALETTE
 			for name, k in cols {
 				cr := [4]f32{ir.x + 8 + f32(k) * 32, ir.y + 7, 26, 26}
-				c := parse_color(name)
+				c := space_color(name)
 				sel := name == ui.new_color
 				ci := id(.Icon_Choice, k)
 				if sel do draw_fill(cr.x - 3, cr.y - 3, cr.z + 6, cr.w + 6, 16, {c.r, c.g, c.b, 0.35})

@@ -77,10 +77,13 @@ GREEK := [?]string{"Α", "Β", "Γ", "Δ", "Ε", "Ζ", "Η", "Θ"}
 @(private="file") HERO_PNG := #load("../resources/iris-hero.png")
 @(private="file") MARK_PNG := #load("../resources/iris-mark.png")
 @(private="file") HERO_LIGHT_PNG := #load("../resources/iris-hero-light.png")
-@(private="file") MARK_LIGHT_PNG := #load("../resources/iris-mark-light.png")
+
+ASCII_COLS :: 80
+ASCII_ROWS :: 40
+@(private="file") ASCII := #load("../resources/ascii.txt", string)
 
 @(private="file") Art :: struct { tex: Texture, tried: bool }
-@(private="file") art_hero, art_mark, art_hero_light, art_mark_light: Art
+@(private="file") art_hero, art_mark, art_hero_light: Art
 
 @(private="file") art_ready :: proc(a: ^Art, data: []u8) -> bool {
 	if a.tex.id != 0 do return true
@@ -109,9 +112,9 @@ GREEK := [?]string{"Α", "Β", "Γ", "Δ", "Ε", "Ζ", "Η", "Θ"}
 	if theme.dark do draw_art(&art_hero, HERO_PNG, x, y, w, h)
 	else do draw_art(&art_hero_light, HERO_LIGHT_PNG, x, y, w, h)
 }
+/// her eye: the app icon, the same by day and by night
 @(private="file") draw_mark :: proc(x, y, s: f32) {
-	if theme.dark do draw_art(&art_mark, MARK_PNG, x, y, s, s)
-	else do draw_art(&art_mark_light, MARK_LIGHT_PNG, x, y, s, s)
+	draw_art(&art_mark, MARK_PNG, x, y, s, s)
 }
 
 // ---------------------------------------------------------------- small drawing
@@ -353,7 +356,7 @@ chat_pins :: proc() -> []Rail_Pin {
 	}
 	append(&out, Rail_Pin{id = "", name = "Home", color = tk.a500, tabs = count(""), active = cur == ""})
 	for k in containers {
-		append(&out, Rail_Pin{id = k.id, name = k.name, color = parse_color(k.color), tabs = count(k.id), private = k.icon == "private", active = cur == k.id})
+		append(&out, Rail_Pin{id = k.id, name = k.name, color = space_color(k.color), tabs = count(k.id), private = k.icon == "private", active = cur == k.id})
 	}
 	return out[:]
 }
@@ -375,7 +378,7 @@ chat_tabs :: proc() -> []Rail_Tab {
 		title := len(t.title) > 0 ? t.title : (tab_is_start(t) ? "New tab" : display_url(t.url, context.temp_allocator))
 		r := Rail_Tab{id = t.id, title = title, pinned = t.pinned, active = t == b.current && !shell_chat_front() || (t == b.current && tab_is_start(t))}
 		if k, has := container_get(t.container); has {
-			r.color, r.has_color = parse_color(k.color), true
+			r.color, r.has_color = space_color(k.color), true
 		}
 		r.private = tab_is_private(t)
 		append(&out, r)
@@ -584,12 +587,24 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 		// the poster: words on the left columns, the portrait on the right
 		x := gx(g, 0)
 		tw := min(gw(g, 4), right - x - 40)
-		y := H * 0.30
+		y := H * 0.09
 		ct("ΙΡΙΣ  ΑΓΓΕΛΟΣ", x, y, 11, tk.gold, .Semibold)
 		ct("Where to?", x - 3, y + 72, 72, tk.ink, .Bold)
 		draw_meander(x, y + 100, min(tw, 240), 3.5, {tk.gold.r, tk.gold.g, tk.gold.b, 0.9})
 		lines := wrap_text("Type an address, a command, or what you want to find. Iris carries it to the web.", 15, tw)
 		for l, i in lines do ct(l, x, y + 156 + f32(i) * 22, 15, tk.ink2)
+		// her, in characters: an 80 by 40 grid, as large as the space under the words allows
+		top := y + 156 + f32(len(lines)) * 22 + 28
+		avail := (H - 28 - 64 - 42) - 20 - top
+		asc := ASCII
+		size := min(avail / (ASCII_ROWS * 1.2), (right - x - 24) / (ASCII_COLS * 0.602))
+		if size >= 5.5 {
+			n := 0
+			for row in strings.split_lines_iterator(&asc) {
+				if len(row) > 0 do ct(row, x, top + size + f32(n) * size * 1.2, size, theme.dark ? tk.a700 : tk.ink, .Regular, -1, .Mono)
+				n += 1
+			}
+		}
 		draw_chips(x, H - 28 - 64 - 42, tw, live)
 		draw_composer(x, H - 28 - 64, tw, 64, false, live, dt)
 		return
@@ -648,7 +663,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 		ci(.Mask, tx, HEAD_Y + 14, 16, tk.ink2)
 		tx += 22
 	} else if k, has := container_get(page.container); has {
-		cf(tx, HEAD_Y + 17, 9, 9, 0, parse_color(k.color))
+		cf(tx, HEAD_Y + 17, 9, 9, 0, space_color(k.color))
 		tx += 20
 	}
 	tmax := rx - tx - 8
@@ -681,8 +696,8 @@ chat_demo :: proc() -> (ch: Chat, pins: []Rail_Pin, rows: []Rail_Chat, tabs: []R
 	append(&ch.msgs, Chat_Msg{kind = .Nodes, nodes = nodes_of({.Globe, "Open the page", "odin-lang.org", "", .Done}, {.Reader, "Read the page", "reading the title and text", "", .Running}, {.Eye, "Write the summary", "with the sources it used", "", .Pending})})
 	pp := make([]Rail_Pin, 4)
 	pp[0] = {name = "Home", color = tk.a500, tabs = 3, active = true}
-	pp[1] = {name = "Work", color = hex(0xC0485A), tabs = 2}
-	pp[2] = {name = "Study", color = hex(0x2E8B7A), tabs = 1}
+	pp[1] = {name = "Work", color = space_colors()[3], tabs = 2}
+	pp[2] = {name = "Study", color = space_colors()[1], tabs = 1}
 	pp[3] = {name = "Private", private = true}
 	rr := make([]Rail_Chat, 3)
 	rr[0] = {2, "RAG explained in 7 minutes", "now", true}
@@ -690,7 +705,7 @@ chat_demo :: proc() -> (ch: Chat, pins: []Rail_Pin, rows: []Rail_Chat, tabs: []R
 	rr[2] = {0, "odin-lang.org", "", false}
 	tt := make([]Rail_Tab, 3)
 	tt[0] = {id = 1, title = "Odin Programming Language", has_color = false, active = true}
-	tt[1] = {id = 2, title = "Pull requests", has_color = true, color = hex(0xC0485A)}
+	tt[1] = {id = 2, title = "Pull requests", has_color = true, color = space_colors()[3]}
 	tt[2] = {id = 3, title = "New tab"}
 	return ch, pp, rr, tt
 }

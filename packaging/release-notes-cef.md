@@ -1,3 +1,16 @@
+Iris (Chromium) 3.3.1: her eye as the icon, an ASCII portrait on "Where to?", spaces in the palette's own colours.
+
+- **The icon is her eye**, cropped from the red engraving, the same in light and dark (app icon and the mark in the rail).
+- **ASCII Iris.** The empty chat now carries her face drawn in characters (80 by 40, DejaVu Sans Mono, built in) under "Where to?", ink on light, salmon on dark. At this size it is a sketch more than a likeness.
+- **Space colours come from the palette.** A space (and its dot in the rail, tabs and menus) is one of eight steps made from the current palette (accent, gold, quiet ink, rose, ember, ink, coral, quietest ink), so it changes with the palette and is never a colour the palette does not have. Spaces you made keep their slot.
+- As in 3.3.0: light Sanguine is the default, Sanguine Night is one press of the palette button away; Swiss grid; Greek details.
+- Not run on a real screen here: checked with the Odin tests (63) and the offscreen render check; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.3.0: a Swiss grid, Greek details, and Sanguine in light by default.
 
 - **Light is the default, in Sanguine.** Cream paper, red ink and one crimson for what you can press, taken from the new red engraving, which is now the portrait on the empty chat and the mark in the rail. Sanguine Night (black, crimson, gold, with the first engraving) is one press of the palette button away, then Mulberry, Velvet Night and the others. The theme no longer follows the desktop unless you set `"theme": "system"` in settings (or `"dark"`).

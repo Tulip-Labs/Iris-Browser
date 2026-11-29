@@ -226,3 +226,19 @@ palette_title :: proc(n: Palette_Name) -> string {
 	t := PALETTE_NAMES[n]
 	return strings.concatenate({strings.to_upper(t[:1], context.temp_allocator), t[1:]}, context.temp_allocator)
 }
+
+/// the colours a space can have: eight steps of the palette itself (the
+/// accent, the gold, the quiet ink, a rose and an ember made by blending, the
+/// full ink, the coral, the quietest ink), so a space is never a colour the palette does not have. A space
+/// keeps one of PALETTE's strings (engine.odin) as its slot.
+space_colors :: proc() -> [8][4]f32 {
+	return {tk.a500, tk.gold, tk.ink2, (tokens_dark ? tk.a700 : mix(tk.a500, tk.paper, 0.5)), mix(tk.a500, tk.gold, 0.5), tk.ink, tk.coral, tk.ink3}
+}
+
+/// a space's colour, from the slot it was stored with
+space_color :: proc(slot: string) -> [4]f32 {
+	if slot == "#636366" do return tk.ink3 // the private space
+	p := PALETTE
+	for s, i in p do if s == slot do return space_colors()[i]
+	return tk.a500
+}
