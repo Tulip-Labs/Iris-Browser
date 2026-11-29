@@ -1,3 +1,17 @@
+Iris (Chromium) 3.1.0: Crimson & Velvet Night, a drawn Iris, and the first part of the agent.
+
+- **Crimson & Velvet Night is the default palette.** Deep charcoal ground (#1A1A1A), maroon depth (#800020), crimson accent (#DC143C) and a gold edge (#FFD700) for the catch of light, the focus ring and work in progress. It is a night palette, so the window is dark with it; Verdigris, Cyanotype, Madder, Ochre and Graphite are still one click away (the button at the foot of the rail).
+- **Iris, drawn.** A new portrait of the goddess: profile, wind-blown hair, a rainbow halo and small messengers running and reading along it. It is made entirely by code (`tools/art/iris.py`: curves, ink hatching, tinted blocks) and built into the app as pixels. It is the app icon (a medallion) and the plate on the empty chat.
+- **Loading, drawn.** A step that is running shows three arcs of the rainbow drawing and rubbing themselves out, instead of a spinner.
+- **The agent, part one.** `/agent <sentence>` turns plain English into steps (open a page, search the web, search YouTube, read the page), shows them as cards (pending, running, done, failed) and runs them. "open odin-lang.org and then read it", "find lofi beats on youtube and search lofi history". It is rules in code, written so the small local model can take its place later and return the same steps. **Summaries need that model, which is not installed yet**: the step says so and fails openly.
+- **Not in this release.** The local model (FunctionGemma), voice in and out, playlists, history and bookmarks panels.
+- Not run on a real screen here: checked with the Odin tests (63, including the planner) and Iris's offscreen render check; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.0.1: the window has no tab strip and no address bar any more. Everything is in the chat.
 
 - **No bars at the top.** The tab strip, the address bar and the back, forward, reload and Shields buttons are gone from the top of the window. Tabs are listed on the left rail (with Spaces and Chats). A page opens in a bubble of its own: a small header with back, forward, reload, the Shields panel, the reader, the tab's name and address, "back to the chat" and close. The one input is the composer at the bottom; type an address or a command there (Ctrl+L goes to it). The highlighted line under a container's tabs is gone.

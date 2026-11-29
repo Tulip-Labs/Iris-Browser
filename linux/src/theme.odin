@@ -26,7 +26,10 @@ WHITE :: [4]f32{1, 1, 1, 1}
 /// the ink and the one accent, for light or dark
 palette_apply :: proc() {
 	n, _ := palette_by_name(settings().palette) // none chosen: Iris's own
+	palette_cur = n
 	accent_rgb = PALETTE_ACCENT[n]
+	// Crimson & Velvet Night is a night palette: the chrome and the pages go dark with it
+	if n == .Velvet do theme.dark = true
 	tokens_init(theme.dark)
 	INK = tk.ink
 	DIM = {tk.ink.r, tk.ink.g, tk.ink.b, 0.6}

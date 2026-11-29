@@ -213,7 +213,7 @@ render_check :: proc(out: string) -> int {
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-empty.ppm"}, context.temp_allocator)) do return 1
 	chat_submit("/searchyoutube RAG explained in 7 minutes")
 	chat_submit("what is the capital of france")
-	chat_submit("/agent do things")
+	chat_submit("/agent")
 	chat_submit("/nope")
 	cc := chat_cur()
 	expect(len(cc.msgs) == 13, fmt.tprintf("the chat did not answer every line (%d messages)", len(cc.msgs)), &problems)
@@ -223,6 +223,17 @@ render_check :: proc(out: string) -> int {
 	redraw(W, H, lw, lh)
 	expect(button_rect_for_check(.Chat_Peek).z > 0, "the results card has no Open in peek", &problems)
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat.ppm"}, context.temp_allocator)) do return 1
+	// the agent: a sentence becomes steps, each runs and is shown
+	before := len(cc.msgs)
+	chat_submit("/agent find odin on youtube and then search odin-lang docs")
+	agent_pump()
+	cc = chat_cur()
+	expect(len(cc.msgs) == before + 5, fmt.tprintf("the agent made %d messages, want 5", len(cc.msgs) - before), &problems)
+	steps_done := 0
+	for m in cc.msgs do if m.kind == .Nodes && len(m.nodes) == 2 && m.nodes[0].state == .Done && m.nodes[1].state == .Done do steps_done += 1
+	expect(steps_done == 1, "the agent's two steps were not both done", &problems)
+	expect(!agent_busy(), "the agent is still busy", &problems)
+	redraw(W, H, lw, lh)
 	// kept, and read back
 	chat_save()
 	chats = {}

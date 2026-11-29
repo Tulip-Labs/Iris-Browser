@@ -111,9 +111,11 @@ chat_title :: proc(c: ^Chat) -> string {
 	return fmt.aprintf("%s %d", MONTHS[int(m) - 1], d)
 }
 
-@(private="file") push :: proc(c: ^Chat, m: Chat_Msg) { append(&c.msgs, m) }
+push :: proc(c: ^Chat, m: Chat_Msg) { append(&c.msgs, m) }
+chat_push :: push
+chat_say :: proc(c: ^Chat, text: string) { say(c, text) }
 
-@(private="file") say :: proc(c: ^Chat, text: string) {
+say :: proc(c: ^Chat, text: string) {
 	push(c, {kind = .Said, text = strings.clone(text)})
 }
 
@@ -175,7 +177,12 @@ chat_submit :: proc(text: string) {
 		say(c, "Here is the results page. Open it over this chat in a peek, or in this tab.")
 		push(c, {kind = .Result, result = {thumb = short(in_.arg, 22), title = short(in_.arg, 60), source = "google.com", blurb = "The web results for your search.", url = strings.clone(url)}})
 	case .Agent:
-		say(c, "The assistant is not in this version yet. /search, /searchyoutube and /open already work, and plain words are a search.")
+		if len(in_.arg) == 0 {
+			say(c, "Tell me what to do, like /agent open odin-lang.org and read it.")
+			break
+		}
+		chat_save()
+		agent_run(in_.arg)
 	case .Unknown_Command:
 		say(c, fmt.tprintf("I do not know %s. The chips below show what I can do.", in_.arg))
 	case .Empty:

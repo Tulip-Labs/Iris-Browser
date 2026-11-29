@@ -93,8 +93,49 @@ shell_page_rect :: proc(w, h: f32) -> [4]f32 {
 	ch_disc(x + d / 2, y + d / 2, d, tk.edge)
 	ch_disc(x + d / 2, y + d / 2, d - 3, tk.a500)
 	ch_disc(x + d / 2, y + d / 2, d * 0.62, tk.a700)
-	ch_disc(x + d / 2, y + d / 2, d * 0.30, tk.ink)
-	ch_disc(x + d * 0.40, y + d * 0.38, d * 0.12, tk.card)
+	ch_disc(x + d / 2, y + d / 2, d * 0.30, hex(0x0B0708))
+	ch_disc(x + d * 0.40, y + d * 0.38, d * 0.13, tk.gold)
+}
+
+// Iris herself: a pen drawing made by code (tools/art/iris.py), built into the
+// binary as raw pixels and drawn as a plate on the empty chat.
+@(private="file") HERO_BGRA := #load("../resources/iris-hero.bgra")
+HERO_W :: 560
+HERO_H :: 700
+@(private="file") hero_tex: Texture
+
+@(private="file") draw_hero :: proc(x, y, w: f32) {
+	if len(HERO_BGRA) < HERO_W * HERO_H * 4 do return
+	if hero_tex.id == 0 do texture_upload(&hero_tex, raw_data(HERO_BGRA), HERO_W, HERO_H, HERO_W * 4)
+	h := w * HERO_H / HERO_W
+	cf(x + 6, y + 6, w, h, 6, tk.a300)
+	cf(x - 1.5, y - 1.5, w + 3, h + 3, 7, tk.edge)
+	draw_texture(hero_tex, x, y, w, h, 5)
+}
+
+/// a loading mark: the rainbow, drawn in three arcs that sweep round and
+/// are rubbed out again (the same three colours as the plate)
+@(private="file") draw_arcs :: proc(cx, cy, r, t: f32) {
+	cols := [3][4]f32{tk.a500, tk.gold, tk.a700}
+	for k in 0 ..< 3 {
+		rr := r - f32(k) * 3.4
+		phase := math.mod(t * 0.9 + f32(k) * 0.16, 1.0)
+		// out and back: the arc grows from its start, then its start catches up
+		a0, a1: f32
+		if phase < 0.5 {
+			a0, a1 = 0, phase * 2
+		} else {
+			a0, a1 = (phase - 0.5) * 2, 1
+		}
+		start := math.PI * 1.0 + f32(k) * 0.35
+		n := 18
+		for i in 0 ..< n {
+			u := a0 + (a1 - a0) * f32(i) / f32(n - 1)
+			ang := start + u * math.PI * 1.15
+			d := f32(2.6) - f32(k) * 0.2
+			ch_disc(cx + rr * math.cos(ang), cy + rr * math.sin(ang), d, cols[k])
+		}
+	}
 }
 
 /// a line of text in which a leading /command is the accent's dark
@@ -193,9 +234,8 @@ Col :: struct { x, w: f32 }
 			ch_disc(sx, sy, 20, tk.a500)
 			ci(.Check, sx - 6, sy - 6, 12, WHITE)
 		case .Running:
-			pulse := 0.5 + 0.5 * math.sin(t * 5)
-			ch_disc(sx, sy, 20 + 2 * pulse, tk.a200)
-			ch_disc(sx, sy, 8, tk.a500)
+			ch_disc(sx, sy, 22, tk.a100)
+			draw_arcs(sx, sy + 3, 8, t)
 		case .Pending:
 			ch_disc(sx, sy, 20, tk.ink3)
 			ch_disc(sx, sy, 17, fillc)
@@ -510,7 +550,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 @(private="file") draw_composer :: proc(col: Col, cy, ch: f32, slim: bool, live: bool, dt: f32) {
 	focused := live && ui.focus == .Start
 	r := slim ? f32(12) : f32(16)
-	ch_card(col.x, cy, col.w, ch, r, tk.card, focused ? tk.a500 : tk.a300, 3)
+	ch_card(col.x, cy, col.w, ch, r, tk.card, focused ? tk.gold : tk.a300, 3)
 	draft := live ? line_string(&ui.start) : ""
 	tx := col.x + 22
 	twd := col.w - 22 - 76
@@ -539,13 +579,26 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 	col := Col{x = mx + (mw - min(760, mw - 80)) / 2, w = min(760, mw - 80)}
 	zone_bottom := H - 150
 	if len(c.msgs) == 0 {
-		cx := col.x + col.w / 2
-		ch_mark(cx - 30, zone_bottom - 270, 60)
-		w1 := text_width("Where to?", 60, fam = .Hand)
-		ct("Where to?", cx - w1 / 2, zone_bottom - 150, 60, tk.ink, fam = .Hand)
-		line2 := "Type an address, a command, or what you want to find."
-		w2 := text_width(line2, 15)
-		ct(line2, cx - w2 / 2, zone_bottom - 108, 15, tk.ink2)
+		wide := col.w >= 640
+		pw := wide ? f32(236) : min(col.w * 0.5, 190)
+		ph := pw * HERO_H / HERO_W
+		if wide {
+			px := col.x + 8
+			py := TOP_H + (zone_bottom - TOP_H - ph) / 2
+			draw_hero(px, py, pw)
+			tx := px + pw + 44
+			ct("Where to?", tx, py + 118, 64, tk.ink, fam = .Hand)
+			ct("Type an address, a command,", tx, py + 164, 16, tk.ink2)
+			ct("or what you want to find.", tx, py + 186, 16, tk.ink2)
+			cf(tx, py + 214, 46, 3, 1.5, tk.gold)
+			ct("Iris carries your message to the web.", tx, py + 244, 13, tk.ink3, fam = .Serif)
+		} else {
+			px := col.x + (col.w - pw) / 2
+			py := TOP_H + 16
+			draw_hero(px, py, pw)
+			w1 := text_width("Where to?", 48, fam = .Hand)
+			ct("Where to?", col.x + (col.w - w1) / 2, py + ph + 56, 48, tk.ink, fam = .Hand)
+		}
 	} else {
 		total := conversation(c, col, 0, false, t, false)
 		view := zone_bottom - TOP_H
@@ -627,7 +680,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 	ct(host, tx, HEAD_Y + 36, 11.5, tk.ink3, max_w = tmax)
 	if page.loading {
 		pw := (w0 - 28) * f32(max(0.08, page.progress))
-		cf(x0 + 14, HEAD_Y + HEAD_H - 5, pw, 2.5, 1, tk.a500)
+		cf(x0 + 14, HEAD_Y + HEAD_H - 5, pw, 2.5, 1, tk.gold)
 	}
 	// the page is drawn by the scene, in its own rectangle; its frame
 	p := shell_page_rect(W, H)

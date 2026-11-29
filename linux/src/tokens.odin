@@ -21,7 +21,9 @@ Tokens :: struct {
 	edge:                    [4]f32, // the drawn outline of a card
 	// the accent in steps: 50 the faintest tint ... 500 the colour ... 700 text on a tint
 	a50, a100, a200, a300, a500, a700: [4]f32,
-	coral:                   [4]f32, // a failure; the only other colour
+	coral:                   [4]f32, // a failure
+	gold:                    [4]f32, // the sharp accent: a catch of light, a focus ring, work in progress
+	deep:                    [4]f32, // the deepest step of the accent (the maroon of Velvet Night)
 }
 
 tk: Tokens
@@ -29,9 +31,10 @@ tk: Tokens
 /// the palettes, named for pigments: one colour each, and the paper, the ink
 /// and every step are made from it (a palette is a different sheet of paper,
 /// not a recolouring). The first is Iris's own.
-Palette_Name :: enum u8 { Verdigris, Cyanotype, Madder, Ochre, Graphite }
+Palette_Name :: enum u8 { Velvet, Verdigris, Cyanotype, Madder, Ochre, Graphite }
 
 @(rodata) PALETTE_ACCENT := [Palette_Name]u32{
+	.Velvet = 0xDC143C,
 	.Cyanotype = 0x2F6EA5,
 	.Madder = 0xC0485A,
 	.Verdigris = 0x2E8B7A,
@@ -40,10 +43,41 @@ Palette_Name :: enum u8 { Verdigris, Cyanotype, Madder, Ochre, Graphite }
 }
 
 /// the accent in use (kept, so light and dark can be rebuilt on it)
-accent_rgb: u32 = 0x2E8B7A
+accent_rgb: u32 = 0xDC143C
 tokens_dark: bool
+palette_cur: Palette_Name = .Velvet
+
+/// Crimson & Velvet Night: charcoal #1A1A1A for the ground, maroon #800020 for
+/// depth, crimson #DC143C for the accent and gold #FFD700 for the sharp
+/// edge. A night palette: it is always dark.
+tokens_velvet :: proc() {
+	charcoal, maroon, crimson, gold := hex(0x1A1A1A), hex(0x800020), hex(0xDC143C), hex(0xFFD700)
+	warm := hex(0xF4ECE6)
+	tk.paper = charcoal
+	tk.rail = mix(charcoal, maroon, 0.20)
+	tk.card = mix(charcoal, warm, 0.075)
+	tk.ink = warm
+	tk.ink2 = mix(warm, charcoal, 0.34)
+	tk.ink3 = mix(warm, charcoal, 0.58)
+	tk.line = {warm.r, warm.g, warm.b, 0.13}
+	tk.edge = mix(warm, charcoal, 0.50)
+	tk.a500 = crimson
+	tk.a300 = mix(charcoal, maroon, 0.80)
+	tk.a200 = mix(charcoal, maroon, 0.52)
+	tk.a100 = mix(charcoal, maroon, 0.34)
+	tk.a50 = mix(charcoal, maroon, 0.18)
+	tk.a700 = mix(crimson, warm, 0.52)
+	tk.coral = hex(0xFF8A5C)
+	tk.gold = gold
+	tk.deep = maroon
+}
 
 tokens_init :: proc(dark := false) {
+	if palette_cur == .Velvet {
+		tokens_dark = true
+		tokens_velvet()
+		return
+	}
 	tokens_dark = dark
 	c := hex(accent_rgb)
 	white := [4]f32{0.985, 0.985, 0.98, 1}
@@ -77,6 +111,8 @@ tokens_init :: proc(dark := false) {
 	tk.a100 = mix(tk.paper, c, k[2])
 	tk.a50 = mix(tk.paper, c, k[3])
 	tk.a700 = dark ? mix(c, tk.ink, 0.55) : mix(c, tk.ink, 0.50)
+	tk.gold = dark ? hex(0xE8B84F) : hex(0xD9A441)
+	tk.deep = mix(c, black, 0.45)
 }
 
 /// the accent colour (the paper and ink follow)
@@ -86,6 +122,7 @@ tokens_set_accent :: proc(rgb: u32) {
 }
 
 tokens_palette :: proc(n: Palette_Name) {
+	palette_cur = n
 	tokens_set_accent(PALETTE_ACCENT[n])
 }
 
@@ -94,13 +131,14 @@ palette_by_name :: proc(name: string) -> (Palette_Name, bool) {
 	for n in Palette_Name {
 		if strings.equal_fold(name, PALETTE_NAMES[n]) do return n, true
 	}
-	return .Verdigris, false
+	return .Velvet, false
 }
 
-@(rodata) PALETTE_NAMES := [Palette_Name]string{.Cyanotype = "cyanotype", .Madder = "madder", .Verdigris = "verdigris", .Ochre = "ochre", .Graphite = "graphite"}
+@(rodata) PALETTE_NAMES := [Palette_Name]string{.Velvet = "velvet", .Cyanotype = "cyanotype", .Madder = "madder", .Verdigris = "verdigris", .Ochre = "ochre", .Graphite = "graphite"}
 
 /// the name to show: "Cyanotype"
 palette_title :: proc(n: Palette_Name) -> string {
+	if n == .Velvet do return "Velvet Night"
 	t := PALETTE_NAMES[n]
 	return strings.concatenate({strings.to_upper(t[:1], context.temp_allocator), t[1:]}, context.temp_allocator)
 }
