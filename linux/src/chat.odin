@@ -45,8 +45,8 @@ Chat_Msg :: struct {
 	result: Result_Card,
 }
 
-/// a conversation; kept in the library (iris.db), or in chats.json where
-/// there is no core (the WPE build)
+/// a conversation; kept in the library (iris.db), or in chats.json if that
+/// file cannot be opened
 Chat :: struct {
 	msgs: [dynamic]Chat_Msg,
 	id:   i64, // its row in the library; 0 until it has been kept

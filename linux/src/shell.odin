@@ -522,7 +522,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 	hline(2, 12, rc - 5, tk.edge)
 	if live do chit(.Chat_Search, 0, cr(1, 10, rc - 3, 3), act_of(.Search))
 
-	foot := nr - 5
+	foot := nr - (extensions_enabled() ? 6 : 5)
 	y := 14
 	section(2, y, "Α", "SPACES", rc - 3, .Chat_New_Space, 0, act_of(.New_Space), live)
 	y += 1
@@ -589,13 +589,19 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 
 	// the foot: downloads, and the palette
 	hline(2, foot, rc - 5, tk.edge)
-	put(2, foot + 1, "↓ DOWNLOADS", hot(.Downloads) ? tk.a700 : tk.ink2)
-	if live do chit(.Downloads, 0, cr(1, foot + 1, rc - 3, 1), {op = .Toggle_Panel, n = int(Panel.Downloads)})
+	fy := foot + 1
+	if extensions_enabled() {
+		put(2, fy, "+ ADD-ONS", hot(.Addons) ? tk.a700 : tk.ink2)
+		if live do chit(.Addons, 0, cr(1, fy, rc - 3, 1), {op = .Toggle_Panel, n = int(Panel.Addons)})
+		fy += 1
+	}
+	put(2, fy, "↓ DOWNLOADS", hot(.Downloads) ? tk.a700 : tk.ink2)
+	if live do chit(.Downloads, 0, cr(1, fy, rc - 3, 1), {op = .Toggle_Panel, n = int(Panel.Downloads)})
 	n, _ := palette_by_name(settings().palette)
 	pn := upper(n == .Sanguine && theme.dark ? "Sanguine night" : palette_title(n))
-	put(2, foot + 2, "■", tk.a500)
-	put(4, foot + 2, fit(pn, rc - 7), hot(.Chat_Util, 1) ? tk.a700 : tk.ink2)
-	if live do chit(.Chat_Util, 1, cr(1, foot + 2, rc - 3, 1), act_of(.Palette))
+	put(2, fy + 1, "■", tk.a500)
+	put(4, fy + 1, fit(pn, rc - 7), hot(.Chat_Util, 1) ? tk.a700 : tk.ink2)
+	if live do chit(.Chat_Util, 1, cr(1, fy + 1, rc - 3, 1), act_of(.Palette))
 }
 
 /// the one input: a box with a prompt, the field, and the red SEND

@@ -1,7 +1,7 @@
 // The library: chats, page history and bookmarks, kept by the Rust core in
 // one SQLite file (iris.db, core/src/store.rs) with search across all three.
-// These wrappers turn its JSON into Odin values. The WPE build has no core,
-// so there lib_open() is false and the chat falls back to chats.json.
+// These wrappers turn its JSON into Odin values. If the file cannot be opened,
+// lib_open() is false and the chat falls back to chats.json.
 package iris
 
 import "core:encoding/json"
@@ -24,7 +24,6 @@ now_seconds :: proc() -> i64 { return time.to_unix_seconds(time.now()) }
 	return out[:]
 }
 
-when ENGINE_CEF {
 
 @(private="file") store: ^Lib_Store
 
@@ -130,30 +129,8 @@ lib_reset_for_check :: proc() {
 	os.remove(strings.concatenate({p, "-shm"}, context.temp_allocator))
 }
 
-} else {
 
-lib_open :: proc() -> bool { return false }
-lib_close :: proc() {}
-lib_open_at :: proc(path: string) -> bool { return false }
-lib_meta_get :: proc(key: string) -> string { return "" }
-lib_meta_set :: proc(key, value: string) -> bool { return false }
-lib_chat_new :: proc() -> i64 { return 0 }
-lib_chat_save :: proc(id: i64, title, msgs_json: string) -> bool { return false }
-lib_chats :: proc(limit: int) -> []Lib_Chat { return nil }
-lib_chat_load :: proc(id: i64) -> string { return "[]" }
-lib_chat_delete :: proc(id: i64) -> bool { return false }
-lib_visit :: proc(url, title: string, count: bool) {}
-lib_history :: proc(limit: int) -> []Lib_Page { return nil }
-lib_history_clear :: proc(before: i64) -> int { return 0 }
-lib_bookmark_set :: proc(url, title: string, on: bool) -> bool { return false }
-lib_is_bookmarked :: proc(url: string) -> bool { return false }
-lib_bookmarks :: proc() -> []Lib_Bookmark { return nil }
-lib_search :: proc(query: string, limit: int) -> []Lib_Found { return nil }
-lib_reset_for_check :: proc() {}
 
-}
-
-when ENGINE_CEF {
 
 @(test) test_library_round_trip :: proc(t: ^testing.T) {
 	dir := fmt.tprintf("/tmp/iris-lib-test-%d", os.get_pid())
@@ -226,4 +203,3 @@ when ENGINE_CEF {
 	testing.expect_value(t, len(lib_chats(40)), 0)
 }
 
-}
