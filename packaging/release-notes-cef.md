@@ -1,3 +1,17 @@
+Iris (Chromium) 3.0.0: Iris is a chat now. A new tab opens a conversation, and the whole browser is redrawn in a paper design.
+
+- **A chat as your new tab.** Type a command, an address or plain words. `/search`, `/searchyoutube` and `/open` run at once (code, no model); a bare address opens; other words are a Google search. What Iris does appears as a chain of small node cards, and what it found as a card you can open in a **peek** over the chat or in the tab. Chats are kept on this computer (`chats.json`, the last 40) and listed on the left.
+- **Spaces are your containers.** The left rail lists Home and every container, with its open tabs; a click opens a new tab in it, and `+` or "New space" makes one. The scroll wheel scrolls the conversation.
+- **The paper design, everywhere.** Glass is gone: a parchment ground, navy ink and one accent in pastel steps, in light and dark. Iris, Rose, Moss, Sky and Clay are the palettes; the dot at the top right of the chat cycles them and the choice is kept. Type is Newsreader (serif) and Instrument Sans, both SIL OFL and built into Iris (no install step). Anthropic's own fonts are proprietary and are not used.
+- **Not in this release.** `/agent` says the assistant is not installed (the tiny local model, voice input and voice output are specified in the plan, not built). Playlists, and a small page inside a chat bubble, are not built; the peek is what opens a result.
+- Classic browsing is as before: Ctrl+L, the tab strip, the bar, Shields, containers, split view and the peek.
+- Not run on a real screen here: the build was checked with Iris's offscreen render check (it draws the chat from a typed line, reads the chats back, and draws the dark theme and a palette) and the Odin tests; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 2.6.0: Brave's ad-block engine, Mozilla add-on installer (preview), stricter privacy.
 
 - **Brave's engine.** Ad and tracker blocking now runs on adblock-rust, the engine Brave's Shields use, from Iris's own Rust library (`core/`). On top of what blocked before it handles redirect stand-ins (a harmless replacement for a tracker's script), `$removeparam`, uBlock's cosmetic filters and scriptlets (resources refreshed every four days, lists as before). Until it is built after a list update, the previous matcher answers.

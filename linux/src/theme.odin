@@ -25,17 +25,13 @@ WHITE :: [4]f32{1, 1, 1, 1}
 
 /// the ink and the one accent, for light or dark
 palette_apply :: proc() {
-	if theme.dark {
-		INK = {0.95, 0.96, 0.97, 1}
-		DIM = {0.95, 0.96, 0.97, 0.6}
-		FAINT = {1, 1, 1, 0.14}
-		ACCENT = {0.04, 0.52, 1.0, 1} // the system blue
-	} else {
-		INK = {0.10, 0.11, 0.13, 1}
-		DIM = {0.10, 0.11, 0.13, 0.6}
-		FAINT = {0.10, 0.11, 0.13, 0.12}
-		ACCENT = {0.0, 0.48, 1.0, 1}
-	}
+	n, _ := palette_by_name(settings().palette) // none chosen: Iris's own
+	accent_rgb = PALETTE_ACCENT[n]
+	tokens_init(theme.dark)
+	INK = tk.ink
+	DIM = {tk.ink.r, tk.ink.g, tk.ink.b, 0.6}
+	FAINT = tk.line
+	ACCENT = tk.a500
 }
 
 theme_init :: proc() {

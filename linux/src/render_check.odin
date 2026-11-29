@@ -102,7 +102,7 @@ render_check :: proc(out: string) -> int {
 		for _ in 0 ..< 12 {
 			frame_begin(W, H, f64(rnd.scale))
 			draw_dawn()
-			draw_sample_page(b.card)
+			if !tab_is_start(b.current) do draw_sample_page(b.card)
 			frame_scene_done()
 			chrome_draw(lw, lh)
 			free_all(context.temp_allocator)
@@ -208,35 +208,73 @@ render_check :: proc(out: string) -> int {
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-compact.ppm"}, context.temp_allocator)) do return 1
 	settings().compact = false
 	ui.compact_hold = false
-	// the chat screen: the same window, then a tall one that shows the whole conversation
-	tokens_init()
-	chat, cpins, cchats := chat_sample()
+	// the chat, as the new tab: the real path, from a typed line to the screen
+	os.remove(data_path("chats.json"))
+	chats = {}
+	chats_loaded = false
+	nt := tab_new("")
+	append(&b.tabs, nt)
+	b.current = nt
+	chrome_start_shown()
+	redraw(W, H, lw, lh)
+	expect(button_rect_for_check(.Start_Field).z > 0, "the chat has no input", &problems)
+	expect(button_rect_for_check(.Chat_Send).z > 0, "the chat has no send button", &problems)
+	expect(button_rect_for_check(.Chat_Chip).z > 0, "the chat has no command chips", &problems)
+	expect(button_rect_for_check(.Chat_Pin).z > 0, "the chat's rail shows no space", &problems)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-empty.ppm"}, context.temp_allocator)) do return 1
+	chat_submit("/searchyoutube RAG explained in 7 minutes")
+	chat_submit("what is the capital of france")
+	chat_submit("/agent do things")
+	chat_submit("/nope")
+	cc := chat_cur()
+	expect(len(cc.msgs) == 13, fmt.tprintf("the chat did not answer every line (%d messages)", len(cc.msgs)), &problems)
+	url_ok := false
+	for m in cc.msgs do if m.kind == .Result && strings.contains(m.result.url, "youtube.com/results?search_query=RAG") do url_ok = true
+	expect(url_ok, "/searchyoutube made no results card", &problems)
+	redraw(W, H, lw, lh)
+	expect(button_rect_for_check(.Chat_Peek).z > 0, "the results card has no Open in peek", &problems)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat.ppm"}, context.temp_allocator)) do return 1
+	// kept, and read back
+	chat_save()
+	chats = {}
+	chats_loaded = false
+	chat_load()
+	expect(len(chats.chats) > 0 && len(chat_cur().msgs) >= 10, "the chats were not read back from chats.json", &problems)
+	// a second chat, and back to the first
+	n0 := len(chats.chats)
+	chat_act({op = .Chat, n = int(Chat_Op.New_Chat)})
+	expect(len(chats.chats) == n0 + 1 && chats.cur == n0 && len(chat_cur().msgs) == 0, "New chat did not open an empty chat", &problems)
+	chat_act({op = .Chat, n = int(Chat_Op.New_Chat)})
+	expect(len(chats.chats) == n0 + 1, "New chat made a second empty chat", &problems)
+	rows := chat_rows()
+	expect(len(rows) == 2 && rows[0].active && rows[1].index == 0, "the rail did not list the two chats newest first", &problems)
+	chat_act({op = .Chat, n = int(Chat_Op.Row), n2 = rows[1].index})
+	expect(chats.cur == 0 && len(chat_cur().msgs) >= 10, "a row did not open its chat", &problems)
+	// a palette, and the dark
+	settings().palette = "rose"
+	theme.dark = true
+	palette_apply()
+	redraw(W, H, lw, lh)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-dark.ppm"}, context.temp_allocator)) do return 1
+	settings().palette = ""
+	theme.dark = false
+	palette_apply()
+	// a narrow window: the rail goes, the conversation stays
+	lw2 := f32(700)
+	b.win.width = i32(lw2)
+	b.card = chrome_card(lw2, lh)
+	redraw(W, H, lw2, lh)
+	b.win.width = i32(lw)
+	// the static demo, for the picture in the docs
+	demo, dpins, drows := chat_demo()
 	for f in 0 ..< 3 {
 		frame_begin(W, H, SCALE)
-		draw_chat(lw, lh, &chat, cpins[:], cchats[:], 0.4)
+		draw_dawn()
+		draw_chat({0, 0, lw, lh}, &demo, dpins, drows, "", 0.4, 0.016, false)
 		frame_scene_done()
 		free_all(context.temp_allocator)
 	}
-	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat.ppm"}, context.temp_allocator), 100) do return 1
-	chat.new_space = true
-	for f in 0 ..< 3 {
-		frame_begin(W, H, SCALE)
-		draw_chat(lw, lh, &chat, cpins[:], cchats[:], 0.4)
-		frame_scene_done()
-		free_all(context.temp_allocator)
-	}
-	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-space.ppm"}, context.temp_allocator), 100) do return 1
-	chat.new_space = false
-	TH :: i32(1400)
-	gl.BindTexture(gl.TEXTURE_2D, tex)
-	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1280, TH, 0, gl.RGBA, gl.UNSIGNED_BYTE, nil)
-	for f in 0 ..< 3 {
-		frame_begin(1280, TH, 1)
-		draw_chat(1280, f32(TH), &chat, cpins[:], cchats[:], 0.4)
-		frame_scene_done()
-		free_all(context.temp_allocator)
-	}
-	if !save_frame(fbo, 1280, TH, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-tall.ppm"}, context.temp_allocator), 100) do return 1
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-demo.ppm"}, context.temp_allocator), 100) do return 1
 	if problems > 0 do return 1
 	fmt.println("render check: the chrome answers clicks and keys")
 	return 0

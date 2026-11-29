@@ -39,6 +39,7 @@ Glass :: struct {
 	shadow:     f32,
 	rim_light:  f32,
 	dispersion: bool,
+	kind:       u8, // which surface (glass_style's kinds): the paper design draws by it
 	ring:       f32, // > 0: a ring this thick, in the circle w × w
 }
 
@@ -443,6 +444,8 @@ draw_dots :: proc(x, y, w, h, step, radius: f32, color: [4]f32) {
 
 /// the backdrop behind everything, light or dark
 draw_dawn :: proc() {
+	draw_fill(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, 0, tk.paper)
+	if true do return
 	p := &rnd.dawn
 	gl.UseProgram(p.id)
 	gl.Uniform4f(loc(p, "u_rect"), 0, 0, f32(rnd.sw), f32(rnd.sh))
@@ -484,6 +487,28 @@ draw_texture :: proc(t: Texture, x, y, w, h: f32, radius: f32 = 0, alpha: f32 = 
 /// Liquid Glass over what the scene has behind (x, y, w, h)
 draw_glass :: proc(x, y, w, h: f32, g: Glass) {
 	if w < 1 || h < 1 do return
+	if g.ring > 0 do return
+	// the paper design: solid surfaces, thin lines, a soft shadow. (The
+	// glass below is kept for the check that compiles every shader.)
+	r := min(g.radius, min(w, h) / 2)
+	line := tk.line
+	switch g.kind {
+	case 1: // panels and menus
+		draw_fill(x, y + 3, w, h, r, {tk.ink.r, tk.ink.g, tk.ink.b, tokens_dark ? 0.35 : 0.12}, soft = 12)
+		draw_fill(x, y, w, h, r, line)
+		draw_fill(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), tk.card)
+	case 2: // the selected tab
+		draw_fill(x, y, w, h, r, tk.a300)
+		draw_fill(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), tk.a100)
+	case 3: // a hovered button
+		draw_fill(x, y, w, h, r, tk.a100)
+	case:
+		// the strip and the bar: one paper band
+		if g.shadow > 0 do draw_fill(x, y + 2, w, h, r, {tk.ink.r, tk.ink.g, tk.ink.b, tokens_dark ? 0.25 : 0.07}, soft = 8)
+		draw_fill(x, y, w, h, r, line)
+		draw_fill(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), tk.rail)
+	}
+	if true do return
 	p := &rnd.glass
 	s := rnd.scale
 	common(p, x, y, w, h, g.shadow > 0 ? 18 : 1)

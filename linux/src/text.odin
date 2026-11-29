@@ -190,7 +190,28 @@ font_dirs :: proc() -> []string {
 	dirs := make([dynamic]string, context.temp_allocator)
 	if d := os.get_env("IRIS_FONT_DIR", context.temp_allocator); len(d) > 0 do append(&dirs, d)
 	append(&dirs, "resources/fonts", "../resources/fonts", "/app/share/iris/fonts", "/usr/share/iris/fonts")
+	// the copy inside the program (so Iris looks the same wherever it is installed)
+	if d := fonts_unpack(); len(d) > 0 do append(&dirs, d)
 	return dirs[:]
+}
+
+@(private="file") EMBEDDED_FONTS := [?]struct{ name: string, data: []u8 }{
+	{"InstrumentSans.ttf", #load("../resources/fonts/InstrumentSans.ttf")},
+	{"Newsreader.ttf", #load("../resources/fonts/Newsreader.ttf")},
+}
+
+/// the fonts built into Iris, written to its data folder when missing or
+/// changed (fontconfig reads files); the folder, or "" if it cannot be made
+@(private="file") fonts_unpack :: proc() -> string {
+	dir := data_path("fonts", context.temp_allocator)
+	make_dirs(dir)
+	if !os.exists(dir) do return ""
+	for f in EMBEDDED_FONTS {
+		path := strings.concatenate({dir, "/", f.name}, context.temp_allocator)
+		if fi, err := os.stat(path, context.temp_allocator); err == nil && fi.size == i64(len(f.data)) do continue
+		write_file(path, f.data)
+	}
+	return dir
 }
 
 // ---------------------------------------------------------------- the atlas

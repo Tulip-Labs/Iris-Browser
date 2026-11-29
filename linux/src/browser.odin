@@ -135,11 +135,11 @@ glass_style :: proc(g: Glass_Rect) -> Glass {
 	dk := theme.dark
 	switch g.kind {
 	case 1: // panels, menus, notes: frosted, for reading
-		return {radius = g.r, tint = dk ? {0.11, 0.12, 0.14, 0.78} : {0.99, 0.99, 1, 0.8}, bend = 3.5, rim = 10, lens = 0.01, frost = 1, shadow = 1.2, rim_light = dk ? 0.5 : 1, dispersion = true}
+		return {kind = 1, radius = g.r, tint = dk ? {0.11, 0.12, 0.14, 0.78} : {0.99, 0.99, 1, 0.8}, bend = 3.5, rim = 10, lens = 0.01, frost = 1, shadow = 1.2, rim_light = dk ? 0.5 : 1, dispersion = true}
 	case 2: // the selected tab's pill
-		return {radius = g.r, tint = dk ? {1, 1, 1, 0.12} : {1, 1, 1, 0.42}, bend = 6, rim = 12, lens = 0.02, shadow = 0.5, rim_light = dk ? 0.5 : 1}
+		return {kind = 2, radius = g.r, tint = dk ? {1, 1, 1, 0.12} : {1, 1, 1, 0.42}, bend = 6, rim = 12, lens = 0.02, shadow = 0.5, rim_light = dk ? 0.5 : 1}
 	case 3: // a hovered button
-		return {radius = g.r, tint = dk ? {1, 1, 1, 0.10} : {1, 1, 1, 0.3}, bend = 4, rim = 9, lens = 0.02, rim_light = dk ? 0.4 : 0.8}
+		return {kind = 3, radius = g.r, tint = dk ? {1, 1, 1, 0.10} : {1, 1, 1, 0.3}, bend = 4, rim = 9, lens = 0.02, rim_light = dk ? 0.4 : 0.8}
 	}
 	// bars: clear glass that bends the page
 	return {radius = g.r, tint = dk ? {0.08, 0.09, 0.10, 0.30} : {1, 1, 1, 0.22}, bend = 8, rim = 16, lens = 0.03, shadow = 0.8, rim_light = dk ? 0.5 : 1, dispersion = true}

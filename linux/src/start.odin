@@ -78,10 +78,10 @@ start_key :: proc(e: plat.Key_Event) {
 	case .Enter:
 		text := strings.trim_space(line_string(&ui.start))
 		if len(text) == 0 do return
-		// words are a Google search; an address opens
-		u := is_url_like(text) ? resolve(text, context.temp_allocator) : search_url(text, context.temp_allocator)
-		chrome_set_focus(false)
-		browser_go(u)
+		// the chat runs it: a command, an address, or words (a search)
+		t := strings.clone(text, context.temp_allocator)
+		line_set(&ui.start, "")
+		chat_submit(t)
 	case .Escape:
 		line_set(&ui.start, "")
 	case .Changed:

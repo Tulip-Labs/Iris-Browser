@@ -24,6 +24,8 @@ Wid :: enum u16 {
 	Palette_Scrim, Palette_Card, Palette_Field, Palette_Row,
 	// a certificate that fails (interstitial.odin)
 	Cert_Card, Cert_Proceed,
+	// the chat (chat.odin)
+	Chat_Pin, Chat_New_Space, Chat_Chip, Chat_Send, Chat_Peek, Chat_Open, Chat_Row, Chat_New_Chat, Chat_Search, Chat_Util,
 }
 
 Id :: distinct u64
@@ -42,6 +44,8 @@ Op :: enum u8 {
 	Cert_Back, Cert_Details, Cert_Proceed,
 	/// one of Iris 2.3's commands (palette.odin): n is the Command, n2 a tab
 	Command,
+	/// the chat's buttons (chat.odin): n is the Chat_Op
+	Chat,
 }
 
 Action :: struct {
@@ -497,6 +501,7 @@ chrome_dismiss_dialog :: proc() {
 	case .New_Tab:
 		close_panel()
 		browser_new_tab({select = true}) // the start page takes the keys
+	case .Chat: chat_act(a)
 	case .New_Tab_In:
 		close_panel()
 		browser_new_tab({container = a.s, select = true})
@@ -680,6 +685,7 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 		ui.hot = 0
 		chrome_push()
 	case .Scroll, .Scroll_Stop:
+		if ui.panel == .None && !ui.palette_open && tab_is_start(b.current) && chat_scroll(p, f32(e.dy) * (e.precise ? 1 : 40)) do return
 		if ui.panel != .None && inside(ui.panel_rect, p) {
 			ui.panel_scroll = max(0, ui.panel_scroll + f32(e.dy) * (e.precise ? 1 : 40))
 			chrome_push()
@@ -1031,7 +1037,12 @@ chrome_draw :: proc(W, H: f32) {
 	if ui.focus == .Start && !tab_is_start(b.current) do chrome_leave_start()
 
 	full := b.page_fullscreen || b.fullscreen
-	if tab_is_start(b.current) && !full do draw_start(W, H, dt)
+	if tab_is_start(b.current) && !full {
+		chat_load()
+		draw_chat(chrome_card(W, H), chat_cur(), chat_pins(), chat_rows(), b.current.container, f32(ui.clock), dt)
+	} else {
+		chat_ui.card = {}
+	}
 	if split_on() && !full do draw_split(dt)
 	// a failing certificate: Iris's page in the tab's place (a peek's: draw_peek)
 	for t in screen_tabs() do if t != b.peek && t.cert_error != nil do draw_interstitial(t, browser_tab_rect(t), dt)
@@ -1277,7 +1288,7 @@ PINNED_W :: f32(40)
 	ui.ticking = true
 }
 
-@(private="file") parse_color :: proc(hex: string) -> [4]f32 {
+parse_color :: proc(hex: string) -> [4]f32 {
 	if len(hex) != 7 || hex[0] != '#' do return DIM
 	v :: proc(c: u8) -> f32 {
 		switch c {
@@ -1583,8 +1594,10 @@ elide_middle :: proc(glyph_x: []f32, glyph_byte: []int, total, max_w, ellipsis: 
 }
 
 @(private="file") draw_toasts :: proc(W, H: f32, dt: f32) {
-	c := b.card
-	y := c.y + c.w - 22
+	// over the chat they hang from the top (its input is at the bottom)
+	top := tab_is_start(b.current)
+	c := top ? chrome_card(W, H) : b.card
+	y := top ? c.y + 12 : c.y + c.w - 22
 	#reverse for t, i in ui.toasts {
 		t.show = t.gone ? 0 : 1
 		if t.show < 0.01 do continue
@@ -1592,7 +1605,7 @@ elide_middle :: proc(glyph_x: []f32, glyph_byte: []int, total, max_w, ellipsis: 
 		aw: f32 = len(t.action) > 0 ? text_width(t.action, 13, .Bold) + 28 : 0
 		w := min(tw + 36 + (aw > 0 ? aw + 14 : 0), W * 0.7)
 		h: f32 = 44
-		y -= h
+		if !top do y -= h
 		r := [4]f32{(W - w) / 2, y + (1 - t.show) * 8, w, h}
 		g := glass_amount(glass_style({r = 20, kind = 1}), t.show)
 		draw_glass(r.x, r.y, r.z, r.w, g)
@@ -1606,7 +1619,7 @@ elide_middle :: proc(glyph_x: []f32, glyph_byte: []int, total, max_w, ellipsis: 
 			draw_text(t.action, ar.x + 14, baseline(ar.y, ar.w, 13), 13, {1, 1, 1, t.show}, .Bold)
 			hit(id(.Toast_Action, i), ar, {op = .Toast_Action, n = int(uintptr(t))})
 		}
-		y -= 8
+		y += top ? h + 8 : -8
 	}
 }
 

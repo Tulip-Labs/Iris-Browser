@@ -173,6 +173,8 @@ Settings :: struct {
 	/// the workspaces after the first (Home), and the one you are in
 	spaces:            [dynamic]Space,
 	space:             string,
+	/// the accent of the paper design: iris, rose, moss, sky or clay
+	palette:           string,
 }
 
 /// 1: Shields at the ultra level, the new default, once for everyone (a

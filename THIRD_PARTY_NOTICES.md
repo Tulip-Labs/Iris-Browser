@@ -19,3 +19,8 @@ Iris bundles or uses the following. Each keeps its own license.
 | Kotlin and kotlinx.coroutines (JetBrains) | The Android app | Apache License 2.0 |
 
 The browser itself, its Liquid Glass rendering and the Iris icon are Iris's own.
+
+## Fonts (built into Iris)
+
+- Instrument Sans, copyright the Instrument Sans Project Authors, SIL Open Font License 1.1 (`linux/resources/fonts/OFL-InstrumentSans.txt`).
+- Newsreader, copyright 2020 The Newsreader Project Authors (https://github.com/productiontype/Newsreader), SIL Open Font License 1.1 (`linux/resources/fonts/OFL-Newsreader.txt`).
