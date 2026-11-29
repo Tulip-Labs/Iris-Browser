@@ -6,7 +6,7 @@ package iris
 import "core:strings"
 import "core:testing"
 
-Command_Id :: enum u8 { None, Open, Search, Search_Youtube, Agent }
+Command_Id :: enum u8 { None, Open, Search, Search_Youtube, Agent, Lab }
 
 Command_Def :: struct {
 	id:   Command_Id,
@@ -20,6 +20,7 @@ Command_Def :: struct {
 	{.Search_Youtube, "/searchyoutube", "Search YouTube", .Play},
 	{.Open, "/open", "Open a website", .Globe},
 	{.Agent, "/agent", "Ask the assistant", .Eye},
+	{.Lab, "/lab", "The moving portrait", .Eye},
 }
 
 // ---------------------------------------------------------------- the parser
@@ -76,6 +77,7 @@ command_parse :: proc(line: string) -> Intent {
 			case .Search: return {.Search, rest}
 			case .Search_Youtube: return {.Search_Youtube, rest}
 			case .Agent: return {.Agent, rest}
+			case .Lab: return {.Open_Url, lab_url()}
 			case .Open: return looks_like_url(rest) ? {.Open_Url, normalize_url(rest)} : {.Search, rest}
 			case .None:
 			}

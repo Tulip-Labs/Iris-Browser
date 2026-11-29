@@ -63,11 +63,76 @@ GREEK := [?]string{"Α", "Β", "Γ", "Δ", "Ε", "Ζ", "Η", "Θ"}
 // ASCII made from the engraving (tools: see the 3.4.0 notes): her face by day
 // (dark characters on cream) and by night (light characters on dark), and her eye.
 
-@(private="file") HERO_LIGHT := #load("../resources/ascii-hero-light.txt", string)
-@(private="file") HERO_DARK := #load("../resources/ascii-hero-dark.txt", string)
+@(private="file") HERO_TXT := [2]string{#load("../resources/ascii-hero-light.txt", string), #load("../resources/ascii-hero-dark.txt", string)}
+@(private="file") HERO_CLS := [2]string{#load("../resources/ascii-hero-light.cls", string), #load("../resources/ascii-hero-dark.cls", string)}
+@(private="file") HERO_PAL := [2]string{#load("../resources/ascii-hero-light.pal", string), #load("../resources/ascii-hero-dark.pal", string)}
 @(private="file") EYE := #load("../resources/ascii-eye.txt", string)
-HERO_COLS :: 90
-HERO_ROWS :: 55
+/// the whole artwork in characters: 230 by 124 cells, each with a density
+/// (the character) and one of eight colours (the artwork's own)
+HERO_COLS :: 230
+HERO_ROWS :: 124
+
+@(private="file") Hero_Run :: struct { s: Shaped, k: int }
+@(private="file") Hero_Cache :: struct {
+	size:  f32,
+	pal:   [8][4]f32,
+	rows:  [HERO_ROWS][dynamic]Hero_Run,
+}
+@(private="file") hero_cache: [2]Hero_Cache
+
+/// the hero, shaped once per size: one run of text for each colour on each row
+@(private="file") hero_build :: proc(which: int, size: f32) {
+	hc := &hero_cache[which]
+	for &row in hc.rows {
+		for r in row do delete(r.s.glyphs)
+		clear(&row)
+	}
+	hc.size = size
+	i := 0
+	for w in strings.fields_iterator(&HERO_PAL[which]) { // the palette: eight hex colours
+		if i >= 8 do break
+		v: u32
+		for ch in w {
+			d: u32
+			switch ch {
+			case '0' ..= '9': d = u32(ch - '0')
+			case 'a' ..= 'f': d = u32(ch - 'a' + 10)
+			}
+			v = v * 16 + d
+		}
+		hc.pal[i] = hex(v)
+		i += 1
+	}
+	txt, cls := HERO_TXT[which], HERO_CLS[which]
+	y := 0
+	for line in strings.split_lines_iterator(&txt) {
+		c, _ := strings.split_lines_iterator(&cls)
+		if y >= HERO_ROWS do break
+		buf := make([]u8, len(line), context.temp_allocator)
+		for k in 0 ..< 8 {
+			any := false
+			for x in 0 ..< len(line) {
+				ck := x < len(c) ? int(c[x] >= 'a' ? c[x] - 'a' + 10 : c[x] - '0') : 0
+				if ck == k && line[x] != ' ' {
+					buf[x] = line[x]
+					any = true
+				} else do buf[x] = ' '
+			}
+			if any do append(&hc.rows[y], Hero_Run{s = shape(string(buf), size, .Regular, context.allocator, .Mono), k = k})
+		}
+		y += 1
+	}
+}
+
+@(private="file") draw_hero :: proc(x, y, s: f32) {
+	which := theme.dark ? 1 : 0
+	size := SIZE * s
+	if hero_cache[which].size != size do hero_build(which, size)
+	hc := &hero_cache[which]
+	for row, r in hc.rows {
+		for run in row do draw_shaped(run.s, x, y + f32(r) * CH * s + BASE * s, hc.pal[run.k])
+	}
+}
 
 /// the banner's letters: five rows of █
 @(private="file") block_glyph :: proc(r: rune) -> [5]string {
@@ -573,16 +638,14 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 
 @(private="file") draw_conversation :: proc(nc, nr, rc: int, c: ^Chat, t, dt: f32, live: bool) {
 	if len(c.msgs) == 0 {
-		// the poster: the banner and the words on the left, her face on the right
-		s := min(1, f32(nr - 1) / HERO_ROWS, f32(nc - rc - 60) / HERO_COLS)
-		show_hero := s >= 0.7
-		hero_cols := show_hero ? int(HERO_COLS * s) + 1 : 0
+		// the poster: the banner and the words on the left, the whole artwork on the right
+		s := min(f32(nr) * CH / (HERO_ROWS * CH), 0.66 * f32(nc - rc) * CW / (HERO_COLS * CW), 1.0)
+		show_hero := s >= 0.26
+		hero_px := show_hero ? HERO_COLS * CW * s : 0
+		hero_cols := int(hero_px / CW) + 1
 		x := rc + (nc - rc >= 80 ? 4 : 2)
 		tw := nc - x - hero_cols - 3
-		if show_hero {
-			col := theme.dark ? tk.a700 : tk.a500
-			draw_art(theme.dark ? HERO_DARK : HERO_LIGHT, f32(nc) * CW - f32(HERO_COLS) * CW * s, 0, s, col)
-		}
+		if show_hero do draw_hero(f32(nc) * CW - hero_px, (f32(nr) * CH - HERO_ROWS * CH * s) / 2, s)
 		y := max(2, (nr - 34) / 3)
 		put(x, y, "ΙΡΙΣ  ΑΓΓΕΛΟΣ", tk.gold)
 		hline(x + 16, y, min(tw, 44) - 16, tk.line, "┄")

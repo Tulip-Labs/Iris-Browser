@@ -25,3 +25,4 @@ The browser itself, its Liquid Glass rendering and the Iris icon are Iris's own.
 - Inter, copyright The Inter Project Authors (https://github.com/rsms/inter), SIL Open Font License 1.1 (`linux/resources/fonts/OFL-Inter.txt`).
 - DejaVu Sans Mono, Bitstream Vera and DejaVu fonts licence, free to use and embed (`linux/resources/fonts/LICENSE-DejaVu.txt`); it draws the ASCII portrait.
 - The app icon (her eye) and the ASCII portraits (`linux/resources/ascii-*.txt`, made from it) are from artwork supplied by the project owner for Iris.
+- p5.js 1.11.2, copyright the p5.js contributors (https://p5js.org), GNU LGPL 2.1 (`linux/lab/LICENSE-p5.txt`). It is included unmodified in the `/lab` page (`linux/resources/lab.html`, built by `linux/lab/build.py`); the sketch that uses it is `linux/lab/sketch.js`, so the page can be rebuilt with another copy of the library.

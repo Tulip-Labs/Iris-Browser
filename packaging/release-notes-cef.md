@@ -1,3 +1,16 @@
+Iris (Chromium) 3.5.0: the whole artwork in ASCII in both themes, her eye with the brow as the icon, and a p5.js lab at /lab.
+
+- **The entire artwork, in characters.** The empty chat now carries the full engraving, not just the face: 230 by 124 cells, coloured from the artwork itself (red on cream by day, the black, crimson and gold one by night). It is right-aligned and scales with the window, and drops out when the window is too narrow to show it well. It is an impression made of characters, not a likeness.
+- **The icon is an ASCII eye.** Cropped to show the brow and the skin around the eye, drawn in characters, red on cream, at every size (512 to 48 px); the same eye is the mark in the rail.
+- **/lab, the moving portrait.** The one place that uses JavaScript: p5.js 1.11.2 (unmodified, LGPL-2.1) animates the same ASCII artwork. A colour band sweeps across it, the pointer pushes the characters away and turns them gold, a click sends out a ring. The page is built into Iris and opened by typing /lab; it respects reduced motion. Everything else stays Odin. Sources in `linux/lab/`.
+- As before: light Sanguine by default, Sanguine Night one press away, ASCII Swiss grid, responsive, spaces in the palette's colours.
+- Not run on a real screen here: checked with the Odin tests (63), the offscreen render check and the lab page in headless Chromium; the CEF window itself, and /lab opened from inside Iris, are first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.4.0: the whole interface in ASCII, on a Swiss grid, and responsive.
 
 - **Everything is characters.** The window is a grid of cells in DejaVu Sans Mono (built in, replacing Inter in the UI). Rules are ─ and │, boxes are ┌ ┐ └ ┘ (double ╔ ╗ when the composer has focus), buttons are filled or boxed cells, the banner "WHERE TO?" is made of █, and the Greek key under it is drawn with box characters. The same applies to the rail, the tabs, the chat, the page header, the page frame and the toasts.
