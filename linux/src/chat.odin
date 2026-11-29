@@ -10,6 +10,8 @@ package iris
 
 import "core:encoding/json"
 import "core:fmt"
+import "core:os"
+import "core:strconv"
 import "core:slice"
 import "core:strings"
 import "core:time"
@@ -43,9 +45,11 @@ Chat_Msg :: struct {
 	result: Result_Card,
 }
 
-/// a conversation; kept in chats.json
+/// a conversation; kept in the library (iris.db), or in chats.json where
+/// there is no core (the WPE build)
 Chat :: struct {
 	msgs: [dynamic]Chat_Msg,
+	id:   i64, // its row in the library; 0 until it has been kept
 }
 
 // ---------------------------------------------------------------- what is kept
@@ -70,7 +74,9 @@ chat_ui: struct {
 chat_load :: proc() {
 	if chats_loaded do return
 	chats_loaded = true
-	if data, ok := read_file(data_path("chats.json")); ok {
+	if lib_open() {
+		chat_load_library()
+	} else if data, ok := read_file(data_path("chats.json")); ok {
 		defer delete(data)
 		if json.unmarshal(data, &chats) != nil do chats = {}
 	}
@@ -78,10 +84,68 @@ chat_load :: proc() {
 	chats.cur = clamp(chats.cur, 0, len(chats.chats) - 1)
 }
 
+LAST_CHATS :: 40 // the chats the rail lists; older ones stay in the library and in search
+
+@(private="file") chat_load_library :: proc() {
+	rows := lib_chats(LAST_CHATS)
+	if len(rows) == 0 do chat_migrate_json()
+	if len(chats.chats) == 0 {
+		rows = lib_chats(LAST_CHATS)
+		for r in rows {
+			c := Chat{id = r.id}
+			if json.unmarshal(transmute([]u8)lib_chat_load(r.id), &c.msgs) != nil do continue
+			append(&chats.chats, c)
+		}
+	}
+	// the chat that was open last time
+	want, _ := strconv.parse_i64(lib_meta_get("cur"))
+	chats.cur = len(chats.chats) - 1
+	for c, i in chats.chats do if c.id == want && want != 0 do chats.cur = i
+}
+
+/// the chats a version before the library kept in chats.json: moved into it
+/// once, and the file renamed so it is not read again
+@(private="file") chat_migrate_json :: proc() {
+	path := data_path("chats.json")
+	data, ok := read_file(path)
+	if !ok do return
+	defer delete(data)
+	old: Chats_File
+	if json.unmarshal(data, &old) != nil do return
+	for &c in old.chats do if len(c.msgs) > 0 {
+		c.id = lib_chat_new()
+		if c.id == 0 do return
+		lib_chat_save(c.id, chat_title(&c), chat_json(&c))
+		append(&chats.chats, c)
+	}
+	os.rename(path, data_path("chats.json.migrated"))
+}
+
+@(private="file") chat_json :: proc(c: ^Chat) -> string {
+	data, err := json.marshal(c.msgs[:], {use_enum_names = true}, context.temp_allocator)
+	return err == nil ? string(data) : "[]"
+}
+
+/// keeps chat i in the library (a chat with no messages is not kept)
+@(private="file") chat_persist :: proc(i: int) {
+	if i < 0 || i >= len(chats.chats) do return
+	c := &chats.chats[i]
+	if len(c.msgs) == 0 do return
+	if c.id == 0 do c.id = lib_chat_new()
+	if c.id == 0 do return
+	lib_chat_save(c.id, chat_title(c), chat_json(c))
+}
+
 chat_save :: proc() {
-	// only the last 40 chats and 200 messages each are kept
-	for len(chats.chats) > 40 do ordered_remove(&chats.chats, 0)
+	// the view keeps the last 40 chats and 200 messages each
+	for len(chats.chats) > LAST_CHATS do ordered_remove(&chats.chats, 0)
 	chats.cur = clamp(chats.cur, 0, len(chats.chats) - 1)
+	if lib_open() {
+		chat_persist(chats.cur)
+		if a := agent_chat(); a != chats.cur do chat_persist(a)
+		if id := chats.chats[chats.cur].id; id != 0 do lib_meta_set("cur", fmt.tprintf("%d", id))
+		return
+	}
 	data, err := json.marshal(chats, {pretty = true, use_enum_names = true}, context.temp_allocator)
 	if err != nil do return
 	write_file(data_path("chats.json"), data)
@@ -176,6 +240,63 @@ chat_submit :: proc(text: string) {
 		push(c, {kind = .Nodes, nodes = nodes_of({.Search, "Search the web", in_.arg, "", .Done})})
 		say(c, "Here is the results page. Open it over this chat in a peek, or in this tab.")
 		push(c, {kind = .Result, result = {thumb = short(in_.arg, 22), title = short(in_.arg, 60), source = "google.com", blurb = "The web results for your search.", url = strings.clone(url)}})
+	case .Find:
+		if len(in_.arg) == 0 {
+			say(c, "Add words to look for, like /find borrow checker.")
+			break
+		}
+		push(c, {kind = .Nodes, nodes = nodes_of({.Search, "Search your library", in_.arg, "", .Done})})
+		hits := lib_search(in_.arg, 8)
+		if len(hits) == 0 {
+			say(c, "Nothing in your chats, history or bookmarks matches that.")
+			break
+		}
+		// a page that is both visited and saved is one match, shown as saved
+		keep := make([dynamic]Lib_Found, context.temp_allocator)
+		for h in hits {
+			if h.kind == "history" && lib_is_bookmarked(strings.trim_prefix(h.ref, "history:")) do continue
+			append(&keep, h)
+		}
+		say(c, fmt.tprintf("%d %s.", len(keep), len(keep) == 1 ? "match" : "matches"))
+		for h in keep {
+			switch h.kind {
+			case "chat": say(c, fmt.tprintf("In a chat, %s: %s", short_tmp(h.title, 40), h.snippet))
+			case "history": push_page(c, "VISITED", h.title, strings.trim_prefix(h.ref, "history:"))
+			case "bookmark": push_page(c, "SAVED", h.title, strings.trim_prefix(h.ref, "bookmark:"))
+			}
+		}
+	case .History:
+		push(c, {kind = .Nodes, nodes = nodes_of({.Globe, "Pages you visited", "", "", .Done})})
+		visits := lib_history(8)
+		if len(visits) == 0 {
+			say(c, "Nothing yet. Pages you open show up here, apart from private tabs.")
+			break
+		}
+		say(c, "The latest pages you visited.")
+		for v in visits do push_page(c, "VISITED", v.title, v.url)
+	case .Bookmarks:
+		push(c, {kind = .Nodes, nodes = nodes_of({.Bookmark, "Pages you saved", "", "", .Done})})
+		marks := lib_bookmarks()
+		if len(marks) == 0 {
+			say(c, "Nothing saved yet. Type /bookmark while a page is open.")
+			break
+		}
+		say(c, fmt.tprintf("%d saved.", len(marks)))
+		for m in marks[:min(len(marks), 12)] do push_page(c, "SAVED", m.title, m.url)
+	case .Bookmark:
+		url, title := bookmark_target()
+		if len(url) == 0 {
+			say(c, "Open a page first, then type /bookmark.")
+			break
+		}
+		if lib_is_bookmarked(url) {
+			lib_bookmark_set(url, "", false)
+			say(c, fmt.tprintf("Removed %s from your bookmarks.", short_tmp(len(title) > 0 ? title : url, 50)))
+		} else if lib_bookmark_set(url, title, true) {
+			say(c, fmt.tprintf("Saved %s. /bookmarks lists them.", short_tmp(len(title) > 0 ? title : url, 50)))
+		} else {
+			say(c, "I could not save it.")
+		}
 	case .Agent:
 		if len(in_.arg) == 0 {
 			say(c, "Tell me what to do, like /agent open odin-lang.org and read it.")
@@ -190,6 +311,24 @@ chat_submit :: proc(text: string) {
 	if len(c.msgs) > 200 do ordered_remove_range(&c.msgs, 0, len(c.msgs) - 200)
 	chat_save()
 	chrome_push()
+}
+
+/// a page of the library as a card: what it is, its title, its address
+@(private="file") push_page :: proc(c: ^Chat, label, title, url: string) {
+	host, _ := host_of(url, context.temp_allocator)
+	push(c, {kind = .Result, result = {thumb = strings.clone(label), title = short(len(title) > 0 ? title : url, 60), source = strings.clone(host), blurb = short(url, 80), url = strings.clone(url)}})
+}
+
+@(private="file") short_tmp :: proc(s: string, n: int) -> string {
+	return len(s) > n ? fmt.tprintf("%s…", clip(s, n)) : s
+}
+
+/// the page /bookmark means: the one open in this tab behind the chat, or
+/// else the last one you visited
+@(private="file") bookmark_target :: proc() -> (url, title: string) {
+	if t := b.current; t != nil && !tab_is_start(t) && strings.has_prefix(t.url, "http") do return t.url, t.title
+	if v := lib_history(1); len(v) > 0 do return v[0].url, v[0].title
+	return
 }
 
 ordered_remove_range :: proc(a: ^[dynamic]Chat_Msg, from, to: int) {

@@ -198,7 +198,19 @@ render_check :: proc(out: string) -> int {
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-report.ppm"}, context.temp_allocator)) do return 1
 	chrome_close_all()
 	// the chat, as the new tab: the real path, from a typed line to the screen
-	os.remove(data_path("chats.json"))
+	// a profile from before the library: chats.json is moved into it, once
+	lib_reset_for_check()
+	legacy := `{"cur":1,"chats":[{"msgs":[{"kind":"Day","text":"OCT 3"},{"kind":"User","text":"old chat one"},{"kind":"Said","text":"Here."}]},{"msgs":[{"kind":"User","text":"old chat two"}]},{"msgs":[]}]}`
+	write_file(data_path("chats.json"), transmute([]u8)legacy)
+	chats = {}
+	chats_loaded = false
+	chat_load()
+	expect(len(chats.chats) == 2 && len(chats.chats[0].msgs) == 3 && chats.chats[1].msgs[0].text == "old chat two", "chats.json was not moved into the library", &problems)
+	expect(chats.chats[0].id != 0 && chats.chats[1].id != 0, "the old chats were not given a row in the library", &problems)
+	expect(!os.exists(data_path("chats.json")) && os.exists(data_path("chats.json.migrated")), "chats.json was not set aside after the move", &problems)
+	expect(len(lib_search("old chat", 10)) == 2, "the old chats are not searchable", &problems)
+	os.remove(data_path("chats.json.migrated"))
+	lib_reset_for_check()
 	chats = {}
 	chats_loaded = false
 	nt := tab_new("")
@@ -241,12 +253,30 @@ render_check :: proc(out: string) -> int {
 	expect(steps_done == 1, "the agent's two steps were not both done", &problems)
 	expect(!agent_busy(), "the agent is still busy", &problems)
 	redraw(W, H, lw, lh)
+	// the library through the chat: history, a bookmark, and search across all of it
+	lib_visit("https://odin-lang.org/", "Odin Programming Language", true)
+	n_before := len(cc.msgs)
+	chat_submit("/history")
+	expect(len(chat_cur().msgs) >= n_before + 3, "/history did not answer with a card", &problems)
+	chat_submit("/bookmark")
+	expect(lib_is_bookmarked("https://odin-lang.org/"), "/bookmark did not save the last page", &problems)
+	chat_submit("/bookmarks")
+	chat_submit("/find odin")
+	found_cards := 0
+	for m in chat_cur().msgs[n_before:] do if m.kind == .Result && m.result.url == "https://odin-lang.org/" do found_cards += 1
+	expect(found_cards == 3, fmt.tprintf("/history, /bookmarks and /find showed odin-lang.org %d times, want 3", found_cards), &problems)
+	chat_submit("/find agent")
+	chat_submit("/bookmark")
+	expect(!lib_is_bookmarked("https://odin-lang.org/"), "/bookmark again did not remove it", &problems)
+	redraw(W, H, lw, lh)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-library.ppm"}, context.temp_allocator)) do return 1
 	// kept, and read back
 	chat_save()
 	chats = {}
 	chats_loaded = false
+	lib_close() // as after a restart: the file is opened again
 	chat_load()
-	expect(len(chats.chats) > 0 && len(chat_cur().msgs) >= 10, "the chats were not read back from chats.json", &problems)
+	expect(len(chats.chats) > 0 && len(chat_cur().msgs) >= 10, "the chats were not read back from the library", &problems)
 	// a second chat, and back to the first
 	n0 := len(chats.chats)
 	chat_act({op = .Chat, n = int(Chat_Op.New_Chat)})

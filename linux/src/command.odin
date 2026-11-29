@@ -6,7 +6,7 @@ package iris
 import "core:strings"
 import "core:testing"
 
-Command_Id :: enum u8 { None, Open, Search, Search_Youtube, Agent, Lab }
+Command_Id :: enum u8 { None, Open, Search, Search_Youtube, Find, History, Bookmarks, Bookmark, Agent, Lab }
 
 Command_Def :: struct {
 	id:   Command_Id,
@@ -19,6 +19,10 @@ Command_Def :: struct {
 	{.Search, "/search", "Search the web", .Search},
 	{.Search_Youtube, "/searchyoutube", "Search YouTube", .Play},
 	{.Open, "/open", "Open a website", .Globe},
+	{.Find, "/find", "Search your chats, history and bookmarks", .Search},
+	{.History, "/history", "Pages you visited", .Globe},
+	{.Bookmarks, "/bookmarks", "Pages you saved", .Bookmark},
+	{.Bookmark, "/bookmark", "Save or unsave this page", .Bookmark},
 	{.Agent, "/agent", "Ask the assistant", .Eye},
 	{.Lab, "/lab", "The moving portrait", .Eye},
 }
@@ -28,7 +32,7 @@ Command_Def :: struct {
 // and plain URLs are handled by code, so they cost nothing and never go wrong.
 // Whatever it cannot place is .Free, and goes on to the router.
 
-Intent_Kind :: enum u8 { Empty, Open_Url, Search, Search_Youtube, Agent, Unknown_Command, Free }
+Intent_Kind :: enum u8 { Empty, Open_Url, Search, Search_Youtube, Find, History, Bookmarks, Bookmark, Agent, Unknown_Command, Free }
 
 Intent :: struct {
 	kind: Intent_Kind,
@@ -76,6 +80,10 @@ command_parse :: proc(line: string) -> Intent {
 			switch c.id {
 			case .Search: return {.Search, rest}
 			case .Search_Youtube: return {.Search_Youtube, rest}
+			case .Find: return {.Find, rest}
+			case .History: return {.History, rest}
+			case .Bookmarks: return {.Bookmarks, rest}
+			case .Bookmark: return {.Bookmark, rest}
 			case .Agent: return {.Agent, rest}
 			case .Lab: return {.Open_Url, lab_url()}
 			case .Open: return looks_like_url(rest) ? {.Open_Url, normalize_url(rest)} : {.Search, rest}
@@ -97,6 +105,11 @@ command_parse :: proc(line: string) -> Intent {
 		{"  /search  rust borrow checker ", .Search, "rust borrow checker"},
 		{"/SearchYoutube RAG explained in 7 minutes", .Search_Youtube, "RAG explained in 7 minutes"},
 		{"/agent find the best AI tools", .Agent, "find the best AI tools"},
+		{"/find borrow checker", .Find, "borrow checker"},
+		{"/FIND", .Find, ""},
+		{"/history", .History, ""},
+		{"/bookmarks", .Bookmarks, ""},
+		{"/bookmark", .Bookmark, ""},
 		{"/open google.com", .Open_Url, "https://google.com"},
 		{"/open nothing here", .Search, "nothing here"},
 		{"/nope x", .Unknown_Command, "/nope"},

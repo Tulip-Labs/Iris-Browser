@@ -292,6 +292,7 @@ history_record :: proc(url, title0: string) {
 	if !strings.has_prefix(url, "http") || len(url) > HISTORY_URL_MAX do return
 	title := clip(title0, HISTORY_TITLE_MAX)
 	if _, ok := ai_query(url, context.temp_allocator); ok do return
+	lib_visit(url, title, true) // the library keeps it for search, with no limit
 	t := now_s()
 	for &v in history do if v.url == url {
 		v.visits += 1
@@ -340,6 +341,7 @@ history_title :: proc(url, title0: string) {
 		// leaves a copy of every one behind
 		if v.title == title do return
 		set_str(&v.title, title)
+		lib_visit(url, title, false)
 		history_later()
 		return
 	}
@@ -367,6 +369,7 @@ history_clear :: proc() {
 	clear(&history)
 	history_dirty = false
 	os.remove(data_path("history.json"))
+	lib_history_clear(max(i64))
 }
 
 /// the visits that match what was typed, best first

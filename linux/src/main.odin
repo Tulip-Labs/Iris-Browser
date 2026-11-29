@@ -100,6 +100,7 @@ main :: proc() {
 		}
 	}
 	// "forget everything on close": what sites kept last time goes first
+	lib_open() // chats, history, bookmarks, search (iris.db)
 	clear_on_start()
 	containers_ensure()
 	if !engine_start() {
@@ -146,6 +147,7 @@ main :: proc() {
 	instance_close()
 	browser_save_session()
 	history_flush()
+	lib_close()
 	engine_stop()
 	plat.close_window(w)
 }

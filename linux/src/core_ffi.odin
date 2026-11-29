@@ -10,6 +10,8 @@ import "core:strings"
 /// an engine: immutable, any thread may ask (opaque: the Rust core's)
 Adblock :: struct {}
 Adblock_Builder :: struct {}
+/// the store: chats, history, bookmarks (opaque: the Rust core's)
+Lib_Store :: struct {}
 
 when ENGINE_CEF {
 
@@ -50,10 +52,27 @@ foreign iris_core {
 	iris_xpi_uninstall :: proc(dest_dir, dir: cstring) -> bool ---
 
 	iris_url_classify :: proc(url: cstring) -> [^]u8 ---
+
+	iris_store_open :: proc(path: cstring) -> ^Lib_Store ---
+	iris_store_close :: proc(s: ^Lib_Store) ---
+	iris_store_meta_get :: proc(s: ^Lib_Store, key: cstring) -> [^]u8 ---
+	iris_store_meta_set :: proc(s: ^Lib_Store, key, value: cstring) -> bool ---
+	iris_store_chat_new :: proc(s: ^Lib_Store, now: i64) -> i64 ---
+	iris_store_chat_save :: proc(s: ^Lib_Store, id: i64, title, msgs: cstring, now: i64) -> bool ---
+	iris_store_chats :: proc(s: ^Lib_Store, limit: i64) -> [^]u8 ---
+	iris_store_chat_load :: proc(s: ^Lib_Store, id: i64) -> [^]u8 ---
+	iris_store_chat_delete :: proc(s: ^Lib_Store, id: i64) -> bool ---
+	iris_store_visit :: proc(s: ^Lib_Store, url, title: cstring, count: bool, now: i64) -> bool ---
+	iris_store_history :: proc(s: ^Lib_Store, limit: i64) -> [^]u8 ---
+	iris_store_history_clear :: proc(s: ^Lib_Store, before: i64) -> i64 ---
+	iris_store_bookmark_set :: proc(s: ^Lib_Store, url, title: cstring, on: bool, now: i64) -> bool ---
+	iris_store_is_bookmarked :: proc(s: ^Lib_Store, url: cstring) -> bool ---
+	iris_store_bookmarks :: proc(s: ^Lib_Store) -> [^]u8 ---
+	iris_store_search :: proc(s: ^Lib_Store, query: cstring, limit: i64) -> [^]u8 ---
 }
 
 /// a string the core returned, copied; the core's is freed
-@(private="file") take_string :: proc(p: [^]u8, allocator := context.allocator) -> string {
+take_string :: proc(p: [^]u8, allocator := context.allocator) -> string {
 	if p == nil do return ""
 	defer iris_string_free(p)
 	return strings.clone(string(cstring(p)), allocator)

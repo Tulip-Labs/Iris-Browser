@@ -274,3 +274,6 @@ agent_pump :: proc() {
 		testing.expectf(t, ok, "%q planned %v, want %v", c.line, got, c.steps)
 	}
 }
+
+/// the chat the running agent writes to, or -1
+agent_chat :: proc() -> int { return run.active ? run.chat : -1 }

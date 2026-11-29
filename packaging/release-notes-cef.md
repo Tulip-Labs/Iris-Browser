@@ -1,3 +1,18 @@
+Iris (Chromium) 3.6.0: chats that last, and a library you can search.
+
+- **Chats are kept in a real database.** Chats, pages you visited and bookmarks now live in one SQLite file (`iris.db`), written by the Rust core (`core/src/store.rs`). Your chats survive restarts, are saved as you go, and the rail still lists the last 40; older ones stay in the file. A `chats.json` from an earlier version is moved in the first time and set aside as `chats.json.migrated`.
+- **/find** searches your chats, your history and your bookmarks together (every word is a prefix, so `rust bor` finds "rust borrow checker"). A page that is both visited and saved shows once, as saved.
+- **/history** lists the pages you visited, **/bookmarks** the ones you saved, and **/bookmark** saves the page open in this tab (or the last one you visited), or removes it if it is already saved.
+- History keeps its rules: private and sandboxed tabs leave nothing, and "forget everything on close" clears the library's copy too. The address bar's suggestions still read `history.json`, capped as before; the library keeps the full list for search.
+- Includes 3.5.0 (the whole artwork in ASCII, the ASCII eye icon, the p5.js lab at /lab) if it was not released yet.
+- 12 new Rust tests for the store (30 in all), an Odin round trip through the bindings, and render checks for the move from `chats.json` and for the new commands. Run on your computer first: the CEF window itself, and the Flatpak build compiling SQLite (it needs a C compiler, which the SDK has).
+- Not yet in this release: a screen of its own for history and bookmarks (they are chat commands for now), and nothing deletes a single chat yet.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.5.0: the whole artwork in ASCII in both themes, her eye with the brow as the icon, and a p5.js lab at /lab.
 
 - **The entire artwork, in characters.** The empty chat now carries the full engraving, not just the face: 230 by 124 cells, coloured from the artwork itself (red on cream by day, the black, crimson and gold one by night). It is right-aligned and scales with the window, and drops out when the window is too narrow to show it well. It is an impression made of characters, not a likeness.
