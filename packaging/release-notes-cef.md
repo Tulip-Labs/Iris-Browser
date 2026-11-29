@@ -1,3 +1,17 @@
+Iris (Chromium) 3.4.0: the whole interface in ASCII, on a Swiss grid, and responsive.
+
+- **Everything is characters.** The window is a grid of cells in DejaVu Sans Mono (built in, replacing Inter in the UI). Rules are ─ and │, boxes are ┌ ┐ └ ┘ (double ╔ ╗ when the composer has focus), buttons are filled or boxed cells, the banner "WHERE TO?" is made of █, and the Greek key under it is drawn with box characters. The same applies to the rail, the tabs, the chat, the page header, the page frame and the toasts.
+- **ASCII Iris.** Her face is drawn in characters on the right of the empty chat (red on cream by day, light on dark by night, 90 by 55 cells at full size), and her eye is the mark in the rail. The ASCII is made from the supplied engraving; it is an impression, not a likeness.
+- **Swiss grid in cells.** A 4 cell margin, a 2 cell gutter, twelve columns, a label column (YOU, IRIS, ACTION, FOUND) beside a content column, flush left, hairline rules. Sections and steps are lettered Α Β Γ Δ in gold.
+- **Responsive.** The grid is computed from the window: below 820 px the rail folds away; the portrait scales down and drops out on small windows; below about 100 cells the labels sit above their text, the buttons stack and the margins shrink; short windows drop the banner's extras. Checked at 1600, 1280, 1100, 700 and 420 px wide.
+- Light Sanguine is still the default (Sanguine Night is one press of the palette button), the icon is her eye, and spaces use the palette's colours.
+- Not run on a real screen here: checked with the Odin tests (63) and the offscreen render check; the CEF window itself is the first run on your computer. The page itself (the web) is of course not ASCII.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.3.1: her eye as the icon, an ASCII portrait on "Where to?", spaces in the palette's own colours.
 
 - **The icon is her eye**, cropped from the red engraving, the same in light and dark (app icon and the mark in the rail).

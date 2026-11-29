@@ -18,6 +18,10 @@ Weight :: enum u8 { Regular, Medium, Semibold, Bold, Heavy }
 /// Mono is DejaVu Sans Mono, built in, for the ASCII portrait
 Family :: enum u8 { Sans, Serif, Hand, Mono }
 
+/// Iris 3.4: the whole interface is set in characters on a grid, so the
+/// default family (Sans) is drawn in Mono. Set false for Inter again.
+ui_mono := true
+
 @(private="file") WEIGHTS := [Weight]f32{.Regular = 400, .Medium = 500, .Semibold = 600, .Bold = 700, .Heavy = 800}
 @(private="file") FC_WEIGHTS := [Weight]string{.Regular = "regular", .Medium = "medium", .Semibold = "semibold", .Bold = "bold", .Heavy = "extrabold"}
 
@@ -418,7 +422,9 @@ Shaped :: struct {
 }
 
 /// text shaped at size (logical pixels), in runs of one face each
-shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := context.temp_allocator, fam: Family = .Sans) -> (s: Shaped) {
+shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := context.temp_allocator, fam0: Family = .Sans) -> (s: Shaped) {
+	fam := fam0
+	if fam == .Sans && ui_mono && fonts.own_ok[.Mono] do fam = .Mono
 	s.glyphs = make([dynamic]Shaped_Glyph, allocator)
 	s.size, s.weight = size, w
 	if len(fonts.faces) == 0 || len(text) == 0 do return
@@ -457,13 +463,13 @@ shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := contex
 
 /// the width of text at size
 text_width :: proc(text: string, size: f32, w: Weight = .Regular, fam: Family = .Sans) -> f32 {
-	return shape(text, size, w, fam = fam).width
+	return shape(text, size, w, fam0 = fam).width
 }
 
 /// the font's line: how far its top and bottom reach from the baseline
 text_metrics :: proc(size: f32) -> (ascent, descent: f32) {
 	if len(fonts.faces) == 0 do return size * 0.95, size * 0.25
-	f := &fonts.faces[0]
+	f := &fonts.faces[ui_mono && fonts.own_ok[.Mono] ? fonts.own[.Mono] : 0]
 	e := hb_font_extents_t{}
 	hb_font_get_h_extents(f.hb[.Regular], &e)
 	k := size / font_upem(f)
@@ -531,9 +537,9 @@ draw_shaped :: proc(s: Shaped, x, y: f32, color: [4]f32, max_w: f32 = -1) {
 /// text in one line with its baseline at (x, y); an ellipsis when wider
 /// than max_w; returns its width
 draw_text :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Regular, max_w: f32 = -1, fam: Family = .Sans) -> f32 {
-	s := shape(text, size, w, fam = fam)
+	s := shape(text, size, w, fam0 = fam)
 	if max_w > 0 && s.width > max_w {
-		e := shape("…", size, w, fam = fam)
+		e := shape("…", size, w, fam0 = fam)
 		cut := max_w - e.width
 		n := 0
 		for g, i in s.glyphs {
@@ -542,7 +548,7 @@ draw_text :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Reg
 		}
 		end := n < len(s.glyphs) ? s.glyphs[n].byte : len(text)
 		trimmed := strings.trim_right_space(text[:end])
-		s2 := shape(strings.concatenate({trimmed, "…"}, context.temp_allocator), size, w, fam = fam)
+		s2 := shape(strings.concatenate({trimmed, "…"}, context.temp_allocator), size, w, fam0 = fam)
 		draw_shaped(s2, x, y, color)
 		return s2.width
 	}

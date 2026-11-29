@@ -1,28 +1,32 @@
-// The window of Iris: no tab strip and no address bar. A rail on the left
-// (spaces, tabs, chats), and on the right the conversation, or a page in a
-// bubble of its own: a small header (back, forward, reload, the shield) and
-// the page under it. The one input is the composer at the bottom: what you
-// type there is run by command.odin, a command, an address or words.
+// The window of Iris, drawn in characters. Everything you see is text on a
+// grid of cells (DejaVu Sans Mono, built in): rules are ─ and │, boxes are
+// ┌ ┐ └ ┘, buttons are filled or boxed cells, the portrait and the mark are
+// ASCII art, and the banner is made of █. The grid is Swiss: a 4 cell margin,
+// a 2 cell gutter, twelve columns; a label column (YOU, IRIS, ACTION, FOUND)
+// beside a content column; flush left, ragged right; hairline rules and no
+// ornament but the Greek: the letters that number sections and steps, and
+// the key (meander) under the banner.
 //
-// The design is Swiss: twelve columns, a margin and a gutter on an eight
-// pixel unit; type flush left and ragged right in one grotesque (Inter); a
-// label column and a content column; rules instead of boxes; one red for
-// what you can press. The Greek in it is small and means something: the
-// letters that number the steps and the sections, and the meander rule.
+// Layout is in cells (col, row); a hit is the pixel rectangle of its cells.
+// The rail is on the left (spaces, tabs, chats); on the right the
+// conversation, or a page in a frame of its own. The one input is the
+// composer: what you type there is run by command.odin.
 package iris
 
 import "core:fmt"
-import "core:math"
 import "core:strings"
-import "core:image"
-import "core:image/png"
+import "core:unicode/utf8"
 
-RAIL_W :: f32(240)
-TOP_H :: f32(56)
-COMPOSER_H :: f32(60)
-SLIM_H :: f32(52)
-HEAD_Y :: f32(60)
-HEAD_H :: f32(44)
+/// one cell: DejaVu Sans Mono at SIZE is 0.602 em wide and 1.164 em high, so
+/// the box-drawing characters of consecutive rows meet
+SIZE :: f32(15.46)
+CW :: f32(9.3077)
+CH :: f32(18)
+BASE :: f32(14.35) // from the top of a row to its baseline
+
+RAIL_C :: 30 // the rail's width in cells
+RAIL_W :: f32(RAIL_C) * CW
+TOP_H :: f32(3) * CH
 
 /// which of the two the window shows: the chat, or the current tab's page
 shell: struct {
@@ -46,279 +50,278 @@ shell_set_chat :: proc(on: bool) {
 
 shell_rail_w :: proc(w: f32) -> f32 { return w >= 820 ? RAIL_W : 0 }
 
-/// where a page goes: under its header, above the slim composer
+/// where a page goes: inside its frame, between the header and the slim composer
 shell_page_rect :: proc(w, h: f32) -> [4]f32 {
-	rw := shell_rail_w(w)
-	y := HEAD_Y + HEAD_H + 8
-	return {rw + 18, y, max(0, w - rw - 36), max(0, h - y - 82)}
+	rc := w >= 820 ? RAIL_C : 0
+	nc, nr := int(w / CW), int(h / CH)
+	return {f32(rc + 1) * CW, 5 * CH, f32(max(0, nc - rc - 2)) * CW, f32(max(0, nr - 5 - 6)) * CH}
 }
-
-// ---------------------------------------------------------------- the grid
-
-MARGIN :: f32(40)
-GUTTER :: f32(16)
-
-Grid :: struct { x0, cw: f32 } // the left edge of the first column; a column's width
-
-@(private="file") grid_of :: proc(mx, mw: f32) -> Grid {
-	return {mx + MARGIN, (mw - 2 * MARGIN - 11 * GUTTER) / 12}
-}
-@(private="file") gx :: proc(g: Grid, k: int) -> f32 { return g.x0 + f32(k) * (g.cw + GUTTER) }
-@(private="file") gw :: proc(g: Grid, n: int) -> f32 { return f32(n) * g.cw + f32(n - 1) * GUTTER }
-
-/// the conversation's two columns: a label (YOU, IRIS) and its content
-Col :: struct { x, cx, w: f32 }
 
 GREEK := [?]string{"Α", "Β", "Γ", "Δ", "Ε", "Ζ", "Η", "Θ"}
 
-// ---------------------------------------------------------------- pictures
-// The portrait and the mark are PNGs built into the binary (resources/), decoded once.
+// ---------------------------------------------------------------- the art
+// ASCII made from the engraving (tools: see the 3.4.0 notes): her face by day
+// (dark characters on cream) and by night (light characters on dark), and her eye.
 
-@(private="file") HERO_PNG := #load("../resources/iris-hero.png")
-@(private="file") MARK_PNG := #load("../resources/iris-mark.png")
-@(private="file") HERO_LIGHT_PNG := #load("../resources/iris-hero-light.png")
+@(private="file") HERO_LIGHT := #load("../resources/ascii-hero-light.txt", string)
+@(private="file") HERO_DARK := #load("../resources/ascii-hero-dark.txt", string)
+@(private="file") EYE := #load("../resources/ascii-eye.txt", string)
+HERO_COLS :: 90
+HERO_ROWS :: 55
 
-ASCII_COLS :: 80
-ASCII_ROWS :: 40
-@(private="file") ASCII := #load("../resources/ascii.txt", string)
-
-@(private="file") Art :: struct { tex: Texture, tried: bool }
-@(private="file") art_hero, art_mark, art_hero_light: Art
-
-@(private="file") art_ready :: proc(a: ^Art, data: []u8) -> bool {
-	if a.tex.id != 0 do return true
-	if a.tried do return false
-	a.tried = true
-	img, err := png.load_from_bytes(data, {.alpha_add_if_missing}, context.allocator)
-	if err != nil || img == nil || img.channels != 4 || img.depth != 8 do return false
-	defer png.destroy(img)
-	n := img.width * img.height
-	px := make([]u8, n * 4)
-	defer delete(px)
-	src := img.pixels[:]
-	for i in 0 ..< n { // RGBA to the BGRA the renderer takes
-		px[i * 4], px[i * 4 + 1], px[i * 4 + 2], px[i * 4 + 3] = src[i * 4 + 2], src[i * 4 + 1], src[i * 4], src[i * 4 + 3]
+/// the banner's letters: five rows of █
+@(private="file") block_glyph :: proc(r: rune) -> [5]string {
+	switch r {
+	case 'W': return {"█   █", "█   █", "█ █ █", "██ ██", "█   █"}
+	case 'H': return {"█   █", "█   █", "█████", "█   █", "█   █"}
+	case 'E': return {"█████", "█    ", "████ ", "█    ", "█████"}
+	case 'R': return {"████ ", "█   █", "████ ", "█  █ ", "█   █"}
+	case 'T': return {"█████", "  █  ", "  █  ", "  █  ", "  █  "}
+	case 'O': return {" ███ ", "█   █", "█   █", "█   █", " ███ "}
+	case '?': return {" ███ ", "█   █", "   █ ", "     ", "  █  "}
+	case 'I': return {"█████", "  █  ", "  █  ", "  █  ", "█████"}
+	case 'S': return {" ████", "█    ", " ███ ", "    █", "████ "}
 	}
-	texture_upload(&a.tex, raw_data(px), i32(img.width), i32(img.height), i32(img.width * 4))
-	return true
+	return {"   ", "   ", "   ", "   ", "   "}
 }
 
-@(private="file") draw_art :: proc(a: ^Art, data: []u8, x, y, w, h: f32) {
-	if art_ready(a, data) do draw_texture(a.tex, x, y, w, h, 0)
+// ---------------------------------------------------------------- cells
+
+@(private="file") cells :: proc(s: string) -> int { return utf8.rune_count_in_string(s) }
+
+@(private="file") put :: proc(col, row: int, s: string, c: [4]f32) {
+	draw_text(s, f32(col) * CW, f32(row) * CH + BASE, SIZE, c, .Regular, -1, .Mono)
+}
+/// bold: the same text struck twice, a little apart
+@(private="file") putb :: proc(col, row: int, s: string, c: [4]f32) {
+	draw_text(s, f32(col) * CW, f32(row) * CH + BASE, SIZE, c, .Regular, -1, .Mono)
+	draw_text(s, f32(col) * CW + 0.7, f32(row) * CH + BASE, SIZE, c, .Regular, -1, .Mono)
+}
+/// text ending at col (exclusive)
+@(private="file") put_r :: proc(end, row: int, s: string, c: [4]f32) { put(end - cells(s), row, s, c) }
+
+@(private="file") cr :: proc(col, row, w, h: int) -> [4]f32 {
+	return {f32(col) * CW, f32(row) * CH, f32(w) * CW, f32(h) * CH}
+}
+@(private="file") fillc :: proc(col, row, w, h: int, c: [4]f32) {
+	r := cr(col, row, w, h)
+	draw_fill(r.x, r.y, r.z, r.w, 0, c)
+}
+@(private="file") rep :: proc(s: string, n: int) -> string {
+	if n <= 0 do return ""
+	return strings.repeat(s, n, context.temp_allocator)
+}
+@(private="file") hline :: proc(col, row, n: int, c: [4]f32, ch := "─") { put(col, row, rep(ch, n), c) }
+
+/// the text cut to n cells, with … when it was longer
+@(private="file") fit :: proc(s: string, n: int) -> string {
+	if n <= 0 do return ""
+	if cells(s) <= n do return s
+	i, k := 0, 0
+	for k < n - 1 {
+		_, w := utf8.decode_rune_in_string(s[i:])
+		i += w
+		k += 1
+	}
+	return strings.concatenate({s[:i], "…"}, context.temp_allocator)
+}
+@(private="file") upper :: proc(s: string) -> string { return strings.to_upper(s, context.temp_allocator) }
+
+/// a box of cells: single lines, or double when heavy
+@(private="file") box :: proc(col, row, w, h: int, c: [4]f32, heavy := false) {
+	if w < 2 || h < 2 do return
+	tl, tr, bl, br, hz, vt := "┌", "┐", "└", "┘", "─", "│"
+	if heavy do tl, tr, bl, br, hz, vt = "╔", "╗", "╚", "╝", "═", "║"
+	put(col, row, strings.concatenate({tl, rep(hz, w - 2), tr}, context.temp_allocator), c)
+	for r in 1 ..< h - 1 {
+		put(col, row + r, vt, c)
+		put(col + w - 1, row + r, vt, c)
+	}
+	put(col, row + h - 1, strings.concatenate({bl, rep(hz, w - 2), br}, context.temp_allocator), c)
 }
 
-/// the portrait for the theme: red on cream by day, black and gold by night
-@(private="file") draw_hero :: proc(x, y, w, h: f32) {
-	if theme.dark do draw_art(&art_hero, HERO_PNG, x, y, w, h)
-	else do draw_art(&art_hero_light, HERO_LIGHT_PNG, x, y, w, h)
-}
-/// her eye: the app icon, the same by day and by night
-@(private="file") draw_mark :: proc(x, y, s: f32) {
-	draw_art(&art_mark, MARK_PNG, x, y, s, s)
+/// the Greek key: two rows of hooks, n cells wide
+@(private="file") meander :: proc(col, row, n: int, c: [4]f32) {
+	a := rep("┌──┐", n / 4)
+	d := rep("│ ┌┘", n / 4)
+	put(col, row, a, c)
+	put(col, row + 1, d, c)
 }
 
-// ---------------------------------------------------------------- small drawing
+/// the banner, in █: returns its width in cells
+@(private="file") banner :: proc(col, row: int, text: string, c: [4]f32) -> int {
+	x := col
+	for r in text {
+		if r == ' ' {
+			x += 3
+			continue
+		}
+		g := block_glyph(r)
+		for line, i in g do put(x, row + i, line, c)
+		x += 6
+	}
+	return x - col - 1
+}
 
-@(private="file") cf :: proc(x, y, w, h, r: f32, top: [4]f32, bottom: Maybe([4]f32) = nil) {
-	draw_fill(x, y, w, h, r, top, bottom)
+/// the art's lines, drawn from (col, row) at a scale (1 is the grid itself)
+@(private="file") draw_art :: proc(art: string, x, y, scale: f32, c: [4]f32) {
+	a := art
+	n := 0
+	for line in strings.split_lines_iterator(&a) {
+		if len(line) > 0 do draw_text(line, x, y + f32(n) * CH * scale + BASE * scale, SIZE * scale, c, .Regular, -1, .Mono)
+		n += 1
+	}
 }
-@(private="file") ct :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Regular, max_w: f32 = -1, fam: Family = .Sans) -> f32 {
-	return draw_text(text, x, y, size, color, w, max_w, fam)
-}
-@(private="file") ci :: proc(ic: Icon, x, y, size: f32, color: [4]f32) { draw_icon(ic, x, y, size, color) }
 
 /// something to click (the last one drawn wins)
 @(private="file") chit :: proc(k: Wid, i: int, r: [4]f32, a: Action = {}) {
 	hit(id(k, i), r, a, .Pointer)
 }
+@(private="file") hot :: proc(k: Wid, i := 0) -> bool { return ui.hot == id(k, i) }
 
 @(private="file") act_of :: proc(op: Chat_Op, n := 0, s := "") -> Action {
 	return {op = .Chat, n = int(op), n2 = n, s = len(s) > 0 ? keep(s) : ""}
 }
 
-/// a flat surface with a hairline round it
-@(private="file") ch_box :: proc(x, y, w, h, r: f32, fill_c, line_c: [4]f32) {
-	cf(x, y, w, h, 0, line_c)
-	cf(x + 1, y + 1, w - 2, h - 2, 0, fill_c)
-}
-
-@(private="file") ch_disc :: proc(cx, cy, d: f32, c: [4]f32) {
-	draw_fill(cx - d / 2, cy - d / 2, d, d, d / 2, c)
-}
-
-/// a hairline across
-@(private="file") rule :: proc(x, y, w: f32, c := tk.line) { cf(x, y, w, 1, 0, c) }
-
-/// the Greek key: one continuous line, a base and a hook, s the unit of its cell (4s wide)
-@(private="file") draw_meander :: proc(x, y, w, s: f32, c: [4]f32) {
-	t := f32(1)
-	cells := int(w / (4 * s))
-	for k in 0 ..< cells {
-		ox := x + f32(k) * 4 * s
-		cf(ox, y + 4 * s - t, 4 * s, t, 0, c)            // the base
-		cf(ox, y, t, 4 * s, 0, c)                         // up the left
-		cf(ox, y, 4 * s, t, 0, c)                         // along the top
-		cf(ox + 4 * s - t, y, t, 3 * s, 0, c)             // down the right
-		cf(ox + s, y + 3 * s - t, 3 * s, t, 0, c)         // back along
-		cf(ox + s, y + s, t, 2 * s, 0, c)                 // up
-		cf(ox + s, y + s, 2 * s, t, 0, c)                 // across
-		cf(ox + 3 * s - t, y + s, t, s + t, 0, c)         // down
-		cf(ox + 2 * s, y + 2 * s - t, s, t, 0, c)         // into the middle
-	}
-}
-
-/// a loading mark: the rainbow, in three arcs that sweep round and are rubbed out
-@(private="file") draw_arcs :: proc(cx, cy, r, t: f32) {
-	cols := [3][4]f32{tk.a500, tk.gold, tk.a700}
-	for k in 0 ..< 3 {
-		rr := r - f32(k) * 3.4
-		phase := math.mod(t * 0.9 + f32(k) * 0.16, 1.0)
-		a0, a1: f32
-		if phase < 0.5 {
-			a0, a1 = 0, phase * 2
-		} else {
-			a0, a1 = (phase - 0.5) * 2, 1
-		}
-		start := math.PI * 1.0 + f32(k) * 0.35
-		n := 18
-		for i in 0 ..< n {
-			u := a0 + (a1 - a0) * f32(i) / f32(n - 1)
-			ang := start + u * math.PI * 1.15
-			ch_disc(cx + rr * math.cos(ang), cy + rr * math.sin(ang), f32(2.6) - f32(k) * 0.2, cols[k])
-		}
-	}
-}
-
 /// a line of text in which a leading /command is the accent
-@(private="file") ch_rich :: proc(line: string, x, y, size: f32) {
+@(private="file") rich :: proc(line: string, col, row: int) {
 	if strings.has_prefix(line, "/") {
 		sp := strings.index_byte(line, ' ')
 		if sp < 0 {
-			ct(line, x, y, size, tk.a700, .Semibold)
+			putb(col, row, line, tk.a700)
 			return
 		}
-		w := ct(line[:sp], x, y, size, tk.a700, .Semibold)
-		ct(line[sp:], x + w, y, size, tk.ink, .Medium)
+		putb(col, row, line[:sp], tk.a700)
+		put(col + cells(line[:sp]), row, line[sp:], tk.ink)
 		return
 	}
-	ct(line, x, y, size, tk.ink, .Medium)
+	put(col, row, line, tk.ink)
 }
 
-// ---------------------------------------------------------------- blocks of the conversation
-// Each is a row: a rule across, a label on the left, the words on the grid.
-// Each takes the columns and the y it starts at, and returns its height;
-// with draw = false it only measures.
-
-LINE_H :: f32(26)
-
-@(private="file") tag :: proc(text: string, c: Col, y: f32, color: [4]f32) {
-	ct(text, c.x, y + 36, 11, color, .Semibold)
+/// the width of a text in cells, for wrapping
+@(private="file") wrap :: proc(s: string, n: int) -> []string {
+	return wrap_text(s, SIZE, f32(n) * CW + 0.5, .Regular, .Mono)
 }
 
-@(private="file") block_day :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool) -> f32 {
-	if draw do ct(m.text, c.x, y + 30, 11, tk.ink3, .Semibold)
-	return 44
-}
+// ---------------------------------------------------------------- the conversation
+// Each block is a row of the grid: a rule, a label on the left, the words on the
+// content column. Each takes the columns and the row it starts at, and returns
+// its height in rows; with draw = false it only measures.
 
-@(private="file") block_user :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool) -> f32 {
-	lines := wrap_text(m.text, 17, c.w, .Medium)
-	h := 18 + f32(len(lines)) * LINE_H + 16
+Lay :: struct { lx, cx, w: int, stack: bool } // the label's column, the content's column, the content's width; stack: on a narrow window the label sits above its content
+
+@(private="file") spin := [4]string{"|", "/", "─", "\\"}
+
+@(private="file") block_day :: proc(m: Chat_Msg, l: Lay, y: int, draw: bool) -> int {
 	if draw {
-		rule(c.x, y, c.cx + c.w - c.x)
-		tag("YOU", c, y, tk.ink3)
-		for l, i in lines do ch_rich(l, c.cx, y + 36 + f32(i) * LINE_H, 17)
+		put(l.lx, y + 1, upper(m.text), tk.ink3)
+		hline(l.lx + cells(m.text) + 2, y + 1, l.cx + l.w - (l.lx + cells(m.text) + 2), tk.line, "┄")
 	}
-	return h
+	return 3
 }
 
-@(private="file") block_said :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool) -> f32 {
-	lines := wrap_text(m.text, 17, c.w)
-	h := 18 + f32(len(lines)) * LINE_H + 16
+@(private="file") block_user :: proc(m: Chat_Msg, l: Lay, y: int, draw: bool) -> int {
+	lines := wrap(m.text, l.w)
+	tp := l.stack ? 1 : 0
 	if draw {
-		rule(c.x, y, c.cx + c.w - c.x)
-		tag("IRIS", c, y, tk.a700)
-		for l, i in lines do ct(l, c.cx, y + 36 + f32(i) * LINE_H, 17, tk.ink)
+		hline(l.lx, y, l.cx + l.w - l.lx, tk.edge)
+		putb(l.lx, y + 1, "YOU", tk.ink3)
+		for ln, i in lines do rich(ln, l.cx, y + 1 + tp + i)
 	}
-	return h
+	return len(lines) + 2 + tp
 }
 
-NODE_ROW :: f32(60)
+@(private="file") block_said :: proc(m: Chat_Msg, l: Lay, y: int, draw: bool) -> int {
+	lines := wrap(m.text, l.w)
+	tp := l.stack ? 1 : 0
+	if draw {
+		hline(l.lx, y, l.cx + l.w - l.lx, tk.edge)
+		putb(l.lx, y + 1, "IRIS", tk.a700)
+		for ln, i in lines do put(l.cx, y + 1 + tp + i, ln, tk.ink)
+	}
+	return len(lines) + 2 + tp
+}
 
-@(private="file") block_nodes :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool, t: f32) -> f32 {
+@(private="file") block_nodes :: proc(m: Chat_Msg, l: Lay, y: int, draw: bool, t: f32) -> int {
 	n := len(m.nodes)
 	if n == 0 do return 0
-	h := f32(n) * NODE_ROW + 8
-	if !draw do return h
-	rule(c.x, y, c.cx + c.w - c.x)
-	tag("ACTION", c, y, tk.ink3)
+	tp := l.stack ? 1 : 0
+	if !draw do return 1 + tp + n * 3
+	hline(l.lx, y, l.cx + l.w - l.lx, tk.edge)
+	putb(l.lx, y + 1, "ACTION", tk.ink3)
 	for nd, i in m.nodes {
-		ny := y + f32(i) * NODE_ROW
-		if i > 0 do rule(c.cx, ny, c.w)
-		// a Greek letter numbers the step
-		ct(GREEK[i % len(GREEK)], c.cx, ny + 34, 15, nd.state == .Pending ? tk.ink3 : tk.gold, .Semibold)
+		ry := y + 1 + tp + i * 3
+		if i > 0 do hline(l.cx, ry - 1, l.w, tk.line, "┄")
+		pend := nd.state == .Pending
+		putb(l.cx, ry, GREEK[i % len(GREEK)], pend ? tk.ink3 : tk.gold)
 		status, sc := "DONE", tk.a700
 		switch nd.state {
-		case .Running: status, sc = "RUNNING", tk.gold
+		case .Running: status, sc = strings.concatenate({spin[int(t * 8) % 4], " RUNNING"}, context.temp_allocator), tk.gold
 		case .Pending: status, sc = "WAITING", tk.ink3
 		case .Failed: status, sc = "FAILED", tk.coral
 		case .Done:
 		}
-		sw := text_width(status, 11, .Semibold)
-		right := c.cx + c.w
-		ct(status, right - sw, ny + 34, 11, sc, .Semibold)
-		if nd.state == .Running do draw_arcs(right - sw - 20, ny + 33, 8, t)
-		tx := c.cx + 32
-		maxw := right - sw - 44 - tx
-		ct(nd.title, tx, ny + 32, 15, nd.state == .Pending ? tk.ink2 : tk.ink, .Semibold, maxw)
-		ct(nd.detail, tx, ny + 50, 13, tk.ink2, max_w = maxw)
+		put_r(l.cx + l.w, ry, status, sc)
+		tw := l.w - 4 - cells(status) - 2
+		put(l.cx + 4, ry, fit(upper(nd.title), tw), pend ? tk.ink2 : tk.ink)
+		put(l.cx + 4, ry + 1, fit(nd.detail, l.w - 4), tk.ink2)
 	}
-	return h
+	return 1 + tp + n * 3
 }
 
-@(private="file") block_result :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool, live: bool) -> f32 {
-	title := wrap_text(m.result.title, 26, c.w, .Semibold)
+@(private="file") block_result :: proc(m: Chat_Msg, l: Lay, y: int, draw: bool, live: bool) -> int {
+	title := wrap(m.result.title, l.w - 2)
 	nt := min(len(title), 2)
-	blurb := wrap_text(m.result.blurb, 14, c.w)
+	blurb := wrap(m.result.blurb, l.w)
 	nb := min(len(blurb), 2)
-	h := 44 + f32(nt) * 32 + 8 + f32(nb) * 22 + 20 + 40 + 24
+	w1 := cells("OPEN IN PEEK") + 4
+	w2 := cells("OPEN IN THIS TAB") + 4
+	below := w1 + 2 + w2 > l.w // two buttons side by side, or one over the other
+	h := 1 + 1 + nt + nb + 1 + 3 + 1 + (below ? 3 : 0)
 	if !draw do return h
-	rule(c.x, y, c.cx + c.w - c.x)
-	tag("FOUND", c, y, tk.ink3)
-	ct(strings.to_upper(m.result.source, context.temp_allocator), c.cx, y + 36, 11, tk.ink3, .Semibold)
-	yy := y + 44
-	for l, i in title[:nt] do ct(l, c.cx, yy + 28 + f32(i) * 32, 26, tk.ink, .Semibold)
-	yy += f32(nt) * 32 + 8
-	for l, i in blurb[:nb] do ct(l, c.cx, yy + 16 + f32(i) * 22, 14, tk.ink2)
-	by := yy + f32(nb) * 22 + 20
+	hline(l.lx, y, l.cx + l.w - l.lx, tk.edge)
+	putb(l.lx, y + 1, "FOUND", tk.ink3)
+	put(l.stack ? l.lx + 8 : l.cx, y + 1, upper(m.result.source), tk.ink3)
+	yy := y + 2
+	for ln, i in title[:nt] {
+		put(l.cx, yy + i, "▌", tk.a500)
+		putb(l.cx + 2, yy + i, ln, tk.ink)
+	}
+	yy += nt
+	for ln, i in blurb[:nb] do put(l.cx, yy + i, ln, tk.ink2)
+	yy += nb + 1
+	// two buttons: the red one filled, the other boxed
 	l1 := "OPEN IN PEEK"
-	w1 := text_width(l1, 12, .Medium) + 40
-	cf(c.cx, by, w1, 40, 0, tk.a500)
-	ct(l1, c.cx + 20, by + 24, 12, ON_RED, .Medium)
-	if live do chit(.Chat_Peek, 1, {c.cx, by, w1, 40}, act_of(.Peek, 0, m.result.url))
+	fillc(l.cx, yy, w1, 3, tk.a500)
+	putb(l.cx + 2, yy + 1, l1, ON_RED)
+	if live do chit(.Chat_Peek, 1, cr(l.cx, yy, w1, 3), act_of(.Peek, 0, m.result.url))
 	l2 := "OPEN IN THIS TAB"
-	w2 := text_width(l2, 12, .Medium) + 40
-	ch_box(c.cx + w1 + 8, by, w2, 40, 0, tk.paper, tk.edge)
-	ct(l2, c.cx + w1 + 8 + 20, by + 24, 12, tk.ink, .Medium)
-	if live do chit(.Chat_Open, 0, {c.cx + w1 + 8, by, w2, 40}, act_of(.Open_Tab, 0, m.result.url))
+	x2, y2 := l.cx + w1 + 2, yy
+	if below do x2, y2 = l.cx, yy + 3
+	if live && hot(.Chat_Open) do fillc(x2, y2, w2, 3, tk.a50)
+	box(x2, y2, w2, 3, tk.ink)
+	putb(x2 + 2, y2 + 1, l2, tk.ink)
+	if live do chit(.Chat_Open, 0, cr(x2, y2, w2, 3), act_of(.Open_Tab, 0, m.result.url))
 	return h
 }
 
-/// every block, from y; returns the total height. With draw = false only measures.
-@(private="file") conversation :: proc(c: ^Chat, col: Col, y0: f32, draw: bool, t: f32, live: bool) -> f32 {
+/// every block, from row y; returns the total height. With draw = false only measures.
+@(private="file") conversation :: proc(c: ^Chat, l: Lay, y0: int, draw: bool, t: f32, live: bool) -> int {
 	y := y0
 	for m in c.msgs {
-		h: f32
+		h: int
 		switch m.kind {
-		case .Day: h = block_day(m, col, y, draw)
-		case .User: h = block_user(m, col, y, draw)
-		case .Said: h = block_said(m, col, y, draw)
-		case .Nodes: h = block_nodes(m, col, y, draw, t)
-		case .Result: h = block_result(m, col, y, draw, live)
+		case .Day: h = block_day(m, l, y, draw)
+		case .User: h = block_user(m, l, y, draw)
+		case .Said: h = block_said(m, l, y, draw)
+		case .Nodes: h = block_nodes(m, l, y, draw, t)
+		case .Result: h = block_result(m, l, y, draw, live)
 		}
 		y += h
 	}
 	return y - y0
 }
+
 
 // ---------------------------------------------------------------- what the rail lists
 
@@ -386,303 +389,301 @@ chat_tabs :: proc() -> []Rail_Tab {
 	return out[:]
 }
 
-@(private="file") label :: proc(letter, text: string, x, y: f32) {
-	w := ct(letter, x, y, 11, tk.gold, .Semibold)
-	ct(text, x + w + 10, y, 11, tk.ink3, .Semibold)
-}
 
 // ---------------------------------------------------------------- the screen
 
-/// the window: its rail, its top, and the chat or the page's bubble. live: it
+/// the window: its rail, its top, and the chat or the page's frame. live: it
 /// takes clicks and the composer's keys; not live, it is only drawn (the check)
 draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tabs: []Rail_Tab, container: string, t: f32, dt: f32, live := true, page: ^Tab = nil) {
+	nc, nr := int(W / CW), int(H / CH)
 	rail := W >= 820
-	rw := shell_rail_w(W)
-	front_chat := page == nil
-	if live do chat_ui.card = front_chat ? [4]f32{0, 0, W, H} : [4]f32{}
-	mx, mw := rw, W - rw
-	g := grid_of(mx, mw)
-
-	// the ground (under a page, the scene's own ground shows)
-	hero_w := min(H * 0.8, mw * 0.6)
-	show_hero := front_chat && len(c.msgs) == 0 && mw >= 980
-	if front_chat {
-		cf(0, 0, W, H, 0, tk.paper_top, tk.paper_bot)
-		if show_hero do draw_hero(W - hero_w, 0, hero_w, H)
-	}
-	if rail do draw_rail(W, H, rw, pins, rows, tabs, live, dt)
+	rc := rail ? RAIL_C : 0
+	front := page == nil
+	if live do chat_ui.card = front ? [4]f32{0, 0, W, H} : [4]f32{}
+	if front do fillc(0, 0, nc + 1, nr + 1, tk.paper) // under a page, the scene's own ground shows
+	if rail do draw_rail(nc, nr, pins, rows, tabs, live)
 
 	// ---- the top: where you are, and the window's own buttons
-	own := live && !b.win.server_frame
-	if live do hit(id(.Drag), {mx, 0, mw, TOP_H})
-	if own {
-		ic := [3]Icon{.Min, b.win.maximized ? .Restore : .Max, .Close}
+	m := rc + 4
+	if live do hit(id(.Drag), cr(rc, 0, nc - rc, 3))
+	if front {
+		cname := "HOME"
+		if k, has := container_get(container); has do cname = upper(k.name)
+		putb(m, 1, cname, tk.a700)
+		put(m + cells(cname) + 1, 1, "/", tk.ink3)
+		put(m + cells(cname) + 3, 1, fit(chat_title(c), nc - m - 18 - cells(cname)), tk.ink)
+		hline(rc, 2, nc - rc, tk.edge)
+		draw_conversation(nc, nr, rc, c, t, dt, live)
+	} else {
+		draw_page_frame(nc, nr, rc, page, dt, live)
+	}
+	if live && !b.win.server_frame {
+		glyph := [3]string{"[_]", b.win.maximized ? "[▣]" : "[□]", "[×]"}
 		ops := [3]Op{.Minimize, .Maximize, .Close_Window}
 		ks := [3]Wid{.Frame_Min, .Frame_Max, .Frame_Close}
-		for i in 0 ..< 3 do button(ks[i], {W - 12 - f32(3 - i) * 34, 12, 30, 30}, ic[i], {op = ops[i]}, dt)
-	}
-	title := chat_title(c)
-	cname := "HOME"
-	if k, has := container_get(container); has do cname = strings.to_upper(k.name, context.temp_allocator)
-	ct(cname, gx(g, 0), 34, 11, tk.a700, .Semibold)
-	ct(title, gx(g, 0) + text_width(cname, 11, .Semibold) + 16, 34, 13, tk.ink, .Semibold, mw - 340)
-	if !show_hero do rule(mx, TOP_H, mw)
-
-	if front_chat {
-		draw_conversation(W, H, c, g, mx, mw, show_hero ? W - hero_w : W, t, dt, live)
-	} else {
-		draw_page_bubble(W, H, page, mx, mw, dt, live)
+		for i in 0 ..< 3 {
+			col := nc - 13 + i * 4
+			if hot(ks[i]) do fillc(col, 1, 3, 1, tk.a50)
+			put(col, 1, glyph[i], hot(ks[i]) ? tk.a700 : tk.ink2)
+			chit(ks[i], 0, cr(col, 1, 3, 1), {op = ops[i]})
+		}
 	}
 }
 
-@(private="file") draw_rail :: proc(W, H, rw: f32, pins: []Rail_Pin, rows: []Rail_Chat, tabs: []Rail_Tab, live: bool, dt: f32) {
-	cf(0, 0, rw, H, 0, tk.rail)
-	cf(rw - 1, 0, 1, H, 0, tk.line)
-	if live do hit(id(.Drag), {0, 0, rw, 64})
-	// the mark is the portrait's own face
-	draw_mark(24, 20, 40)
-	ct("Iris", 76, 48, 24, tk.ink, .Bold)
-	draw_meander(24, 74, rw - 48, 3.5, {tk.gold.r, tk.gold.g, tk.gold.b, 0.9})
+@(private="file") section :: proc(col, row: int, letter, title: string, w: int, plus: Wid, plus_i: int, a: Action, live: bool) {
+	putb(col, row, letter, tk.gold)
+	put(col + 3, row, title, tk.ink3)
+	hl := live && hot(plus, plus_i)
+	put(col + w - 3, row, "[+]", hl ? tk.ink : tk.a700)
+	if live do chit(plus, plus_i, cr(col + w - 4, row, 5, 1), a)
+}
+
+@(private="file") draw_rail :: proc(nc, nr: int, pins: []Rail_Pin, rows: []Rail_Chat, tabs: []Rail_Tab, live: bool) {
+	rc := RAIL_C
+	fillc(0, 0, rc, nr + 1, tk.rail)
+	for r in 0 ..< nr do put(rc - 1, r, "│", tk.edge)
+	if live do hit(id(.Drag), cr(0, 0, rc - 1, 7))
+	// the brand: her eye, and the name
+	draw_art(EYE, 2 * CW, 1 * CH, 1, tk.a500)
+	putb(18, 2, "I R I S", tk.ink)
+	put(18, 3, "ΑΓΓΕΛΟΣ", tk.gold)
+	put(18, 4, "v3.4", tk.ink3)
+	meander(2, 8, 24, tk.gold)
 
 	// the search: a line, not a box
-	ci(.Search, 24, 100, 16, tk.ink3)
-	ct("Search or command", 48, 113, 13, tk.ink3, max_w = rw - 48 - 70)
-	kw := text_width("CTRL K", 10, .Semibold)
-	ct("CTRL K", rw - 24 - kw, 113, 10, tk.ink3, .Semibold)
-	rule(24, 128, rw - 48, tk.edge)
-	if live do chit(.Chat_Search, 0, {16, 94, rw - 32, 38}, act_of(.Search))
+	put(2, 11, "/", tk.a700)
+	put(4, 11, "Search or command", tk.ink3)
+	put_r(rc - 2, 11, "^K", tk.ink3)
+	hline(2, 12, rc - 5, tk.edge)
+	if live do chit(.Chat_Search, 0, cr(1, 10, rc - 3, 3), act_of(.Search))
 
-	foot := H - 88
-	y := f32(166)
-	label("Α", "SPACES", 24, y)
-	ci(.Plus, rw - 38, y - 12, 14, tk.a700)
-	if live do chit(.Chat_New_Space, 0, {rw - 48, y - 20, 34, 28}, act_of(.New_Space))
-	y += 14
+	foot := nr - 5
+	y := 14
+	section(2, y, "Α", "SPACES", rc - 3, .Chat_New_Space, 0, act_of(.New_Space), live)
+	y += 1
 	for p, i in pins {
 		if i >= 5 do break
-		if p.active do cf(0, y, 3, 32, 0, tk.a500)
-		if p.active do cf(3, y, rw - 4, 32, 0, tk.a50)
-		if p.private {
-			ci(.Mask, 24, y + 8, 16, tk.ink2)
-		} else {
-			cf(24, y + 11, 10, 10, 0, p.color)
+		if p.active {
+			fillc(0, y, rc - 1, 1, tk.a50)
+			put(0, y, "▌", tk.a500)
 		}
-		ct(p.name, 46, y + 21, 13.5, p.active ? tk.ink : tk.ink2, p.active ? .Semibold : .Regular, rw - 46 - 46)
-		if p.tabs > 0 {
-			s := fmt.tprintf("%d", p.tabs)
-			ct(s, rw - 24 - text_width(s, 12, .Medium), y + 21, 12, p.active ? tk.a700 : tk.ink3, .Medium)
-		}
-		if live do chit(.Chat_Pin, i, {0, y, rw, 32}, act_of(.Pin, i, p.id))
-		y += 34
+		put(2, y, p.private ? "◆" : "■", p.private ? tk.ink2 : p.color)
+		put(4, y, fit(p.name, rc - 11), p.active ? tk.ink : tk.ink2)
+		if p.active do put(4, y, fit(p.name, rc - 11), tk.ink)
+		if p.tabs > 0 do put_r(rc - 2, y, fmt.tprintf("%d", p.tabs), p.active ? tk.a700 : tk.ink3)
+		if live do chit(.Chat_Pin, i, cr(0, y, rc - 1, 1), act_of(.Pin, i, p.id))
+		y += 1
 	}
-	chat_ui.anchor = {rw - 24, y, 0, 0}
-	ci(.Plus, 24, y + 8, 16, tk.a700)
-	ct("New space", 46, y + 21, 13.5, tk.a700, .Medium)
-	if live do chit(.Chat_New_Space, 1, {0, y, rw, 32}, act_of(.New_Space))
-	y += 52
+	chat_ui.anchor = {f32(rc) * CW - 24, f32(y) * CH, 0, 0}
+	put(2, y, "+", tk.a700)
+	put(4, y, "New space", tk.a700)
+	if live do chit(.Chat_New_Space, 1, cr(0, y, rc - 1, 1), act_of(.New_Space))
+	y += 2
 
-	room := foot - y - 40
-	n_tabs := min(len(tabs), max(1, int(room * 0.5 / 30)))
-	label("Β", "TABS", 24, y)
-	ci(.Plus, rw - 38, y - 12, 14, tk.a700)
-	if live do chit(.Chat_New_Chat, 1, {rw - 48, y - 20, 34, 28}, act_of(.New_Tab))
-	y += 14
+	room := foot - y - 4
+	n_tabs := min(len(tabs), max(1, room / 2))
+	section(2, y, "Β", "TABS", rc - 3, .Chat_New_Chat, 1, act_of(.New_Tab), live)
+	y += 1
 	for tb, i in tabs {
 		if i >= n_tabs {
-			ct(fmt.tprintf("and %d more", len(tabs) - n_tabs), 24, y + 16, 12, tk.ink3)
-			y += 26
+			put(4, y, fmt.tprintf("and %d more", len(tabs) - n_tabs), tk.ink3)
+			y += 1
 			break
 		}
-		hv := live && (ui.hot == id(.Chat_Tab, tb.id) || ui.hot == id(.Chat_Tab_Close, tb.id))
-		if tb.active do cf(0, y, 3, 28, 0, tk.a500)
-		if hv && !tb.active do cf(0, y, rw - 1, 28, 0, tk.a50)
-		if tb.private {
-			ci(.Mask, 24, y + 6, 15, tk.ink2)
-		} else if tb.has_color {
-			cf(26, y + 10, 8, 8, 0, tb.color)
-		} else {
-			cf(26, y + 10, 8, 8, 0, tk.ink3)
-		}
+		hv := live && (hot(.Chat_Tab, tb.id) || hot(.Chat_Tab_Close, tb.id))
+		if tb.active {
+			fillc(0, y, rc - 1, 1, tk.a50)
+			put(0, y, "▌", tk.a500)
+		} else if hv do fillc(0, y, rc - 1, 1, tk.a50)
+		dot := tb.private ? "◆" : tb.has_color ? "■" : "□"
+		put(2, y, dot, tb.private ? tk.ink2 : tb.has_color ? tb.color : tk.ink3)
 		show_x := tb.active || hv
-		ct(tb.title, 46, y + 19, 13, tb.active ? tk.ink : tk.ink2, tb.active ? .Semibold : .Regular, rw - 46 - (show_x ? 40 : 20))
+		put(4, y, fit(tb.title, rc - 4 - (show_x ? 6 : 3)), tb.active ? tk.ink : tk.ink2)
 		if live {
-			chit(.Chat_Tab, tb.id, {0, y, rw, 28}, act_of(.Tab, tb.id))
+			chit(.Chat_Tab, tb.id, cr(0, y, rc - 1, 1), act_of(.Tab, tb.id))
 			if show_x {
-				ci(.Close, rw - 36, y + 8, 12, hv && ui.hot == id(.Chat_Tab_Close, tb.id) ? tk.ink : tk.ink3)
-				chit(.Chat_Tab_Close, tb.id, {rw - 42, y + 2, 26, 24}, {op = .Close_Tab, n = tb.id})
+				put(rc - 4, y, "×", hot(.Chat_Tab_Close, tb.id) ? tk.a700 : tk.ink3)
+				chit(.Chat_Tab_Close, tb.id, cr(rc - 5, y, 3, 1), {op = .Close_Tab, n = tb.id})
 			}
 		}
-		y += 30
+		y += 1
 	}
-	y += 22
-	label("Γ", "CHATS", 24, y)
-	ci(.Plus, rw - 38, y - 12, 14, tk.a700)
-	if live do chit(.Chat_New_Chat, 0, {rw - 48, y - 20, 34, 28}, act_of(.New_Chat))
-	y += 14
+	y += 1
+	section(2, y, "Γ", "CHATS", rc - 3, .Chat_New_Chat, 0, act_of(.New_Chat), live)
+	y += 1
 	for r in rows {
-		if y + 36 > foot - 6 do break
-		if r.active do cf(0, y, 3, 32, 0, tk.a500)
-		ct(r.title, 24, y + 21, 13, r.active ? tk.ink : tk.ink2, r.active ? .Semibold : .Regular, rw - 48)
-		if live do chit(.Chat_Row, r.index, {0, y, rw, 32}, act_of(.Row, r.index))
-		y += 34
+		if y + 1 > foot - 1 do break
+		if r.active {
+			fillc(0, y, rc - 1, 1, tk.a50)
+			put(0, y, "▌", tk.a500)
+		}
+		put(2, y, fit(r.title, rc - 5), r.active ? tk.ink : tk.ink2)
+		if live do chit(.Chat_Row, r.index, cr(0, y, rc - 1, 1), act_of(.Row, r.index))
+		y += 1
 	}
 
 	// the foot: downloads, and the palette
-	dy := H - 64
-	rule(24, dy - 16, rw - 48)
-	ci(.Download, 24, dy + 2, 18, tk.ink2)
-	if live do chit(.Downloads, 0, {16, dy - 4, 36, 34}, {op = .Toggle_Panel, n = int(Panel.Downloads)})
+	hline(2, foot, rc - 5, tk.edge)
+	put(2, foot + 1, "↓ DOWNLOADS", hot(.Downloads) ? tk.a700 : tk.ink2)
+	if live do chit(.Downloads, 0, cr(1, foot + 1, rc - 3, 1), {op = .Toggle_Panel, n = int(Panel.Downloads)})
 	n, _ := palette_by_name(settings().palette)
-	pn := strings.to_upper(n == .Sanguine && theme.dark ? "Sanguine night" : palette_title(n), context.temp_allocator)
-	pw := text_width(pn, 11, .Semibold)
-	cf(rw - 24 - pw - 18, dy + 6, 10, 10, 0, tk.a500)
-	ct(pn, rw - 24 - pw, dy + 16, 11, tk.ink2, .Semibold)
-	if live do chit(.Chat_Util, 1, {rw - 24 - pw - 28, dy - 4, pw + 36, 34}, act_of(.Palette))
+	pn := upper(n == .Sanguine && theme.dark ? "Sanguine night" : palette_title(n))
+	put(2, foot + 2, "■", tk.a500)
+	put(4, foot + 2, fit(pn, rc - 7), hot(.Chat_Util, 1) ? tk.a700 : tk.ink2)
+	if live do chit(.Chat_Util, 1, cr(1, foot + 2, rc - 3, 1), act_of(.Palette))
 }
 
-/// the one input: a field on a rule, the red square to send
-@(private="file") draw_composer :: proc(x, cy, w, ch: f32, slim: bool, live: bool, dt: f32) {
+/// the one input: a box with a prompt, the field, and the red SEND
+@(private="file") draw_composer :: proc(col, row, w: int, placeholder: string, live: bool, dt: f32) {
 	focused := live && ui.focus == .Start
-	cf(x, cy, w, ch, 0, tk.card)
-	cf(x, cy, w, 1, 0, tk.edge)
-	cf(x, cy + ch - (focused ? 2 : 1), w, focused ? 2 : 1, 0, focused ? tk.gold : tk.edge)
+	bw := w - 8
+	box(col, row, bw, 3, focused ? tk.gold : tk.edge, focused)
+	put(col + 2, row + 1, ">", tk.a700)
 	draft := live ? line_string(&ui.start) : ""
-	tx := x + 20
-	twd := w - 20 - ch
-	if len(draft) == 0 {
-		ct(slim ? "Type an address or a command" : (w < 460 ? "Ask Iris, or type /" : "Message Iris, or type / for commands"), tx, cy + ch / 2 + 6, slim ? 15 : 17, tk.ink3, max_w = twd)
-	}
+	fw := bw - 6
+	if len(draft) == 0 do put(col + 4, row + 1, fit(placeholder, fw), tk.ink3)
 	if live {
-		hit(id(.Start_Field), {tx - 16, cy, twd + 16, ch}, {}, .Text)
-		draw_field(&ui.start, {tx, cy, twd, ch}, slim ? 15 : 17, "", dt)
+		hit(id(.Start_Field), cr(col + 1, row, bw - 1, 3), {}, .Text)
+		draw_field(&ui.start, cr(col + 4, row + 1, fw, 1), SIZE, "", dt)
 	}
-	bx := x + w - ch
-	cf(bx, cy, ch, ch, 0, tk.a500)
-	ci(.Send, bx + (ch - 20) / 2, cy + (ch - 20) / 2, 20, ON_RED)
-	if live do chit(.Chat_Send, 0, {bx, cy, ch, ch}, act_of(.Send))
+	hv := live && hot(.Chat_Send)
+	fillc(col + bw, row, 8, 3, hv ? tk.a700 : tk.a500)
+	putb(col + bw + 1, row + 1, "SEND ↵", ON_RED)
+	if live do chit(.Chat_Send, 0, cr(col + bw, row, 8, 3), act_of(.Send))
 }
 
-/// the commands, as small boxed words on the grid
-@(private="file") draw_chips :: proc(x, y, w: f32, live: bool) {
-	cx := x
+/// the commands, as bracketed words
+@(private="file") draw_chips :: proc(col, row, w: int, live: bool) {
+	x := col
 	for cmd, i in COMMANDS {
-		cname := strings.to_upper(cmd.name, context.temp_allocator)
-		nw0 := text_width(cname, 11, .Semibold)
-		full := 32 + nw0 + 8 + text_width(cmd.hint, 11.5) + 14
-		showh := cx + full <= x + w
-		cw := showh ? full : 32 + nw0 + 14
-		if cx + cw > x + w do break
-		ch_box(cx, y, cw, 30, 0, tk.paper, tk.edge)
-		ci(cmd.icon, cx + 11, y + 7, 16, tk.a700)
-		nw := ct(cname, cx + 32, y + 19, 11, tk.ink, .Semibold)
-		if showh do ct(cmd.hint, cx + 32 + nw + 8, y + 19, 11.5, tk.ink3)
-		if live do chit(.Chat_Chip, i, {cx, y, cw, 30}, act_of(.Chip, i))
-		cx += cw + 8
+		name := cmd.name
+		full := cells(name) + 3 + cells(cmd.hint) + 1
+		showh := x + full <= col + w
+		cw := showh ? full : cells(name) + 2
+		if x + cw > col + w do break
+		hv := live && hot(.Chat_Chip, i)
+		put(x, row, "[", tk.ink3)
+		putb(x + 1, row, name, hv ? tk.ink : tk.a700)
+		put(x + 1 + cells(name), row, "]", tk.ink3)
+		if showh do put(x + cells(name) + 3, row, cmd.hint, tk.ink3)
+		if live do chit(.Chat_Chip, i, cr(x, row, cw, 1), act_of(.Chip, i))
+		x += cw + 2
 	}
 }
 
-@(private="file") draw_conversation :: proc(W, H: f32, c: ^Chat, g: Grid, mx, mw, right: f32, t, dt: f32, live: bool) {
-	zone_bottom := H - 150
+@(private="file") draw_conversation :: proc(nc, nr, rc: int, c: ^Chat, t, dt: f32, live: bool) {
 	if len(c.msgs) == 0 {
-		// the poster: words on the left columns, the portrait on the right
-		x := gx(g, 0)
-		tw := min(gw(g, 4), right - x - 40)
-		y := H * 0.09
-		ct("ΙΡΙΣ  ΑΓΓΕΛΟΣ", x, y, 11, tk.gold, .Semibold)
-		ct("Where to?", x - 3, y + 72, 72, tk.ink, .Bold)
-		draw_meander(x, y + 100, min(tw, 240), 3.5, {tk.gold.r, tk.gold.g, tk.gold.b, 0.9})
-		lines := wrap_text("Type an address, a command, or what you want to find. Iris carries it to the web.", 15, tw)
-		for l, i in lines do ct(l, x, y + 156 + f32(i) * 22, 15, tk.ink2)
-		// her, in characters: an 80 by 40 grid, as large as the space under the words allows
-		top := y + 156 + f32(len(lines)) * 22 + 28
-		avail := (H - 28 - 64 - 42) - 20 - top
-		asc := ASCII
-		size := min(avail / (ASCII_ROWS * 1.2), (right - x - 24) / (ASCII_COLS * 0.602))
-		if size >= 5.5 {
-			n := 0
-			for row in strings.split_lines_iterator(&asc) {
-				if len(row) > 0 do ct(row, x, top + size + f32(n) * size * 1.2, size, theme.dark ? tk.a700 : tk.ink, .Regular, -1, .Mono)
-				n += 1
-			}
+		// the poster: the banner and the words on the left, her face on the right
+		s := min(1, f32(nr - 1) / HERO_ROWS, f32(nc - rc - 60) / HERO_COLS)
+		show_hero := s >= 0.7
+		hero_cols := show_hero ? int(HERO_COLS * s) + 1 : 0
+		x := rc + (nc - rc >= 80 ? 4 : 2)
+		tw := nc - x - hero_cols - 3
+		if show_hero {
+			col := theme.dark ? tk.a700 : tk.a500
+			draw_art(theme.dark ? HERO_DARK : HERO_LIGHT, f32(nc) * CW - f32(HERO_COLS) * CW * s, 0, s, col)
 		}
-		draw_chips(x, H - 28 - 64 - 42, tw, live)
-		draw_composer(x, H - 28 - 64, tw, 64, false, live, dt)
+		y := max(2, (nr - 34) / 3)
+		put(x, y, "ΙΡΙΣ  ΑΓΓΕΛΟΣ", tk.gold)
+		hline(x + 16, y, min(tw, 44) - 16, tk.line, "┄")
+		if y + 8 < nr - 8 {
+			if tw >= 51 {
+				banner(x, y + 2, "WHERE TO?", tk.ink)
+			} else {
+				putb(x, y + 3, "WHERE TO?", tk.ink)
+			}
+		} else do putb(x, y + 2, "WHERE TO?", tk.ink)
+		if y + 11 < nr - 8 do meander(x, y + 9, max(4, min(tw, 52) / 4 * 4), tk.gold)
+		if y + 15 < nr - 8 {
+			for ln, i in wrap("Type an address, a command, or what you want to find. Iris carries it to the web.", max(16, min(tw, 52))) do put(x, y + 12 + i, ln, tk.ink2)
+		}
+		w := max(20, min(tw, 56))
+		draw_chips(x, nr - 7, w, live)
+		draw_composer(x, nr - 5, w, "Ask Iris, or type /", live, dt)
 		return
 	}
-	col := Col{x = gx(g, 0), cx = gx(g, 2), w = min(gw(g, 6), mw - 2 * MARGIN - 2 * (g.cw + GUTTER))}
-	total := conversation(c, col, 0, false, t, false)
-	view := zone_bottom - TOP_H
+	m := rc + (nc - rc >= 80 ? 4 : 2)
+	g := max(4, (nc - rc - 8 - 22) / 12)
+	lay := Lay{lx = m, cx = m + 2 * (g + 2), w = min(6 * g + 10, nc - m - 4 - 2 * (g + 2))}
+	if nc - rc < 100 do lay = Lay{lx = m, cx = m, w = max(16, nc - 2 * m), stack = true}
+	top, bottom := 3, nr - 9
+	total := conversation(c, lay, 0, false, t, false)
+	view := bottom - top
+	srow := 0
 	if live {
-		chat_ui.total = total
-		chat_ui.viewport = view
-		chat_ui.scroll = clamp(chat_ui.scroll, 0, max(0, total - view))
+		chat_ui.total = f32(total) * CH
+		chat_ui.viewport = f32(view) * CH
+		chat_ui.scroll = clamp(chat_ui.scroll, 0, max(0, chat_ui.total - chat_ui.viewport))
+		srow = int(chat_ui.scroll / CH + 0.5)
 	}
-	y0 := zone_bottom - total + (live ? chat_ui.scroll : 0)
-	clip_push({mx, TOP_H + 1, mw, zone_bottom - TOP_H})
-	conversation(c, col, y0, true, t, live)
+	y0 := bottom - total + srow
+	clip_push(cr(rc, top, nc - rc, view))
+	conversation(c, lay, y0, true, t, live)
 	clip_pop()
-
-	cy := H - 28 - COMPOSER_H
-	ct("ASK", col.x, cy + COMPOSER_H / 2 + 4, 11, tk.ink3, .Semibold)
-	draw_chips(col.cx, cy - 14 - 30, col.w, live)
-	draw_composer(col.cx, cy, col.w, COMPOSER_H, false, live, dt)
+	if !lay.stack do put(lay.lx, nr - 4, "ASK", tk.ink3)
+	draw_chips(lay.cx, nr - 7, lay.w, live)
+	draw_composer(lay.cx, nr - 5, lay.w, "Message Iris, or type / for commands", live, dt)
 }
 
-@(private="file") draw_page_bubble :: proc(W, H: f32, page: ^Tab, mx, mw, dt: f32, live: bool) {
-	x0, w0 := mx + 18, mw - 36
-	// the header: where this tab is, and what it can do
-	cf(x0, HEAD_Y, w0, HEAD_H, 0, tk.card)
-	cf(x0, HEAD_Y, w0, 1, 0, tk.edge)
-	by := HEAD_Y + 5
-	button(.Back, {x0 + 8, by, 34, 34}, .Back, {op = .Back}, dt, page.can_back)
-	button(.Forward, {x0 + 44, by, 34, 34}, .Forward, {op = .Forward}, dt, page.can_forward)
-	button(.Reload, {x0 + 80, by, 34, 34}, page.loading ? .Stop : .Reload, {op = page.loading ? .Stop : .Reload}, dt)
-	rx := x0 + w0 - 8
-	button(.Chat_Util, {rx - 34, by, 34, 34}, .Close, act_of(.Close_Page), dt, n = 8)
-	rx -= 36
-	button(.Chat_Util, {rx - 34, by, 34, 34}, .Chat, act_of(.To_Chat), dt, n = 7)
-	rx -= 36
-	if downloads_active() > 0 || b.unseen_downloads > 0 || ui.panel == .Downloads {
-		button(.Downloads, {rx - 34, by, 34, 34}, .Download, {op = .Toggle_Panel, n = int(Panel.Downloads)}, dt)
-		rx -= 36
-	}
+/// a button of the page's header: [<]
+@(private="file") nav :: proc(k: Wid, col, row: int, glyph: string, a: Action, on := true, color := [4]f32{}) {
+	hv := on && hot(k)
+	c := !on ? tk.line : hv ? tk.a700 : (color.a > 0 ? color : tk.ink)
+	put(col, row, glyph, c)
+	if on do chit(k, 0, cr(col, row, cells(glyph), 1), a)
+}
+
+@(private="file") draw_page_frame :: proc(nc, nr, rc: int, page: ^Tab, dt: f32, live: bool) {
+	// the header: back, forward, reload, then where this tab is
+	x := rc + 2
+	nav(.Back, x, 1, "[<]", {op = .Back}, page.can_back)
+	nav(.Forward, x + 4, 1, "[>]", {op = .Forward}, page.can_forward)
+	nav(.Reload, x + 8, 1, page.loading ? "[■]" : "[↻]", {op = page.loading ? .Stop : .Reload})
+	// on the right: shield, reader, chat, close
 	s := settings()
 	host, _ := host_of(page.url, context.temp_allocator)
 	on_here := s.shields && shields_on_for(host)
-	button(.Shield, {rx - 34, by, 34, 34}, !s.shields ? .Shield_Off : on_here ? .Shield_On : .Shield, {op = .Toggle_Panel, n = int(Panel.Shields)}, dt, color = on_here ? INK : DIM)
-	rx -= 36
+	rx := nc - 2
+	rx -= 3
+	nav(.Chat_Util, rx, 1, "[×]", act_of(.Close_Page))
+	rx -= 7
+	nav(.Chat_Util, rx, 1, "[CHAT]", act_of(.To_Chat))
+	if downloads_active() > 0 || b.unseen_downloads > 0 || ui.panel == .Downloads {
+		rx -= 4
+		nav(.Downloads, rx, 1, "[↓]", {op = .Toggle_Panel, n = int(Panel.Downloads)})
+	}
+	rx -= 9
+	nav(.Shield, rx, 1, !s.shields ? "[SHIELD-]" : "[SHIELD+]", {op = .Toggle_Panel, n = int(Panel.Shields)}, true, on_here ? tk.ink : tk.ink3)
 	if page.article || page.reader {
-		button(.Reader_Button, {rx - 34, by, 34, 34}, .Reader, {op = .Command, n = int(Command.Reader)}, dt, color = page.reader ? ACCENT : DIM)
-		rx -= 36
+		rx -= 9
+		nav(.Reader_Button, rx, 1, "[READER]", {op = .Command, n = int(Command.Reader)}, true, page.reader ? tk.a700 : tk.ink3)
 	}
-	tx := x0 + 124
+	tx := x + 13
 	if page.sandboxed {
-		ci(.Warn, tx, HEAD_Y + 14, 16, WARN)
-		tx += 22
+		put(tx, 1, "!", tk.coral)
+		tx += 2
 	} else if tab_is_private(page) {
-		ci(.Mask, tx, HEAD_Y + 14, 16, tk.ink2)
-		tx += 22
+		put(tx, 1, "◆", tk.ink2)
+		tx += 2
 	} else if k, has := container_get(page.container); has {
-		cf(tx, HEAD_Y + 17, 9, 9, 0, space_color(k.color))
-		tx += 20
+		put(tx, 1, "■", space_color(k.color))
+		tx += 2
 	}
-	tmax := rx - tx - 8
+	tmax := rx - tx - 2
 	title := len(page.title) > 0 ? page.title : display_url(page.url, context.temp_allocator)
-	ct(title, tx, HEAD_Y + 20, 13.5, tk.ink, .Semibold, tmax)
-	ct(strings.to_upper(host, context.temp_allocator), tx, HEAD_Y + 36, 10.5, tk.ink3, .Medium, tmax)
+	putb(tx, 1, fit(title, tmax), tk.ink)
+	put(tx, 2, fit(upper(host), tmax), tk.ink3)
+	// a rule; while the page loads, the accent runs along it
+	hline(rc + 1, 3, nc - rc - 2, tk.edge)
 	if page.loading {
-		pw := w0 * f32(max(0.08, page.progress))
-		cf(x0, HEAD_Y + HEAD_H - 2, pw, 2, 0, tk.a500)
+		n := int(f32(nc - rc - 2) * f32(max(0.08, page.progress)))
+		hline(rc + 1, 3, n, tk.a500, "━")
 	}
-	// the page is drawn by the scene, in its own rectangle
-	p := shell_page_rect(W, H)
-	cf(p.x - 1, p.y - 1, p.z + 2, 1, 0, tk.edge)
-	cf(p.x - 1, p.y + p.w, p.z + 2, 1, 0, tk.edge)
-	cf(p.x - 1, p.y, 1, p.w, 0, tk.edge)
-	cf(p.x + p.z, p.y, 1, p.w, 0, tk.edge)
-	// the composer, slim, under the page
-	draw_composer(x0, H - 18 - SLIM_H, w0, SLIM_H, true, live, dt)
+	// the page is drawn by the scene, inside this frame
+	box(rc + 1, 4, nc - rc - 2, nr - 9, tk.edge)
+	draw_composer(rc + 2, nr - 4, nc - rc - 4, "Type an address or a command", live, dt)
 }
+
 
 // ---------------------------------------------------------------- a sample, for the render check
 

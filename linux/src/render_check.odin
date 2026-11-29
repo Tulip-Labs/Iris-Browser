@@ -275,6 +275,7 @@ render_check :: proc(out: string) -> int {
 	b.win.width = i32(lw2)
 	b.card = chrome_card(lw2, lh)
 	redraw(W, H, lw2, lh)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-narrow.ppm"}, context.temp_allocator)) do return 1
 	b.win.width = i32(lw)
 	// the static demo, for the picture in the docs
 	demo, dpins, drows, dtabs := chat_demo()
@@ -286,6 +287,30 @@ render_check :: proc(out: string) -> int {
 		free_all(context.temp_allocator)
 	}
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-demo.ppm"}, context.temp_allocator), 100) do return 1
+	// responsive: a medium window, and a phone, with a conversation and with none
+	still :: proc(fbo: u32, W, H: i32, out, name: string, w, h: f32, ch: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tabs: []Rail_Tab, scale := f64(SCALE)) -> bool {
+		for f in 0 ..< 3 {
+			frame_begin(W, H, scale)
+			draw_dawn()
+			draw_shell(w, h, ch, pins, rows, tabs, "", 0.4, 0.016, false)
+			frame_scene_done()
+			free_all(context.temp_allocator)
+		}
+		return save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), name}, context.temp_allocator), 20)
+	}
+	none: Chat
+	if !still(fbo, W, H, out, "-medium.ppm", 1100, 700, &demo, dpins, drows, dtabs) do return 1
+	if !still(fbo, W, H, out, "-medium-empty.ppm", 1100, 700, &none, dpins, drows, dtabs) do return 1
+	if !still(fbo, W, H, out, "-phone.ppm", 420, 860, &demo, dpins, drows, dtabs) do return 1
+	if !still(fbo, W, H, out, "-phone-empty.ppm", 420, 860, &none, dpins, drows, dtabs) do return 1
+	// a big window (1600 by 1000 logical): her face at full size, by day and by night
+	if !still(fbo, W, H, out, "-wide-empty.ppm", 1600, 1000, &none, dpins, drows, dtabs, 1.0) do return 1
+	theme.dark = true
+	palette_apply()
+	if !still(fbo, W, H, out, "-wide-empty-night.ppm", 1600, 1000, &none, dpins, drows, dtabs, 1.0) do return 1
+	if !still(fbo, W, H, out, "-wide-chat-night.ppm", 1600, 1000, &demo, dpins, drows, dtabs, 1.0) do return 1
+	theme.dark = false
+	palette_apply()
 	if problems > 0 do return 1
 	fmt.println("render check: the chrome answers clicks and keys")
 	return 0
