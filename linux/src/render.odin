@@ -471,8 +471,7 @@ draw_grain :: proc(x, y, w, h: f32, alpha: f32) {
 
 /// the backdrop behind everything: paper
 draw_dawn :: proc() {
-	draw_fill(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, 0, tk.paper)
-	draw_grain(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, tokens_dark ? 0.10 : 0.075)
+	draw_fill(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, 0, tk.paper_top, tk.paper_bot)
 	if true do return
 	p := &rnd.dawn
 	gl.UseProgram(p.id)
@@ -492,7 +491,9 @@ draw_fill :: proc(x, y, w, h, radius: f32, top: [4]f32, bottom: Maybe([4]f32) = 
 	b := premul(bottom.? or_else top)
 	gl.Uniform4f(loc(p, "u_color"), a.r, a.g, a.b, a.a)
 	gl.Uniform4f(loc(p, "u_color2"), b.r, b.g, b.b, b.a)
-	gl.Uniform1f(loc(p, "u_radius"), min(radius, min(w, h) / 2) * rnd.scale)
+	// the design is square: only a disc (a dot, a mark) keeps its round
+	rr := (abs(w - h) < 1.5 && radius >= w / 2 - 1) ? min(radius, min(w, h) / 2) : f32(0)
+	gl.Uniform1f(loc(p, "u_radius"), rr * rnd.scale)
 	gl.Uniform1f(loc(p, "u_soft"), soft * rnd.scale)
 	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
 }
@@ -522,7 +523,7 @@ draw_glass :: proc(x, y, w, h: f32, g: Glass) {
 	line := tk.line
 	switch g.kind {
 	case 1: // panels and menus
-		draw_fill(x, y + 3, w, h, r, {tk.ink.r, tk.ink.g, tk.ink.b, tokens_dark ? 0.35 : 0.12}, soft = 12)
+		draw_fill(x, y + 4, w, h, r, {0, 0, 0, tokens_dark ? 0.35 : 0.10}, soft = 14)
 		draw_fill(x, y, w, h, r, line)
 		draw_fill(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), tk.card)
 	case 2: // the selected tab

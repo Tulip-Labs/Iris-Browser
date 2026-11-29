@@ -1,3 +1,18 @@
+Iris (Chromium) 3.2.0: a plum, brick and cream interface, square and flat, with a lit portrait of Iris.
+
+- **A new default palette, Mulberry.** The colours are sampled from the reference: a plum ground that falls to near-black (#4A272D to #1D1115), brick red (#B03C37) for every action, cream text, and a copper edge taken from skin tones. Crimson & Velvet Night, Verdigris, Cyanotype, Madder, Ochre and Graphite remain in the palette button at the foot of the rail.
+- **Square and flat.** No rounded corners on any component (only dots and the eye mark stay round), no shadows or outlines on cards, no paper grain or dot grid. Buttons are solid brick with small uppercase labels, the rest is hairlines. The wordmark is a brush script in the red.
+- **The empty chat is a poster.** Iris's portrait fills the right of the window to its edge (her ground is the interface's ground, so there is no frame), with "Where to?" and one line of words on the left.
+- **A new icon.** The same portrait, lit and bevelled like an object: soft depth, a rim light, a plum vignette. It is an original character; the colours and the mood come from the reference, not any person's likeness.
+- **Art made by code.** `tools/art/iris_dark.py` draws the portrait (curves, soft light, ink strokes) and the icon; the generated pixels are built into the app.
+- As in 3.1.0: `/agent` plans and runs open, search, YouTube and read steps; summaries need the local model, which is not installed.
+- Not run on a real screen here: checked with the Odin tests (63) and the offscreen render check; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.1.0: Crimson & Velvet Night, a drawn Iris, and the first part of the agent.
 
 - **Crimson & Velvet Night is the default palette.** Deep charcoal ground (#1A1A1A), maroon depth (#800020), crimson accent (#DC143C) and a gold edge (#FFD700) for the catch of light, the focus ring and work in progress. It is a night palette, so the window is dark with it; Verdigris, Cyanotype, Madder, Ochre and Graphite are still one click away (the button at the foot of the rail).

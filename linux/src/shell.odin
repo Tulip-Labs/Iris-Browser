@@ -72,9 +72,9 @@ shell_page_rect :: proc(w, h: f32) -> [4]f32 {
 
 /// a card as drawn on paper: an outline in ink, a hard shadow in a lighter step
 @(private="file") ch_card :: proc(x, y, w, h, r: f32, fill_c: [4]f32, shadow: [4]f32, off: f32 = 3) {
-	if off > 0 do cf(x + off, y + off, w, h, r, shadow)
-	cf(x, y, w, h, r, tk.edge)
-	cf(x + 1.5, y + 1.5, w - 3, h - 3, max(r - 1.5, 0), fill_c)
+	// flat and square: a fill and a hairline, no shadow
+	cf(x, y, w, h, 0, tk.line)
+	cf(x + 1, y + 1, w - 2, h - 2, 0, fill_c)
 }
 
 /// a thin outline, no shadow
@@ -84,7 +84,7 @@ shell_page_rect :: proc(w, h: f32) -> [4]f32 {
 }
 
 @(private="file") ch_disc :: proc(cx, cy, d: f32, c: [4]f32) {
-	cf(cx - d / 2, cy - d / 2, d, d, d / 2, c)
+	draw_fill(cx - d / 2, cy - d / 2, d, d, d / 2, c)
 }
 
 /// Iris's mark: the iris of an eye, a disc in the accent round a dark pupil,
@@ -100,17 +100,14 @@ shell_page_rect :: proc(w, h: f32) -> [4]f32 {
 // Iris herself: a pen drawing made by code (tools/art/iris.py), built into the
 // binary as raw pixels and drawn as a plate on the empty chat.
 @(private="file") HERO_BGRA := #load("../resources/iris-hero.bgra")
-HERO_W :: 560
-HERO_H :: 700
+HERO_W :: 720
+HERO_H :: 900
 @(private="file") hero_tex: Texture
 
 @(private="file") draw_hero :: proc(x, y, w: f32) {
 	if len(HERO_BGRA) < HERO_W * HERO_H * 4 do return
 	if hero_tex.id == 0 do texture_upload(&hero_tex, raw_data(HERO_BGRA), HERO_W, HERO_H, HERO_W * 4)
-	h := w * HERO_H / HERO_W
-	cf(x + 6, y + 6, w, h, 6, tk.a300)
-	cf(x - 1.5, y - 1.5, w + 3, h + 3, 7, tk.edge)
-	draw_texture(hero_tex, x, y, w, h, 5)
+	draw_texture(hero_tex, x, y, w, w * HERO_H / HERO_W, 0)
 }
 
 /// a loading mark: the rainbow, drawn in three arcs that sweep round and
@@ -270,32 +267,29 @@ RESULT_THUMB_H :: f32(140)
 	ch_card(x, y, w, h, 14, tk.card, tk.a300, 4)
 	// the plate: the words of the search on graph paper, and a play button
 	tx, ty, tw := x + 14, y + 14, w - 28
-	cf(tx, ty, tw, RESULT_THUMB_H, 8, tk.a200)
-	draw_dots(tx, ty, tw, RESULT_THUMB_H, 14, 0.9, {tk.ink.r, tk.ink.g, tk.ink.b, 0.22})
-	cf(tx, ty, tw, 1.5, 0, tk.edge)
-	cf(tx, ty + RESULT_THUMB_H - 1.5, tw, 1.5, 0, tk.edge)
+	cf(tx, ty, tw, RESULT_THUMB_H, 0, tk.a100)
 	clip_push({tx, ty, tw, RESULT_THUMB_H})
 	ct(m.result.thumb, tx + 18, ty + RESULT_THUMB_H - 22, 30, tk.ink, max_w = tw - 110, fam = .Serif)
 	clip_pop()
-	ch_disc(tx + tw - 46, ty + RESULT_THUMB_H / 2, 50, tk.ink)
-	ci(.Play, tx + tw - 46 - 10, ty + RESULT_THUMB_H / 2 - 10, 20, tk.card)
+	ch_disc(tx + tw - 46, ty + RESULT_THUMB_H / 2, 50, tk.a500)
+	ci(.Play, tx + tw - 46 - 9, ty + RESULT_THUMB_H / 2 - 10, 20, tk.ink)
 	if live do chit(.Chat_Peek, 0, {tx, ty, tw, RESULT_THUMB_H}, act_of(.Peek, 0, m.result.url))
 	cy := ty + RESULT_THUMB_H + 16
 	ct(m.result.title, tx + 2, cy + 22, 22, tk.ink, max_w = tw - 4, fam = .Serif)
 	ct(m.result.source, tx + 2, cy + 44, 13, tk.ink2, .Medium, tw - 4)
 	for l, i in blurb[:nb] do ct(l, tx + 2, cy + 66 + f32(i) * 20, 13, tk.ink2)
 	by := cy + 22 + 22 + f32(nb) * 20 + 14
-	l1 := "Open in peek"
-	w1 := text_width(l1, 13.5, .Semibold) + 52
+	l1 := "OPEN IN PEEK"
+	w1 := text_width(l1, 12, .Medium) + 52
 	ch_card(tx, by, w1, 40, 10, tk.a500, tk.a300, 0)
 	ci(.Open, tx + 16, by + 12, 16, WHITE)
-	ct(l1, tx + 38, by + 25, 13.5, WHITE, .Semibold)
+	ct(l1, tx + 38, by + 24, 12, tk.ink, .Medium)
 	if live do chit(.Chat_Peek, 1, {tx, by, w1, 40}, act_of(.Peek, 0, m.result.url))
-	l2 := "Open in this tab"
-	w2 := text_width(l2, 13.5, .Semibold) + 52
-	ch_card(tx + w1 + 10, by, w2, 40, 10, tk.card, tk.a300, 0)
+	l2 := "OPEN IN THIS TAB"
+	w2 := text_width(l2, 12, .Medium) + 52
+	ch_box(tx + w1 + 10, by, w2, 40, 0, tk.card, tk.edge)
 	ci(.Globe, tx + w1 + 10 + 16, by + 12, 16, tk.a700)
-	ct(l2, tx + w1 + 10 + 38, by + 25, 13.5, tk.ink, .Semibold)
+	ct(l2, tx + w1 + 10 + 38, by + 24, 12, tk.ink, .Medium)
 	if live do chit(.Chat_Open, 0, {tx + w1 + 10, by, w2, 40}, act_of(.Open_Tab, 0, m.result.url))
 	return h
 }
@@ -402,8 +396,8 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 
 	// the ground, under everything the chrome draws (a page's own place stays clear)
 	if front_chat {
-		cf(0, 0, W, H, 0, tk.paper)
-		draw_grain(rw, 0, W - rw, H, tokens_dark ? 0.10 : 0.075)
+		cf(0, 0, W, H, 0, tk.paper_top, tk.paper_bot)
+		if len(c.msgs) == 0 && W - rw >= 980 do draw_hero(W - H * HERO_W / HERO_H, 0, H * HERO_W / HERO_H)
 	}
 
 	if rail do draw_rail(W, H, rw, pins, rows, tabs, live, dt)
@@ -443,11 +437,10 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 
 @(private="file") draw_rail :: proc(W, H, rw: f32, pins: []Rail_Pin, rows: []Rail_Chat, tabs: []Rail_Tab, live: bool, dt: f32) {
 	cf(0, 0, rw, H, 0, tk.rail)
-	draw_grain(0, 0, rw, H, tokens_dark ? 0.10 : 0.07)
-	cf(rw - 1.5, 0, 1.5, H, 0, tk.edge)
+	cf(rw - 1, 0, 1, H, 0, tk.line)
 	if live do hit(id(.Drag), {0, 0, rw, 64})
 	ch_mark(22, 18, 34)
-	ct("Iris", 66, 46, 31, tk.ink, fam = .Serif)
+	ct("Iris", 64, 50, 44, tk.a700, fam = .Hand)
 	ch_box(16, 70, rw - 32, 38, 9, tk.card, tk.line)
 	ci(.Search, 30, 80, 18, tk.ink3)
 	ct("Search or command", 56, 94, 13.5, tk.ink3, max_w = rw - 56 - 78)
@@ -544,13 +537,13 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 	ct(palette_title(n), pbx + 38, dy + 23, 13, tk.ink, .Medium)
 	ct("paper", rw - 16 - 12 - text_width("paper", 12), dy + 23, 12, tk.ink3)
 	if live do chit(.Chat_Util, 1, {pbx, dy, rw - 16 - pbx, 36}, act_of(.Palette))
-	ct("Commands run without a model.", 22, H - 36, 11.5, tk.ink3)
 }
 
 @(private="file") draw_composer :: proc(col: Col, cy, ch: f32, slim: bool, live: bool, dt: f32) {
 	focused := live && ui.focus == .Start
 	r := slim ? f32(12) : f32(16)
-	ch_card(col.x, cy, col.w, ch, r, tk.card, focused ? tk.gold : tk.a300, 3)
+	ch_card(col.x, cy, col.w, ch, r, tk.card, tk.a300, 0)
+	if focused do cf(col.x, cy + ch - 2, col.w, 2, 0, tk.gold)
 	draft := live ? line_string(&ui.start) : ""
 	tx := col.x + 22
 	twd := col.w - 22 - 76
@@ -569,35 +562,28 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 	bs := slim ? f32(36) : f32(40)
 	bx := col.x + col.w - bs - 10
 	by := cy + (ch - bs) / 2
-	ch_card(bx, by, bs, bs, 9, tk.a500, tk.a500, 0)
-	ci(.Send, bx + (bs - 20) / 2, by + (bs - 20) / 2, 20, WHITE)
+	cf(bx, by, bs, bs, 0, tk.a500)
+	ci(.Send, bx + (bs - 20) / 2, by + (bs - 20) / 2, 20, tk.ink)
 	if live do chit(.Chat_Send, 0, {bx - 4, by - 4, bs + 8, bs + 8}, act_of(.Send))
 }
 
 @(private="file") draw_conversation :: proc(W, H: f32, c: ^Chat, mx, mw, t, dt: f32, live: bool) {
-	draw_dots(mx, TOP_H, mw, H - TOP_H, 24, 1.1, {tk.ink.r, tk.ink.g, tk.ink.b, tokens_dark ? 0.12 : 0.14})
 	col := Col{x = mx + (mw - min(760, mw - 80)) / 2, w = min(760, mw - 80)}
 	zone_bottom := H - 150
 	if len(c.msgs) == 0 {
-		wide := col.w >= 640
-		pw := wide ? f32(236) : min(col.w * 0.5, 190)
-		ph := pw * HERO_H / HERO_W
-		if wide {
-			px := col.x + 8
-			py := TOP_H + (zone_bottom - TOP_H - ph) / 2
-			draw_hero(px, py, pw)
-			tx := px + pw + 44
-			ct("Where to?", tx, py + 118, 64, tk.ink, fam = .Hand)
-			ct("Type an address, a command,", tx, py + 164, 16, tk.ink2)
-			ct("or what you want to find.", tx, py + 186, 16, tk.ink2)
-			cf(tx, py + 214, 46, 3, 1.5, tk.gold)
-			ct("Iris carries your message to the web.", tx, py + 244, 13, tk.ink3, fam = .Serif)
+		// her portrait takes the right side, to the window's edge; the words are on the left
+		ph := H
+		pw := ph * HERO_W / HERO_H
+		if mw >= 980 {
+			tx := mx + 72
+			ct("Where to?", tx, H * 0.40, 96, tk.a500, fam = .Hand)
+			ct("TYPE AN ADDRESS, A COMMAND", tx + 6, H * 0.40 + 44, 14, tk.ink, .Medium)
+			ct("OR WHAT YOU WANT TO FIND", tx + 6, H * 0.40 + 66, 14, tk.ink, .Medium)
 		} else {
-			px := col.x + (col.w - pw) / 2
-			py := TOP_H + 16
-			draw_hero(px, py, pw)
-			w1 := text_width("Where to?", 48, fam = .Hand)
-			ct("Where to?", col.x + (col.w - w1) / 2, py + ph + 56, 48, tk.ink, fam = .Hand)
+			sw := min(mw * 0.6, 280)
+			draw_hero(mx + (mw - sw) / 2, TOP_H + 8, sw)
+			w1 := text_width("Where to?", 56, fam = .Hand)
+			ct("Where to?", mx + (mw - w1) / 2, TOP_H + 8 + sw * 1.25 + 56, 56, tk.a500, fam = .Hand)
 		}
 	} else {
 		total := conversation(c, col, 0, false, t, false)
@@ -612,21 +598,21 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 		conversation(c, col, y0, true, t, live)
 		clip_pop()
 		// the conversation goes under the top edge
-		cf(mx, TOP_H, mw, 24, 0, tk.paper, {tk.paper.r, tk.paper.g, tk.paper.b, 0})
 	}
 
 	cy := H - 28 - COMPOSER_H
 	chip_y := cy - 14 - 34
 	cx := col.x
 	for cmd, i in COMMANDS {
-		nw0 := text_width(cmd.name, 12.5, .Semibold)
+		cname := strings.to_upper(cmd.name, context.temp_allocator)
+		nw0 := text_width(cname, 11.5, .Medium)
 		full := 36 + nw0 + 10 + text_width(cmd.hint, 12) + 14
 		showh := cx + full <= col.x + col.w
 		cw := showh ? full : 36 + nw0 + 14
 		if cx + cw > col.x + col.w do break
 		ch_box(cx, chip_y, cw, 34, 8, tk.card, tk.edge)
 		ci(cmd.icon, cx + 13, chip_y + 9, 16, tk.a700)
-		nw := ct(cmd.name, cx + 36, chip_y + 22, 12.5, tk.ink, .Semibold)
+		nw := ct(cname, cx + 36, chip_y + 22, 11.5, tk.ink, .Medium)
 		if showh do ct(cmd.hint, cx + 36 + nw + 10, chip_y + 22, 12, tk.ink3)
 		if live do chit(.Chat_Chip, i, {cx, chip_y, cw, 34}, act_of(.Chip, i))
 		cx += cw + 10
