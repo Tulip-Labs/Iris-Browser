@@ -1,152 +1,117 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Getting started — Iris docs</title>
-  <meta name="description" content="Install Iris on Linux as a Flatpak (Chromium engine) or on Android as an APK, and keep it up to date.">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0B0C0E" media="(prefers-color-scheme: dark)">
+  <title>Docs · Iris</title>
+  <meta name="description" content="Install Iris, use its chat and commands, and build it from source.">
   <link rel="canonical" href="https://tulip-labs.github.io/Iris-Browser/docs/">
   <link rel="icon" type="image/svg+xml" href="../assets/iris.svg">
-  <link rel="icon" type="image/png" sizes="64x64" href="../assets/iris-64.png">
-  <link rel="apple-touch-icon" href="../assets/iris-256.png">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Iris">
-  <meta property="og:title" content="Getting started — Iris docs">
-  <meta property="og:description" content="Install Iris on Linux as a Flatpak (Chromium engine) or on Android as an APK, and keep it up to date.">
-  <meta property="og:url" content="https://tulip-labs.github.io/Iris-Browser/docs/">
-  <meta property="og:image" content="https://tulip-labs.github.io/Iris-Browser/assets/iris-512.png">
-  <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="../style.css">
-  <script src="../main.js" defer></script>
+  <script src="../assets/site.js"></script>
 </head>
-<body class="docs-page">
+<body>
   <a class="skip" href="#main">Skip to content</a>
-
-  <header class="topbar">
-    <nav class="topbar__inner glass" aria-label="Main">
-      <a class="brand" href="../index.html" aria-label="Iris, home">
-        <img src="../assets/iris-64.png" width="28" height="28" alt="">
-        <span>Iris</span>
-      </a>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="Iris, home"><img src="../assets/iris.svg" alt="">IRIS <small>ΑΓΓΕΛΟΣ</small></a>
       <ul class="nav">
-        <li><a href="../index.html#features">Features</a></li>
-        <li><a href="../index.html#privacy">Privacy</a></li>
-        <li><a href="../index.html#engines">Engine</a></li>
-        <li><a href="../index.html#android">Android</a></li>
+        <li><a href="../index.html#chat">Chat</a></li>
+        <li><a href="../index.html#commands">Commands</a></li>
         <li><a href="../index.html#install">Install</a></li>
         <li><a href="index.html" aria-current="page">Docs</a></li>
-        <li><a href="../index.html#faq">FAQ</a></li>
+        <li><a href="https://github.com/Tulip-Labs/Iris-Browser">GitHub</a></li>
       </ul>
-      <div class="topbar__end">
-        <a class="btn btn--small topbar__docs" href="index.html" aria-current="page">Docs</a>
-        <a class="btn btn--small" href="https://github.com/Tulip-Labs/Iris-Browser">GitHub</a>
-      </div>
-    </nav>
+      <button class="theme" type="button" aria-label="Switch between day and night">[ Night ]</button>
+    </div>
   </header>
 
-  <div class="docs">
-    <aside class="docs__side">
-      <nav class="sidenav glass" aria-label="Documentation">
-        <p class="sidenav__title">Documentation</p>
-        <ul>
-          <li><a href="index.html" aria-current="page">Getting started</a>
-            <ul>
-              <li><a href="#linux">Linux (Flatpak)</a></li>
-              <li><a href="#cef">What to know</a></li>
-              <li><a href="#android">Android</a></li>
-              <li><a href="#updates">Updates</a></li>
-              <li><a href="#first">First steps</a></li>
-            </ul>
-          </li>
-          <li><a href="using.html">Using Iris</a></li>
-          <li><a href="shields.html">Shields</a></li>
-          <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
-          <li><a href="privacy.html">Privacy</a></li>
-          <li><a href="building.html">Building from source</a></li>
-          <li><a href="troubleshooting.html">Troubleshooting and FAQ</a></li>
-          <li><a href="contributing.html">Contributing and license</a></li>
-        </ul>
-      </nav>
-    </aside>
+  <div class="wrap docs">
+    <nav aria-label="On this page">
+      <p>On this page</p>
+      <a href="#install">Install</a>
+      <a href="#chat">The chat</a>
+      <a href="#commands">Commands</a>
+      <a href="#spaces">Spaces</a>
+      <a href="#library">The library</a>
+      <a href="#shields">Shields</a>
+      <a href="#addons">Add-ons</a>
+      <a href="#look">The look</a>
+      <a href="#build">Build</a>
+      <a href="#trouble">When something is wrong</a>
+    </nav>
 
-    <main id="main" class="docs__main">
-      <article class="prose">
+    <main id="main" class="prose">
+      <h1>Docs</h1>
+      <p>Iris is a browser for Linux made of characters: Odin, Wayland and Chromium (CEF), with no GTK and no X11. These pages say how to install it, what its chat does, and how to build it.</p>
 
-        <p class="eyebrow">Documentation</p>
-        <h1>Getting started</h1>
-        <p class="lead">Iris runs on Linux (Wayland) and Android. Both come from <a href="https://github.com/Tulip-Labs/Iris-Browser/releases/latest">GitHub Releases</a>. There are no package repositories: the old apt, dnf and zypper repositories are discontinued.</p>
+      <h2 id="install"><span class="l">Α</span>Install</h2>
+      <p>Download <code>Iris-Cef-x86_64.flatpak</code> from the newest Chromium release on the <a href="https://github.com/Tulip-Labs/Iris-Browser/releases">releases page</a>:</p>
+<pre><code>flatpak install --user Iris-Cef-x86_64.flatpak
+flatpak run io.github.tulip_labs.Iris</code></pre>
+      <p>It needs the GNOME 50 runtime and a Wayland session. Once a day Iris asks GitHub for the newest release and tells you when there is one; it never installs anything by itself. On niri 26.04 and newer the blur behind the window comes on by itself.</p>
 
-        <h2 id="linux">Linux (Flatpak)</h2>
-        <p>Iris for Linux is <strong>Iris (Chromium)</strong>, one Flatpak bundle, <code>Iris-Cef-x86_64.flatpak</code>, with pages drawn by Chromium through CEF 156. It is a native Wayland app (no X11, no GTK). Its releases are tagged <code>cef-v</code> (for example <code>cef-v2.4.0</code>, titled "Iris (Chromium) 2.4.0"), with their own version number. They carry only the bundle and its <code>SHA256SUMS</code>, and they are never the "latest" release, which is Android's.</p>
-        <ol>
-          <li>Download <code>Iris-Cef-x86_64.flatpak</code> from the newest <code>cef-v</code> release on the <a href="https://github.com/Tulip-Labs/Iris-Browser/releases">releases page</a>.</li>
-          <li>Iris needs the GNOME 50 runtime, which Flatpak installs from Flathub. If the Flathub remote isn't set up yet:
-            <pre><code>flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo</code></pre>
-          </li>
-          <li>Install the bundle:
-            <pre><code>flatpak install --user Iris-Cef-x86_64.flatpak</code></pre>
-          </li>
-        </ol>
-        <p>The app ID is <code>io.github.tulip_labs.Iris.Cef</code>. On niri 26.04 and newer the blur behind the window comes on by itself; no window rule is needed. Elsewhere the window stays nearly solid. To build it yourself instead:</p>
-        <pre><code>flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml</code></pre>
+      <h2 id="chat"><span class="l">Β</span>The chat</h2>
+      <p>A new tab opens a conversation. What you type goes on the right. What Iris does comes back as a chain of small steps, and what it found as a card with <strong>Open in peek</strong> (a floating view over the chat) and <strong>Open</strong> (the tab itself). A page has its own header with <code>[CHAT]</code> to go back to the conversation, <code>[SHIELD]</code>, <code>[↓]</code> for downloads while there are some, <code>[READER]</code> on articles and <code>[×]</code> to close it.</p>
+      <p>On the left: your spaces, your tabs and your chats, and at the foot the add-ons, the downloads and the palette. <kbd>Ctrl</kbd>+<kbd>K</kbd> searches or runs a command.</p>
 
-        <h2 id="cef">What to know about the Linux build</h2>
-        <ul>
-          <li><strong>Chromium's renderer sandbox is off.</strong> It needs a setuid helper or user namespaces, and a Flatpak has neither. Renderers run inside Flatpak's sandbox only.</li>
-          <li><strong>No H.264, H.265 or AAC.</strong> CEF's binaries ship without the proprietary codecs. VP9, AV1 and Opus play, and YouTube works.</li>
-          <li><strong>Page frames come from the GPU</strong> as DMA-BUFs, copied on the GPU with no pixel through the CPU. <code>IRIS_CEF_GPU=0</code> goes back to software frames, which use more CPU.</li>
-          <li><strong>Large.</strong> <code>libcef.so</code> alone is a few hundred MB.</li>
-        </ul>
+      <h2 id="commands"><span class="l">Γ</span>Commands</h2>
+      <table>
+        <thead><tr><th>Type</th><th>Iris does</th></tr></thead>
+        <tbody>
+          <tr><td>/search words</td><td>Searches the web.</td></tr>
+          <tr><td>/searchyoutube words</td><td>Searches YouTube.</td></tr>
+          <tr><td>/open address</td><td>Opens a website. An address on its own does the same.</td></tr>
+          <tr><td>/find words</td><td>Searches chats, history and bookmarks together. Every word is a prefix.</td></tr>
+          <tr><td>/history</td><td>The latest pages you visited.</td></tr>
+          <tr><td>/bookmarks</td><td>The pages you saved.</td></tr>
+          <tr><td>/bookmark</td><td>Saves the page open in this tab (or the last one you visited); again, it removes it.</td></tr>
+          <tr><td>/agent sentence</td><td>Splits a sentence into steps and runs them, for example <code>/agent find odin on youtube and then search odin-lang docs</code>.</td></tr>
+          <tr><td>/lab</td><td>The moving portrait, with p5.js.</td></tr>
+        </tbody>
+      </table>
 
-        <h2 id="android">Android</h2>
-        <ol>
-          <li>Download <code>Iris-android.apk</code> from the <a href="https://github.com/Tulip-Labs/Iris-Browser/releases/latest">latest release</a>.</li>
-          <li>Open it and let Android install it. Iris needs Android 10 or newer.</li>
-        </ol>
-        <p>Iris for Android carries its own Chromium (Cefrium), so it runs on the same engine on every phone. It installs over earlier versions and keeps your tabs and sign-ins.</p>
+      <h2 id="spaces"><span class="l">Δ</span>Spaces</h2>
+      <p>A space is a world apart: its tabs, cookies, storage, cache and sign-ins are its own, and its colour comes from the current palette. <strong>Private</strong> keeps nothing once its last tab closes. Make one with <code>+ New space</code>.</p>
 
-        <h2 id="updates">Updates</h2>
-        <ul>
-          <li><strong>Linux:</strong> once a day Iris asks GitHub for the newest <code>cef-v</code> release and links to its bundle when there is one. To update, download the new <code>Iris-Cef-x86_64.flatpak</code> and install it the same way.</li>
-          <li><strong>Android:</strong> Iris checks GitHub once a day, downloads the new APK and has Android install it over itself. Updates come only from Iris's own releases, over https.</li>
-        </ul>
+      <h2 id="library"><span class="l">Ε</span>The library</h2>
+      <p>Your chats, the pages you visited and the pages you saved are kept in one SQLite file, <code>iris.db</code>, in Iris's data folder (<code>~/.var/app/io.github.tulip_labs.Iris/data/iris/</code> in the Flatpak). Chats are saved as you go and come back when Iris starts. Private and sandboxed tabs leave nothing in the history, and if you turn on <code>clearOnExit</code> in <code>settings.json</code>, history is forgotten when Iris closes.</p>
 
-        <h2 id="first">First steps</h2>
-        <ul>
-          <li>A new tab opens on Iris's start page <span class="nowrap"><span class="from">From 2.3</span>:</span> the glass ring and one search box. Type an address, or anything else to search.</li>
-          <li>Your tabs come back next time you open Iris.</li>
-          <li>Shields are on from the first start. The first start takes a moment while the block lists are made ready.</li>
-          <li>Press <kbd>Ctrl</kbd>+<kbd>K</kbd> for the command palette <span class="nowrap"><span class="from">From 2.3</span>,</span> which finds tabs, commands and history.</li>
-        </ul>
-        <p>Next: <a href="using.html">Using Iris</a>.</p>
+      <h2 id="shields"><span class="l">Ϛ</span>Shields</h2>
+      <p>Ads and trackers are blocked inside the engine, with Brave's adblock-rust and uBlock Origin's lists. Cookie banners are hidden, tracking parameters are stripped from links, and http addresses are tried over https first. <code>[SHIELD]</code> on a page turns the shield off for that site, or back on. Sites Iris does not trust (plain http, a bare IP address, a failing certificate) open in an automatic sandbox: processes and a throwaway profile of their own.</p>
 
-      </article>
-      <nav class="pager" aria-label="Previous and next page"><span></span><a class="pager__next glass" href="using.html"><span>Next</span>Using Iris</a></nav>
+      <h2 id="addons"><span class="l">Ζ</span>Add-ons</h2>
+      <p><code>+ ADD-ONS</code> in the rail installs Mozilla add-ons (.xpi), lists them and removes them. Iris does not run them yet: there are no background pages, content scripts or <code>browser.*</code> APIs, so an installed add-on has no effect on pages for now.</p>
+
+      <h2 id="look"><span class="l">Η</span>The look</h2>
+      <p>The window is a grid of characters on a Swiss layout: a label column beside a content column, hairline rules, lettered sections. It is light by default (Sanguine: cream, crimson and gold); the palette button at the foot of the rail goes to Sanguine night and on through the other palettes. Set <code>"theme": "system"</code>, <code>"dark"</code> or <code>"light"</code> in <code>settings.json</code> to choose how it starts. The empty chat carries Iris herself, drawn in characters from the artwork, and it scales with the window or steps aside when the window is narrow.</p>
+
+      <h2 id="build"><span class="l">Θ</span>Build</h2>
+      <p>You need Odin (dev-2026-11 or newer), a C compiler to link with, Rust (cargo, for the core in <code>core/</code>), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, and a CEF binary distribution.</p>
+<pre><code>cd linux
+export CEF_DIR=/path/to/cef_binary
+./build.sh check-types   # type-check, no libraries needed
+./build.sh test          # the tests
+./build.sh               # a quick build to work on
+./build.sh release       # the optimised build
+./iris</code></pre>
+      <p>Or the Flatpak, as CI builds it:</p>
+<pre><code>flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml</code></pre>
+      <p><code>iris --render-check frame.ppm</code> draws the interface off screen into image files, with no window, and checks that it answers clicks and keys.</p>
+
+      <h2 id="trouble"><span class="l">Ι</span>When something is wrong</h2>
+      <ul>
+        <li><strong>Iris closed on its own.</strong> <code>crash.log</code> in the data folder says how every run ended, and why.</li>
+        <li><strong>It uses a lot of processor.</strong> Run <code>iris --perf</code> (or set <code>IRIS_PERF=1</code>): every five seconds it prints the frames per second, whether the GPU or the CPU draws, and the processor use. A message about a software renderer means the Flatpak has no GPU access (it needs <code>--device=dri</code>) or the GL runtime of your GPU is missing.</li>
+        <li><strong>Protected video does not play.</strong> Iris borrows the Widevine module of a browser you have installed (Chrome, Chromium, Brave or Edge); without one, DRM video stays off.</li>
+        <li><strong>Anything else:</strong> <a href="https://github.com/Tulip-Labs/Iris-Browser/issues">open an issue</a>.</li>
+      </ul>
     </main>
   </div>
 
-  <footer class="footer">
-    <div class="footer__inner">
-      <div class="footer__brand">
-        <img src="../assets/iris-64.png" width="32" height="32" alt="">
-        <div>
-          <p><strong>Iris</strong> by Tulip Labs</p>
-          <p class="muted">Cesar Jose Luis Torrecilla Gelvez</p>
-        </div>
-      </div>
-      <ul class="footer__links" role="list">
-        <li><a href="index.html">Docs</a></li>
-        <li><a href="https://github.com/Tulip-Labs/Iris-Browser">GitHub</a></li>
-        <li><a href="https://github.com/Tulip-Labs/Iris-Browser/releases">Releases</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><a href="https://github.com/Tulip-Labs/Iris-Browser/blob/main/LICENSE">License: GPL-3.0</a></li>
-        <li><a href="https://github.com/Tulip-Labs/Iris-Browser/issues">Report an issue</a></li>
-      </ul>
-      <p class="muted footer__small">This site has no trackers, no analytics and no outside fonts or scripts.</p>
-    </div>
-  </footer>
+  <div class="wrap"><footer class="foot">
+    <span>Iris, by Tulip Labs. GPL-3.0.</span>
+    <span><a href="../index.html">Home</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser">GitHub</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser/blob/main/PRIVACY.md">Privacy</a></span>
+  </footer></div>
 </body>
 </html>
