@@ -49,7 +49,7 @@ foreign glib {
 	return g_poll(fds, n, timeout)
 }
 
-USAGE :: `Iris %s: a browser made of glass.
+USAGE :: `Iris: a browser you talk to (build %s).
 
   iris [ADDRESS...]                open Iris (with these pages)
   iris --perf                      every 5 s on stderr: frames/s, GPU or CPU path, CPU use

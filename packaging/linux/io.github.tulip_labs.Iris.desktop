@@ -2,7 +2,7 @@
 Type=Application
 Name=Iris
 GenericName=Web Browser
-Comment=A browser made of glass, with shields built in
+Comment=A browser you talk to, with shields built in
 Exec=iris %U
 Icon=io.github.tulip_labs.Iris
 Terminal=false

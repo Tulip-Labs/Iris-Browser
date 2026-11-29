@@ -39,6 +39,14 @@ jobs:
       - name: Copy site/ over gh-pages (no deletions)
         run: rsync -a --exclude '.git' src/site/ pages/
 
+      - name: Take down the pages and files of the old design
+        # the copy above never deletes (gh-pages also holds the old package repositories),
+        # so what the site no longer has is removed here, by name
+        working-directory: pages
+        run: |
+          rm -f main.js assets/iris-48.png assets/iris-64.png assets/iris-128.png assets/iris-256.png assets/iris-512.png
+          rm -f docs/building.html docs/contributing.html docs/privacy.html docs/shields.html docs/shortcuts.html docs/troubleshooting.html docs/using.html
+
       - name: Commit and push
         working-directory: pages
         run: |
