@@ -22,6 +22,5 @@ The browser itself, its Liquid Glass rendering and the Iris icon are Iris's own.
 
 ## Fonts (built into Iris)
 
-- Instrument Sans, copyright the Instrument Sans Project Authors, SIL Open Font License 1.1 (`linux/resources/fonts/OFL-InstrumentSans.txt`).
-- Newsreader, copyright 2020 The Newsreader Project Authors (https://github.com/productiontype/Newsreader), SIL Open Font License 1.1 (`linux/resources/fonts/OFL-Newsreader.txt`).
-- Caveat, copyright the Caveat Project Authors (https://github.com/googlefonts/caveat), SIL Open Font License 1.1 (`linux/resources/fonts/OFL-Caveat.txt`).
+- Inter, copyright The Inter Project Authors (https://github.com/rsms/inter), SIL Open Font License 1.1 (`linux/resources/fonts/OFL-Inter.txt`).
+- The portraits of Iris (the app icon, `linux/resources/iris-hero*.png`, `iris-mark*.png`) are artwork supplied by the project owner for Iris.

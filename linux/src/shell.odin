@@ -4,23 +4,25 @@
 // the page under it. The one input is the composer at the bottom: what you
 // type there is run by command.odin, a command, an address or words.
 //
-// The design is paper: one accent hue makes the ground, the ink and every
-// step (tokens.odin); cards are drawn with an ink outline and a hard
-// offset shadow in a lighter step, never a soft glow.
+// The design is Swiss: twelve columns, a margin and a gutter on an eight
+// pixel unit; type flush left and ragged right in one grotesque (Inter); a
+// label column and a content column; rules instead of boxes; one red for
+// what you can press. The Greek in it is small and means something: the
+// letters that number the steps and the sections, and the meander rule.
 package iris
 
 import "core:fmt"
 import "core:math"
 import "core:strings"
+import "core:image"
+import "core:image/png"
 
-RAIL_W :: f32(264)
+RAIL_W :: f32(240)
 TOP_H :: f32(56)
 COMPOSER_H :: f32(60)
 SLIM_H :: f32(52)
 HEAD_Y :: f32(60)
 HEAD_H :: f32(44)
-NODE_H :: f32(62)
-NODE_GAP :: f32(22)
 
 /// which of the two the window shows: the chat, or the current tab's page
 shell: struct {
@@ -51,10 +53,71 @@ shell_page_rect :: proc(w, h: f32) -> [4]f32 {
 	return {rw + 18, y, max(0, w - rw - 36), max(0, h - y - 82)}
 }
 
+// ---------------------------------------------------------------- the grid
+
+MARGIN :: f32(40)
+GUTTER :: f32(16)
+
+Grid :: struct { x0, cw: f32 } // the left edge of the first column; a column's width
+
+@(private="file") grid_of :: proc(mx, mw: f32) -> Grid {
+	return {mx + MARGIN, (mw - 2 * MARGIN - 11 * GUTTER) / 12}
+}
+@(private="file") gx :: proc(g: Grid, k: int) -> f32 { return g.x0 + f32(k) * (g.cw + GUTTER) }
+@(private="file") gw :: proc(g: Grid, n: int) -> f32 { return f32(n) * g.cw + f32(n - 1) * GUTTER }
+
+/// the conversation's two columns: a label (YOU, IRIS) and its content
+Col :: struct { x, cx, w: f32 }
+
+GREEK := [?]string{"Α", "Β", "Γ", "Δ", "Ε", "Ζ", "Η", "Θ"}
+
+// ---------------------------------------------------------------- pictures
+// The portrait and the mark are PNGs built into the binary (resources/), decoded once.
+
+@(private="file") HERO_PNG := #load("../resources/iris-hero.png")
+@(private="file") MARK_PNG := #load("../resources/iris-mark.png")
+@(private="file") HERO_LIGHT_PNG := #load("../resources/iris-hero-light.png")
+@(private="file") MARK_LIGHT_PNG := #load("../resources/iris-mark-light.png")
+
+@(private="file") Art :: struct { tex: Texture, tried: bool }
+@(private="file") art_hero, art_mark, art_hero_light, art_mark_light: Art
+
+@(private="file") art_ready :: proc(a: ^Art, data: []u8) -> bool {
+	if a.tex.id != 0 do return true
+	if a.tried do return false
+	a.tried = true
+	img, err := png.load_from_bytes(data, {.alpha_add_if_missing}, context.allocator)
+	if err != nil || img == nil || img.channels != 4 || img.depth != 8 do return false
+	defer png.destroy(img)
+	n := img.width * img.height
+	px := make([]u8, n * 4)
+	defer delete(px)
+	src := img.pixels[:]
+	for i in 0 ..< n { // RGBA to the BGRA the renderer takes
+		px[i * 4], px[i * 4 + 1], px[i * 4 + 2], px[i * 4 + 3] = src[i * 4 + 2], src[i * 4 + 1], src[i * 4], src[i * 4 + 3]
+	}
+	texture_upload(&a.tex, raw_data(px), i32(img.width), i32(img.height), i32(img.width * 4))
+	return true
+}
+
+@(private="file") draw_art :: proc(a: ^Art, data: []u8, x, y, w, h: f32) {
+	if art_ready(a, data) do draw_texture(a.tex, x, y, w, h, 0)
+}
+
+/// the portrait for the theme: red on cream by day, black and gold by night
+@(private="file") draw_hero :: proc(x, y, w, h: f32) {
+	if theme.dark do draw_art(&art_hero, HERO_PNG, x, y, w, h)
+	else do draw_art(&art_hero_light, HERO_LIGHT_PNG, x, y, w, h)
+}
+@(private="file") draw_mark :: proc(x, y, s: f32) {
+	if theme.dark do draw_art(&art_mark, MARK_PNG, x, y, s, s)
+	else do draw_art(&art_mark_light, MARK_LIGHT_PNG, x, y, s, s)
+}
+
 // ---------------------------------------------------------------- small drawing
 
-@(private="file") cf :: proc(x, y, w, h, r: f32, top: [4]f32, bottom: Maybe([4]f32) = nil, soft: f32 = 0) {
-	draw_fill(x, y, w, h, r, top, bottom, soft)
+@(private="file") cf :: proc(x, y, w, h, r: f32, top: [4]f32, bottom: Maybe([4]f32) = nil) {
+	draw_fill(x, y, w, h, r, top, bottom)
 }
 @(private="file") ct :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Regular, max_w: f32 = -1, fam: Family = .Sans) -> f32 {
 	return draw_text(text, x, y, size, color, w, max_w, fam)
@@ -70,54 +133,43 @@ shell_page_rect :: proc(w, h: f32) -> [4]f32 {
 	return {op = .Chat, n = int(op), n2 = n, s = len(s) > 0 ? keep(s) : ""}
 }
 
-/// a card as drawn on paper: an outline in ink, a hard shadow in a lighter step
-@(private="file") ch_card :: proc(x, y, w, h, r: f32, fill_c: [4]f32, shadow: [4]f32, off: f32 = 3) {
-	// flat and square: a fill and a hairline, no shadow
-	cf(x, y, w, h, 0, tk.line)
-	cf(x + 1, y + 1, w - 2, h - 2, 0, fill_c)
-}
-
-/// a thin outline, no shadow
+/// a flat surface with a hairline round it
 @(private="file") ch_box :: proc(x, y, w, h, r: f32, fill_c, line_c: [4]f32) {
-	cf(x, y, w, h, r, line_c)
-	cf(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), fill_c)
+	cf(x, y, w, h, 0, line_c)
+	cf(x + 1, y + 1, w - 2, h - 2, 0, fill_c)
 }
 
 @(private="file") ch_disc :: proc(cx, cy, d: f32, c: [4]f32) {
 	draw_fill(cx - d / 2, cy - d / 2, d, d, d / 2, c)
 }
 
-/// Iris's mark: the iris of an eye, a disc in the accent round a dark pupil,
-/// with a catch of light
-@(private="file") ch_mark :: proc(x, y, d: f32) {
-	ch_disc(x + d / 2, y + d / 2, d, tk.edge)
-	ch_disc(x + d / 2, y + d / 2, d - 3, tk.a500)
-	ch_disc(x + d / 2, y + d / 2, d * 0.62, tk.a700)
-	ch_disc(x + d / 2, y + d / 2, d * 0.30, hex(0x0B0708))
-	ch_disc(x + d * 0.40, y + d * 0.38, d * 0.13, tk.gold)
+/// a hairline across
+@(private="file") rule :: proc(x, y, w: f32, c := tk.line) { cf(x, y, w, 1, 0, c) }
+
+/// the Greek key: one continuous line, a base and a hook, s the unit of its cell (4s wide)
+@(private="file") draw_meander :: proc(x, y, w, s: f32, c: [4]f32) {
+	t := f32(1)
+	cells := int(w / (4 * s))
+	for k in 0 ..< cells {
+		ox := x + f32(k) * 4 * s
+		cf(ox, y + 4 * s - t, 4 * s, t, 0, c)            // the base
+		cf(ox, y, t, 4 * s, 0, c)                         // up the left
+		cf(ox, y, 4 * s, t, 0, c)                         // along the top
+		cf(ox + 4 * s - t, y, t, 3 * s, 0, c)             // down the right
+		cf(ox + s, y + 3 * s - t, 3 * s, t, 0, c)         // back along
+		cf(ox + s, y + s, t, 2 * s, 0, c)                 // up
+		cf(ox + s, y + s, 2 * s, t, 0, c)                 // across
+		cf(ox + 3 * s - t, y + s, t, s + t, 0, c)         // down
+		cf(ox + 2 * s, y + 2 * s - t, s, t, 0, c)         // into the middle
+	}
 }
 
-// Iris herself: a pen drawing made by code (tools/art/iris.py), built into the
-// binary as raw pixels and drawn as a plate on the empty chat.
-@(private="file") HERO_BGRA := #load("../resources/iris-hero.bgra")
-HERO_W :: 720
-HERO_H :: 900
-@(private="file") hero_tex: Texture
-
-@(private="file") draw_hero :: proc(x, y, w: f32) {
-	if len(HERO_BGRA) < HERO_W * HERO_H * 4 do return
-	if hero_tex.id == 0 do texture_upload(&hero_tex, raw_data(HERO_BGRA), HERO_W, HERO_H, HERO_W * 4)
-	draw_texture(hero_tex, x, y, w, w * HERO_H / HERO_W, 0)
-}
-
-/// a loading mark: the rainbow, drawn in three arcs that sweep round and
-/// are rubbed out again (the same three colours as the plate)
+/// a loading mark: the rainbow, in three arcs that sweep round and are rubbed out
 @(private="file") draw_arcs :: proc(cx, cy, r, t: f32) {
 	cols := [3][4]f32{tk.a500, tk.gold, tk.a700}
 	for k in 0 ..< 3 {
 		rr := r - f32(k) * 3.4
 		phase := math.mod(t * 0.9 + f32(k) * 0.16, 1.0)
-		// out and back: the arc grows from its start, then its start catches up
 		a0, a1: f32
 		if phase < 0.5 {
 			a0, a1 = 0, phase * 2
@@ -129,13 +181,12 @@ HERO_H :: 900
 		for i in 0 ..< n {
 			u := a0 + (a1 - a0) * f32(i) / f32(n - 1)
 			ang := start + u * math.PI * 1.15
-			d := f32(2.6) - f32(k) * 0.2
-			ch_disc(cx + rr * math.cos(ang), cy + rr * math.sin(ang), d, cols[k])
+			ch_disc(cx + rr * math.cos(ang), cy + rr * math.sin(ang), f32(2.6) - f32(k) * 0.2, cols[k])
 		}
 	}
 }
 
-/// a line of text in which a leading /command is the accent's dark
+/// a line of text in which a leading /command is the accent
 @(private="file") ch_rich :: proc(line: string, x, y, size: f32) {
 	if strings.has_prefix(line, "/") {
 		sp := strings.index_byte(line, ' ')
@@ -144,172 +195,124 @@ HERO_H :: 900
 			return
 		}
 		w := ct(line[:sp], x, y, size, tk.a700, .Semibold)
-		ct(line[sp:], x + w, y, size, tk.ink)
+		ct(line[sp:], x + w, y, size, tk.ink, .Medium)
 		return
 	}
-	ct(line, x, y, size, tk.ink)
+	ct(line, x, y, size, tk.ink, .Medium)
 }
 
 // ---------------------------------------------------------------- blocks of the conversation
-// Each takes the column and the y it starts at, and returns its height;
+// Each is a row: a rule across, a label on the left, the words on the grid.
+// Each takes the columns and the y it starts at, and returns its height;
 // with draw = false it only measures.
 
-Col :: struct { x, w: f32 }
+LINE_H :: f32(26)
+
+@(private="file") tag :: proc(text: string, c: Col, y: f32, color: [4]f32) {
+	ct(text, c.x, y + 36, 11, color, .Semibold)
+}
 
 @(private="file") block_day :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool) -> f32 {
-	if draw {
-		w := text_width(m.text, 12, .Semibold)
-		mid := c.x + c.w / 2
-		cf(c.x, y + 9, mid - w / 2 - 14 - c.x, 1, 0, tk.line)
-		cf(mid + w / 2 + 14, y + 9, c.x + c.w - (mid + w / 2 + 14), 1, 0, tk.line)
-		ct(m.text, mid - w / 2, y + 14, 12, tk.ink3, .Semibold)
-	}
-	return 20
+	if draw do ct(m.text, c.x, y + 30, 11, tk.ink3, .Semibold)
+	return 44
 }
 
 @(private="file") block_user :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool) -> f32 {
-	max_w := min(c.w * 0.74, 500)
-	lines := wrap_text(m.text, 15, max_w - 36)
-	lw: f32
-	for l in lines do lw = max(lw, text_width(l, 15, .Semibold))
-	bw := lw + 36
-	bh := f32(len(lines)) * 22 + 22
+	lines := wrap_text(m.text, 17, c.w, .Medium)
+	h := 18 + f32(len(lines)) * LINE_H + 16
 	if draw {
-		x := c.x + c.w - bw
-		ch_card(x, y, bw, bh, 12, tk.a200, tk.a300, 0)
-		for l, i in lines do ch_rich(l, x + 18, y + 11 + f32(i) * 22 + 16, 15)
-	}
-	return bh
-}
-
-@(private="file") block_said :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool, avatar: bool) -> f32 {
-	x := c.x + 44
-	lines := wrap_text(m.text, 20, min(c.w - 44, 560), fam = .Serif)
-	if draw {
-		if avatar do ch_mark(c.x, y, 30)
-		for l, i in lines do ct(l, x, y + 20 + f32(i) * 28, 20, tk.ink, fam = .Serif)
-	}
-	return max(f32(len(lines)) * 28, 30)
-}
-
-@(private="file") node_icon_tile :: proc(n: Chat_Node, x, y: f32) {
-	tile, glyph := tk.a100, tk.a700
-	switch n.state {
-	case .Running: tile = tk.a200
-	case .Pending: tile, glyph = tk.paper, tk.ink3
-	case .Failed: tile, glyph = mix(tk.card, tk.coral, 0.22), tk.coral
-	case .Done:
-	}
-	ch_box(x, y, 40, 40, 9, tile, tk.line)
-	ci(n.icon, x + 10, y + 10, 20, glyph)
-}
-
-@(private="file") block_nodes :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool, avatar: bool, t: f32) -> f32 {
-	n := len(m.nodes)
-	if n == 0 do return 0
-	h := f32(n) * NODE_H + f32(n - 1) * NODE_GAP
-	if !draw do return h
-	x := c.x + 44
-	w := min(c.w - 44, 520)
-	if avatar do ch_mark(c.x, y + 16, 30)
-	line := tk.edge
-	for nd, i in m.nodes {
-		ny := y + f32(i) * (NODE_H + NODE_GAP)
-		fillc := nd.state == .Pending ? tk.paper : tk.card
-		ch_card(x, ny, w, NODE_H, 12, fillc, tk.a200, nd.state == .Pending ? 0 : 3)
-		node_icon_tile(nd, x + 12, ny + 11)
-		right := x + w - 52
-		ct(nd.title, x + 66, ny + 27, 14.5, nd.state == .Pending ? tk.ink2 : tk.ink, .Semibold, right - (x + 66) - 8)
-		ct(nd.detail, x + 66, ny + 46, 12.5, tk.ink2, max_w = right - (x + 66) - 8)
-		if len(nd.meta) > 0 {
-			mw := text_width(nd.meta, 12)
-			ct(nd.meta, right - mw, ny + 36, 12, tk.ink3)
-		}
-		sx, sy := x + w - 30, ny + NODE_H / 2
-		switch nd.state {
-		case .Done:
-			ch_disc(sx, sy, 20, tk.a500)
-			ci(.Check, sx - 6, sy - 6, 12, WHITE)
-		case .Running:
-			ch_disc(sx, sy, 22, tk.a100)
-			draw_arcs(sx, sy + 3, 8, t)
-		case .Pending:
-			ch_disc(sx, sy, 20, tk.ink3)
-			ch_disc(sx, sy, 17, fillc)
-		case .Failed:
-			ch_disc(sx, sy, 20, tk.coral)
-			ci(.Close, sx - 6, sy - 6, 12, WHITE)
-		}
-		// the line to the next node, with a port at each end
-		px := x + 32
-		if i > 0 {
-			cf(px - 1, ny - NODE_GAP + 5, 2, NODE_GAP - 8, 0, line)
-			ch_disc(px, ny, 9, line)
-			ch_disc(px, ny, 5, tk.card)
-		}
-		if i < n - 1 {
-			ch_disc(px, ny + NODE_H, 9, line)
-			ch_disc(px, ny + NODE_H, 5, tk.card)
-		}
+		rule(c.x, y, c.cx + c.w - c.x)
+		tag("YOU", c, y, tk.ink3)
+		for l, i in lines do ch_rich(l, c.cx, y + 36 + f32(i) * LINE_H, 17)
 	}
 	return h
 }
 
-RESULT_THUMB_H :: f32(140)
+@(private="file") block_said :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool) -> f32 {
+	lines := wrap_text(m.text, 17, c.w)
+	h := 18 + f32(len(lines)) * LINE_H + 16
+	if draw {
+		rule(c.x, y, c.cx + c.w - c.x)
+		tag("IRIS", c, y, tk.a700)
+		for l, i in lines do ct(l, c.cx, y + 36 + f32(i) * LINE_H, 17, tk.ink)
+	}
+	return h
+}
+
+NODE_ROW :: f32(60)
+
+@(private="file") block_nodes :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool, t: f32) -> f32 {
+	n := len(m.nodes)
+	if n == 0 do return 0
+	h := f32(n) * NODE_ROW + 8
+	if !draw do return h
+	rule(c.x, y, c.cx + c.w - c.x)
+	tag("ACTION", c, y, tk.ink3)
+	for nd, i in m.nodes {
+		ny := y + f32(i) * NODE_ROW
+		if i > 0 do rule(c.cx, ny, c.w)
+		// a Greek letter numbers the step
+		ct(GREEK[i % len(GREEK)], c.cx, ny + 34, 15, nd.state == .Pending ? tk.ink3 : tk.gold, .Semibold)
+		status, sc := "DONE", tk.a700
+		switch nd.state {
+		case .Running: status, sc = "RUNNING", tk.gold
+		case .Pending: status, sc = "WAITING", tk.ink3
+		case .Failed: status, sc = "FAILED", tk.coral
+		case .Done:
+		}
+		sw := text_width(status, 11, .Semibold)
+		right := c.cx + c.w
+		ct(status, right - sw, ny + 34, 11, sc, .Semibold)
+		if nd.state == .Running do draw_arcs(right - sw - 20, ny + 33, 8, t)
+		tx := c.cx + 32
+		maxw := right - sw - 44 - tx
+		ct(nd.title, tx, ny + 32, 15, nd.state == .Pending ? tk.ink2 : tk.ink, .Semibold, maxw)
+		ct(nd.detail, tx, ny + 50, 13, tk.ink2, max_w = maxw)
+	}
+	return h
+}
 
 @(private="file") block_result :: proc(m: Chat_Msg, c: Col, y: f32, draw: bool, live: bool) -> f32 {
-	x := c.x + 44
-	w := min(c.w - 44, 520)
-	blurb := wrap_text(m.result.blurb, 13, w - 32)
+	title := wrap_text(m.result.title, 26, c.w, .Semibold)
+	nt := min(len(title), 2)
+	blurb := wrap_text(m.result.blurb, 14, c.w)
 	nb := min(len(blurb), 2)
-	h := 14 + RESULT_THUMB_H + 16 + 28 + 22 + f32(nb) * 20 + 16 + 40 + 16
+	h := 44 + f32(nt) * 32 + 8 + f32(nb) * 22 + 20 + 40 + 24
 	if !draw do return h
-	ch_card(x, y, w, h, 14, tk.card, tk.a300, 4)
-	// the plate: the words of the search on graph paper, and a play button
-	tx, ty, tw := x + 14, y + 14, w - 28
-	cf(tx, ty, tw, RESULT_THUMB_H, 0, tk.a100)
-	clip_push({tx, ty, tw, RESULT_THUMB_H})
-	ct(m.result.thumb, tx + 18, ty + RESULT_THUMB_H - 22, 30, tk.ink, max_w = tw - 110, fam = .Serif)
-	clip_pop()
-	ch_disc(tx + tw - 46, ty + RESULT_THUMB_H / 2, 50, tk.a500)
-	ci(.Play, tx + tw - 46 - 9, ty + RESULT_THUMB_H / 2 - 10, 20, tk.ink)
-	if live do chit(.Chat_Peek, 0, {tx, ty, tw, RESULT_THUMB_H}, act_of(.Peek, 0, m.result.url))
-	cy := ty + RESULT_THUMB_H + 16
-	ct(m.result.title, tx + 2, cy + 22, 22, tk.ink, max_w = tw - 4, fam = .Serif)
-	ct(m.result.source, tx + 2, cy + 44, 13, tk.ink2, .Medium, tw - 4)
-	for l, i in blurb[:nb] do ct(l, tx + 2, cy + 66 + f32(i) * 20, 13, tk.ink2)
-	by := cy + 22 + 22 + f32(nb) * 20 + 14
+	rule(c.x, y, c.cx + c.w - c.x)
+	tag("FOUND", c, y, tk.ink3)
+	ct(strings.to_upper(m.result.source, context.temp_allocator), c.cx, y + 36, 11, tk.ink3, .Semibold)
+	yy := y + 44
+	for l, i in title[:nt] do ct(l, c.cx, yy + 28 + f32(i) * 32, 26, tk.ink, .Semibold)
+	yy += f32(nt) * 32 + 8
+	for l, i in blurb[:nb] do ct(l, c.cx, yy + 16 + f32(i) * 22, 14, tk.ink2)
+	by := yy + f32(nb) * 22 + 20
 	l1 := "OPEN IN PEEK"
-	w1 := text_width(l1, 12, .Medium) + 52
-	ch_card(tx, by, w1, 40, 10, tk.a500, tk.a300, 0)
-	ci(.Open, tx + 16, by + 12, 16, WHITE)
-	ct(l1, tx + 38, by + 24, 12, tk.ink, .Medium)
-	if live do chit(.Chat_Peek, 1, {tx, by, w1, 40}, act_of(.Peek, 0, m.result.url))
+	w1 := text_width(l1, 12, .Medium) + 40
+	cf(c.cx, by, w1, 40, 0, tk.a500)
+	ct(l1, c.cx + 20, by + 24, 12, ON_RED, .Medium)
+	if live do chit(.Chat_Peek, 1, {c.cx, by, w1, 40}, act_of(.Peek, 0, m.result.url))
 	l2 := "OPEN IN THIS TAB"
-	w2 := text_width(l2, 12, .Medium) + 52
-	ch_box(tx + w1 + 10, by, w2, 40, 0, tk.card, tk.edge)
-	ci(.Globe, tx + w1 + 10 + 16, by + 12, 16, tk.a700)
-	ct(l2, tx + w1 + 10 + 38, by + 24, 12, tk.ink, .Medium)
-	if live do chit(.Chat_Open, 0, {tx + w1 + 10, by, w2, 40}, act_of(.Open_Tab, 0, m.result.url))
+	w2 := text_width(l2, 12, .Medium) + 40
+	ch_box(c.cx + w1 + 8, by, w2, 40, 0, tk.paper, tk.edge)
+	ct(l2, c.cx + w1 + 8 + 20, by + 24, 12, tk.ink, .Medium)
+	if live do chit(.Chat_Open, 0, {c.cx + w1 + 8, by, w2, 40}, act_of(.Open_Tab, 0, m.result.url))
 	return h
 }
 
 /// every block, from y; returns the total height. With draw = false only measures.
 @(private="file") conversation :: proc(c: ^Chat, col: Col, y0: f32, draw: bool, t: f32, live: bool) -> f32 {
 	y := y0
-	prev: Msg_Kind = .Day
-	for m, i in c.msgs {
-		avatar := i == 0 || prev == .User || prev == .Day
+	for m in c.msgs {
 		h: f32
 		switch m.kind {
 		case .Day: h = block_day(m, col, y, draw)
 		case .User: h = block_user(m, col, y, draw)
-		case .Said: h = block_said(m, col, y, draw, avatar)
-		case .Nodes: h = block_nodes(m, col, y, draw, avatar && prev != .Said, t)
+		case .Said: h = block_said(m, col, y, draw)
+		case .Nodes: h = block_nodes(m, col, y, draw, t)
 		case .Result: h = block_result(m, col, y, draw, live)
 		}
-		y += h + (m.kind == .User || prev == .User ? 24 : 16)
-		prev = m.kind
+		y += h
 	}
 	return y - y0
 }
@@ -380,8 +383,9 @@ chat_tabs :: proc() -> []Rail_Tab {
 	return out[:]
 }
 
-@(private="file") label :: proc(text: string, x, y: f32) {
-	ct(text, x, y, 11.5, tk.ink3, .Bold)
+@(private="file") label :: proc(letter, text: string, x, y: f32) {
+	w := ct(letter, x, y, 11, tk.gold, .Semibold)
+	ct(text, x + w + 10, y, 11, tk.ink3, .Semibold)
 }
 
 // ---------------------------------------------------------------- the screen
@@ -393,43 +397,36 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 	rw := shell_rail_w(W)
 	front_chat := page == nil
 	if live do chat_ui.card = front_chat ? [4]f32{0, 0, W, H} : [4]f32{}
+	mx, mw := rw, W - rw
+	g := grid_of(mx, mw)
 
-	// the ground, under everything the chrome draws (a page's own place stays clear)
+	// the ground (under a page, the scene's own ground shows)
+	hero_w := min(H * 0.8, mw * 0.6)
+	show_hero := front_chat && len(c.msgs) == 0 && mw >= 980
 	if front_chat {
 		cf(0, 0, W, H, 0, tk.paper_top, tk.paper_bot)
-		if len(c.msgs) == 0 && W - rw >= 980 do draw_hero(W - H * HERO_W / HERO_H, 0, H * HERO_W / HERO_H)
+		if show_hero do draw_hero(W - hero_w, 0, hero_w, H)
 	}
-
 	if rail do draw_rail(W, H, rw, pins, rows, tabs, live, dt)
 
-	// ---- the top: the chat's title and the window's own buttons
-	mx := rw
-	mw := W - rw
+	// ---- the top: where you are, and the window's own buttons
 	own := live && !b.win.server_frame
 	if live do hit(id(.Drag), {mx, 0, mw, TOP_H})
-	title := chat_title(c)
-	ct(title, mx + 40, 40, 26, tk.ink, max_w = mw - 340, fam = .Serif)
-	tw := min(text_width(title, 26, fam = .Serif), mw - 340)
-	px := mx + 40 + tw + 16
-	cname := "Home"
-	cdot := tk.a500
-	if k, has := container_get(container); has {
-		cname = k.name
-		cdot = parse_color(k.color)
-	}
-	pw := text_width(cname, 12.5, .Semibold) + 36
-	ch_box(px, 21, pw, 26, 7, tk.card, tk.line)
-	ch_disc(px + 15, 34, 9, cdot)
-	ct(cname, px + 26, 39, 12.5, tk.ink2, .Semibold)
 	if own {
 		ic := [3]Icon{.Min, b.win.maximized ? .Restore : .Max, .Close}
 		ops := [3]Op{.Minimize, .Maximize, .Close_Window}
 		ks := [3]Wid{.Frame_Min, .Frame_Max, .Frame_Close}
 		for i in 0 ..< 3 do button(ks[i], {W - 12 - f32(3 - i) * 34, 12, 30, 30}, ic[i], {op = ops[i]}, dt)
 	}
+	title := chat_title(c)
+	cname := "HOME"
+	if k, has := container_get(container); has do cname = strings.to_upper(k.name, context.temp_allocator)
+	ct(cname, gx(g, 0), 34, 11, tk.a700, .Semibold)
+	ct(title, gx(g, 0) + text_width(cname, 11, .Semibold) + 16, 34, 13, tk.ink, .Semibold, mw - 340)
+	if !show_hero do rule(mx, TOP_H, mw)
 
 	if front_chat {
-		draw_conversation(W, H, c, mx, mw, t, dt, live)
+		draw_conversation(W, H, c, g, mx, mw, show_hero ? W - hero_w : W, t, dt, live)
 	} else {
 		draw_page_bubble(W, H, page, mx, mw, dt, live)
 	}
@@ -439,71 +436,74 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 	cf(0, 0, rw, H, 0, tk.rail)
 	cf(rw - 1, 0, 1, H, 0, tk.line)
 	if live do hit(id(.Drag), {0, 0, rw, 64})
-	ch_mark(22, 18, 34)
-	ct("Iris", 64, 50, 44, tk.a700, fam = .Hand)
-	ch_box(16, 70, rw - 32, 38, 9, tk.card, tk.line)
-	ci(.Search, 30, 80, 18, tk.ink3)
-	ct("Search or command", 56, 94, 13.5, tk.ink3, max_w = rw - 56 - 78)
-	kw := text_width("Ctrl K", 11, .Semibold) + 14
-	ch_box(rw - 16 - 10 - kw, 79, kw, 20, 5, tk.a100, tk.a300)
-	ct("Ctrl K", rw - 16 - 10 - kw + 7, 93, 11, tk.a700, .Semibold)
-	if live do chit(.Chat_Search, 0, {16, 70, rw - 32, 38}, act_of(.Search))
+	// the mark is the portrait's own face
+	draw_mark(24, 20, 40)
+	ct("Iris", 76, 48, 24, tk.ink, .Bold)
+	draw_meander(24, 74, rw - 48, 3.5, {tk.gold.r, tk.gold.g, tk.gold.b, 0.9})
 
-	// the shelf at the foot is fixed; the three lists share what is above it
-	foot := H - 112
-	y := f32(130)
-	label("SPACES", 22, y)
+	// the search: a line, not a box
+	ci(.Search, 24, 100, 16, tk.ink3)
+	ct("Search or command", 48, 113, 13, tk.ink3, max_w = rw - 48 - 70)
+	kw := text_width("CTRL K", 10, .Semibold)
+	ct("CTRL K", rw - 24 - kw, 113, 10, tk.ink3, .Semibold)
+	rule(24, 128, rw - 48, tk.edge)
+	if live do chit(.Chat_Search, 0, {16, 94, rw - 32, 38}, act_of(.Search))
+
+	foot := H - 88
+	y := f32(166)
+	label("Α", "SPACES", 24, y)
 	ci(.Plus, rw - 38, y - 12, 14, tk.a700)
 	if live do chit(.Chat_New_Space, 0, {rw - 48, y - 20, 34, 28}, act_of(.New_Space))
-	y += 10
+	y += 14
 	for p, i in pins {
 		if i >= 5 do break
-		if p.active do ch_box(12, y, rw - 24, 32, 8, tk.a100, tk.a300)
+		if p.active do cf(0, y, 3, 32, 0, tk.a500)
+		if p.active do cf(3, y, rw - 4, 32, 0, tk.a50)
 		if p.private {
-			ci(.Mask, 24, y + 8, 17, tk.ink2)
+			ci(.Mask, 24, y + 8, 16, tk.ink2)
 		} else {
-			ch_disc(32, y + 16, 11, p.color)
+			cf(24, y + 11, 10, 10, 0, p.color)
 		}
-		ct(p.name, 50, y + 21, 13.5, tk.ink, p.active ? .Semibold : .Medium, rw - 50 - 46)
+		ct(p.name, 46, y + 21, 13.5, p.active ? tk.ink : tk.ink2, p.active ? .Semibold : .Regular, rw - 46 - 46)
 		if p.tabs > 0 {
 			s := fmt.tprintf("%d", p.tabs)
-			ct(s, rw - 24 - text_width(s, 12, .Semibold), y + 21, 12, p.active ? tk.a700 : tk.ink3, .Semibold)
+			ct(s, rw - 24 - text_width(s, 12, .Medium), y + 21, 12, p.active ? tk.a700 : tk.ink3, .Medium)
 		}
-		if live do chit(.Chat_Pin, i, {12, y, rw - 24, 32}, act_of(.Pin, i, p.id))
+		if live do chit(.Chat_Pin, i, {0, y, rw, 32}, act_of(.Pin, i, p.id))
 		y += 34
 	}
 	chat_ui.anchor = {rw - 24, y, 0, 0}
 	ci(.Plus, 24, y + 8, 16, tk.a700)
-	ct("New space", 50, y + 21, 13.5, tk.a700, .Semibold)
-	if live do chit(.Chat_New_Space, 1, {12, y, rw - 24, 32}, act_of(.New_Space))
-	y += 44
+	ct("New space", 46, y + 21, 13.5, tk.a700, .Medium)
+	if live do chit(.Chat_New_Space, 1, {0, y, rw, 32}, act_of(.New_Space))
+	y += 52
 
 	room := foot - y - 40
 	n_tabs := min(len(tabs), max(1, int(room * 0.5 / 30)))
-	label("TABS", 22, y)
+	label("Β", "TABS", 24, y)
 	ci(.Plus, rw - 38, y - 12, 14, tk.a700)
 	if live do chit(.Chat_New_Chat, 1, {rw - 48, y - 20, 34, 28}, act_of(.New_Tab))
-	y += 10
+	y += 14
 	for tb, i in tabs {
 		if i >= n_tabs {
-			ct(fmt.tprintf("and %d more", len(tabs) - n_tabs), 26, y + 16, 12, tk.ink3)
+			ct(fmt.tprintf("and %d more", len(tabs) - n_tabs), 24, y + 16, 12, tk.ink3)
 			y += 26
 			break
 		}
 		hv := live && (ui.hot == id(.Chat_Tab, tb.id) || ui.hot == id(.Chat_Tab_Close, tb.id))
-		if tb.active do ch_box(12, y, rw - 24, 28, 7, tk.card, tk.edge)
-		else if hv do cf(12, y, rw - 24, 28, 7, tk.a50)
+		if tb.active do cf(0, y, 3, 28, 0, tk.a500)
+		if hv && !tb.active do cf(0, y, rw - 1, 28, 0, tk.a50)
 		if tb.private {
-			ci(.Mask, 22, y + 6, 16, tk.ink2)
+			ci(.Mask, 24, y + 6, 15, tk.ink2)
 		} else if tb.has_color {
-			ch_disc(30, y + 14, 9, tb.color)
+			cf(26, y + 10, 8, 8, 0, tb.color)
 		} else {
-			ch_disc(30, y + 14, 9, tk.ink3)
+			cf(26, y + 10, 8, 8, 0, tk.ink3)
 		}
 		show_x := tb.active || hv
-		ct(tb.title, 44, y + 19, 13, tb.active ? tk.ink : tk.ink2, tb.active ? .Semibold : .Regular, rw - 44 - (show_x ? 40 : 18))
+		ct(tb.title, 46, y + 19, 13, tb.active ? tk.ink : tk.ink2, tb.active ? .Semibold : .Regular, rw - 46 - (show_x ? 40 : 20))
 		if live {
-			chit(.Chat_Tab, tb.id, {12, y, rw - 24, 28}, act_of(.Tab, tb.id))
+			chit(.Chat_Tab, tb.id, {0, y, rw, 28}, act_of(.Tab, tb.id))
 			if show_x {
 				ci(.Close, rw - 36, y + 8, 12, hv && ui.hot == id(.Chat_Tab_Close, tb.id) ? tk.ink : tk.ink3)
 				chit(.Chat_Tab_Close, tb.id, {rw - 42, y + 2, 26, 24}, {op = .Close_Tab, n = tb.id})
@@ -511,125 +511,117 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 		}
 		y += 30
 	}
-	y += 14
-	label("CHATS", 22, y)
+	y += 22
+	label("Γ", "CHATS", 24, y)
 	ci(.Plus, rw - 38, y - 12, 14, tk.a700)
 	if live do chit(.Chat_New_Chat, 0, {rw - 48, y - 20, 34, 28}, act_of(.New_Chat))
-	y += 10
+	y += 14
 	for r in rows {
-		if y + 40 > foot - 6 do break
-		if r.active do ch_box(12, y, rw - 24, 36, 8, tk.card, tk.edge)
-		ct(r.title, 26, y + 23, 13, tk.ink, r.active ? .Semibold : .Regular, rw - 64)
-		if live do chit(.Chat_Row, r.index, {12, y, rw - 24, 36}, act_of(.Row, r.index))
-		y += 38
+		if y + 36 > foot - 6 do break
+		if r.active do cf(0, y, 3, 32, 0, tk.a500)
+		ct(r.title, 24, y + 21, 13, r.active ? tk.ink : tk.ink2, r.active ? .Semibold : .Regular, rw - 48)
+		if live do chit(.Chat_Row, r.index, {0, y, rw, 32}, act_of(.Row, r.index))
+		y += 34
 	}
 
-	// the foot: what has been downloaded, and the paper
-	dy := H - 96
-	cf(16, dy - 10, rw - 32, 1.5, 0, tk.line)
-	ch_box(16, dy, 46, 36, 8, tk.card, tk.line)
-	ci(.Download, 16 + 14, dy + 9, 18, tk.ink2)
-	if live do chit(.Downloads, 0, {16, dy, 46, 36}, {op = .Toggle_Panel, n = int(Panel.Downloads)})
+	// the foot: downloads, and the palette
+	dy := H - 64
+	rule(24, dy - 16, rw - 48)
+	ci(.Download, 24, dy + 2, 18, tk.ink2)
+	if live do chit(.Downloads, 0, {16, dy - 4, 36, 34}, {op = .Toggle_Panel, n = int(Panel.Downloads)})
 	n, _ := palette_by_name(settings().palette)
-	pbx := f32(70)
-	ch_box(pbx, dy, rw - 16 - pbx, 36, 8, tk.card, tk.line)
-	ch_disc(pbx + 20, dy + 18, 16, tk.a500)
-	ct(palette_title(n), pbx + 38, dy + 23, 13, tk.ink, .Medium)
-	ct("paper", rw - 16 - 12 - text_width("paper", 12), dy + 23, 12, tk.ink3)
-	if live do chit(.Chat_Util, 1, {pbx, dy, rw - 16 - pbx, 36}, act_of(.Palette))
+	pn := strings.to_upper(n == .Sanguine && theme.dark ? "Sanguine night" : palette_title(n), context.temp_allocator)
+	pw := text_width(pn, 11, .Semibold)
+	cf(rw - 24 - pw - 18, dy + 6, 10, 10, 0, tk.a500)
+	ct(pn, rw - 24 - pw, dy + 16, 11, tk.ink2, .Semibold)
+	if live do chit(.Chat_Util, 1, {rw - 24 - pw - 28, dy - 4, pw + 36, 34}, act_of(.Palette))
 }
 
-@(private="file") draw_composer :: proc(col: Col, cy, ch: f32, slim: bool, live: bool, dt: f32) {
+/// the one input: a field on a rule, the red square to send
+@(private="file") draw_composer :: proc(x, cy, w, ch: f32, slim: bool, live: bool, dt: f32) {
 	focused := live && ui.focus == .Start
-	r := slim ? f32(12) : f32(16)
-	ch_card(col.x, cy, col.w, ch, r, tk.card, tk.a300, 0)
-	if focused do cf(col.x, cy + ch - 2, col.w, 2, 0, tk.gold)
+	cf(x, cy, w, ch, 0, tk.card)
+	cf(x, cy, w, 1, 0, tk.edge)
+	cf(x, cy + ch - (focused ? 2 : 1), w, focused ? 2 : 1, 0, focused ? tk.gold : tk.edge)
 	draft := live ? line_string(&ui.start) : ""
-	tx := col.x + 22
-	twd := col.w - 22 - 76
+	tx := x + 20
+	twd := w - 20 - ch
 	if len(draft) == 0 {
-		if slim {
-			ct("Type an address or a command", tx, cy + ch / 2 + 6, 15, tk.ink3, max_w = twd)
-		} else {
-			ct("Message Iris, or type / for commands", tx, cy + ch / 2 + 7, 20, tk.ink3, max_w = twd, fam = .Serif)
-		}
+		ct(slim ? "Type an address or a command" : (w < 460 ? "Ask Iris, or type /" : "Message Iris, or type / for commands"), tx, cy + ch / 2 + 6, slim ? 15 : 17, tk.ink3, max_w = twd)
 	}
 	if live {
-		// the start field's own: its keys, selection and cursor
-		hit(id(.Start_Field), {tx - 50, cy, twd + 70, ch}, {}, .Text)
-		draw_field(&ui.start, {tx, cy, twd, ch}, 16, "", dt)
+		hit(id(.Start_Field), {tx - 16, cy, twd + 16, ch}, {}, .Text)
+		draw_field(&ui.start, {tx, cy, twd, ch}, slim ? 15 : 17, "", dt)
 	}
-	bs := slim ? f32(36) : f32(40)
-	bx := col.x + col.w - bs - 10
-	by := cy + (ch - bs) / 2
-	cf(bx, by, bs, bs, 0, tk.a500)
-	ci(.Send, bx + (bs - 20) / 2, by + (bs - 20) / 2, 20, tk.ink)
-	if live do chit(.Chat_Send, 0, {bx - 4, by - 4, bs + 8, bs + 8}, act_of(.Send))
+	bx := x + w - ch
+	cf(bx, cy, ch, ch, 0, tk.a500)
+	ci(.Send, bx + (ch - 20) / 2, cy + (ch - 20) / 2, 20, ON_RED)
+	if live do chit(.Chat_Send, 0, {bx, cy, ch, ch}, act_of(.Send))
 }
 
-@(private="file") draw_conversation :: proc(W, H: f32, c: ^Chat, mx, mw, t, dt: f32, live: bool) {
-	col := Col{x = mx + (mw - min(760, mw - 80)) / 2, w = min(760, mw - 80)}
-	zone_bottom := H - 150
-	if len(c.msgs) == 0 {
-		// her portrait takes the right side, to the window's edge; the words are on the left
-		ph := H
-		pw := ph * HERO_W / HERO_H
-		if mw >= 980 {
-			tx := mx + 72
-			ct("Where to?", tx, H * 0.40, 96, tk.a500, fam = .Hand)
-			ct("TYPE AN ADDRESS, A COMMAND", tx + 6, H * 0.40 + 44, 14, tk.ink, .Medium)
-			ct("OR WHAT YOU WANT TO FIND", tx + 6, H * 0.40 + 66, 14, tk.ink, .Medium)
-		} else {
-			sw := min(mw * 0.6, 280)
-			draw_hero(mx + (mw - sw) / 2, TOP_H + 8, sw)
-			w1 := text_width("Where to?", 56, fam = .Hand)
-			ct("Where to?", mx + (mw - w1) / 2, TOP_H + 8 + sw * 1.25 + 56, 56, tk.a500, fam = .Hand)
-		}
-	} else {
-		total := conversation(c, col, 0, false, t, false)
-		view := zone_bottom - TOP_H
-		if live {
-			chat_ui.total = total
-			chat_ui.viewport = view
-			chat_ui.scroll = clamp(chat_ui.scroll, 0, max(0, total - view))
-		}
-		y0 := zone_bottom - total + (live ? chat_ui.scroll : 0)
-		clip_push({mx, TOP_H, mw, zone_bottom - TOP_H + 8})
-		conversation(c, col, y0, true, t, live)
-		clip_pop()
-		// the conversation goes under the top edge
-	}
-
-	cy := H - 28 - COMPOSER_H
-	chip_y := cy - 14 - 34
-	cx := col.x
+/// the commands, as small boxed words on the grid
+@(private="file") draw_chips :: proc(x, y, w: f32, live: bool) {
+	cx := x
 	for cmd, i in COMMANDS {
 		cname := strings.to_upper(cmd.name, context.temp_allocator)
-		nw0 := text_width(cname, 11.5, .Medium)
-		full := 36 + nw0 + 10 + text_width(cmd.hint, 12) + 14
-		showh := cx + full <= col.x + col.w
-		cw := showh ? full : 36 + nw0 + 14
-		if cx + cw > col.x + col.w do break
-		ch_box(cx, chip_y, cw, 34, 8, tk.card, tk.edge)
-		ci(cmd.icon, cx + 13, chip_y + 9, 16, tk.a700)
-		nw := ct(cname, cx + 36, chip_y + 22, 11.5, tk.ink, .Medium)
-		if showh do ct(cmd.hint, cx + 36 + nw + 10, chip_y + 22, 12, tk.ink3)
-		if live do chit(.Chat_Chip, i, {cx, chip_y, cw, 34}, act_of(.Chip, i))
-		cx += cw + 10
+		nw0 := text_width(cname, 11, .Semibold)
+		full := 32 + nw0 + 8 + text_width(cmd.hint, 11.5) + 14
+		showh := cx + full <= x + w
+		cw := showh ? full : 32 + nw0 + 14
+		if cx + cw > x + w do break
+		ch_box(cx, y, cw, 30, 0, tk.paper, tk.edge)
+		ci(cmd.icon, cx + 11, y + 7, 16, tk.a700)
+		nw := ct(cname, cx + 32, y + 19, 11, tk.ink, .Semibold)
+		if showh do ct(cmd.hint, cx + 32 + nw + 8, y + 19, 11.5, tk.ink3)
+		if live do chit(.Chat_Chip, i, {cx, y, cw, 30}, act_of(.Chip, i))
+		cx += cw + 8
 	}
-	draw_composer(col, cy, COMPOSER_H, false, live, dt)
+}
+
+@(private="file") draw_conversation :: proc(W, H: f32, c: ^Chat, g: Grid, mx, mw, right: f32, t, dt: f32, live: bool) {
+	zone_bottom := H - 150
+	if len(c.msgs) == 0 {
+		// the poster: words on the left columns, the portrait on the right
+		x := gx(g, 0)
+		tw := min(gw(g, 4), right - x - 40)
+		y := H * 0.30
+		ct("ΙΡΙΣ  ΑΓΓΕΛΟΣ", x, y, 11, tk.gold, .Semibold)
+		ct("Where to?", x - 3, y + 72, 72, tk.ink, .Bold)
+		draw_meander(x, y + 100, min(tw, 240), 3.5, {tk.gold.r, tk.gold.g, tk.gold.b, 0.9})
+		lines := wrap_text("Type an address, a command, or what you want to find. Iris carries it to the web.", 15, tw)
+		for l, i in lines do ct(l, x, y + 156 + f32(i) * 22, 15, tk.ink2)
+		draw_chips(x, H - 28 - 64 - 42, tw, live)
+		draw_composer(x, H - 28 - 64, tw, 64, false, live, dt)
+		return
+	}
+	col := Col{x = gx(g, 0), cx = gx(g, 2), w = min(gw(g, 6), mw - 2 * MARGIN - 2 * (g.cw + GUTTER))}
+	total := conversation(c, col, 0, false, t, false)
+	view := zone_bottom - TOP_H
+	if live {
+		chat_ui.total = total
+		chat_ui.viewport = view
+		chat_ui.scroll = clamp(chat_ui.scroll, 0, max(0, total - view))
+	}
+	y0 := zone_bottom - total + (live ? chat_ui.scroll : 0)
+	clip_push({mx, TOP_H + 1, mw, zone_bottom - TOP_H})
+	conversation(c, col, y0, true, t, live)
+	clip_pop()
+
+	cy := H - 28 - COMPOSER_H
+	ct("ASK", col.x, cy + COMPOSER_H / 2 + 4, 11, tk.ink3, .Semibold)
+	draw_chips(col.cx, cy - 14 - 30, col.w, live)
+	draw_composer(col.cx, cy, col.w, COMPOSER_H, false, live, dt)
 }
 
 @(private="file") draw_page_bubble :: proc(W, H: f32, page: ^Tab, mx, mw, dt: f32, live: bool) {
 	x0, w0 := mx + 18, mw - 36
 	// the header: where this tab is, and what it can do
-	ch_card(x0, HEAD_Y, w0, HEAD_H, 12, tk.card, tk.a300, 3)
+	cf(x0, HEAD_Y, w0, HEAD_H, 0, tk.card)
+	cf(x0, HEAD_Y, w0, 1, 0, tk.edge)
 	by := HEAD_Y + 5
-	hv := live
 	button(.Back, {x0 + 8, by, 34, 34}, .Back, {op = .Back}, dt, page.can_back)
 	button(.Forward, {x0 + 44, by, 34, 34}, .Forward, {op = .Forward}, dt, page.can_forward)
 	button(.Reload, {x0 + 80, by, 34, 34}, page.loading ? .Stop : .Reload, {op = page.loading ? .Stop : .Reload}, dt)
-	// from the right: close this tab, back to the chat, downloads, the shield, the reader
 	rx := x0 + w0 - 8
 	button(.Chat_Util, {rx - 34, by, 34, 34}, .Close, act_of(.Close_Page), dt, n = 8)
 	rx -= 36
@@ -648,7 +640,6 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 		button(.Reader_Button, {rx - 34, by, 34, 34}, .Reader, {op = .Command, n = int(Command.Reader)}, dt, color = page.reader ? ACCENT : DIM)
 		rx -= 36
 	}
-	// the tab's name and address
 	tx := x0 + 124
 	if page.sandboxed {
 		ci(.Warn, tx, HEAD_Y + 14, 16, WARN)
@@ -657,29 +648,25 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 		ci(.Mask, tx, HEAD_Y + 14, 16, tk.ink2)
 		tx += 22
 	} else if k, has := container_get(page.container); has {
-		ch_disc(tx + 6, HEAD_Y + 22, 11, parse_color(k.color))
+		cf(tx, HEAD_Y + 17, 9, 9, 0, parse_color(k.color))
 		tx += 20
 	}
 	tmax := rx - tx - 8
 	title := len(page.title) > 0 ? page.title : display_url(page.url, context.temp_allocator)
 	ct(title, tx, HEAD_Y + 20, 13.5, tk.ink, .Semibold, tmax)
-	ct(host, tx, HEAD_Y + 36, 11.5, tk.ink3, max_w = tmax)
+	ct(strings.to_upper(host, context.temp_allocator), tx, HEAD_Y + 36, 10.5, tk.ink3, .Medium, tmax)
 	if page.loading {
-		pw := (w0 - 28) * f32(max(0.08, page.progress))
-		cf(x0 + 14, HEAD_Y + HEAD_H - 5, pw, 2.5, 1, tk.gold)
+		pw := w0 * f32(max(0.08, page.progress))
+		cf(x0, HEAD_Y + HEAD_H - 2, pw, 2, 0, tk.a500)
 	}
-	// the page is drawn by the scene, in its own rectangle; its frame
+	// the page is drawn by the scene, in its own rectangle
 	p := shell_page_rect(W, H)
-	cf(p.x - 1.5, p.y - 1.5, p.z + 3, 1.5, 0, tk.edge)
-	cf(p.x - 1.5, p.y + p.w, p.z + 3, 1.5, 0, tk.edge)
-	cf(p.x - 1.5, p.y, 1.5, p.w, 0, tk.edge)
-	cf(p.x + p.z, p.y, 1.5, p.w, 0, tk.edge)
-	cf(p.x + 4, p.y + p.w + 1.5, p.z, 4, 0, tk.a300)
-	_ = hv
-
+	cf(p.x - 1, p.y - 1, p.z + 2, 1, 0, tk.edge)
+	cf(p.x - 1, p.y + p.w, p.z + 2, 1, 0, tk.edge)
+	cf(p.x - 1, p.y, 1, p.w, 0, tk.edge)
+	cf(p.x + p.z, p.y, 1, p.w, 0, tk.edge)
 	// the composer, slim, under the page
-	col := Col{x = x0, w = w0}
-	draw_composer(col, H - 18 - SLIM_H, SLIM_H, true, live, dt)
+	draw_composer(x0, H - 18 - SLIM_H, w0, SLIM_H, true, live, dt)
 }
 
 // ---------------------------------------------------------------- a sample, for the render check

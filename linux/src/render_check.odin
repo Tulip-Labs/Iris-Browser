@@ -250,7 +250,11 @@ render_check :: proc(out: string) -> int {
 	expect(len(rows) == 2 && rows[0].active && rows[1].index == 0, "the rail did not list the two chats newest first", &problems)
 	chat_act({op = .Chat, n = int(Chat_Op.Row), n2 = rows[1].index})
 	expect(chats.cur == 0 && len(chat_cur().msgs) >= 10, "a row did not open its chat", &problems)
-	// a palette, and the dark
+	// Sanguine by night (the default palette, dark), then another palette
+	theme.dark = true
+	palette_apply()
+	redraw(W, H, lw, lh)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-night.ppm"}, context.temp_allocator)) do return 1
 	settings().palette = "madder"
 	theme.dark = true
 	palette_apply()

@@ -238,11 +238,19 @@ chat_act :: proc(a: Action) {
 		chat_ui.scroll = 0
 		chat_save()
 	case .Palette:
+		// Sanguine by day, Sanguine by night, then the others
 		n, _ := palette_by_name(settings().palette)
-		n = Palette_Name((int(n) + 1) % len(Palette_Name))
-		settings().palette = PALETTE_NAMES[n]
+		if n == .Sanguine && !theme.dark {
+			settings().theme = "dark"
+		} else {
+			n = n == .Sanguine ? .Mulberry : Palette_Name((int(n) + 1) % len(Palette_Name))
+			settings().theme = "light"
+			settings().palette = PALETTE_NAMES[n]
+		}
 		settings_save()
+		theme.dark = settings().theme == "dark"
 		palette_apply()
+		engine_theme_changed()
 	case .Search: palette_open()
 	case .Tab:
 		if t := tab_by_id(a.n2); t != nil {

@@ -28,7 +28,7 @@ palette_apply :: proc() {
 	n, _ := palette_by_name(settings().palette) // none chosen: Iris's own
 	palette_cur = n
 	accent_rgb = PALETTE_ACCENT[n]
-	// Crimson & Velvet Night is a night palette: the chrome and the pages go dark with it
+	// Mulberry and Velvet Night are night palettes: the chrome and the pages go dark with them
 	if n == .Velvet || n == .Mulberry do theme.dark = true
 	tokens_init(theme.dark)
 	INK = tk.ink
@@ -38,9 +38,13 @@ palette_apply :: proc() {
 }
 
 theme_init :: proc() {
-	switch os.get_env("IRIS_THEME", context.temp_allocator) {
+	// light is the default; settings.theme = "dark" or "system" changes that, IRIS_THEME beats both
+	choice := os.get_env("IRIS_THEME", context.temp_allocator)
+	if len(choice) == 0 do choice = settings().theme
+	switch choice {
 	case "dark": theme.dark, theme.fixed_dark = true, true
-	case "light": theme.dark, theme.fixed_dark = false, true
+	case "system":
+	case: theme.dark, theme.fixed_dark = false, true
 	}
 	if m := os.get_env("IRIS_REDUCE_MOTION", context.temp_allocator); len(m) > 0 {
 		theme.reduce_motion, theme.fixed_motion = m != "0", true

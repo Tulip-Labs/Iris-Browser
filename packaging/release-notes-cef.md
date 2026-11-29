@@ -1,3 +1,17 @@
+Iris (Chromium) 3.3.0: a Swiss grid, Greek details, and Sanguine in light by default.
+
+- **Light is the default, in Sanguine.** Cream paper, red ink and one crimson for what you can press, taken from the new red engraving, which is now the portrait on the empty chat and the mark in the rail. Sanguine Night (black, crimson, gold, with the first engraving) is one press of the palette button away, then Mulberry, Velvet Night and the others. The theme no longer follows the desktop unless you set `"theme": "system"` in settings (or `"dark"`).
+- **Swiss grid.** Twelve columns with a 40 px margin and a 16 px gutter on an 8 px unit. One grotesque (Inter, flush left and ragged right), hairline rules instead of boxes and bubbles, a label column (YOU, IRIS, ACTION, FOUND) beside a content column, a poster for the empty chat. Everything is square and flat.
+- **Greek, in small amounts.** Rail sections and agent steps are lettered Α Β Γ Δ in gold, the empty chat is captioned ΙΡΙΣ ΑΓΓΕΛΟΣ, and a Greek key rule runs under the name and the headline.
+- **The icon is the supplied artwork**, cropped to the face, halo and earring. The generated art code (tools/art) is gone; the pictures are PNGs built into the app and decoded at start.
+- As in 3.1.0: `/agent` plans and runs open, search, YouTube and read steps; summaries need the local model, which is not installed.
+- Not run on a real screen here: checked with the Odin tests (63) and the offscreen render check; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.2.0: a plum, brick and cream interface, square and flat, with a lit portrait of Iris.
 
 - **A new default palette, Mulberry.** The colours are sampled from the reference: a plum ground that falls to near-black (#4A272D to #1D1115), brick red (#B03C37) for every action, cream text, and a copper edge taken from skin tones. Crimson & Velvet Night, Verdigris, Cyanotype, Madder, Ochre and Graphite remain in the palette button at the foot of the rail.

@@ -13,9 +13,8 @@ import gl "vendor:OpenGL"
 
 Weight :: enum u8 { Regular, Medium, Semibold, Bold, Heavy }
 
-/// Sans is the UI font (Instrument Sans where Iris's own fonts are found);
-/// Serif is Iris's voice: headings and the chat's own words (Newsreader);
-/// Hand is the pen, for a few notes in the margin (Caveat)
+/// Sans is the UI font: Inter, built in (it has Latin and Greek). Serif and
+/// Hand are kept as names and draw in Inter too (the design is one grotesque)
 Family :: enum u8 { Sans, Serif, Hand }
 
 @(private="file") WEIGHTS := [Weight]f32{.Regular = 400, .Medium = 500, .Semibold = 600, .Bold = 700, .Heavy = 800}
@@ -107,7 +106,7 @@ void main() {
 	font := hb_font_create(face)
 	hb_face_destroy(face)
 	// a variable font takes the weight; a fixed one ignores it
-	// and, where it has one, the optical size (Newsreader's display cut reads finer)
+	// and, where it has one, the optical size (Inter's display cut reads finer)
 	v := [2]hb_variation_t{{tag = 0x77676874, value = WEIGHTS[w]}, {tag = 0x6f70737a, value = 28}} // 'wght', 'opsz'
 	hb_font_set_variations(font, &v[0], 2)
 	return font
@@ -123,7 +122,7 @@ fonts_init :: proc() {
 	for d in font_dirs() do FcConfigAppFontAddDir(cfg, strings.clone_to_cstring(d, context.temp_allocator))
 	// the regular face of each font, sorted by fontconfig: Instrument Sans
 	// where it is installed, else the desktop's sans-serif
-	pat := FcNameParse("Instrument Sans,sans-serif:weight=regular")
+	pat := FcNameParse("Inter Variable,Inter,sans-serif:weight=regular")
 	FcConfigSubstitute(cfg, pat, FcMatchPattern)
 	FcDefaultSubstitute(pat)
 	res: i32
@@ -147,7 +146,7 @@ fonts_init :: proc() {
 	main := &fonts.faces[0]
 	for w in Weight {
 		if w == .Regular do continue
-		name := strings.concatenate({"Instrument Sans,sans-serif:weight=", FC_WEIGHTS[w]}, context.temp_allocator)
+		name := strings.concatenate({"Inter Variable,Inter,sans-serif:weight=", FC_WEIGHTS[w]}, context.temp_allocator)
 		p := FcNameParse(strings.clone_to_cstring(name, context.temp_allocator))
 		FcConfigSubstitute(cfg, p, FcMatchPattern)
 		FcDefaultSubstitute(p)
@@ -162,7 +161,7 @@ fonts_init :: proc() {
 	}
 	// the serif and the pen: Iris's own where installed, else the desktop's serif
 	for fam in Family.Serif ..= Family.Hand {
-		sp := FcNameParse(fam == .Serif ? "Newsreader,serif:weight=regular" : "Caveat,cursive:weight=regular")
+		sp := FcNameParse("Inter Variable,Inter,sans-serif:weight=regular")
 		FcConfigSubstitute(cfg, sp, FcMatchPattern)
 		FcDefaultSubstitute(sp)
 		ss := FcFontSort(cfg, sp, 1, nil, &res)
@@ -197,9 +196,7 @@ font_dirs :: proc() -> []string {
 }
 
 @(private="file") EMBEDDED_FONTS := [?]struct{ name: string, data: []u8 }{
-	{"InstrumentSans.ttf", #load("../resources/fonts/InstrumentSans.ttf")},
-	{"Newsreader.ttf", #load("../resources/fonts/Newsreader.ttf")},
-	{"Caveat.ttf", #load("../resources/fonts/Caveat.ttf")},
+	{"InterVariable.ttf", #load("../resources/fonts/InterVariable.ttf")},
 }
 
 /// the fonts built into Iris, written to its data folder when missing or

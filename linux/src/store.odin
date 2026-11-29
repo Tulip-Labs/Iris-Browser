@@ -175,6 +175,8 @@ Settings :: struct {
 	space:             string,
 	/// the accent of the paper design: iris, rose, moss, sky or clay
 	palette:           string,
+	/// "light" (the default), "dark", or "system" (follows the desktop)
+	theme:             string,
 }
 
 /// 1: Shields at the ultra level, the new default, once for everyone (a

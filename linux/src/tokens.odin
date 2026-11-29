@@ -32,9 +32,10 @@ tk: Tokens
 /// the palettes, named for pigments: one colour each, and the paper, the ink
 /// and every step are made from it (a palette is a different sheet of paper,
 /// not a recolouring). The first is Iris's own.
-Palette_Name :: enum u8 { Mulberry, Velvet, Verdigris, Cyanotype, Madder, Ochre, Graphite }
+Palette_Name :: enum u8 { Sanguine, Mulberry, Velvet, Verdigris, Cyanotype, Madder, Ochre, Graphite }
 
 @(rodata) PALETTE_ACCENT := [Palette_Name]u32{
+	.Sanguine = 0x9A0A20,
 	.Mulberry = 0xB03C37,
 	.Velvet = 0xDC143C,
 	.Cyanotype = 0x2F6EA5,
@@ -45,9 +46,9 @@ Palette_Name :: enum u8 { Mulberry, Velvet, Verdigris, Cyanotype, Madder, Ochre,
 }
 
 /// the accent in use (kept, so light and dark can be rebuilt on it)
-accent_rgb: u32 = 0xB03C37
+accent_rgb: u32 = 0x9A0A20
 tokens_dark: bool
-palette_cur: Palette_Name = .Mulberry
+palette_cur: Palette_Name = .Sanguine
 
 /// Crimson & Velvet Night: charcoal #1A1A1A for the ground, maroon #800020 for
 /// depth, crimson #DC143C for the accent and gold #FFD700 for the sharp
@@ -99,7 +100,54 @@ tokens_mulberry :: proc() {
 	tk.deep = hex(0x7A1F26)
 }
 
+/// Sanguine, Iris's own: the two engravings she is drawn in. By day red ink on
+/// cream paper (the red of the light artwork); by night black, crimson and
+/// gold (the dark artwork). The ground is the paper itself, a very slow gradient.
+tokens_sanguine :: proc(dark: bool) {
+	if dark {
+		tk.paper_top, tk.paper_bot = hex(0x140809), hex(0x0B0405)
+		tk.paper = hex(0x110607)
+		tk.rail = hex(0x0F0708)
+		tk.card = hex(0x1D0D0F)
+		tk.ink = hex(0xF1D4C4)
+		tk.ink2 = mix(tk.ink, tk.paper, 0.30)
+		tk.ink3 = mix(tk.ink, tk.paper, 0.52)
+		tk.line = {tk.ink.r, tk.ink.g, tk.ink.b, 0.12}
+		tk.edge = {tk.ink.r, tk.ink.g, tk.ink.b, 0.28}
+		tk.a500 = hex(0xC4141F)
+		tk.a700 = hex(0xF07A6A)
+		tk.a50, tk.a100, tk.a200, tk.a300 = hex(0x1C0A0C), hex(0x2B0B0F), hex(0x3D0D13), hex(0x680611)
+		tk.coral = hex(0xFF9A62)
+		tk.gold = hex(0xD8AA6C)
+		tk.deep = hex(0x680611)
+		return
+	}
+	tk.paper_top, tk.paper_bot = hex(0xFBF5EA), hex(0xF6EEE0)
+	tk.paper = hex(0xF8F3E8)
+	tk.rail = hex(0xF1E8DA)
+	tk.card = hex(0xFFFBF3)
+	tk.ink = hex(0x3B0409)
+	tk.ink2 = mix(tk.ink, tk.paper, 0.30)
+	tk.ink3 = mix(tk.ink, tk.paper, 0.46)
+	tk.line = {tk.ink.r, tk.ink.g, tk.ink.b, 0.14}
+	tk.edge = {tk.ink.r, tk.ink.g, tk.ink.b, 0.38}
+	tk.a500 = hex(0x9A0A20)
+	tk.a700 = hex(0x86081B)
+	tk.a300, tk.a200, tk.a100, tk.a50 = mix(tk.paper, tk.a500, 0.30), mix(tk.paper, tk.a500, 0.20), mix(tk.paper, tk.a500, 0.12), mix(tk.paper, tk.a500, 0.07)
+	tk.coral = hex(0xC4452F)
+	tk.gold = hex(0xA9761F)
+	tk.deep = hex(0x5C000C)
+}
+
+/// the cream of the artwork: what is written on the red
+ON_RED :: [4]f32{0.985, 0.95, 0.90, 1}
+
 tokens_init :: proc(dark := false) {
+	if palette_cur == .Sanguine {
+		tokens_dark = dark
+		tokens_sanguine(dark)
+		return
+	}
 	if palette_cur == .Mulberry {
 		tokens_dark = true
 		tokens_mulberry()
@@ -165,13 +213,14 @@ palette_by_name :: proc(name: string) -> (Palette_Name, bool) {
 	for n in Palette_Name {
 		if strings.equal_fold(name, PALETTE_NAMES[n]) do return n, true
 	}
-	return .Mulberry, false
+	return .Sanguine, false
 }
 
-@(rodata) PALETTE_NAMES := [Palette_Name]string{.Mulberry = "mulberry", .Velvet = "velvet", .Cyanotype = "cyanotype", .Madder = "madder", .Verdigris = "verdigris", .Ochre = "ochre", .Graphite = "graphite"}
+@(rodata) PALETTE_NAMES := [Palette_Name]string{.Sanguine = "sanguine", .Mulberry = "mulberry", .Velvet = "velvet", .Cyanotype = "cyanotype", .Madder = "madder", .Verdigris = "verdigris", .Ochre = "ochre", .Graphite = "graphite"}
 
 /// the name to show: "Cyanotype"
 palette_title :: proc(n: Palette_Name) -> string {
+	if n == .Sanguine do return "Sanguine"
 	if n == .Mulberry do return "Mulberry"
 	if n == .Velvet do return "Velvet Night"
 	t := PALETTE_NAMES[n]
