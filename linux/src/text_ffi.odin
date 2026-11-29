@@ -25,6 +25,7 @@ foreign fontconfig {
 	FcInitLoadConfigAndFonts :: proc() -> ^FcConfig ---
 	FcNameParse :: proc(name: cstring) -> ^FcPattern ---
 	FcConfigSubstitute :: proc(config: ^FcConfig, p: ^FcPattern, kind: i32) -> i32 ---
+	FcConfigAppFontAddDir :: proc(config: ^FcConfig, dir: cstring) -> i32 ---
 	FcDefaultSubstitute :: proc(pattern: ^FcPattern) ---
 	FcFontSort :: proc(config: ^FcConfig, p: ^FcPattern, trim: i32, csp: ^^FcCharSet, result: ^i32) -> ^FcFontSet ---
 	FcPatternGetString :: proc(p: ^FcPattern, object: cstring, n: i32, s: ^cstring) -> i32 ---

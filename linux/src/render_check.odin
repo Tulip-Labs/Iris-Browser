@@ -80,13 +80,11 @@ render_check :: proc(out: string) -> int {
 	b.current = cur
 	chrome_start()
 	chrome_toast("Shields: Aggressive. Pages pick it up as they load.", "Undo")
-	ui.panel = .Containers
-	ui.panel_right = true
+	shell.chat = false
 	ui_test_dt = 1.0 / 30
 	frames := 40
 	for f in 0 ..< frames {
 		b.card = chrome_card(lw, lh)
-		if f == 1 do ui.panel_anchor = button_rect_for_check(.Containers)
 		frame_begin(W, H, SCALE)
 		draw_dawn()
 		draw_sample_page(b.card)
@@ -102,7 +100,7 @@ render_check :: proc(out: string) -> int {
 		for _ in 0 ..< 12 {
 			frame_begin(W, H, f64(rnd.scale))
 			draw_dawn()
-			draw_sample_page(b.card)
+			if !tab_is_start(b.current) do draw_sample_page(b.card)
 			frame_scene_done()
 			chrome_draw(lw, lh)
 			free_all(context.temp_allocator)
@@ -140,21 +138,20 @@ render_check :: proc(out: string) -> int {
 	expect(click(.Shield), "the Shields button went", &problems)
 	expect(ui.panel == .None, "a second click did not close the panel", &problems)
 	redraw(W, H, lw, lh)
-	expect(click(.Address), "no address", &problems)
-	expect(ui.focus == .Address, "a click in the address did not give it the keys", &problems)
-	expect(line_has_selection(&ui.address), "the first click did not select the address", &problems)
+	// the one input: a click in the composer gives it the keys, typing fills it
+	expect(click(.Start_Field), "no composer under the page", &problems)
+	expect(ui.focus == .Start, "a click in the composer did not give it the keys", &problems)
 	type("what is odin")
-	expect(line_string(&ui.address) == "what is odin", fmt.tprintf("typing gave %q", line_string(&ui.address)), &problems)
-	expect(len(ui.suggestions) > 1 && ui.suggestions[0].icon == .Search && ui.suggestions[1].icon == .Sparkle, "no Search Google and Ask Google AI Mode suggestions", &problems)
-	chrome_key({sym = plat.KEY_Left, pressed = true, mods = {.Ctrl}})
-	chrome_key({sym = plat.KEY_Left, pressed = true, mods = {.Ctrl, .Shift}})
+	expect(line_string(&ui.start) == "what is odin", fmt.tprintf("typing gave %q", line_string(&ui.start)), &problems)
 	redraw(W, H, lw, lh)
 	out2 := strings.concatenate({strings.trim_suffix(out, ".ppm"), "-typing.ppm"}, context.temp_allocator)
 	if !save_frame(fbo, W, H, out2) do return 1
-	chrome_key({sym = plat.KEY_Escape, pressed = true})
-	expect(len(ui.suggestions) == 0, "Escape did not hide the suggestions", &problems)
-	chrome_key({sym = plat.KEY_Escape, pressed = true})
-	expect(ui.focus == .None, "a second Escape did not leave the address", &problems)
+	chrome_leave_start()
+	expect(ui.focus == .None, "the composer did not let the keys go", &problems)
+	// nothing of a browser's bar is left: no tab strip, no address
+	expect(button_rect_for_check(.Address).z == 0, "an address bar is still drawn", &problems)
+	expect(button_rect_for_check(.Tab).z == 0, "a tab strip is still drawn", &problems)
+	expect(button_rect_for_check(.Back).z > 0 && button_rect_for_check(.Reload).z > 0, "the page's bubble has no back and reload", &problems)
 	// the start page: a new tab draws Iris's own page (no web view), its
 	// search takes the keys, in light and in dark
 	st := browser_new_tab({select = true})
@@ -200,14 +197,150 @@ render_check :: proc(out: string) -> int {
 	expect(ui.panel == .Report, "the privacy report did not open", &problems)
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-report.ppm"}, context.temp_allocator)) do return 1
 	chrome_close_all()
-	settings().compact = true
-	ui.compact_hold = true
-	b.card = chrome_card(lw, lh)
+	// the chat, as the new tab: the real path, from a typed line to the screen
+	// a profile from before the library: chats.json is moved into it, once
+	lib_reset_for_check()
+	legacy := `{"cur":1,"chats":[{"msgs":[{"kind":"Day","text":"OCT 3"},{"kind":"User","text":"old chat one"},{"kind":"Said","text":"Here."}]},{"msgs":[{"kind":"User","text":"old chat two"}]},{"msgs":[]}]}`
+	write_file(data_path("chats.json"), transmute([]u8)legacy)
+	chats = {}
+	chats_loaded = false
+	chat_load()
+	expect(len(chats.chats) == 2 && len(chats.chats[0].msgs) == 3 && chats.chats[1].msgs[0].text == "old chat two", "chats.json was not moved into the library", &problems)
+	expect(chats.chats[0].id != 0 && chats.chats[1].id != 0, "the old chats were not given a row in the library", &problems)
+	expect(!os.exists(data_path("chats.json")) && os.exists(data_path("chats.json.migrated")), "chats.json was not set aside after the move", &problems)
+	expect(len(lib_search("old chat", 10)) == 2, "the old chats are not searchable", &problems)
+	os.remove(data_path("chats.json.migrated"))
+	lib_reset_for_check()
+	chats = {}
+	chats_loaded = false
+	nt := tab_new("")
+	append(&b.tabs, nt)
+	b.current = nt
+	chrome_start_shown()
 	redraw(W, H, lw, lh)
-	expect(button_rect_for_check(.Address).z > 0, "compact mode's bars did not show at the top edge", &problems)
-	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-compact.ppm"}, context.temp_allocator)) do return 1
-	settings().compact = false
-	ui.compact_hold = false
+	expect(button_rect_for_check(.Start_Field).z > 0, "the chat has no input", &problems)
+	expect(button_rect_for_check(.Chat_Send).z > 0, "the chat has no send button", &problems)
+	expect(button_rect_for_check(.Chat_Chip).z > 0, "the chat has no command chips", &problems)
+	expect(button_rect_for_check(.Chat_Pin).z > 0, "the chat's rail shows no space", &problems)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-empty.ppm"}, context.temp_allocator)) do return 1
+	theme.dark = true
+	palette_apply()
+	redraw(W, H, lw, lh)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-empty-night.ppm"}, context.temp_allocator)) do return 1
+	theme.dark = false
+	palette_apply()
+	redraw(W, H, lw, lh)
+	chat_submit("/searchyoutube RAG explained in 7 minutes")
+	chat_submit("what is the capital of france")
+	chat_submit("/agent")
+	chat_submit("/nope")
+	cc := chat_cur()
+	expect(len(cc.msgs) == 13, fmt.tprintf("the chat did not answer every line (%d messages)", len(cc.msgs)), &problems)
+	url_ok := false
+	for m in cc.msgs do if m.kind == .Result && strings.contains(m.result.url, "youtube.com/results?search_query=RAG") do url_ok = true
+	expect(url_ok, "/searchyoutube made no results card", &problems)
+	redraw(W, H, lw, lh)
+	expect(button_rect_for_check(.Chat_Peek).z > 0, "the results card has no Open in peek", &problems)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat.ppm"}, context.temp_allocator)) do return 1
+	// the agent: a sentence becomes steps, each runs and is shown
+	before := len(cc.msgs)
+	chat_submit("/agent find odin on youtube and then search odin-lang docs")
+	agent_pump()
+	cc = chat_cur()
+	expect(len(cc.msgs) == before + 5, fmt.tprintf("the agent made %d messages, want 5", len(cc.msgs) - before), &problems)
+	steps_done := 0
+	for m in cc.msgs do if m.kind == .Nodes && len(m.nodes) == 2 && m.nodes[0].state == .Done && m.nodes[1].state == .Done do steps_done += 1
+	expect(steps_done == 1, "the agent's two steps were not both done", &problems)
+	expect(!agent_busy(), "the agent is still busy", &problems)
+	redraw(W, H, lw, lh)
+	// the library through the chat: history, a bookmark, and search across all of it
+	lib_visit("https://odin-lang.org/", "Odin Programming Language", true)
+	n_before := len(cc.msgs)
+	chat_submit("/history")
+	expect(len(chat_cur().msgs) >= n_before + 3, "/history did not answer with a card", &problems)
+	chat_submit("/bookmark")
+	expect(lib_is_bookmarked("https://odin-lang.org/"), "/bookmark did not save the last page", &problems)
+	chat_submit("/bookmarks")
+	chat_submit("/find odin")
+	found_cards := 0
+	for m in chat_cur().msgs[n_before:] do if m.kind == .Result && m.result.url == "https://odin-lang.org/" do found_cards += 1
+	expect(found_cards == 3, fmt.tprintf("/history, /bookmarks and /find showed odin-lang.org %d times, want 3", found_cards), &problems)
+	chat_submit("/find agent")
+	chat_submit("/bookmark")
+	expect(!lib_is_bookmarked("https://odin-lang.org/"), "/bookmark again did not remove it", &problems)
+	redraw(W, H, lw, lh)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-library.ppm"}, context.temp_allocator)) do return 1
+	// kept, and read back
+	chat_save()
+	chats = {}
+	chats_loaded = false
+	lib_close() // as after a restart: the file is opened again
+	chat_load()
+	expect(len(chats.chats) > 0 && len(chat_cur().msgs) >= 10, "the chats were not read back from the library", &problems)
+	// a second chat, and back to the first
+	n0 := len(chats.chats)
+	chat_act({op = .Chat, n = int(Chat_Op.New_Chat)})
+	expect(len(chats.chats) == n0 + 1 && chats.cur == n0 && len(chat_cur().msgs) == 0, "New chat did not open an empty chat", &problems)
+	chat_act({op = .Chat, n = int(Chat_Op.New_Chat)})
+	expect(len(chats.chats) == n0 + 1, "New chat made a second empty chat", &problems)
+	rows := chat_rows()
+	expect(len(rows) == 2 && rows[0].active && rows[1].index == 0, "the rail did not list the two chats newest first", &problems)
+	chat_act({op = .Chat, n = int(Chat_Op.Row), n2 = rows[1].index})
+	expect(chats.cur == 0 && len(chat_cur().msgs) >= 10, "a row did not open its chat", &problems)
+	// Sanguine by night (the default palette, dark), then another palette
+	theme.dark = true
+	palette_apply()
+	redraw(W, H, lw, lh)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-night.ppm"}, context.temp_allocator)) do return 1
+	settings().palette = "madder"
+	theme.dark = true
+	palette_apply()
+	redraw(W, H, lw, lh)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-dark.ppm"}, context.temp_allocator)) do return 1
+	settings().palette = ""
+	theme.dark = false
+	palette_apply()
+	// a narrow window: the rail goes, the conversation stays
+	lw2 := f32(700)
+	b.win.width = i32(lw2)
+	b.card = chrome_card(lw2, lh)
+	redraw(W, H, lw2, lh)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-narrow.ppm"}, context.temp_allocator)) do return 1
+	b.win.width = i32(lw)
+	// the static demo, for the picture in the docs
+	demo, dpins, drows, dtabs := chat_demo()
+	for f in 0 ..< 3 {
+		frame_begin(W, H, SCALE)
+		draw_dawn()
+		draw_shell(lw, lh, &demo, dpins, drows, dtabs, "", 0.4, 0.016, false)
+		frame_scene_done()
+		free_all(context.temp_allocator)
+	}
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-demo.ppm"}, context.temp_allocator), 100) do return 1
+	// responsive: a medium window, and a phone, with a conversation and with none
+	still :: proc(fbo: u32, W, H: i32, out, name: string, w, h: f32, ch: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tabs: []Rail_Tab, scale := f64(SCALE)) -> bool {
+		for f in 0 ..< 3 {
+			frame_begin(W, H, scale)
+			draw_dawn()
+			draw_shell(w, h, ch, pins, rows, tabs, "", 0.4, 0.016, false)
+			frame_scene_done()
+			free_all(context.temp_allocator)
+		}
+		return save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), name}, context.temp_allocator), 20)
+	}
+	none: Chat
+	if !still(fbo, W, H, out, "-medium.ppm", 1100, 700, &demo, dpins, drows, dtabs) do return 1
+	if !still(fbo, W, H, out, "-medium-empty.ppm", 1100, 700, &none, dpins, drows, dtabs) do return 1
+	if !still(fbo, W, H, out, "-phone.ppm", 420, 860, &demo, dpins, drows, dtabs) do return 1
+	if !still(fbo, W, H, out, "-phone-empty.ppm", 420, 860, &none, dpins, drows, dtabs) do return 1
+	// a big window (1600 by 1000 logical): her face at full size, by day and by night
+	if !still(fbo, W, H, out, "-wide-empty.ppm", 1600, 1000, &none, dpins, drows, dtabs, 1.0) do return 1
+	theme.dark = true
+	palette_apply()
+	if !still(fbo, W, H, out, "-wide-empty-night.ppm", 1600, 1000, &none, dpins, drows, dtabs, 1.0) do return 1
+	if !still(fbo, W, H, out, "-wide-chat-night.ppm", 1600, 1000, &demo, dpins, drows, dtabs, 1.0) do return 1
+	theme.dark = false
+	palette_apply()
 	if problems > 0 do return 1
 	fmt.println("render check: the chrome answers clicks and keys")
 	return 0

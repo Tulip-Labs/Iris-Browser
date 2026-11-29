@@ -1,3 +1,123 @@
+Iris (Chromium) 3.6.0: chats that last, and a library you can search.
+
+- **Chats are kept in a real database.** Chats, pages you visited and bookmarks now live in one SQLite file (`iris.db`), written by the Rust core (`core/src/store.rs`). Your chats survive restarts, are saved as you go, and the rail still lists the last 40; older ones stay in the file. A `chats.json` from an earlier version is moved in the first time and set aside as `chats.json.migrated`.
+- **/find** searches your chats, your history and your bookmarks together (every word is a prefix, so `rust bor` finds "rust borrow checker"). A page that is both visited and saved shows once, as saved.
+- **/history** lists the pages you visited, **/bookmarks** the ones you saved, and **/bookmark** saves the page open in this tab (or the last one you visited), or removes it if it is already saved.
+- History keeps its rules: private and sandboxed tabs leave nothing, and "forget everything on close" clears the library's copy too. The address bar's suggestions still read `history.json`, capped as before; the library keeps the full list for search.
+- Includes 3.5.0 (the whole artwork in ASCII, the ASCII eye icon, the p5.js lab at /lab) and 2.6.1 (GPU ladder, less CPU, safer downloads, crash.log) if they were not released yet. WPE is gone from the source, as in 2.6.1.
+- 12 new Rust tests for the store (30 in all), an Odin round trip through the bindings, and render checks for the move from `chats.json` and for the new commands. Run on your computer first: the CEF window itself, and the Flatpak build compiling SQLite (it needs a C compiler, which the SDK has).
+- Not yet in this release: a screen of its own for history and bookmarks (they are chat commands for now), and nothing deletes a single chat yet.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris (Chromium) 3.5.0: the whole artwork in ASCII in both themes, her eye with the brow as the icon, and a p5.js lab at /lab.
+
+- **The entire artwork, in characters.** The empty chat now carries the full engraving, not just the face: 230 by 124 cells, coloured from the artwork itself (red on cream by day, the black, crimson and gold one by night). It is right-aligned and scales with the window, and drops out when the window is too narrow to show it well. It is an impression made of characters, not a likeness.
+- **The icon is an ASCII eye.** Cropped to show the brow and the skin around the eye, drawn in characters, red on cream, at every size (512 to 48 px); the same eye is the mark in the rail.
+- **/lab, the moving portrait.** The one place that uses JavaScript: p5.js 1.11.2 (unmodified, LGPL-2.1) animates the same ASCII artwork. A colour band sweeps across it, the pointer pushes the characters away and turns them gold, a click sends out a ring. The page is built into Iris and opened by typing /lab; it respects reduced motion. Everything else stays Odin. Sources in `linux/lab/`.
+- As before: light Sanguine by default, Sanguine Night one press away, ASCII Swiss grid, responsive, spaces in the palette's colours.
+- Not run on a real screen here: checked with the Odin tests (63), the offscreen render check and the lab page in headless Chromium; the CEF window itself, and /lab opened from inside Iris, are first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris (Chromium) 3.4.0: the whole interface in ASCII, on a Swiss grid, and responsive.
+
+- **Everything is characters.** The window is a grid of cells in DejaVu Sans Mono (built in, replacing Inter in the UI). Rules are ─ and │, boxes are ┌ ┐ └ ┘ (double ╔ ╗ when the composer has focus), buttons are filled or boxed cells, the banner "WHERE TO?" is made of █, and the Greek key under it is drawn with box characters. The same applies to the rail, the tabs, the chat, the page header, the page frame and the toasts.
+- **ASCII Iris.** Her face is drawn in characters on the right of the empty chat (red on cream by day, light on dark by night, 90 by 55 cells at full size), and her eye is the mark in the rail. The ASCII is made from the supplied engraving; it is an impression, not a likeness.
+- **Swiss grid in cells.** A 4 cell margin, a 2 cell gutter, twelve columns, a label column (YOU, IRIS, ACTION, FOUND) beside a content column, flush left, hairline rules. Sections and steps are lettered Α Β Γ Δ in gold.
+- **Responsive.** The grid is computed from the window: below 820 px the rail folds away; the portrait scales down and drops out on small windows; below about 100 cells the labels sit above their text, the buttons stack and the margins shrink; short windows drop the banner's extras. Checked at 1600, 1280, 1100, 700 and 420 px wide.
+- Light Sanguine is still the default (Sanguine Night is one press of the palette button), the icon is her eye, and spaces use the palette's colours.
+- Not run on a real screen here: checked with the Odin tests (63) and the offscreen render check; the CEF window itself is the first run on your computer. The page itself (the web) is of course not ASCII.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris (Chromium) 3.3.1: her eye as the icon, an ASCII portrait on "Where to?", spaces in the palette's own colours.
+
+- **The icon is her eye**, cropped from the red engraving, the same in light and dark (app icon and the mark in the rail).
+- **ASCII Iris.** The empty chat now carries her face drawn in characters (80 by 40, DejaVu Sans Mono, built in) under "Where to?", ink on light, salmon on dark. At this size it is a sketch more than a likeness.
+- **Space colours come from the palette.** A space (and its dot in the rail, tabs and menus) is one of eight steps made from the current palette (accent, gold, quiet ink, rose, ember, ink, coral, quietest ink), so it changes with the palette and is never a colour the palette does not have. Spaces you made keep their slot.
+- As in 3.3.0: light Sanguine is the default, Sanguine Night is one press of the palette button away; Swiss grid; Greek details.
+- Not run on a real screen here: checked with the Odin tests (63) and the offscreen render check; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris (Chromium) 3.3.0: a Swiss grid, Greek details, and Sanguine in light by default.
+
+- **Light is the default, in Sanguine.** Cream paper, red ink and one crimson for what you can press, taken from the new red engraving, which is now the portrait on the empty chat and the mark in the rail. Sanguine Night (black, crimson, gold, with the first engraving) is one press of the palette button away, then Mulberry, Velvet Night and the others. The theme no longer follows the desktop unless you set `"theme": "system"` in settings (or `"dark"`).
+- **Swiss grid.** Twelve columns with a 40 px margin and a 16 px gutter on an 8 px unit. One grotesque (Inter, flush left and ragged right), hairline rules instead of boxes and bubbles, a label column (YOU, IRIS, ACTION, FOUND) beside a content column, a poster for the empty chat. Everything is square and flat.
+- **Greek, in small amounts.** Rail sections and agent steps are lettered Α Β Γ Δ in gold, the empty chat is captioned ΙΡΙΣ ΑΓΓΕΛΟΣ, and a Greek key rule runs under the name and the headline.
+- **The icon is the supplied artwork**, cropped to the face, halo and earring. The generated art code (tools/art) is gone; the pictures are PNGs built into the app and decoded at start.
+- As in 3.1.0: `/agent` plans and runs open, search, YouTube and read steps; summaries need the local model, which is not installed.
+- Not run on a real screen here: checked with the Odin tests (63) and the offscreen render check; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris (Chromium) 3.2.0: a plum, brick and cream interface, square and flat, with a lit portrait of Iris.
+
+- **A new default palette, Mulberry.** The colours are sampled from the reference: a plum ground that falls to near-black (#4A272D to #1D1115), brick red (#B03C37) for every action, cream text, and a copper edge taken from skin tones. Crimson & Velvet Night, Verdigris, Cyanotype, Madder, Ochre and Graphite remain in the palette button at the foot of the rail.
+- **Square and flat.** No rounded corners on any component (only dots and the eye mark stay round), no shadows or outlines on cards, no paper grain or dot grid. Buttons are solid brick with small uppercase labels, the rest is hairlines. The wordmark is a brush script in the red.
+- **The empty chat is a poster.** Iris's portrait fills the right of the window to its edge (her ground is the interface's ground, so there is no frame), with "Where to?" and one line of words on the left.
+- **A new icon.** The same portrait, lit and bevelled like an object: soft depth, a rim light, a plum vignette. It is an original character; the colours and the mood come from the reference, not any person's likeness.
+- **Art made by code.** `tools/art/iris_dark.py` draws the portrait (curves, soft light, ink strokes) and the icon; the generated pixels are built into the app.
+- As in 3.1.0: `/agent` plans and runs open, search, YouTube and read steps; summaries need the local model, which is not installed.
+- Not run on a real screen here: checked with the Odin tests (63) and the offscreen render check; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris (Chromium) 3.1.0: Crimson & Velvet Night, a drawn Iris, and the first part of the agent.
+
+- **Crimson & Velvet Night is the default palette.** Deep charcoal ground (#1A1A1A), maroon depth (#800020), crimson accent (#DC143C) and a gold edge (#FFD700) for the catch of light, the focus ring and work in progress. It is a night palette, so the window is dark with it; Verdigris, Cyanotype, Madder, Ochre and Graphite are still one click away (the button at the foot of the rail).
+- **Iris, drawn.** A new portrait of the goddess: profile, wind-blown hair, a rainbow halo and small messengers running and reading along it. It is made entirely by code (`tools/art/iris.py`: curves, ink hatching, tinted blocks) and built into the app as pixels. It is the app icon (a medallion) and the plate on the empty chat.
+- **Loading, drawn.** A step that is running shows three arcs of the rainbow drawing and rubbing themselves out, instead of a spinner.
+- **The agent, part one.** `/agent <sentence>` turns plain English into steps (open a page, search the web, search YouTube, read the page), shows them as cards (pending, running, done, failed) and runs them. "open odin-lang.org and then read it", "find lofi beats on youtube and search lofi history". It is rules in code, written so the small local model can take its place later and return the same steps. **Summaries need that model, which is not installed yet**: the step says so and fails openly.
+- **Not in this release.** The local model (FunctionGemma), voice in and out, playlists, history and bookmarks panels.
+- Not run on a real screen here: checked with the Odin tests (63, including the planner) and Iris's offscreen render check; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris (Chromium) 3.0.1: the window has no tab strip and no address bar any more. Everything is in the chat.
+
+- **No bars at the top.** The tab strip, the address bar and the back, forward, reload and Shields buttons are gone from the top of the window. Tabs are listed on the left rail (with Spaces and Chats). A page opens in a bubble of its own: a small header with back, forward, reload, the Shields panel, the reader, the tab's name and address, "back to the chat" and close. The one input is the composer at the bottom; type an address or a command there (Ctrl+L goes to it). The highlighted line under a container's tabs is gone.
+- **A new design.** Paper still, but no longer periwinkle: the default is Verdigris (a deep green-blue), with Cyanotype, Madder, Ochre and Graphite. Cards have an ink outline and a hard offset shadow, the ground has paper grain, and the decoration that carried no meaning (sparkles, the assistant card) is removed. Type is Newsreader, Instrument Sans and Caveat (one handwritten line on the empty chat), all SIL OFL and built in. The palette button is at the foot of the rail.
+- **A new icon.** A winged messenger whose face is an iris, flat shapes in four colours. It is an interpretation: the Hermes Agent logo could not be viewed here.
+- **Fixed.** A results card in a saved chat could show another piece of text (a string kept past its frame).
+- **Not in this release.** As in 3.0.0: `/agent` and the local model, voice input and output, playlists, history and bookmarks panels are not built. Split view's two pages still show; the compact-mode bars are gone.
+- Not run on a real screen here: the window was checked with Iris's offscreen render check (page bubble, chat, empty chat, dark theme, a narrow window) and the Odin tests; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris (Chromium) 3.0.0: Iris is a chat now. A new tab opens a conversation, and the whole browser is redrawn in a paper design.
+
+- **A chat as your new tab.** Type a command, an address or plain words. `/search`, `/searchyoutube` and `/open` run at once (code, no model); a bare address opens; other words are a Google search. What Iris does appears as a chain of small node cards, and what it found as a card you can open in a **peek** over the chat or in the tab. Chats are kept on this computer (`chats.json`, the last 40) and listed on the left.
+- **Spaces are your containers.** The left rail lists Home and every container, with its open tabs; a click opens a new tab in it, and `+` or "New space" makes one. The scroll wheel scrolls the conversation.
+- **The paper design, everywhere.** Glass is gone: a parchment ground, navy ink and one accent in pastel steps, in light and dark. Iris, Rose, Moss, Sky and Clay are the palettes; the dot at the top right of the chat cycles them and the choice is kept. Type is Newsreader (serif) and Instrument Sans, both SIL OFL and built into Iris (no install step). Anthropic's own fonts are proprietary and are not used.
+- **Not in this release.** `/agent` says the assistant is not installed (the tiny local model, voice input and voice output are specified in the plan, not built). Playlists, and a small page inside a chat bubble, are not built; the peek is what opens a result.
+- Classic browsing is as before: Ctrl+L, the tab strip, the bar, Shields, containers, split view and the peek.
+- Not run on a real screen here: the build was checked with Iris's offscreen render check (it draws the chat from a typed line, reads the chats back, and draws the dark theme and a palette) and the Odin tests; the CEF window itself is the first run on your computer.
 Iris (Chromium) 2.6.1: cooler and smoother pages, a safer download, and a log for what went wrong.
 
 - **One GPU path, with a ladder down.** Chromium now runs on one GPU stack only (ANGLE on OpenGL ES through EGL, no Vulkan, no Dawn), which removes the "`--ozone-platform=wayland` is not compatible with Vulkan" and Dawn warnings and their start-up work. Frames go GPU (shared DMA-BUF), then GPU compositing with CPU frames, then software; when a step fails, Iris says so in the terminal, remembers it in `<data>/cef/gpu-level` for the next start (delete it, or start with `IRIS_CEF_GPU=1`, to try the GPU again), and goes on. `IRIS_CEF_GPU=readback` picks the middle step.

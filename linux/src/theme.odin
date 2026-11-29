@@ -25,23 +25,26 @@ WHITE :: [4]f32{1, 1, 1, 1}
 
 /// the ink and the one accent, for light or dark
 palette_apply :: proc() {
-	if theme.dark {
-		INK = {0.95, 0.96, 0.97, 1}
-		DIM = {0.95, 0.96, 0.97, 0.6}
-		FAINT = {1, 1, 1, 0.14}
-		ACCENT = {0.04, 0.52, 1.0, 1} // the system blue
-	} else {
-		INK = {0.10, 0.11, 0.13, 1}
-		DIM = {0.10, 0.11, 0.13, 0.6}
-		FAINT = {0.10, 0.11, 0.13, 0.12}
-		ACCENT = {0.0, 0.48, 1.0, 1}
-	}
+	n, _ := palette_by_name(settings().palette) // none chosen: Iris's own
+	palette_cur = n
+	accent_rgb = PALETTE_ACCENT[n]
+	// Mulberry and Velvet Night are night palettes: the chrome and the pages go dark with them
+	if n == .Velvet || n == .Mulberry do theme.dark = true
+	tokens_init(theme.dark)
+	INK = tk.ink
+	DIM = {tk.ink.r, tk.ink.g, tk.ink.b, 0.6}
+	FAINT = tk.line
+	ACCENT = tk.a500
 }
 
 theme_init :: proc() {
-	switch os.get_env("IRIS_THEME", context.temp_allocator) {
+	// light is the default; settings.theme = "dark" or "system" changes that, IRIS_THEME beats both
+	choice := os.get_env("IRIS_THEME", context.temp_allocator)
+	if len(choice) == 0 do choice = settings().theme
+	switch choice {
 	case "dark": theme.dark, theme.fixed_dark = true, true
-	case "light": theme.dark, theme.fixed_dark = false, true
+	case "system":
+	case: theme.dark, theme.fixed_dark = false, true
 	}
 	if m := os.get_env("IRIS_REDUCE_MOTION", context.temp_allocator); len(m) > 0 {
 		theme.reduce_motion, theme.fixed_motion = m != "0", true

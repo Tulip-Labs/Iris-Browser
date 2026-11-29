@@ -110,8 +110,7 @@ browser_draw :: proc(w: ^plat.Window) {
 		c := browser_tab_rect(t)
 		// a failing certificate: nothing of the site shows (interstitial.odin)
 		if t.cert_error != nil do continue
-		r: f32 = b.page_fullscreen ? 0 : 14
-		draw_fill(c.x, c.y + 6, c.z, c.w, r, {0, 0, 0, 0.12}, soft = 16)
+		r: f32 = b.page_fullscreen ? 0 : 4
 		draw_fill(c.x, c.y, c.z, c.w, r, {1, 1, 1, 1})
 		// the page's frame at its own size, on the device pixels (a frame
 		// drawn between pixels, or stretched by a fraction, is blurred)
@@ -144,11 +143,11 @@ glass_style :: proc(g: Glass_Rect) -> Glass {
 	dk := theme.dark
 	switch g.kind {
 	case 1: // panels, menus, notes: frosted, for reading
-		return {radius = g.r, tint = dk ? {0.11, 0.12, 0.14, 0.78} : {0.99, 0.99, 1, 0.8}, bend = 3.5, rim = 10, lens = 0.01, frost = 1, shadow = 1.2, rim_light = dk ? 0.5 : 1, dispersion = true}
+		return {kind = 1, radius = g.r, tint = dk ? {0.11, 0.12, 0.14, 0.78} : {0.99, 0.99, 1, 0.8}, bend = 3.5, rim = 10, lens = 0.01, frost = 1, shadow = 1.2, rim_light = dk ? 0.5 : 1, dispersion = true}
 	case 2: // the selected tab's pill
-		return {radius = g.r, tint = dk ? {1, 1, 1, 0.12} : {1, 1, 1, 0.42}, bend = 6, rim = 12, lens = 0.02, shadow = 0.5, rim_light = dk ? 0.5 : 1}
+		return {kind = 2, radius = g.r, tint = dk ? {1, 1, 1, 0.12} : {1, 1, 1, 0.42}, bend = 6, rim = 12, lens = 0.02, shadow = 0.5, rim_light = dk ? 0.5 : 1}
 	case 3: // a hovered button
-		return {radius = g.r, tint = dk ? {1, 1, 1, 0.10} : {1, 1, 1, 0.3}, bend = 4, rim = 9, lens = 0.02, rim_light = dk ? 0.4 : 0.8}
+		return {kind = 3, radius = g.r, tint = dk ? {1, 1, 1, 0.10} : {1, 1, 1, 0.3}, bend = 4, rim = 9, lens = 0.02, rim_light = dk ? 0.4 : 0.8}
 	}
 	// bars: clear glass that bends the page
 	return {radius = g.r, tint = dk ? {0.08, 0.09, 0.10, 0.30} : {1, 1, 1, 0.22}, bend = 8, rim = 16, lens = 0.03, shadow = 0.8, rim_light = dk ? 0.5 : 1, dispersion = true}
@@ -169,8 +168,8 @@ browser_layout :: proc() {
 /// the peek (temporary)
 screen_tabs :: proc() -> []^Tab {
 	out := make([dynamic]^Tab, 0, 3, context.temp_allocator)
-	if b.current != nil do append(&out, b.current)
-	if o := split_other(b.current); o != nil do append(&out, o)
+	if b.current != nil && !shell_chat_front() do append(&out, b.current)
+	if o := split_other(b.current); o != nil && !shell_chat_front() do append(&out, o)
 	if b.peek != nil do append(&out, b.peek)
 	return out[:]
 }
@@ -314,6 +313,7 @@ browser_select :: proc(t: ^Tab) {
 		set_str(&settings().space, t.space)
 	}
 	if split_on() && !split_has(t) do split_end()
+	shell.chat = false
 	// (CEF engine agent) the new tab is current before the old one is
 	// hidden: the engine may freeze or put to sleep the tab you left, and
 	// must not take it for the current one

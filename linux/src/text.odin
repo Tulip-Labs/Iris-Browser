@@ -5,12 +5,22 @@
 package iris
 
 import "core:math"
+import "core:os"
 import "core:math/linalg"
 import "core:strings"
 import "core:unicode/utf8"
 import gl "vendor:OpenGL"
 
 Weight :: enum u8 { Regular, Medium, Semibold, Bold, Heavy }
+
+/// Sans is the UI font: Inter, built in (it has Latin and Greek). Serif and
+/// Hand are kept as names and draw in Inter too (the design is one grotesque);
+/// Mono is DejaVu Sans Mono, built in, for the ASCII portrait
+Family :: enum u8 { Sans, Serif, Hand, Mono }
+
+/// Iris 3.4: the whole interface is set in characters on a grid, so the
+/// default family (Sans) is drawn in Mono. Set false for Inter again.
+ui_mono := true
 
 @(private="file") WEIGHTS := [Weight]f32{.Regular = 400, .Medium = 500, .Semibold = 600, .Bold = 700, .Heavy = 800}
 @(private="file") FC_WEIGHTS := [Weight]string{.Regular = "regular", .Medium = "medium", .Semibold = "semibold", .Bold = "bold", .Heavy = "extrabold"}
@@ -24,8 +34,10 @@ Weight :: enum u8 { Regular, Medium, Semibold, Bold, Heavy }
 }
 
 @(private="file") Font_Set :: struct {
-	faces: [dynamic]Face, // the UI font first, then fallbacks
-	ready: bool,
+	faces:    [dynamic]Face, // the UI font first, then fallbacks, then the serif
+	ready:    bool,
+	own:      [Family]int, // index in faces of Serif and Hand, valid when own_ok
+	own_ok:   [Family]bool,
 }
 
 @(private="file") fonts: Font_Set
@@ -99,8 +111,9 @@ void main() {
 	font := hb_font_create(face)
 	hb_face_destroy(face)
 	// a variable font takes the weight; a fixed one ignores it
-	v := hb_variation_t{tag = 0x77676874, value = WEIGHTS[w]} // 'wght'
-	hb_font_set_variations(font, &v, 1)
+	// and, where it has one, the optical size (Inter's display cut reads finer)
+	v := [2]hb_variation_t{{tag = 0x77676874, value = WEIGHTS[w]}, {tag = 0x6f70737a, value = 28}} // 'wght', 'opsz'
+	hb_font_set_variations(font, &v[0], 2)
 	return font
 }
 
@@ -109,8 +122,12 @@ fonts_init :: proc() {
 	if fonts.ready do return
 	fonts.ready = true
 	cfg := FcInitLoadConfigAndFonts()
-	// the regular face of each font, sorted by fontconfig for "sans-serif"
-	pat := FcNameParse("sans-serif:weight=regular")
+	// Iris's own fonts (the Flatpak installs them; a source tree has them in
+	// resources/fonts; IRIS_FONT_DIR names another folder)
+	for d in font_dirs() do FcConfigAppFontAddDir(cfg, strings.clone_to_cstring(d, context.temp_allocator))
+	// the regular face of each font, sorted by fontconfig: Instrument Sans
+	// where it is installed, else the desktop's sans-serif
+	pat := FcNameParse("Inter Variable,Inter,sans-serif:weight=regular")
 	FcConfigSubstitute(cfg, pat, FcMatchPattern)
 	FcDefaultSubstitute(pat)
 	res: i32
@@ -134,7 +151,7 @@ fonts_init :: proc() {
 	main := &fonts.faces[0]
 	for w in Weight {
 		if w == .Regular do continue
-		name := strings.concatenate({"sans-serif:weight=", FC_WEIGHTS[w]}, context.temp_allocator)
+		name := strings.concatenate({"Inter Variable,Inter,sans-serif:weight=", FC_WEIGHTS[w]}, context.temp_allocator)
 		p := FcNameParse(strings.clone_to_cstring(name, context.temp_allocator))
 		FcConfigSubstitute(cfg, p, FcMatchPattern)
 		FcDefaultSubstitute(p)
@@ -147,9 +164,59 @@ fonts_init :: proc() {
 		}
 		main.hb[w] = hb_load(path, index, w)
 	}
+	// the serif and the pen: Iris's own where installed, else the desktop's serif
+	for fam in Family.Serif ..= Family.Mono {
+		sp := FcNameParse(fam == .Mono ? "DejaVu Sans Mono,monospace:weight=regular" : "Inter Variable,Inter,sans-serif:weight=regular")
+		FcConfigSubstitute(cfg, sp, FcMatchPattern)
+		FcDefaultSubstitute(sp)
+		ss := FcFontSort(cfg, sp, 1, nil, &res)
+		FcPatternDestroy(sp)
+		if ss != nil {
+			if ss.nfont > 0 {
+				if path, index, ok := fc_file(ss.fonts[0]); ok {
+					f := Face{path = path, index = index}
+					f.hb[.Regular] = hb_load(path, index, .Regular)
+					if f.hb[.Regular] != nil {
+						fonts.own[fam], fonts.own_ok[fam] = len(fonts.faces), true
+						append(&fonts.faces, f)
+					}
+				}
+			}
+			FcFontSetDestroy(ss)
+		}
+	}
 	for &f in fonts.faces {
 		for w in Weight do if f.hb[w] == nil do f.hb[w] = f.hb[.Regular] == nil ? hb_load(f.path, f.index, w) : f.hb[.Regular]
 	}
+}
+
+/// where Iris's own fonts may be
+font_dirs :: proc() -> []string {
+	dirs := make([dynamic]string, context.temp_allocator)
+	if d := os.get_env("IRIS_FONT_DIR", context.temp_allocator); len(d) > 0 do append(&dirs, d)
+	append(&dirs, "resources/fonts", "../resources/fonts", "/app/share/iris/fonts", "/usr/share/iris/fonts")
+	// the copy inside the program (so Iris looks the same wherever it is installed)
+	if d := fonts_unpack(); len(d) > 0 do append(&dirs, d)
+	return dirs[:]
+}
+
+@(private="file") EMBEDDED_FONTS := [?]struct{ name: string, data: []u8 }{
+	{"InterVariable.ttf", #load("../resources/fonts/InterVariable.ttf")},
+	{"DejaVuSansMono.ttf", #load("../resources/fonts/DejaVuSansMono.ttf")},
+}
+
+/// the fonts built into Iris, written to its data folder when missing or
+/// changed (fontconfig reads files); the folder, or "" if it cannot be made
+@(private="file") fonts_unpack :: proc() -> string {
+	dir := data_path("fonts", context.temp_allocator)
+	make_dirs(dir)
+	if !os.exists(dir) do return ""
+	for f in EMBEDDED_FONTS {
+		path := strings.concatenate({dir, "/", f.name}, context.temp_allocator)
+		if fi, err := os.stat(path, context.temp_allocator); err == nil && fi.size == i64(len(f.data)) do continue
+		write_file(path, f.data)
+	}
+	return dir
 }
 
 // ---------------------------------------------------------------- the atlas
@@ -341,8 +408,13 @@ Shaped :: struct {
 }
 
 /// the first face (the UI font, then the fallbacks) that has the character
-@(private="file") face_for :: proc(r: rune) -> int {
+@(private="file") face_for :: proc(r: rune, fam: Family = .Sans) -> int {
+	if fam != .Sans && fonts.own_ok[fam] {
+		g: u32
+		if hb_font_get_nominal_glyph(fonts.faces[fonts.own[fam]].hb[.Regular], u32(r), &g) != 0 do return fonts.own[fam]
+	}
 	for &f, i in fonts.faces {
+		if (fonts.own_ok[.Serif] && i == fonts.own[.Serif]) || (fonts.own_ok[.Hand] && i == fonts.own[.Hand]) || (fonts.own_ok[.Mono] && i == fonts.own[.Mono]) do continue
 		g: u32
 		if hb_font_get_nominal_glyph(f.hb[.Regular], u32(r), &g) != 0 do return i
 	}
@@ -350,7 +422,9 @@ Shaped :: struct {
 }
 
 /// text shaped at size (logical pixels), in runs of one face each
-shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := context.temp_allocator) -> (s: Shaped) {
+shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := context.temp_allocator, fam0: Family = .Sans) -> (s: Shaped) {
+	fam := fam0
+	if fam == .Sans && ui_mono && fonts.own_ok[.Mono] do fam = .Mono
 	s.glyphs = make([dynamic]Shaped_Glyph, allocator)
 	s.size, s.weight = size, w
 	if len(fonts.faces) == 0 || len(text) == 0 do return
@@ -358,11 +432,11 @@ shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := contex
 	i := 0
 	for i < len(text) {
 		r, n := utf8.decode_rune_in_string(text[i:])
-		face := r == ' ' ? 0 : face_for(r)
+		face := r == ' ' ? (fam != .Sans && fonts.own_ok[fam] ? fonts.own[fam] : 0) : face_for(r, fam)
 		j := i + n
 		for j < len(text) {
 			r2, n2 := utf8.decode_rune_in_string(text[j:])
-			if r2 != ' ' && r2 != 0x200d && r2 != 0xfe0f && face_for(r2) != face do break
+			if r2 != ' ' && r2 != 0x200d && r2 != 0xfe0f && face_for(r2, fam) != face do break
 			j += n2
 		}
 		f := &fonts.faces[face]
@@ -388,14 +462,14 @@ shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := contex
 }
 
 /// the width of text at size
-text_width :: proc(text: string, size: f32, w: Weight = .Regular) -> f32 {
-	return shape(text, size, w).width
+text_width :: proc(text: string, size: f32, w: Weight = .Regular, fam: Family = .Sans) -> f32 {
+	return shape(text, size, w, fam0 = fam).width
 }
 
 /// the font's line: how far its top and bottom reach from the baseline
 text_metrics :: proc(size: f32) -> (ascent, descent: f32) {
 	if len(fonts.faces) == 0 do return size * 0.95, size * 0.25
-	f := &fonts.faces[0]
+	f := &fonts.faces[ui_mono && fonts.own_ok[.Mono] ? fonts.own[.Mono] : 0]
 	e := hb_font_extents_t{}
 	hb_font_get_h_extents(f.hb[.Regular], &e)
 	k := size / font_upem(f)
@@ -462,10 +536,10 @@ draw_shaped :: proc(s: Shaped, x, y: f32, color: [4]f32, max_w: f32 = -1) {
 
 /// text in one line with its baseline at (x, y); an ellipsis when wider
 /// than max_w; returns its width
-draw_text :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Regular, max_w: f32 = -1) -> f32 {
-	s := shape(text, size, w)
+draw_text :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Regular, max_w: f32 = -1, fam: Family = .Sans) -> f32 {
+	s := shape(text, size, w, fam0 = fam)
 	if max_w > 0 && s.width > max_w {
-		e := shape("…", size, w)
+		e := shape("…", size, w, fam0 = fam)
 		cut := max_w - e.width
 		n := 0
 		for g, i in s.glyphs {
@@ -474,7 +548,7 @@ draw_text :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Reg
 		}
 		end := n < len(s.glyphs) ? s.glyphs[n].byte : len(text)
 		trimmed := strings.trim_right_space(text[:end])
-		s2 := shape(strings.concatenate({trimmed, "…"}, context.temp_allocator), size, w)
+		s2 := shape(strings.concatenate({trimmed, "…"}, context.temp_allocator), size, w, fam0 = fam)
 		draw_shaped(s2, x, y, color)
 		return s2.width
 	}
@@ -483,7 +557,7 @@ draw_text :: proc(text: string, x, y, size: f32, color: [4]f32, w: Weight = .Reg
 }
 
 /// text wrapped at max_w into lines (by words); the lines
-wrap_text :: proc(text: string, size: f32, max_w: f32, w: Weight = .Regular) -> []string {
+wrap_text :: proc(text: string, size: f32, max_w: f32, w: Weight = .Regular, fam: Family = .Sans) -> []string {
 	lines := make([dynamic]string, context.temp_allocator)
 	for para in strings.split(text, "\n", context.temp_allocator) {
 		line_start := 0
@@ -492,7 +566,7 @@ wrap_text :: proc(text: string, size: f32, max_w: f32, w: Weight = .Regular) -> 
 		for i <= len(para) {
 			at_end := i == len(para)
 			if at_end || para[i] == ' ' {
-				if text_width(para[line_start:i], size, w) > max_w && last_break > line_start {
+				if text_width(para[line_start:i], size, w, fam) > max_w && last_break > line_start {
 					append(&lines, para[line_start:last_break])
 					line_start = last_break + 1
 				}

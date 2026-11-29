@@ -40,6 +40,7 @@ Glass :: struct {
 	shadow:     f32,
 	rim_light:  f32,
 	dispersion: bool,
+	kind:       u8, // which surface (glass_style's kinds): the paper design draws by it
 	ring:       f32, // > 0: a ring this thick, in the circle w × w
 }
 
@@ -51,7 +52,7 @@ Renderer :: struct {
 	query_formats:   proc "c" (d: egl.Display, max: i32, formats: ^i32, n: ^i32) -> b32,
 	query_modifiers: proc "c" (d: egl.Display, format: i32, max: i32, mods: ^u64, external_only: ^b32, n: ^i32) -> b32,
 	vao, vbo:        u32,
-	fill, tex, glass, dawn, down, ring: Program,
+	fill, tex, glass, dawn, down, ring, dots, grain: Program,
 	scene_fbo:       [3]u32, // full, half, quarter
 	scene_tex:       [3]u32,
 	sizes:           [3][2]i32,
@@ -115,6 +116,37 @@ void main() {
 	vec4 c = mix(u_color, u_color2, t);
 	float a = u_soft > 0.0 ? 1.0 - smoothstep(-u_soft, u_soft, d) : clamp(0.5 - d, 0.0, 1.0);
 	o = c * a;
+}`
+
+DOTS_FRAG :: `#version 300 es
+precision highp float;
+in vec2 v_px;
+out vec4 o;
+uniform vec4 u_color;   // premultiplied
+uniform vec4 u_box;     // the canvas: x, y, w, h in pixels
+uniform float u_step;   // the grid, pixels
+uniform float u_r;      // a dot's radius, pixels
+void main() {
+	vec2 q = mod(v_px - u_box.xy + u_step * 0.5, u_step) - u_step * 0.5;
+	float a = clamp(u_r + 0.5 - length(q), 0.0, 1.0);
+	o = u_color * a;
+}`
+
+GRAIN_FRAG :: `#version 300 es
+precision highp float;
+in vec2 v_px;
+out vec4 o;
+uniform vec4 u_color;   // premultiplied
+float h(vec2 p) {
+	p = fract(p * vec2(0.1031, 0.1030));
+	p += dot(p, p.yx + 33.33);
+	return fract((p.x + p.y) * p.x);
+}
+void main() {
+	// fibres of the paper: fine speckle and a coarser mottle, still (it never moves)
+	float n = 0.65 * h(floor(v_px)) + 0.35 * h(floor(v_px * 0.37) + 17.0);
+	n = max(n - 0.45, 0.0) * 1.8;
+	o = u_color * n;
 }`
 
 TEX_FRAG :: `#version 300 es
@@ -352,6 +384,8 @@ renderer_init :: proc(d: egl.Display) {
 	rnd.glass = compile(GLASS_FRAG)
 	rnd.dawn = compile(DAWN_FRAG)
 	rnd.ring = compile(RING_FRAG)
+	rnd.dots = compile(DOTS_FRAG)
+	rnd.grain = compile(GRAIN_FRAG)
 	rnd.down = compile(DOWN_FRAG)
 	quad := [8]f32{0, 0, 1, 0, 0, 1, 1, 1}
 	gl.GenVertexArrays(1, &rnd.vao)
@@ -431,8 +465,31 @@ frame_scene_done :: proc(blur := true) {
 	gl.Uniform2f(loc(p, "u_screen"), f32(rnd.sw), f32(rnd.sh))
 }
 
-/// the backdrop behind everything, light or dark
+/// a canvas of dots (the grid of a flow editor), one cheap quad: step and
+/// radius in logical pixels
+draw_dots :: proc(x, y, w, h, step, radius: f32, color: [4]f32) {
+	p := &rnd.dots
+	common(p, x, y, w, h)
+	c := premul(color)
+	gl.Uniform4f(loc(p, "u_color"), c.r, c.g, c.b, c.a)
+	gl.Uniform1f(loc(p, "u_step"), step * rnd.scale)
+	gl.Uniform1f(loc(p, "u_r"), radius * rnd.scale)
+	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
+}
+
+/// the grain of paper over a rectangle (ink at a very low alpha; still)
+draw_grain :: proc(x, y, w, h: f32, alpha: f32) {
+	p := &rnd.grain
+	common(p, x, y, w, h)
+	c := premul({tk.ink.r, tk.ink.g, tk.ink.b, alpha})
+	gl.Uniform4f(loc(p, "u_color"), c.r, c.g, c.b, c.a)
+	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
+}
+
+/// the backdrop behind everything: paper
 draw_dawn :: proc() {
+	draw_fill(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, 0, tk.paper_top, tk.paper_bot)
+	if true do return
 	p := &rnd.dawn
 	gl.UseProgram(p.id)
 	gl.Uniform4f(loc(p, "u_rect"), 0, 0, f32(rnd.sw), f32(rnd.sh))
@@ -451,7 +508,9 @@ draw_fill :: proc(x, y, w, h, radius: f32, top: [4]f32, bottom: Maybe([4]f32) = 
 	b := premul(bottom.? or_else top)
 	gl.Uniform4f(loc(p, "u_color"), a.r, a.g, a.b, a.a)
 	gl.Uniform4f(loc(p, "u_color2"), b.r, b.g, b.b, b.a)
-	gl.Uniform1f(loc(p, "u_radius"), min(radius, min(w, h) / 2) * rnd.scale)
+	// the design is square: only a disc (a dot, a mark) keeps its round
+	rr := (abs(w - h) < 1.5 && radius >= w / 2 - 1) ? min(radius, min(w, h) / 2) : f32(0)
+	gl.Uniform1f(loc(p, "u_radius"), rr * rnd.scale)
 	gl.Uniform1f(loc(p, "u_soft"), soft * rnd.scale)
 	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
 }
@@ -474,6 +533,28 @@ draw_texture :: proc(t: Texture, x, y, w, h: f32, radius: f32 = 0, alpha: f32 = 
 /// Liquid Glass over what the scene has behind (x, y, w, h)
 draw_glass :: proc(x, y, w, h: f32, g: Glass) {
 	if w < 1 || h < 1 do return
+	if g.ring > 0 do return
+	// the paper design: solid surfaces, thin lines, a soft shadow. (The
+	// glass below is kept for the check that compiles every shader.)
+	r := min(g.radius, min(w, h) / 2)
+	line := tk.line
+	switch g.kind {
+	case 1: // panels and menus
+		draw_fill(x, y + 4, w, h, r, {0, 0, 0, tokens_dark ? 0.35 : 0.10}, soft = 14)
+		draw_fill(x, y, w, h, r, line)
+		draw_fill(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), tk.card)
+	case 2: // the selected tab
+		draw_fill(x, y, w, h, r, tk.a300)
+		draw_fill(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), tk.a100)
+	case 3: // a hovered button
+		draw_fill(x, y, w, h, r, tk.a100)
+	case:
+		// the strip and the bar: one paper band
+		if g.shadow > 0 do draw_fill(x, y + 2, w, h, r, {tk.ink.r, tk.ink.g, tk.ink.b, tokens_dark ? 0.25 : 0.07}, soft = 8)
+		draw_fill(x, y, w, h, r, line)
+		draw_fill(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), tk.rail)
+	}
+	if true do return
 	p := &rnd.glass
 	s := rnd.scale
 	common(p, x, y, w, h, g.shadow > 0 ? 18 : 1)

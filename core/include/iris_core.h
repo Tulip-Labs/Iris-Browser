@@ -51,6 +51,27 @@ char *iris_xpi_inspect(const uint8_t *xpi, size_t len);
 int32_t iris_xpi_install(const uint8_t *xpi, size_t len, const char *dest_dir, const char *sha256, char **out);
 bool iris_xpi_uninstall(const char *dest_dir, const char *dir);
 
+/* ---- the store: chats, history, bookmarks (SQLite, with search) ---- */
+typedef struct Store IrisStore;
+/* times are seconds, from the caller; rows are JSON text; strings returned are
+ * freed with iris_string_free */
+IrisStore *iris_store_open(const char *path); /* NULL if it cannot be opened */
+void iris_store_close(IrisStore *s);
+char *iris_store_meta_get(const IrisStore *s, const char *key); /* NULL if unset */
+bool iris_store_meta_set(const IrisStore *s, const char *key, const char *value);
+int64_t iris_store_chat_new(const IrisStore *s, int64_t now); /* the id, or 0 */
+bool iris_store_chat_save(const IrisStore *s, int64_t id, const char *title, const char *msgs, int64_t now); /* msgs: a JSON array */
+char *iris_store_chats(const IrisStore *s, int64_t limit); /* [{id, title, updated}], oldest first */
+char *iris_store_chat_load(const IrisStore *s, int64_t id); /* the messages, a JSON array */
+bool iris_store_chat_delete(const IrisStore *s, int64_t id);
+bool iris_store_visit(const IrisStore *s, const char *url, const char *title, bool count, int64_t now); /* http(s) only; count: a load, not just a new title */
+char *iris_store_history(const IrisStore *s, int64_t limit); /* [{url, title, visits, last}], newest first */
+int64_t iris_store_history_clear(const IrisStore *s, int64_t before); /* how many were forgotten */
+bool iris_store_bookmark_set(const IrisStore *s, const char *url, const char *title, bool on, int64_t now);
+bool iris_store_is_bookmarked(const IrisStore *s, const char *url);
+char *iris_store_bookmarks(const IrisStore *s); /* [{url, title, added}], newest first */
+char *iris_store_search(const IrisStore *s, const char *query, int64_t limit); /* [{kind, ref, title, snippet}] */
+
 /* ---- which address is an add-on page ---- */
 char *iris_url_classify(const char *url); /* JSON {"kind":"amo"|"cws"|""...} */
 
