@@ -2,20 +2,20 @@
 <component type="desktop-application">
   <id>io.github.tulip_labs.Iris</id>
   <name>Iris</name>
-  <summary>A browser made of glass, with shields built in</summary>
+  <summary>A browser you talk to, drawn in characters, with shields built in</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <developer id="io.github.tulip_labs">
     <name>Tulip Labs</name>
   </developer>
   <description>
-    <p>Iris is a browser written in Odin for Wayland. Its pages are drawn by Chromium, and its interface is Liquid Glass: clear glass that bends what is behind it, drawn by Iris's own OpenGL ES renderer and sharp at every display scale.</p>
+    <p>Iris is a browser you talk to. Type an address, a command, or what you want to find, and Iris carries it to the web. It is written in Odin for Wayland, its pages are drawn by Chromium, and its whole interface is a grid of characters on a Swiss layout.</p>
     <ul>
-      <li>Iris Shields: about 100,000 ad and tracker domains blocked inside the engine, and the pop-ups ads open</li>
-      <li>Containers: worlds apart, each with its own cookies, storage and sign-ins, and private tabs</li>
-      <li>A menu of glass on a right click, a downloads panel, find in page</li>
-      <li>A translucent window that the compositor blurs where it can (niri and others)</li>
-      <li>Every search answered by Google AI Mode from high-quality, current sources</li>
+      <li>A chat is the window: no tab strip, no address bar; pages open over the conversation</li>
+      <li>A library on your computer: chats, history and bookmarks in one file, searched together with /find</li>
+      <li>Spaces: worlds apart, each with its own cookies, storage and sign-ins, and a private one</li>
+      <li>Iris Shields: ads and trackers blocked inside the engine, cookie banners hidden, https first</li>
+      <li>Light by default in cream and crimson, and a night palette in black, crimson and gold</li>
     </ul>
   </description>
   <launchable type="desktop-id">io.github.tulip_labs.Iris.desktop</launchable>
@@ -27,25 +27,6 @@
     <category>WebBrowser</category>
   </categories>
   <releases>
-    <release version="2.3.1" date="2026-11-26"/>
-    <release version="2.3.0" date="2026-11-25"/>
-    <release version="2.2.7" date="2026-11-25"/>
-    <release version="2.2.6" date="2026-11-24"/>
-    <release version="2.2.5" date="2026-11-24"/>
-    <release version="2.2.4" date="2026-11-24"/>
-    <release version="2.2.3" date="2026-11-23"/>
-    <release version="2.2.2" date="2026-11-22"/>
-    <release version="2.2.1" date="2026-11-22"/>
-    <release version="2.2.0" date="2026-11-22"/>
-    <release version="2.1.0" date="2026-11-22"/>
-    <release version="2.0.1" date="2026-11-22"/>
-    <release version="2.0.0" date="2026-11-21"/>
-    <release version="1.0.26" date="2026-11-21"/>
-    <release version="1.0.25" date="2026-11-20"/>
-    <release version="1.0.22" date="2026-11-18"/>
-    <release version="1.0.7" date="2026-11-14"/>
-    <release version="1.0.6" date="2026-11-14"/>
-    <release version="1.0.5" date="2026-11-14"/>
-    <release version="1.0.4" date="2026-11-14"/>
+    <release version="3.6.0" date="2026-11-29"/>
   </releases>
 </component>

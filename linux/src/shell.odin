@@ -512,7 +512,6 @@ draw_shell :: proc(W, H: f32, c: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tab
 	draw_art(EYE, 2 * CW, 1 * CH, 1, tk.a500)
 	putb(18, 2, "I R I S", tk.ink)
 	put(18, 3, "ΑΓΓΕΛΟΣ", tk.gold)
-	put(18, 4, fmt.tprintf("v%s", BUILD_VERSION), tk.ink3)
 	meander(2, 8, 24, tk.gold)
 
 	// the search: a line, not a box

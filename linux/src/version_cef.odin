@@ -1,5 +1,6 @@
-// Iris (Chromium)'s version. It ships on releases of its own (tags
-// cef-vX.Y.Z, .github/workflows/release-cef.yml). packaging/check/versions-cef.sh
+// Iris's build number: Iris has no versions to speak of, but updates and releases need an
+// order to compare, so this stays, and nothing shows it but `iris --version`, crash.log and
+// the release tag (cef-vX.Y.Z, .github/workflows/release-cef.yml). packaging/check/versions-cef.sh
 // checks this against packaging/release-notes-cef.md and the cef-v tag.
 package iris
 
