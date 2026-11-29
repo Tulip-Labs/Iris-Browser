@@ -14,8 +14,9 @@ import gl "vendor:OpenGL"
 Weight :: enum u8 { Regular, Medium, Semibold, Bold, Heavy }
 
 /// Sans is the UI font (Instrument Sans where Iris's own fonts are found);
-/// Serif is Iris's voice: headings and the chat's own words (Newsreader)
-Family :: enum u8 { Sans, Serif }
+/// Serif is Iris's voice: headings and the chat's own words (Newsreader);
+/// Hand is the pen, for a few notes in the margin (Caveat)
+Family :: enum u8 { Sans, Serif, Hand }
 
 @(private="file") WEIGHTS := [Weight]f32{.Regular = 400, .Medium = 500, .Semibold = 600, .Bold = 700, .Heavy = 800}
 @(private="file") FC_WEIGHTS := [Weight]string{.Regular = "regular", .Medium = "medium", .Semibold = "semibold", .Bold = "bold", .Heavy = "extrabold"}
@@ -31,8 +32,8 @@ Family :: enum u8 { Sans, Serif }
 @(private="file") Font_Set :: struct {
 	faces:    [dynamic]Face, // the UI font first, then fallbacks, then the serif
 	ready:    bool,
-	serif:    int, // index in faces, valid when serif_ok
-	serif_ok: bool,
+	own:      [Family]int, // index in faces of Serif and Hand, valid when own_ok
+	own_ok:   [Family]bool,
 }
 
 @(private="file") fonts: Font_Set
@@ -159,9 +160,9 @@ fonts_init :: proc() {
 		}
 		main.hb[w] = hb_load(path, index, w)
 	}
-	// the serif: Instrument Serif where installed, else the desktop's serif
-	{
-		sp := FcNameParse("Newsreader,serif:weight=regular")
+	// the serif and the pen: Iris's own where installed, else the desktop's serif
+	for fam in Family.Serif ..= Family.Hand {
+		sp := FcNameParse(fam == .Serif ? "Newsreader,serif:weight=regular" : "Caveat,cursive:weight=regular")
 		FcConfigSubstitute(cfg, sp, FcMatchPattern)
 		FcDefaultSubstitute(sp)
 		ss := FcFontSort(cfg, sp, 1, nil, &res)
@@ -172,7 +173,7 @@ fonts_init :: proc() {
 					f := Face{path = path, index = index}
 					f.hb[.Regular] = hb_load(path, index, .Regular)
 					if f.hb[.Regular] != nil {
-						fonts.serif, fonts.serif_ok = len(fonts.faces), true
+						fonts.own[fam], fonts.own_ok[fam] = len(fonts.faces), true
 						append(&fonts.faces, f)
 					}
 				}
@@ -198,6 +199,7 @@ font_dirs :: proc() -> []string {
 @(private="file") EMBEDDED_FONTS := [?]struct{ name: string, data: []u8 }{
 	{"InstrumentSans.ttf", #load("../resources/fonts/InstrumentSans.ttf")},
 	{"Newsreader.ttf", #load("../resources/fonts/Newsreader.ttf")},
+	{"Caveat.ttf", #load("../resources/fonts/Caveat.ttf")},
 }
 
 /// the fonts built into Iris, written to its data folder when missing or
@@ -404,12 +406,12 @@ Shaped :: struct {
 
 /// the first face (the UI font, then the fallbacks) that has the character
 @(private="file") face_for :: proc(r: rune, fam: Family = .Sans) -> int {
-	if fam == .Serif && fonts.serif_ok {
+	if fam != .Sans && fonts.own_ok[fam] {
 		g: u32
-		if hb_font_get_nominal_glyph(fonts.faces[fonts.serif].hb[.Regular], u32(r), &g) != 0 do return fonts.serif
+		if hb_font_get_nominal_glyph(fonts.faces[fonts.own[fam]].hb[.Regular], u32(r), &g) != 0 do return fonts.own[fam]
 	}
 	for &f, i in fonts.faces {
-		if fonts.serif_ok && i == fonts.serif do continue
+		if (fonts.own_ok[.Serif] && i == fonts.own[.Serif]) || (fonts.own_ok[.Hand] && i == fonts.own[.Hand]) do continue
 		g: u32
 		if hb_font_get_nominal_glyph(f.hb[.Regular], u32(r), &g) != 0 do return i
 	}
@@ -425,7 +427,7 @@ shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := contex
 	i := 0
 	for i < len(text) {
 		r, n := utf8.decode_rune_in_string(text[i:])
-		face := r == ' ' ? (fam == .Serif && fonts.serif_ok ? fonts.serif : 0) : face_for(r, fam)
+		face := r == ' ' ? (fam != .Sans && fonts.own_ok[fam] ? fonts.own[fam] : 0) : face_for(r, fam)
 		j := i + n
 		for j < len(text) {
 			r2, n2 := utf8.decode_rune_in_string(text[j:])

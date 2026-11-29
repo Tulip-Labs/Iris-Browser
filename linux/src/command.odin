@@ -19,7 +19,7 @@ Command_Def :: struct {
 	{.Search, "/search", "Search the web", .Search},
 	{.Search_Youtube, "/searchyoutube", "Search YouTube", .Play},
 	{.Open, "/open", "Open a website", .Globe},
-	{.Agent, "/agent", "Ask the assistant", .Sparkle},
+	{.Agent, "/agent", "Ask the assistant", .Eye},
 }
 
 // ---------------------------------------------------------------- the parser

@@ -1,3 +1,17 @@
+Iris (Chromium) 3.0.1: the window has no tab strip and no address bar any more. Everything is in the chat.
+
+- **No bars at the top.** The tab strip, the address bar and the back, forward, reload and Shields buttons are gone from the top of the window. Tabs are listed on the left rail (with Spaces and Chats). A page opens in a bubble of its own: a small header with back, forward, reload, the Shields panel, the reader, the tab's name and address, "back to the chat" and close. The one input is the composer at the bottom; type an address or a command there (Ctrl+L goes to it). The highlighted line under a container's tabs is gone.
+- **A new design.** Paper still, but no longer periwinkle: the default is Verdigris (a deep green-blue), with Cyanotype, Madder, Ochre and Graphite. Cards have an ink outline and a hard offset shadow, the ground has paper grain, and the decoration that carried no meaning (sparkles, the assistant card) is removed. Type is Newsreader, Instrument Sans and Caveat (one handwritten line on the empty chat), all SIL OFL and built in. The palette button is at the foot of the rail.
+- **A new icon.** A winged messenger whose face is an iris, flat shapes in four colours. It is an interpretation: the Hermes Agent logo could not be viewed here.
+- **Fixed.** A results card in a saved chat could show another piece of text (a string kept past its frame).
+- **Not in this release.** As in 3.0.0: `/agent` and the local model, voice input and output, playlists, history and bookmarks panels are not built. Split view's two pages still show; the compact-mode bars are gone.
+- Not run on a real screen here: the window was checked with Iris's offscreen render check (page bubble, chat, empty chat, dark theme, a narrow window) and the Odin tests; the CEF window itself is the first run on your computer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.0.0: Iris is a chat now. A new tab opens a conversation, and the whole browser is redrawn in a paper design.
 
 - **A chat as your new tab.** Type a command, an address or plain words. `/search`, `/searchyoutube` and `/open` run at once (code, no model); a bare address opens; other words are a Google search. What Iris does appears as a chain of small node cards, and what it found as a card you can open in a **peek** over the chat or in the tab. Chats are kept on this computer (`chats.json`, the last 40) and listed on the left.

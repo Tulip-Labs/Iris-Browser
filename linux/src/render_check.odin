@@ -80,13 +80,11 @@ render_check :: proc(out: string) -> int {
 	b.current = cur
 	chrome_start()
 	chrome_toast("Shields: Aggressive. Pages pick it up as they load.", "Undo")
-	ui.panel = .Containers
-	ui.panel_right = true
+	shell.chat = false
 	ui_test_dt = 1.0 / 30
 	frames := 40
 	for f in 0 ..< frames {
 		b.card = chrome_card(lw, lh)
-		if f == 1 do ui.panel_anchor = button_rect_for_check(.Containers)
 		frame_begin(W, H, SCALE)
 		draw_dawn()
 		draw_sample_page(b.card)
@@ -140,21 +138,20 @@ render_check :: proc(out: string) -> int {
 	expect(click(.Shield), "the Shields button went", &problems)
 	expect(ui.panel == .None, "a second click did not close the panel", &problems)
 	redraw(W, H, lw, lh)
-	expect(click(.Address), "no address", &problems)
-	expect(ui.focus == .Address, "a click in the address did not give it the keys", &problems)
-	expect(line_has_selection(&ui.address), "the first click did not select the address", &problems)
+	// the one input: a click in the composer gives it the keys, typing fills it
+	expect(click(.Start_Field), "no composer under the page", &problems)
+	expect(ui.focus == .Start, "a click in the composer did not give it the keys", &problems)
 	type("what is odin")
-	expect(line_string(&ui.address) == "what is odin", fmt.tprintf("typing gave %q", line_string(&ui.address)), &problems)
-	expect(len(ui.suggestions) > 1 && ui.suggestions[0].icon == .Search && ui.suggestions[1].icon == .Sparkle, "no Search Google and Ask Google AI Mode suggestions", &problems)
-	chrome_key({sym = plat.KEY_Left, pressed = true, mods = {.Ctrl}})
-	chrome_key({sym = plat.KEY_Left, pressed = true, mods = {.Ctrl, .Shift}})
+	expect(line_string(&ui.start) == "what is odin", fmt.tprintf("typing gave %q", line_string(&ui.start)), &problems)
 	redraw(W, H, lw, lh)
 	out2 := strings.concatenate({strings.trim_suffix(out, ".ppm"), "-typing.ppm"}, context.temp_allocator)
 	if !save_frame(fbo, W, H, out2) do return 1
-	chrome_key({sym = plat.KEY_Escape, pressed = true})
-	expect(len(ui.suggestions) == 0, "Escape did not hide the suggestions", &problems)
-	chrome_key({sym = plat.KEY_Escape, pressed = true})
-	expect(ui.focus == .None, "a second Escape did not leave the address", &problems)
+	chrome_leave_start()
+	expect(ui.focus == .None, "the composer did not let the keys go", &problems)
+	// nothing of a browser's bar is left: no tab strip, no address
+	expect(button_rect_for_check(.Address).z == 0, "an address bar is still drawn", &problems)
+	expect(button_rect_for_check(.Tab).z == 0, "a tab strip is still drawn", &problems)
+	expect(button_rect_for_check(.Back).z > 0 && button_rect_for_check(.Reload).z > 0, "the page's bubble has no back and reload", &problems)
 	// the start page: a new tab draws Iris's own page (no web view), its
 	// search takes the keys, in light and in dark
 	st := browser_new_tab({select = true})
@@ -200,14 +197,6 @@ render_check :: proc(out: string) -> int {
 	expect(ui.panel == .Report, "the privacy report did not open", &problems)
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-report.ppm"}, context.temp_allocator)) do return 1
 	chrome_close_all()
-	settings().compact = true
-	ui.compact_hold = true
-	b.card = chrome_card(lw, lh)
-	redraw(W, H, lw, lh)
-	expect(button_rect_for_check(.Address).z > 0, "compact mode's bars did not show at the top edge", &problems)
-	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-compact.ppm"}, context.temp_allocator)) do return 1
-	settings().compact = false
-	ui.compact_hold = false
 	// the chat, as the new tab: the real path, from a typed line to the screen
 	os.remove(data_path("chats.json"))
 	chats = {}
@@ -251,7 +240,7 @@ render_check :: proc(out: string) -> int {
 	chat_act({op = .Chat, n = int(Chat_Op.Row), n2 = rows[1].index})
 	expect(chats.cur == 0 && len(chat_cur().msgs) >= 10, "a row did not open its chat", &problems)
 	// a palette, and the dark
-	settings().palette = "rose"
+	settings().palette = "madder"
 	theme.dark = true
 	palette_apply()
 	redraw(W, H, lw, lh)
@@ -266,11 +255,11 @@ render_check :: proc(out: string) -> int {
 	redraw(W, H, lw2, lh)
 	b.win.width = i32(lw)
 	// the static demo, for the picture in the docs
-	demo, dpins, drows := chat_demo()
+	demo, dpins, drows, dtabs := chat_demo()
 	for f in 0 ..< 3 {
 		frame_begin(W, H, SCALE)
 		draw_dawn()
-		draw_chat({0, 0, lw, lh}, &demo, dpins, drows, "", 0.4, 0.016, false)
+		draw_shell(lw, lh, &demo, dpins, drows, dtabs, "", 0.4, 0.016, false)
 		frame_scene_done()
 		free_all(context.temp_allocator)
 	}

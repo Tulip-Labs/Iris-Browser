@@ -90,7 +90,7 @@ Container :: struct {
 PRIVATE_ID :: "private"
 /// the colours a container can have (no purple): blue, teal, green,
 /// yellow, orange, red, pink, graphite
-PALETTE :: [?]string{"#8577DC", "#D9788F", "#7FA27A", "#6E9FD6", "#D58A66", "#C9A24B", "#4FA3A0", "#8E8DA3"}
+PALETTE :: [?]string{"#C0485A", "#B9822B", "#4F8A4A", "#2F6EA5", "#D2693F", "#7B6A58", "#2E8B7A", "#8A4F7D"}
 
 containers: [dynamic]Container
 @(private="file") containers_loaded: bool

@@ -51,7 +51,7 @@ Renderer :: struct {
 	query_formats:   proc "c" (d: egl.Display, max: i32, formats: ^i32, n: ^i32) -> b32,
 	query_modifiers: proc "c" (d: egl.Display, format: i32, max: i32, mods: ^u64, external_only: ^b32, n: ^i32) -> b32,
 	vao, vbo:        u32,
-	fill, tex, glass, dawn, down, ring, dots: Program,
+	fill, tex, glass, dawn, down, ring, dots, grain: Program,
 	scene_fbo:       [3]u32, // full, half, quarter
 	scene_tex:       [3]u32,
 	sizes:           [3][2]i32,
@@ -129,6 +129,23 @@ void main() {
 	vec2 q = mod(v_px - u_box.xy + u_step * 0.5, u_step) - u_step * 0.5;
 	float a = clamp(u_r + 0.5 - length(q), 0.0, 1.0);
 	o = u_color * a;
+}`
+
+GRAIN_FRAG :: `#version 300 es
+precision highp float;
+in vec2 v_px;
+out vec4 o;
+uniform vec4 u_color;   // premultiplied
+float h(vec2 p) {
+	p = fract(p * vec2(0.1031, 0.1030));
+	p += dot(p, p.yx + 33.33);
+	return fract((p.x + p.y) * p.x);
+}
+void main() {
+	// fibres of the paper: fine speckle and a coarser mottle, still (it never moves)
+	float n = 0.65 * h(floor(v_px)) + 0.35 * h(floor(v_px * 0.37) + 17.0);
+	n = max(n - 0.45, 0.0) * 1.8;
+	o = u_color * n;
 }`
 
 TEX_FRAG :: `#version 300 es
@@ -351,6 +368,7 @@ renderer_init :: proc(d: egl.Display) {
 	rnd.dawn = compile(DAWN_FRAG)
 	rnd.ring = compile(RING_FRAG)
 	rnd.dots = compile(DOTS_FRAG)
+	rnd.grain = compile(GRAIN_FRAG)
 	rnd.down = compile(DOWN_FRAG)
 	quad := [8]f32{0, 0, 1, 0, 0, 1, 1, 1}
 	gl.GenVertexArrays(1, &rnd.vao)
@@ -442,9 +460,19 @@ draw_dots :: proc(x, y, w, h, step, radius: f32, color: [4]f32) {
 	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
 }
 
-/// the backdrop behind everything, light or dark
+/// the grain of paper over a rectangle (ink at a very low alpha; still)
+draw_grain :: proc(x, y, w, h: f32, alpha: f32) {
+	p := &rnd.grain
+	common(p, x, y, w, h)
+	c := premul({tk.ink.r, tk.ink.g, tk.ink.b, alpha})
+	gl.Uniform4f(loc(p, "u_color"), c.r, c.g, c.b, c.a)
+	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
+}
+
+/// the backdrop behind everything: paper
 draw_dawn :: proc() {
 	draw_fill(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, 0, tk.paper)
+	draw_grain(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, tokens_dark ? 0.10 : 0.075)
 	if true do return
 	p := &rnd.dawn
 	gl.UseProgram(p.id)

@@ -108,8 +108,7 @@ browser_draw :: proc(w: ^plat.Window) {
 		c := browser_tab_rect(t)
 		// a failing certificate: nothing of the site shows (interstitial.odin)
 		if t.cert_error != nil do continue
-		r: f32 = b.page_fullscreen ? 0 : 14
-		draw_fill(c.x, c.y + 6, c.z, c.w, r, {0, 0, 0, 0.12}, soft = 16)
+		r: f32 = b.page_fullscreen ? 0 : 4
 		draw_fill(c.x, c.y, c.z, c.w, r, {1, 1, 1, 1})
 		draw_texture(p.tex, c.x, c.y, c.z, c.w, r)
 	}
@@ -160,8 +159,8 @@ browser_layout :: proc() {
 /// the peek (temporary)
 screen_tabs :: proc() -> []^Tab {
 	out := make([dynamic]^Tab, 0, 3, context.temp_allocator)
-	if b.current != nil do append(&out, b.current)
-	if o := split_other(b.current); o != nil do append(&out, o)
+	if b.current != nil && !shell_chat_front() do append(&out, b.current)
+	if o := split_other(b.current); o != nil && !shell_chat_front() do append(&out, o)
 	if b.peek != nil do append(&out, b.peek)
 	return out[:]
 }
@@ -283,6 +282,7 @@ browser_select :: proc(t: ^Tab) {
 		set_str(&settings().space, t.space)
 	}
 	if split_on() && !split_has(t) do split_end()
+	shell.chat = false
 	// (CEF engine agent) the new tab is current before the old one is
 	// hidden: the engine may freeze or put to sleep the tab you left, and
 	// must not take it for the current one

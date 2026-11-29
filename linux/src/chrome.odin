@@ -25,7 +25,7 @@ Wid :: enum u16 {
 	// a certificate that fails (interstitial.odin)
 	Cert_Card, Cert_Proceed,
 	// the chat (chat.odin)
-	Chat_Pin, Chat_New_Space, Chat_Chip, Chat_Send, Chat_Peek, Chat_Open, Chat_Row, Chat_New_Chat, Chat_Search, Chat_Util,
+	Chat_Pin, Chat_New_Space, Chat_Chip, Chat_Send, Chat_Peek, Chat_Open, Chat_Row, Chat_New_Chat, Chat_Search, Chat_Util, Chat_Tab, Chat_Tab_Close,
 }
 
 Id :: distinct u64
@@ -228,24 +228,15 @@ chrome_set_focus :: proc(on: bool) {
 /// where the page goes, for a window of w × h
 chrome_card :: proc(w, h: f32) -> [4]f32 {
 	if b.page_fullscreen || b.fullscreen do return {0, 0, w, h}
-	// compact: the page has the window; the bars float over it when they show
-	if compact_on() do return {8, 8, w - 16, h - 16}
-	return {8, 100, w - 16, h - 108}
+	return shell_page_rect(w, h)
 }
 
 // ---------------------------------------------------------------- what the browser asks for
 
 chrome_focus_address :: proc() {
 	close_panel()
-	t := b.current
-	text := ""
-	if t != nil {
-		q, ai := ai_query(t.url, context.temp_allocator)
-		text = ai ? q : (is_ai_mode(t.url) ? "" : editable_url(t.url, context.temp_allocator))
-	}
-	line_set(&ui.address, text)
-	line_select_all(&ui.address)
-	focus_field(.Address)
+	line_set(&ui.start, "")
+	focus_field(.Start)
 	warm_for_search()
 }
 
@@ -1034,39 +1025,19 @@ chrome_draw :: proc(W, H: f32) {
 	ui.animating = false
 	ui.ticking = false
 	ui.dirty = false
-	if ui.focus == .Start && !tab_is_start(b.current) do chrome_leave_start()
-
 	full := b.page_fullscreen || b.fullscreen
-	if tab_is_start(b.current) && !full {
+	if !full {
 		chat_load()
-		draw_chat(chrome_card(W, H), chat_cur(), chat_pins(), chat_rows(), b.current.container, f32(ui.clock), dt)
+		front := shell_chat_front()
+		cont := b.current != nil ? b.current.container : ""
+		draw_shell(W, H, chat_cur(), chat_pins(), chat_rows(), chat_tabs(), cont, f32(ui.clock), dt, true, front ? nil : b.current)
 	} else {
 		chat_ui.card = {}
 	}
 	if split_on() && !full do draw_split(dt)
 	// a failing certificate: Iris's page in the tab's place (a peek's: draw_peek)
 	for t in screen_tabs() do if t != b.peek && t.cert_error != nil do draw_interstitial(t, browser_tab_rect(t), dt)
-	// compact mode: the strip and bar slide down over the page while the
-	// pointer is at the top (or the address or a menu of theirs is open)
-	dy: f32 = 0
-	bars := !full
-	if compact_on() {
-		want := ui.compact_hold || ui.focus == .Address || (ui.panel != .None && ui.panel != .Context && ui.panel != .Option) || ui.dragging
-		ui.compact_show = want
-		if !want {
-			bars = false
-		} else {
-			// one pane of frosted glass behind them, so they read over any page
-			draw_glass(6, dy + 4, W - 12, 92, glass_style({r = 24, kind = 1}))
-			hit(id(.Panel, 104), {6, dy + 4, W - 12, 92})
-		}
-	} else {
-		ui.compact_show = false
-	}
-	if bars {
-		draw_strip(W, dt, dy)
-		draw_bar(W, dt, dy)
-	}
+	ui.compact_show = false
 	draw_find(dt)
 	draw_status()
 	if b.peek != nil do draw_peek(W, H, dt)
@@ -1125,153 +1096,10 @@ chrome_tab_closed :: proc(t: ^Tab) {
 
 // ---------------------------------------------------------------- the tab strip
 
-@(private="file") draw_strip :: proc(W: f32, dt: f32, dy: f32) {
-	own := !b.win.server_frame
-	right := W - 8 - (own ? 3 * 34 : 0)
-	x0: f32 = 10
-	// the workspace you are in, when there is more than Home: a click lists them
-	if len(space_list()) > 1 {
-		name := space_name(b.space)
-		cw := min(text_width(name, 12.5, .Bold) + 42, 170)
-		r := [4]f32{x0, dy + 9, cw, 32}
-		i := id(.Space_Chip)
-		hv := hover_of(i, dt)
-		draw_glass(r.x, r.y, r.z, r.w, glass_amount(glass_style({r = 16, kind = 3}), 0.6 + 0.4 * hv))
-		draw_icon(.Grid, r.x + 11, r.y + 8, 16, ACCENT)
-		draw_text(name, r.x + 33, baseline(r.y, r.w, 12.5), 12.5, INK, .Bold, cw - 42)
-		hit(i, r, {op = .Command, n = int(Command.Spaces)})
-		x0 += cw + 6
-	}
-	tabs := visible_tabs()
-	n_pinned := 0
-	for t in tabs do if t.pinned do n_pinned += 1
-	avail := right - x0 - 40 - 60 - f32(n_pinned) * (PINNED_W + 2)
-	n := max(1, len(tabs) - n_pinned)
-	tw := clamp(avail / f32(n), 52, 220)
-	x := x0
-	for t in tabs {
-		want := t.pinned ? PINNED_W : tw
-		// at their places at once (no growing, no sliding)
-		ui.tab_x[t.id], ui.tab_w[t.id] = x, want
-		x += want + 2
-	}
-	// what closed, or is in another workspace, lets its place go
-	for k in ui.tab_x {
-		found := false
-		for t in tabs do if t.id == k do found = true
-		if !found {
-			delete_key(&ui.tab_x, k)
-			delete_key(&ui.tab_w, k)
-		}
-	}
-	dragged: ^Tab
-	for t in tabs {
-		if ui.dragging && t.id == ui.drag_id {
-			dragged = t
-			continue
-		}
-		draw_tab(t, ui.tab_x[t.id], ui.tab_w[t.id], dt, dy)
-	}
-	if dragged != nil do draw_tab(dragged, ui.tab_x[dragged.id] + ui.drag_dx, ui.tab_w[dragged.id], dt, dy)
-	// the new-tab button, then the empty strip that moves the window
-	px := min(x, right - 40)
-	button(.Plus, {px + 2, dy + 9, 32, 32}, .Plus, {op = .New_Tab}, dt)
-	hit(id(.Drag), {px + 38, dy, right - px - 38, 46})
-	if own {
-		ic := [3]Icon{.Min, b.win.maximized ? .Restore : .Max, .Close}
-		ops := [3]Op{.Minimize, .Maximize, .Close_Window}
-		ks := [3]Wid{.Frame_Min, .Frame_Max, .Frame_Close}
-		for i in 0 ..< 3 do button(ks[i], {right + 4 + f32(i) * 34, dy + 10, 30, 30}, ic[i], {op = ops[i]}, dt)
-	}
-}
 
 /// a pinned tab's width: its icon alone
 PINNED_W :: f32(40)
 
-@(private="file") draw_tab :: proc(t: ^Tab, x, w: f32, dt: f32, dy: f32) {
-	if w < 8 do return
-	r := [4]f32{x, dy + 9, w, 32}
-	i := id(.Tab, t.id)
-	cur := t == b.current
-	// the other half of a split view: its glass shows, a little fainter
-	half := !cur && split_has(t)
-	// hovered: the tab, or its close or sound button (on those the tab
-	// stays hovered, so its close button stays where the pointer is: it
-	// went when the pointer reached it, and a tab in the background could
-	// not be closed)
-	hv: f32 = (ui.hot == i || ui.hot == id(.Tab_Close, t.id) || ui.hot == id(.Tab_Audio, t.id)) ? 1 : 0
-	k, has := container_get(t.container)
-	kc := has ? parse_color(k.color) : [4]f32{}
-	if has && t.container != PRIVATE_ID {
-		// a container's tabs in its colour: a tint and a line along the bottom
-		fill(r, 16, {kc.r, kc.g, kc.b, cur ? 0.24 : 0.14})
-	}
-	if cur {
-		draw_glass(r.x, r.y, r.z, r.w, glass_style({r = 16, kind = 2}))
-	} else if half {
-		draw_glass(r.x, r.y, r.z, r.w, glass_amount(glass_style({r = 16, kind = 2}), 0.55))
-	} else if hv > 0.01 {
-		draw_glass(r.x, r.y, r.z, r.w, glass_amount(glass_style({r = 16, kind = 3}), hv))
-	}
-	if t.sandboxed {
-		draw_fill(r.x + 10, r.y + r.w - 3, r.z - 20, 2, 1, WARN)
-	} else if has {
-		draw_fill(r.x + 10, r.y + r.w - 3, r.z - 20, 2.5, 1.25, kc)
-	}
-	// the site's icon, or what stands for it (a pinned tab: in the middle)
-	ix := t.pinned ? r.x + (r.z - 16) / 2 : r.x + 11
-	iy := r.y + 8
-	switch {
-	case t.loading: draw_spinner(ix + 8, iy + 8, 6)
-	case t.sandboxed: draw_icon(.Warn, ix, iy, 16, WARN)
-	case tab_is_private(t): draw_icon(.Mask, ix, iy, 16, INK)
-	case is_ai_mode(t.url): draw_icon(.Sparkle, ix, iy, 16, ACCENT)
-	case tab_is_start(t): draw_icon(.Search, ix, iy, 16, DIM)
-	case len(t.favicon_px) > 0:
-		if t.favicon_dirty {
-			texture_upload(&t.favicon_tex, raw_data(t.favicon_px), t.favicon_w, t.favicon_h, t.favicon_stride)
-			t.favicon_dirty = false
-		}
-		draw_texture(t.favicon_tex, ix, iy, 16, 16, 3)
-	case: draw_icon(.Globe, ix, iy, 16, DIM)
-	}
-	hit(i, r, {op = .Select_Tab, n = t.id})
-	sound := t.audio || t.muted
-	if t.pinned {
-		// sound: a small speaker on the icon's corner, a click mutes
-		if sound {
-			sr := [4]f32{r.x + r.z - 17, r.y + r.w - 17, 15, 15}
-			draw_fill(sr.x, sr.y, sr.z, sr.w, 7.5, theme.dark ? [4]f32{0.16, 0.17, 0.2, 0.95} : [4]f32{1, 1, 1, 0.95})
-			draw_icon(t.muted ? .Speaker_Off : .Speaker, sr.x + 1.5, sr.y + 1.5, 12, t.muted ? DIM : ACCENT)
-			hit(id(.Tab_Audio, t.id), sr, {op = .Command, n = int(Command.Mute), n2 = t.id})
-		}
-		return
-	}
-	title := t.title
-	if len(title) == 0 do title = is_ai_mode(t.url) ? "Google AI Mode" : display_url(t.url, context.temp_allocator)
-	if len(title) == 0 do title = "New Tab"
-	show_close := cur || hv > 0.3
-	right_x := r.x + r.z - (show_close && r.z > 80 ? 28 : 8)
-	if sound && r.z > 70 {
-		// the speaker: playing, or muted; a click on it mutes or unmutes
-		sr := [4]f32{right_x - 20, r.y + 7, 18, 18}
-		ah := hover_of(id(.Tab_Audio, t.id), dt)
-		if ah > 0.01 do draw_fill(sr.x, sr.y, sr.z, sr.w, 9, {FAINT.r, FAINT.g, FAINT.b, FAINT.a * ah})
-		draw_icon(t.muted ? .Speaker_Off : .Speaker, sr.x + 2, sr.y + 2, 14, t.muted ? DIM : INK)
-		hit(id(.Tab_Audio, t.id), sr, {op = .Command, n = int(Command.Mute), n2 = t.id})
-		right_x -= 22
-	}
-	tmax := right_x - (r.x + 35) - 2
-	if tmax > 8 do draw_text(title, r.x + 35, baseline(r.y, r.w, 13), 13, cur || half ? INK : DIM, .Semibold, tmax)
-	if show_close && r.z > 80 {
-		cr := [4]f32{r.x + r.z - 26, r.y + 6, 20, 20}
-		ci := id(.Tab_Close, t.id)
-		ch := hover_of(ci, dt)
-		if ch > 0.01 do draw_fill(cr.x, cr.y, cr.z, cr.w, 10, {FAINT.r, FAINT.g, FAINT.b, FAINT.a * ch})
-		draw_icon(.Close, cr.x + 3, cr.y + 3, 14, {INK.r, INK.g, INK.b, 0.7})
-		hit(ci, cr, {op = .Close_Tab, n = t.id})
-	}
-}
 
 @(private) draw_spinner :: proc(cx, cy, rad: f32) {
 	// a ring with a bright arc turning
@@ -1320,117 +1148,7 @@ parse_color :: proc(hex: string) -> [4]f32 {
 
 // ---------------------------------------------------------------- the bar
 
-@(private="file") draw_bar :: proc(W: f32, dt: f32, dy: f32) {
-	t := b.current
-	y: f32 = 48 + dy
-	h: f32 = 44
-	// back, forward, reload
-	nav := [4]f32{10, y, 116, h}
-	draw_glass(nav.x, nav.y, nav.z, nav.w, glass_style({r = 22, kind = 0}))
-	hit(id(.Panel, 100), nav)
-	loading := t != nil && t.loading
-	button(.Back, {15, y + 5, 34, 34}, .Back, {op = .Back}, dt, t != nil && t.can_back)
-	button(.Forward, {51, y + 5, 34, 34}, .Forward, {op = .Forward}, dt, t != nil && t.can_forward)
-	button(.Reload, {87, y + 5, 34, 34}, loading ? .Stop : .Reload, {op = loading ? .Stop : .Reload}, dt)
-	// the actions, from the right
-	d_shown := downloads_active() > 0 || b.unseen_downloads > 0 || ui.panel == .Downloads
-	nb := d_shown ? 3 : 2
-	aw := f32(10 + nb * 34 + (nb - 1) * 2)
-	act_r := [4]f32{W - 10 - aw, y, aw, h}
-	draw_glass(act_r.x, act_r.y, act_r.z, act_r.w, glass_style({r = 22, kind = 0}))
-	hit(id(.Panel, 101), act_r)
-	bx := act_r.x + 5
-	s := settings()
-	host := ""
-	if t != nil do host, _ = host_of(t.url, context.temp_allocator)
-	on_here := s.shields && shields_on_for(host)
-	button(.Shield, {bx, y + 5, 34, 34}, !s.shields ? .Shield_Off : on_here ? .Shield_On : .Shield, {op = .Toggle_Panel, n = int(Panel.Shields)}, dt, color = on_here ? INK : DIM)
-	bx += 36
-	if d_shown {
-		button(.Downloads, {bx, y + 5, 34, 34}, .Download, {op = .Toggle_Panel, n = int(Panel.Downloads)}, dt)
-		if b.unseen_downloads > 0 && downloads_active() == 0 {
-			label := fmt.tprint(b.unseen_downloads)
-			bw := max(16, text_width(label, 10.5, .Heavy) + 8)
-			draw_fill(bx + 34 - bw + 1, y + 6, bw, 16, 8, ACCENT)
-			draw_text(label, bx + 34 - bw + 1 + (bw - text_width(label, 10.5, .Heavy)) / 2, y + 18, 10.5, WHITE, .Heavy)
-		}
-		bx += 36
-	}
-	button(.Containers, {bx, y + 5, 34, 34}, .Layers, {op = .Toggle_Panel, n = int(Panel.Containers)}, dt)
-	// the address between them
-	ar := [4]f32{136, y, act_r.x - 10 - 136, h}
-	ui.address_rect = ar
-	// it lights up a little while it has the keys
-	ag := glass_style({r = 22, kind = 0})
-	if ui.focus == .Address do ag.rim_light *= 1.6
-	draw_glass(ar.x, ar.y, ar.z, ar.w, ag)
-	draw_address(ar, dt)
-	// the page loading: a line along the address's bottom
-	if loading {
-		pw := (ar.z - 36) * f32(max(0.08, t.progress))
-		draw_fill(ar.x + 18, ar.y + ar.w - 5.5, pw, 2.5, 1.25, ACCENT)
-	}
-}
 
-@(private="file") draw_address :: proc(r: [4]f32, dt: f32) {
-	t := b.current
-	x := r.x + 14
-	// the chip: the sandbox, a private tab, a container, or AI Mode
-	if t != nil && ui.focus != .Address {
-		k, has := container_get(t.container)
-		switch {
-		case t.sandboxed:
-			draw_icon(.Warn, x, r.y + 14, 16, WARN)
-			x += 20 + draw_text("Sandbox", x + 20, baseline(r.y, r.w, 12.5), 12.5, WARN, .Bold) + 10
-		case tab_is_private(t):
-			draw_icon(.Mask, x, r.y + 14, 16, INK)
-			x += 20 + draw_text("Private", x + 20, baseline(r.y, r.w, 12.5), 12.5, DIM, .Bold) + 10
-		case has:
-			c := parse_color(k.color)
-			draw_icon(container_icon(k.icon), x, r.y + 14, 16, c)
-			x += 20 + draw_text(k.name, x + 20, baseline(r.y, r.w, 12.5), 12.5, c, .Bold, 120) + 10
-		case is_ai_mode(t.url):
-			draw_icon(.Sparkle, x, r.y + 14, 16, ACCENT)
-			x += 26
-		}
-	}
-	// the reader's button, when the page is an article (or is the reader)
-	reader := t != nil && (t.article || t.reader) && ui.focus != .Address
-	// the text centred in what is left, as wide on both sides
-	right := r.x + r.z - 14 - (reader ? 30 : 0)
-	side := max(x - (r.x + 14), 0)
-	tr := [4]f32{x, r.y, right - side - x, r.w}
-	if ui.focus == .Address {
-		// at the left, where it is edited
-		tr = {x, r.y, right - x, r.w}
-		draw_field(&ui.address, tr, 14.5, START_PLACEHOLDER, dt)
-	} else {
-		text := ""
-		words := false
-		if t != nil {
-			if q, ok := ai_query(t.url, context.temp_allocator); ok {
-				text, words = q, true
-			} else if q2, ok2 := search_query(t.url, context.temp_allocator); ok2 {
-				text, words = q2, true
-			} else if !is_ai_mode(t.url) && t.url != "about:blank" {
-				text = t.url
-			}
-		}
-		by := baseline(tr.y, tr.w, 14.5)
-		switch {
-		case len(text) == 0:
-			w := min(text_width(START_PLACEHOLDER, 14.5), tr.z)
-			draw_text(START_PLACEHOLDER, tr.x + (tr.z - w) / 2, by, 14.5, DIM, max_w = tr.z)
-		case words:
-			w := min(text_width(text, 14.5), tr.z)
-			draw_text(text, tr.x + (tr.z - w) / 2, by, 14.5, INK, max_w = tr.z)
-		case:
-			draw_url(text, tr, 14.5)
-		}
-	}
-	hit(id(.Address), {r.x, r.y, r.z, r.w}, {}, .Text)
-	if reader do button(.Reader_Button, {r.x + r.z - 40, r.y + 5, 34, 34}, .Reader, {op = .Command, n = int(Command.Reader)}, dt, color = t.reader ? ACCENT : DIM)
-}
 
 /// an address in three parts: "https://", the host, and the rest (any of
 /// them empty); together exactly the address
@@ -1595,9 +1313,9 @@ elide_middle :: proc(glyph_x: []f32, glyph_byte: []int, total, max_w, ellipsis: 
 
 @(private="file") draw_toasts :: proc(W, H: f32, dt: f32) {
 	// over the chat they hang from the top (its input is at the bottom)
-	top := tab_is_start(b.current)
-	c := top ? chrome_card(W, H) : b.card
-	y := top ? c.y + 12 : c.y + c.w - 22
+	top := shell_chat_front()
+	c := top ? [4]f32{shell_rail_w(W), 0, W - shell_rail_w(W), H} : b.card
+	y := top ? c.y + TOP_H + 8 : c.y + c.w - 22
 	#reverse for t, i in ui.toasts {
 		t.show = t.gone ? 0 : 1
 		if t.show < 0.01 do continue
