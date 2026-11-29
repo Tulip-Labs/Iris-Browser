@@ -218,6 +218,15 @@ render_check :: proc(out: string) -> int {
 		free_all(context.temp_allocator)
 	}
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat.ppm"}, context.temp_allocator), 100) do return 1
+	chat.new_space = true
+	for f in 0 ..< 3 {
+		frame_begin(W, H, SCALE)
+		draw_chat(lw, lh, &chat, cpins[:], cchats[:], 0.4)
+		frame_scene_done()
+		free_all(context.temp_allocator)
+	}
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-space.ppm"}, context.temp_allocator), 100) do return 1
+	chat.new_space = false
 	TH :: i32(1400)
 	gl.BindTexture(gl.TEXTURE_2D, tex)
 	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1280, TH, 0, gl.RGBA, gl.UNSIGNED_BYTE, nil)

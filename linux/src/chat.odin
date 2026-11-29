@@ -44,6 +44,7 @@ Chat :: struct {
 	container: string,
 	msgs:      [dynamic]Chat_Msg,
 	draft:     string,
+	new_space: bool, // the sheet for making a space is open
 	scroll:    f32, // logical pixels the conversation is moved up from the bottom
 }
 
@@ -305,6 +306,7 @@ draw_chat :: proc(W, H: f32, ch: ^Chat, pins: []Rail_Pin, chats: []Rail_Chat, t:
 
 	y := f32(140)
 	label("SPACES", 22, y)
+	draw_icon(.Plus, RAIL_W - 36, y - 11, 14, tk.a700)
 	y += 12
 	for p in pins {
 		if p.active do draw_fill(12, y, RAIL_W - 24, 38, 12, tk.a100)
@@ -317,7 +319,13 @@ draw_chat :: proc(W, H: f32, ch: ^Chat, pins: []Rail_Pin, chats: []Rail_Chat, t:
 		draw_icon(.Pin, RAIL_W - 42, y + 11, 16, p.active ? tk.a700 : tk.ink3)
 		y += 42
 	}
-	y += 14
+	// make a space: a quiet row, in the accent
+	ns_y := y
+		draw_fill(12, y, RAIL_W - 24, 38, 12, mix(tk.rail, tk.line, 0.8))
+	draw_fill(13, y + 1, RAIL_W - 26, 36, 11, ch.new_space ? tk.a100 : tk.rail)
+	draw_icon(.Plus, 24, y + 11, 16, tk.a700)
+	draw_text("New space", 52, y + 24, 14, tk.a700, .Semibold)
+	y += 52
 	label("CHATS", 22, y)
 	y += 12
 	for c in chats {
@@ -400,6 +408,41 @@ draw_chat :: proc(W, H: f32, ch: ^Chat, pins: []Rail_Pin, chats: []Rail_Chat, t:
 	draw_icon(.Mic, col.x + col.w - 112 + 10, cy + 20, 20, tk.ink2)
 	ch_disc(col.x + col.w - 36, cy + 30, 40, tk.a500)
 	draw_icon(.Send, col.x + col.w - 36 - 10, cy + 20, 20, tk.card)
+
+	if ch.new_space do draw_new_space(RAIL_W + 8, ns_y - 6)
+}
+
+/// the sheet for a new space: a name, a colour (one per palette), private or not
+draw_new_space :: proc(x, y: f32) {
+	w, h := f32(318), f32(238)
+	ch_shadow(x, y, w, h, 22, 0.14, 16)
+	ch_box(x, y, w, h, 22, tk.card, tk.line)
+	draw_text("New space", x + 22, y + 38, 24, tk.ink, fam = .Serif)
+	draw_text("A space keeps its tabs, cookies and history apart.", x + 22, y + 60, 12, tk.ink2, max_w = w - 44)
+	// the name
+	ch_box(x + 22, y + 74, w - 44, 40, 13, tk.paper, tk.a300)
+	draw_text("Studies", x + 36, y + 99, 14.5, tk.ink)
+	draw_fill(x + 36 + text_width("Studies", 14.5), y + 85, 1.5, 18, 0, tk.a500)
+	// the colour: five dots, one per palette
+	draw_text("COLOUR", x + 22, y + 140, 11, tk.ink3, .Bold)
+	for n in Palette_Name {
+		i := f32(n)
+		c := hex(PALETTE_ACCENT[n])
+		cx := x + 34 + i * 40
+		if n == .Moss {
+			ch_disc(cx, y + 166, 34, c)
+			ch_disc(cx, y + 166, 28, tk.card)
+		}
+		ch_disc(cx, y + 166, 22, c)
+		if n == .Moss do draw_icon(.Check, cx - 6, y + 160, 12, tk.card)
+	}
+	// private, and the two actions
+	ch_box(x + 22, y + 192, 70, 32, 16, tk.card, tk.line)
+	draw_text("Cancel", x + 22 + 17, y + 213, 13, tk.ink, .Semibold)
+	draw_fill(x + w - 22 - 96, y + 192, 96, 32, 16, tk.a500)
+	draw_text("Create", x + w - 22 - 96 + 29, y + 213, 13, tk.card, .Semibold)
+	draw_icon(.Mask, x + 108, y + 200, 16, tk.ink3)
+	draw_text("Private", x + 130, y + 213, 13, tk.ink2, .Medium)
 }
 
 // ---------------------------------------------------------------- a sample, for the render check

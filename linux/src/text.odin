@@ -14,7 +14,7 @@ import gl "vendor:OpenGL"
 Weight :: enum u8 { Regular, Medium, Semibold, Bold, Heavy }
 
 /// Sans is the UI font (Instrument Sans where Iris's own fonts are found);
-/// Serif is Iris's voice: headings and the chat's own words (Instrument Serif)
+/// Serif is Iris's voice: headings and the chat's own words (Newsreader)
 Family :: enum u8 { Sans, Serif }
 
 @(private="file") WEIGHTS := [Weight]f32{.Regular = 400, .Medium = 500, .Semibold = 600, .Bold = 700, .Heavy = 800}
@@ -106,8 +106,9 @@ void main() {
 	font := hb_font_create(face)
 	hb_face_destroy(face)
 	// a variable font takes the weight; a fixed one ignores it
-	v := hb_variation_t{tag = 0x77676874, value = WEIGHTS[w]} // 'wght'
-	hb_font_set_variations(font, &v, 1)
+	// and, where it has one, the optical size (Newsreader's display cut reads finer)
+	v := [2]hb_variation_t{{tag = 0x77676874, value = WEIGHTS[w]}, {tag = 0x6f70737a, value = 28}} // 'wght', 'opsz'
+	hb_font_set_variations(font, &v[0], 2)
 	return font
 }
 
@@ -160,7 +161,7 @@ fonts_init :: proc() {
 	}
 	// the serif: Instrument Serif where installed, else the desktop's serif
 	{
-		sp := FcNameParse("Instrument Serif,serif:weight=regular")
+		sp := FcNameParse("Newsreader,serif:weight=regular")
 		FcConfigSubstitute(cfg, sp, FcMatchPattern)
 		FcDefaultSubstitute(sp)
 		ss := FcFontSort(cfg, sp, 1, nil, &res)
@@ -423,8 +424,6 @@ shape :: proc(text: string, size: f32, w: Weight = .Regular, allocator := contex
 		pos := hb_buffer_get_glyph_positions(buf, &count)
 		for g in 0 ..< int(count) {
 			adv := f32(pos[g].x_advance) * k
-			// Instrument Serif is narrow, and its space the narrowest part of it
-			if fam == .Serif && int(infos[g].cluster) < len(text) && text[infos[g].cluster] == ' ' do adv += size * 0.13
 			append(&s.glyphs, Shaped_Glyph{face = face, glyph = infos[g].codepoint, x = pen + f32(pos[g].x_offset) * k, y = -f32(pos[g].y_offset) * k, adv = adv, byte = int(infos[g].cluster)})
 			pen += adv
 		}
