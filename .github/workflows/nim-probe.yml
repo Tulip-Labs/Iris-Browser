@@ -7,8 +7,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - run: |
-          for v in 2.2.6 2.2.4; do
-            u=https://nim-lang.org/download/nim-$v-linux_x86_64.tar.xz
+          for v in 2.2.6 2.2.4 2.2.8 2.2.10; do
+            u=https://nim-lang.org/download/nim-$v-linux_x64.tar.xz
             code=$(curl -sL -o /tmp/n.txz -w '%{http_code}' $u)
             echo "PROBE $v http=$code size=$(stat -c %s /tmp/n.txz) sha=$(sha256sum /tmp/n.txz|cut -d' ' -f1)"
           done
