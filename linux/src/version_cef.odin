@@ -4,7 +4,7 @@
 // checks this against packaging/release-notes-cef.md and the cef-v tag.
 package iris
 
-CEF_VERSION :: "3.6.1"
+CEF_VERSION :: "3.6.2"
 
 /// the version of this build
 BUILD_VERSION :: CEF_VERSION

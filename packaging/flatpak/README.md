@@ -3,7 +3,7 @@
 `io.github.tulip_labs.Iris.Cef.yml` builds Iris (Chromium), app ID
 `io.github.tulip_labs.Iris.Cef`: the Odin app from `linux/` (Wayland, EGL and
 OpenGL ES, no GTK) with Chromium, through CEF, as its page engine. It uses the
-GNOME 50 SDK, and CEF 156.0.32 from its minimal binary distribution,
+GNOME 50 SDK, and CEF 158.0.6 from its minimal binary distribution,
 downloaded rather than built: the bundle builds in minutes. libcef.so, its
 `.pak` files, `icudtl.dat` and `locales/` go to `/app/lib/iris-cef` (CEF reads
 the ICU data from libcef.so's folder). Iris itself is built with

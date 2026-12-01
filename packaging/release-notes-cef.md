@@ -1,3 +1,12 @@
+Iris (Chromium) 3.6.2: Chromium 158.0.8127.89 (a new Chromium major, 158).
+
+- Chromium updated from 156.0.8078.109 to 158.0.8127.89 (CEF 158.0.6), with the fixes Chromium shipped in it: see the Chrome Releases blog (chromereleases.googleblog.com). Checked and published automatically.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.6.1: safer downloads and a working Chromium updater.
 
 - **Downloads cannot disguise their type.** A site could name a file with invisible direction marks so that, for example, a program ending in ".exe" looked like a ".pdf" in your file manager. Iris now replaces those marks when it saves a download, so the name you see is the name the file really has.

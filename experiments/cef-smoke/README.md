@@ -18,17 +18,17 @@ prints `FAIL` and exits 1.
 This is an experiment, not Iris: nothing in `linux/`, `android/` or
 `packaging/` is touched. Iris for Linux itself is in `linux/`.
 
-Pinned versions: **CEF 156.0.32** (Chromium 156.0.8078.109, minimal
+Pinned versions: **CEF 158.0.6** (Chromium 158.0.8127.89, minimal
 distribution) and **Odin dev-2026-11a** (the same Odin `linux.yml` pins).
 
 ## Run it locally
 
 ```sh
 # once: fetch the CEF minimal tarball (318 MB) and unpack it
-curl -sSfL "https://cef-builds.spotifycdn.com/cef_binary_156.0.32+g3d1f4ab+chromium-156.0.8078.109_linux64_minimal.tar.bz2" -o cef.tar.bz2
+curl -sSfL "https://cef-builds.spotifycdn.com/cef_binary_158.0.6+g23f1736+chromium-158.0.8127.89_linux64_minimal.tar.bz2" -o cef.tar.bz2
 tar -xjf cef.tar.bz2
 
-export CEF_DIR=$PWD/cef_binary_156.0.32+g3d1f4ab+chromium-156.0.8078.109_linux64_minimal
+export CEF_DIR=$PWD/cef_binary_158.0.6+g23f1736+chromium-158.0.8127.89_linux64_minimal
 # CEF resolves the ICU data file from the libcef.so directory, not from
 # resources_dir_path: the resource files must sit next to libcef.so, or
 # CefInitialize dies with "Invalid file descriptor to ICU data received".
