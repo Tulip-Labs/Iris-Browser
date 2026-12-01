@@ -1,6 +1,6 @@
 /* Iris: the website, in characters. Cream and crimson by day, black and crimson and gold by night.
    One monospace face (the visitor's own: DejaVu Sans Mono, Menlo, Consolas), a grid of cells,
-   rules made of lines. No images but the icon and the portrait. */
+   rules made of lines. No images but the icon. */
 :root {
   --paper: #F8F3E8; --paper2: #F0E8D8; --ink: #3B0409; --ink2: #6B3A3F; --ink3: #9A7B7E;
   --red: #9A0A20; --red2: #C4141F; --gold: #A9761F; --edge: #CDB9A8;
@@ -52,8 +52,10 @@ h1.banner span { color: var(--red); }
 .btn.solid { background: var(--red2); border-color: var(--red2); color: #fff; }
 .btn.solid:hover { background: var(--red); border-color: var(--red); color: #fff; }
 pre.meander { background: none; border: 0; padding: 0; color: var(--gold); letter-spacing: 0; line-height: 1.1; font-size: 16px; margin: 1.6em 0 0; overflow-x: hidden; overflow-y: visible; white-space: pre; user-select: none; max-width: 100%; }
-#portrait { position: relative; min-height: 280px; border: 1px solid var(--edge); background: var(--paper); cursor: crosshair; }
-#portrait canvas { display: block; width: 100% !important; height: auto !important; }
+pre.sample { margin: 0; font-size: 13px; line-height: 1.5; white-space: pre; background: var(--paper); }
+pre.sample b { color: var(--red); font-weight: 700; }
+pre.sample i { color: var(--ink3); font-style: normal; }
+pre.sample u { color: var(--gold); text-decoration: none; }
 .cap { margin: .6em 0 0; color: var(--ink3); font-size: 12px; letter-spacing: .06em; display: flex; justify-content: space-between; }
 
 /* sections: a lettered label beside the text, as in the app */
