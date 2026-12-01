@@ -619,7 +619,7 @@ converter_rules :: proc(c: ^Converter) -> Rules {
 	for d in PLAYER_HOSTS do append(&r.list, Rule{host = d, action = .ignore})
 	for p in PLAYER_URLS do append(&r.list, Rule{filter = p, action = .ignore})
 	// YouTube sees no ad blocker (it fights them): only its ad breaks go
-	// (youtube.js takes the ads out of what the player reads)
+	// (youtube_script.odin takes the ads out of what the player reads)
 	@(static) yt := [?]string{"*youtube.com", "*youtube-nocookie.com"}
 	append(&r.list, Rule{filter = ".*", if_dom = yt[:], action = .ignore})
 	for p in ([?]string{"^https?://(www\\.)?youtube\\.com/youtubei/v1/player/ad_break", "^https?://(www\\.)?youtube\\.com/pagead/", "^https?://(www\\.)?youtube\\.com/api/stats/ads"}) {

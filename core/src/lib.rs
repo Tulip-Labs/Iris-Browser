@@ -1,4 +1,5 @@
-//! Iris's Rust core, behind a flat C interface (include/iris_core.h).
+//! Iris's Rust core, behind a flat C interface (`extern "C"` functions, bound in linux/src/core_ffi.odin;
+//! tools/abi_rust.nim holds the two to each other).
 //!
 //! - `adblock`: Brave's adblock-rust (network rules, redirects, removeparam,
 //!   cosmetic filters, scriptlets).

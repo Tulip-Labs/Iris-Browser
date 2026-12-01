@@ -62,7 +62,7 @@ GREEK := [?]string{"Α", "Β", "Γ", "Δ", "Ε", "Ζ", "Η", "Θ"}
 // (dark characters on cream) and by night (light characters on dark), and her eye.
 
 @(private="file") HERO_TXT := [2]string{#load("../resources/ascii-hero-light.txt", string), #load("../resources/ascii-hero-dark.txt", string)}
-@(private="file") HERO_CLS := [2]string{#load("../resources/ascii-hero-light.cls", string), #load("../resources/ascii-hero-dark.cls", string)}
+@(private="file") HERO_CLS := [2]string{#load("../resources/ascii-hero-light.map", string), #load("../resources/ascii-hero-dark.map", string)}
 @(private="file") HERO_PAL := [2]string{#load("../resources/ascii-hero-light.pal", string), #load("../resources/ascii-hero-dark.pal", string)}
 /// the whole artwork in characters: 230 by 124 cells, each with a density
 /// (the character) and one of eight colours (the artwork's own)

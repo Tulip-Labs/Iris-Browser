@@ -32,9 +32,6 @@ LIGHT_VIDEO :: `(() => {
   HTMLMediaElement.prototype.canPlayType = function (t) { return heavy.test(t) ? '' : can.call(this, t); };
 })();`
 
-/// YouTube with no ads and nothing for it to notice (the same file as Iris
-/// for Android's)
-YOUTUBE :: #load("youtube.js", string)
 
 /// a page left unable to scroll by a cookie notice the shield hid (the
 /// notice set overflow: hidden on the page, and only its own button undoes

@@ -24,7 +24,7 @@
 #
 # Not run yet: written without access to the CEF index (the sandbox it was
 # written in cannot reach cef-builds.spotifycdn.com), so the first run on the
-# real index is the real test. packaging/check/test_cef_update.py covers the
+# real index is the real test. packaging/check/cef_update_test.nim covers the
 # decision logic against a made-up index.
 name: CEF update
 
@@ -58,11 +58,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: stable
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Is there a newer CEF?
         id: latest
         run: |
-          python3 -I packaging/check/cef-update.py latest | tee "$GITHUB_OUTPUT"
+          nim r -d:ssl packaging/check/cef_update.nim latest | tee "$GITHUB_OUTPUT"
 
       # a public repository's scheduled workflows are switched off after 60
       # days without repository activity; enabling this one again each run
@@ -114,14 +118,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch" "origin/$DEFAULT_BRANCH"
           # the updater's own tests, on the tree as it was (they use fixtures of their own)
-          python3 -I packaging/check/test_cef_update.py
-          python3 -I packaging/check/cef-update.py apply --cef-version "$CEF_VERSION" --sha1 "$SHA1" --sha256 "$SHA256" | tee /tmp/apply.out
-          sh packaging/check/versions-cef.sh
+          nim r -d:ssl packaging/check/cef_update_test.nim
+          nim r -d:ssl packaging/check/cef_update.nim apply --cef-version "$CEF_VERSION" --sha1 "$SHA1" --sha256 "$SHA256" | tee /tmp/apply.out
+          nim r tools/repocheck.nim versions-cef
           git add -A packaging linux/src/version_cef.odin experiments
           git commit -q -m "CEF $CEF_VERSION (Chromium $CHROMIUM)" -m "From $CURRENT. Checked against Spotify's index (SHA-1) and measured (SHA-256) by .github/workflows/cef-update.yml."
           git push --force origin "$branch"
           if [ "$MAJOR_BUMP" = true ]; then
-            note="A new Chromium major. A person merges this one: the C bindings are frozen at CEF API 15600, so read the build's result first (bindings against the new headers, ABI check, smoke test)."
+            note="A new Chromium major. A person merges this one: the C bindings are frozen at CEF API 15600, so read the build's result first (bindings against the new headers, ABI check, render check)."
           else
             note="A patch of the Chromium major Iris is already on. It merges itself when the build and tests are green."
           fi
@@ -147,7 +151,6 @@ jobs:
           set -eu
           since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           gh workflow run linux.yml --ref "$BRANCH"
-          gh workflow run cef-smoke.yml --ref "$BRANCH"
           find_run() {
             for _ in $(seq 1 30); do
               id=$(gh run list --workflow "$1" --branch "$BRANCH" --event workflow_dispatch --json databaseId,createdAt \
@@ -158,13 +161,11 @@ jobs:
             echo "no run of $1 appeared" >&2; return 1
           }
           linux_id=$(find_run linux.yml)
-          smoke_id=$(find_run cef-smoke.yml)
-          echo "linux=$linux_id smoke=$smoke_id"
+          echo "linux=$linux_id"
           ok=true
           gh run watch "$linux_id" --exit-status --interval 60 >/dev/null || ok=false
-          gh run watch "$smoke_id" --exit-status --interval 60 >/dev/null || ok=false
           echo "green=$ok" >> "$GITHUB_OUTPUT"
-          echo "runs=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$linux_id and $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$smoke_id" >> "$GITHUB_OUTPUT"
+          echo "runs=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$linux_id" >> "$GITHUB_OUTPUT"
 
       - name: Red
         if: steps.latest.outputs.update == 'true' && steps.build.outputs.green != 'true'

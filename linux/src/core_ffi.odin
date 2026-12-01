@@ -1,4 +1,4 @@
-// Bindings to Iris's Rust core (core/, include/iris_core.h): Brave's
+// Bindings to Iris's Rust core (core/; tools/abi_rust.nim checks them against its exports): Brave's
 // adblock-rust and the chat store, behind flat C functions.
 // Each opaque pointer has a create and a destroy; the wrappers below are
 // what the rest of Iris calls, so the raw functions stay in this file.

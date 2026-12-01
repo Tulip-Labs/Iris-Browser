@@ -380,7 +380,7 @@ cef_switches :: proc() -> []string {
 	} else {
 		// GL for Chromium's compositor without a window: SwiftShader is the
 		// one proved to give frames with the headless platform
-		// (experiments/cef-smoke)
+		// (the render check, linux.yml)
 		append(&out, "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader")
 	}
 	for f in strings.fields(env("IRIS_CEF_FLAGS")) do append(&out, f)

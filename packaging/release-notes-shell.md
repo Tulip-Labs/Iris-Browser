@@ -9,9 +9,9 @@ Iris Shell is not a desktop environment and has no menu, launcher, bar or cards:
 It sleeps until something changes: no timers while the picture is still, one 300 ms ease when a colour, a window or the theme changes. One shell at a time: starting it again replaces the old one. No background services.
 
 **Install** (Linux x86_64, needs niri 25.11 or newer)
-- `tar xzf iris-shell-x86_64.tar.gz && cd iris-shell-x86_64 && ./install.sh`
+- `tar xzf iris-shell-x86_64.tar.gz && cd iris-shell-x86_64 && ./install`
 - `iris-shell --setup-niri`
-- To remove: `./install.sh --remove` (runs `--remove-niri` first).
+- To remove: `./install --remove` (runs `--remove-niri` first).
 
 **Limits**
 - Halos need the window layout niri 25.11 reports; floating windows get none.

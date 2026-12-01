@@ -10,7 +10,7 @@ import "core:strings"
 import "core:testing"
 
 // Iris (Chromium) ships on its own tags, cef-vX.Y.Z, marked never latest
-// (Android ships on vX.Y.Z and reads the latest release), so it reads the
+// (the old Android app, gone since 3.7.0, reads the latest release), so it reads the
 // list and takes its newest cef-v* one.
 RELEASES_LIST :: "https://api.github.com/repos/Tulip-Labs/Iris-Browser/releases?per_page=20"
 RELEASES_PAGE :: "https://github.com/Tulip-Labs/Iris-Browser/releases"

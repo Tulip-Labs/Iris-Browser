@@ -12,7 +12,7 @@
 #   not (YouTube is fine; some sites' video is not). The ffmpeg-full
 #   extension would not help (Chromium does not use GStreamer), so it is
 #   not here. A CEF built with them (packaging/codecs.md) replaces the url
-#   and sha256 below (packaging/flatpak/use-codecs.sh does it).
+#   and sha256 below (packaging/flatpak/use_codecs.nim does it).
 # - DRM: Widevine is never shipped; Iris copies the CDM of a browser that
 #   is installed (src/cef_drm.odin).
 # - Pages are drawn off-screen on the GPU: Chromium's GPU process (ANGLE on
@@ -32,7 +32,7 @@ app-id: io.github.tulip_labs.Iris.Cef
 runtime: org.gnome.Platform
 runtime-version: "50"
 sdk: org.gnome.Sdk
-# Rust for Iris's core (core/: adblock-rust, the add-on installer)
+# Rust for Iris's core (core/: adblock-rust, the chat store)
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
 command: iris
@@ -133,9 +133,9 @@ modules:
           - export TMPDIR="$XDG_RUNTIME_DIR/app/$FLATPAK_ID"
           - exec /app/libexec/iris "$@"
     build-commands:
-      # build.sh wants a CEF distribution's layout: Release/ is the installed libcef
+      # linux/build.nim wants a CEF distribution's layout: Release/ is the installed libcef
       - mkdir -p cefdist && ln -sfn /app/lib/iris-cef cefdist/Release
-      - PATH="$PWD/odin:$PATH" CEF_DIR="$PWD/cefdist" sh linux/build.sh install /app
+      - PATH="$PWD/odin:$PATH" CEF_DIR="$PWD/cefdist" nim r linux/build.nim install /app
       - install -Dm755 iris.sh /app/bin/iris
       - install -Dm644 linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg /app/share/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg
       - install -Dm644 linux/resources/icons/hicolor/256x256/apps/io.github.tulip_labs.Iris.png /app/share/icons/hicolor/256x256/apps/io.github.tulip_labs.Iris.png
