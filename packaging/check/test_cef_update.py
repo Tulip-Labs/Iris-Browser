@@ -27,6 +27,10 @@ class T(unittest.TestCase):
         for rel in ("packaging/cef_version.lock", "packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml", "packaging/flatpak/README.md", "linux/src/version_cef.odin", "packaging/release-notes-cef.md"):
             (self.d / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / rel, self.d / rel)
+        # the lock is the fixture these tests reason about, so it is written here and not
+        # copied: the workflow runs them on a tree whose lock may already name another build
+        # (after `apply`), and the repository's own lock changes with every update
+        (self.d / "packaging/cef_version.lock").write_text(f"# fixture\ncef_version={OLD}\nsha1=\nsha256=\n")
 
     def index(self, *versions):
         p = self.d / "index.json"

@@ -113,8 +113,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch" "origin/$DEFAULT_BRANCH"
-          python3 -I packaging/check/cef-update.py apply --cef-version "$CEF_VERSION" --sha1 "$SHA1" --sha256 "$SHA256" | tee /tmp/apply.out
+          # the updater's own tests, on the tree as it was (they use fixtures of their own)
           python3 -I packaging/check/test_cef_update.py
+          python3 -I packaging/check/cef-update.py apply --cef-version "$CEF_VERSION" --sha1 "$SHA1" --sha256 "$SHA256" | tee /tmp/apply.out
           sh packaging/check/versions-cef.sh
           git add -A packaging linux/src/version_cef.odin experiments
           git commit -q -m "CEF $CEF_VERSION (Chromium $CHROMIUM)" -m "From $CURRENT. Checked against Spotify's index (SHA-1) and measured (SHA-256) by .github/workflows/cef-update.yml."

@@ -215,14 +215,17 @@ downloads_active :: proc() -> int {
 }
 
 /// the name a site suggests, made safe for the Downloads folder: no folders,
-/// no control characters, not hidden, and short enough for the file system
-/// (255 bytes), its extension kept
+/// no control characters, no direction marks, not hidden, and short enough
+/// for the file system (255 bytes), its extension kept
 download_name :: proc(name: string, allocator := context.temp_allocator) -> string {
 	b := strings.builder_make(context.temp_allocator)
 	for r in name {
 		switch {
 		case r == '/' || r == '\\': strings.write_byte(&b, '_')
 		case r < 0x20 || r == 0x7f || r == 0xfffd: strings.write_byte(&b, '_')
+		// a direction mark turns the name around where it is shown:
+		// "invoice<U+202E>fdp.exe" reads "invoiceexe.pdf" in a file manager
+		case bidi_control(r): strings.write_byte(&b, '_')
 		case: strings.write_rune(&b, r)
 		}
 	}
@@ -238,6 +241,16 @@ download_name :: proc(name: string, allocator := context.temp_allocator) -> stri
 		clean = strings.concatenate({clean[:keep], ext}, context.temp_allocator)
 	}
 	return strings.clone(clean, allocator)
+}
+
+/// the invisible marks that change the direction text is shown in (the
+/// embeddings, overrides and isolates of Unicode's bidirectional algorithm,
+/// and the marks LRM, RLM and ALM)
+bidi_control :: proc(r: rune) -> bool {
+	switch r {
+	case 0x061c, 0x200e, 0x200f, 0x202a ..= 0x202e, 0x2066 ..= 0x2069: return true
+	}
+	return false
 }
 
 /// a free name in the Downloads folder ("a.pdf", "a (2).pdf", ...)
@@ -314,6 +327,11 @@ spawn :: proc(argv: []string) {
 	testing.expect_value(t, download_name("dir\\file.zip"), "dir_file.zip")
 	testing.expect_value(t, download_name(""), "download")
 	testing.expect_value(t, download_name(" .. "), "download")
+	// no name that reads backwards: the real extension stays the one shown
+	testing.expect_value(t, download_name("invoice\u202efdp.exe"), "invoice_fdp.exe")
+	testing.expect_value(t, download_name("a\u2067b\u2069\u200f.txt"), "a_b__.txt")
+	testing.expect_value(t, download_name("\u202e"), "_")
+	testing.expect_value(t, download_name("résumé.pdf"), "résumé.pdf")
 	long := strings.repeat("ñ", 150, context.temp_allocator) // 300 bytes
 	n := download_name(strings.concatenate({long, ".tar.gz"}, context.temp_allocator))
 	testing.expect(t, len(n) <= 200)
