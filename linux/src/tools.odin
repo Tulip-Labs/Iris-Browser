@@ -1,0 +1,202 @@
+// The tools the assistant can call, as data: a name, what it does, its
+// parameters, and what kind of effect it has. The same table is shown to the
+// model (fgemma.odin writes it as FunctionGemma declarations), checks every
+// call (a known tool, its arguments present and well formed), and runs it
+// (tools_exec.odin). Whatever plans (a model or the rules) can only say what
+// is in this table.
+//
+// check_call applies the rules over the World (world.odin): a call must name
+// things that exist, say what it will do to them, and not contradict itself
+// or the calls before it. A rejected call comes back with the rule and a
+// reason the planner can use to try again.
+package iris
+
+import "core:fmt"
+import "core:strings"
+import "core:testing"
+
+Arg :: struct { key, val: string }
+
+Call :: struct {
+	tool: string,
+	args: []Arg,
+}
+
+call_arg :: proc(c: Call, key: string) -> string {
+	for a in c.args do if a.key == key do return a.val
+	return ""
+}
+
+Param_Kind :: enum u8 { Text, Url, Tab, Space, Name }
+
+Param :: struct {
+	name:     string,
+	kind:     Param_Kind,
+	desc:     string,
+	required: bool,
+}
+
+/// what a tool does to the world: read only, go somewhere, make something, end something, change a setting
+Effect :: enum u8 { Read, Navigate, Create, Destroy, Setting }
+
+Tool_Def :: struct {
+	name:   string,
+	desc:   string,
+	params: []Param,
+	effect: Effect,
+	icon:   Icon,
+	title:  string, // the step's name in the chat
+}
+
+TOOLS := [?]Tool_Def{
+	{"open_url", "Open a web page in a tab of the current space.", {{"url", .Url, "The address, like odin-lang.org", true}}, .Navigate, .Globe, "Open the page"},
+	{"search_web", "Search the web.", {{"query", .Text, "What to search for", true}}, .Navigate, .Search, "Search the web"},
+	{"search_youtube", "Search YouTube for videos.", {{"query", .Text, "What to search for", true}}, .Navigate, .Play, "Search YouTube"},
+	{"open_tab", "Go back to a tab that is already open, and resume it where it was.", {{"tab", .Tab, "Which tab: its title, site or number", true}}, .Navigate, .Globe, "Resume the tab"},
+	{"finish_tab", "Finish a tab: it is closed for good.", {{"tab", .Tab, "Which tab: its title, site or number; this tab if none", false}}, .Destroy, .Close, "Finish the tab"},
+	{"new_space", "Make a new space, a named group of tabs and chats.", {{"name", .Name, "The space's name", true}}, .Create, .Plus, "Make the space"},
+	{"switch_space", "Go to a space.", {{"space", .Space, "The space's name", true}}, .Navigate, .Globe, "Go to the space"},
+	{"recall", "Find what the user did or saw before: earlier chats and open tabs, by topic and by when.", {{"query", .Text, "What to look for, with when if said (yesterday, last week)", true}}, .Read, .Search, "Look it up"},
+	{"show_downloads", "Show the downloads.", {}, .Read, .Download, "Show downloads"},
+	{"change_palette", "Change the colours of Iris to the next palette.", {}, .Setting, .Eye, "Change the colours"},
+}
+
+tool_by_name :: proc(name: string) -> (^Tool_Def, bool) {
+	for &t in TOOLS do if t.name == name do return &t, true
+	return nil, false
+}
+
+// ---------------------------------------------------------------- the rules
+
+Verdict :: struct {
+	ok:   bool,
+	rule: string, // which rule said no: "schema", "exists", "url", "unique", "clear", "order"
+	why:  string, // in words the user and the planner can use
+}
+
+pass :: Verdict{ok = true}
+
+@(private="file") no :: proc(rule, why: string) -> Verdict { return {false, rule, why} }
+
+/// the address is something Iris may open: a web address, never one of the engine's own pages
+url_openable :: proc(u: string) -> bool {
+	if !url_plausible(u) do return false
+	if internal_url(u) do return false
+	return strings.has_prefix(u, "http://") || strings.has_prefix(u, "https://")
+}
+
+/// one call against the schema, then against the world as it is
+check_call :: proc(w: ^World, c: Call) -> Verdict {
+	def, known := tool_by_name(c.tool)
+	if !known do return no("schema", fmt.tprintf("There is no tool called %s.", c.tool))
+	// the schema: every argument is a parameter of the tool, every required one is there, none empty
+	for a in c.args {
+		found := false
+		for p in def.params do if p.name == a.key do found = true
+		if !found do return no("schema", fmt.tprintf("%s has no parameter %s.", c.tool, a.key))
+	}
+	for p in def.params {
+		v := strings.trim_space(call_arg(c, p.name))
+		if p.required && len(v) == 0 do return no("schema", fmt.tprintf("%s needs %s: %s.", c.tool, p.name, p.desc))
+		if len(v) > 2000 do return no("schema", fmt.tprintf("%s is too long.", p.name))
+	}
+	switch c.tool {
+	case "open_url":
+		u := call_arg(c, "url")
+		if !url_openable(u) do return no("url", fmt.tprintf("%s is not an address Iris can open: it needs to be a web address.", u))
+	case "open_tab":
+		_, how, others := resolve_tab(w, call_arg(c, "tab"))
+		switch how {
+		case .None: return no("exists", fmt.tprintf("No open tab matches %q.", call_arg(c, "tab")))
+		case .Ambiguous: return no("clear", fmt.tprintf("%q fits %d tabs; say which.", call_arg(c, "tab"), len(others)))
+		case .Found:
+		}
+	case "finish_tab":
+		ref := call_arg(c, "tab")
+		lr := strings.to_lower(strings.trim_space(ref), context.temp_allocator)
+		if lr == "all" || lr == "every" || lr == "everything" || lr == "all tabs" || lr == "all of them" {
+			return no("clear", "Finishing many tabs at once is not something I do on a guess. Name the tab.")
+		}
+		id, how, others := resolve_tab(w, ref)
+		switch how {
+		case .None: return no("exists", len(ref) == 0 ? "There is no tab in front to finish." : fmt.tprintf("No open tab matches %q.", ref))
+		case .Ambiguous: return no("clear", fmt.tprintf("%q fits %d tabs; say which.", ref, len(others)))
+		case .Found:
+			if t, ok := world_tab(w, id); ok && t.state == .Start do return no("exists", "That is the start page, not a tab with a page.")
+		}
+	case "new_space":
+		name := strings.trim_space(call_arg(c, "name"))
+		if len(name) > 40 do return no("schema", "A space's name is at most 40 characters.")
+		if s, ok := world_space_named(w, name); ok do return no("unique", fmt.tprintf("A space called %s already exists.", s.name))
+	case "switch_space":
+		_, how := resolve_space(w, call_arg(c, "space"))
+		switch how {
+		case .None: return no("exists", fmt.tprintf("There is no space called %q.", call_arg(c, "space")))
+		case .Ambiguous: return no("clear", fmt.tprintf("%q fits more than one space; say which.", call_arg(c, "space")))
+		case .Found:
+		}
+	}
+	return pass
+}
+
+/// a whole plan: each call is checked against the world as the calls before
+/// it leave it (a space made first can be switched to; a tab finished cannot
+/// be resumed). Returns the first failure and the number of the call.
+check_plan :: proc(w: ^World, calls: []Call) -> (v: Verdict, at: int) {
+	sim := w^ // the plan runs on a copy; slices are replaced, never written through
+	for c, i in calls {
+		if v := check_call(&sim, c); !v.ok do return v, i
+		world_apply(&sim, c)
+	}
+	return pass, -1
+}
+
+// ---------------------------------------------------------------- tests
+
+@(test) test_check_call :: proc(t: ^testing.T) {
+	tabs := []W_Tab{
+		{id = 1, title = "Odin", host = "odin-lang.org", state = .Live, current = true},
+		{id = 2, title = "lofi - YouTube", host = "youtube.com", state = .Resting, site = .Video},
+	}
+	w := World{tabs = tabs, spaces = {{id = "", name = "Home"}, {id = "w", name = "Work"}}, cur_tab = 1}
+	cases := [?]struct{ c: Call, ok: bool, rule: string }{
+		{{"open_url", {{"url", "https://odin-lang.org"}}}, true, ""},
+		{{"open_url", {{"url", "javascript:alert(1)"}}}, false, "url"},
+		{{"open_url", {{"url", "chrome://settings"}}}, false, "url"},
+		{{"open_url", {}}, false, "schema"},
+		{{"open_url", {{"url", "https://a.b"}, {"speed", "fast"}}}, false, "schema"},
+		{{"fly_to_moon", {}}, false, "schema"},
+		{{"search_web", {{"query", "  "}}}, false, "schema"},
+		{{"finish_tab", {{"tab", "odin"}}}, true, ""},
+		{{"finish_tab", {}}, true, ""},
+		{{"finish_tab", {{"tab", "all"}}}, false, "clear"},
+		{{"finish_tab", {{"tab", "banana"}}}, false, "exists"},
+		{{"open_tab", {{"tab", "lofi"}}}, true, ""},
+		{{"new_space", {{"name", "Work"}}}, false, "unique"},
+		{{"new_space", {{"name", "Trip"}}}, true, ""},
+		{{"switch_space", {{"space", "work"}}}, true, ""},
+		{{"switch_space", {{"space", "holiday"}}}, false, "exists"},
+		{{"show_downloads", {}}, true, ""},
+	}
+	for k in cases {
+		v := check_call(&w, k.c)
+		testing.expectf(t, v.ok == k.ok && (k.ok || v.rule == k.rule), "%s %v: got ok=%v rule=%s (%s)", k.c.tool, k.c.args, v.ok, v.rule, v.why)
+	}
+}
+
+@(test) test_check_plan :: proc(t: ^testing.T) {
+	tabs := []W_Tab{{id = 1, title = "Odin", host = "odin-lang.org", state = .Live, current = true}}
+	w := World{tabs = tabs, spaces = {{id = "", name = "Home"}}, cur_tab = 1}
+	// a space made first can be gone to
+	v, at := check_plan(&w, {{"new_space", {{"name", "Trip"}}}, {"switch_space", {{"space", "trip"}}}})
+	testing.expect(t, v.ok, v.why)
+	// the same, in the wrong order, cannot
+	v, at = check_plan(&w, {{"switch_space", {{"space", "trip"}}}, {"new_space", {{"name", "Trip"}}}})
+	testing.expect(t, !v.ok && at == 0 && v.rule == "exists")
+	// a tab finished cannot be finished again
+	v, at = check_plan(&w, {{"finish_tab", {{"tab", "odin"}}}, {"finish_tab", {{"tab", "odin"}}}})
+	testing.expect(t, !v.ok && at == 1, "the second finish has nothing to finish")
+	// the world itself was not changed by checking
+	testing.expect_value(t, len(w.tabs), 1)
+	testing.expect_value(t, len(w.spaces), 1)
+}

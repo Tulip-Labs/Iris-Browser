@@ -175,21 +175,13 @@ render_check :: proc(out: string) -> int {
 	theme.dark = false
 	palette_apply()
 
-	// 2.3: the command palette (Ctrl+K) over a page, a pinned and a playing
-	// tab in the strip, then the privacy report and compact mode's bars
+	// a pinned and a playing tab, then the privacy report and compact mode's bars
 	// (no engine runs here: the tab is put on screen by hand, never loaded)
 	b.current = cur
 	chrome_leave_start()
 	tab_set_pinned(b.tabs[0], true)
 	cur.audio = true
-	palette_open()
-	expect(ui.palette_open && ui.focus == .Palette, "Ctrl+K's palette did not open with the keys", &problems)
-	type("split")
-	expect(len(ui.palette_items) > 0 && ui.palette_items[0].act.op == .Command && Command(ui.palette_items[0].act.n) == .Split, "the palette's first answer to \"split\" is not Split View", &problems)
 	redraw(W, H, lw, lh)
-	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-palette.ppm"}, context.temp_allocator)) do return 1
-	chrome_key({sym = plat.KEY_Escape, pressed = true})
-	expect(!ui.palette_open, "Escape did not close the palette", &problems)
 	cur.trackers = make([dynamic]string)
 	append(&cur.trackers, "securepubads.g.doubleclick.net", "connect.facebook.net")
 	privacy_open(button_rect_for_check(.Shield))
@@ -205,7 +197,7 @@ render_check :: proc(out: string) -> int {
 	chats = {}
 	chats_loaded = false
 	chat_load()
-	expect(len(chats.chats) == 2 && len(chats.chats[0].msgs) == 3 && chats.chats[1].msgs[0].text == "old chat two", "chats.json was not moved into the library", &problems)
+	expect(len(chats.chats) == 2 && len(chats.chats[0].msgs) == 2 && chats.chats[1].msgs[0].text == "old chat two", "chats.json was not moved into the library", &problems)
 	expect(chats.chats[0].id != 0 && chats.chats[1].id != 0, "the old chats were not given a row in the library", &problems)
 	expect(!os.exists(data_path("chats.json")) && os.exists(data_path("chats.json.migrated")), "chats.json was not set aside after the move", &problems)
 	expect(len(lib_search("old chat", 10)) == 2, "the old chats are not searchable", &problems)
@@ -220,8 +212,11 @@ render_check :: proc(out: string) -> int {
 	redraw(W, H, lw, lh)
 	expect(button_rect_for_check(.Start_Field).z > 0, "the chat has no input", &problems)
 	expect(button_rect_for_check(.Chat_Send).z > 0, "the chat has no send button", &problems)
-	expect(button_rect_for_check(.Chat_Chip).z > 0, "the chat has no command chips", &problems)
-	expect(button_rect_for_check(.Chat_Pin).z > 0, "the chat's rail shows no space", &problems)
+	expect(button_rect_for_check(.Chat_Chip).z > 0, "the chat has no examples to start from", &problems)
+	expect(button_rect_for_check(.Chat_Space).z > 0, "the strip shows no space", &problems)
+	expect(button_rect_for_check(.Chat_Space_Add).z > 0, "the strip has no way to add a space", &problems)
+	expect(button_rect_for_check(.Chat_Palette).z > 0 && button_rect_for_check(.Chat_Downloads).z > 0, "the palette and downloads are not beside the input", &problems)
+	expect(button_rect_for_check(.Chat_Row).z == 0, "a list is open that nobody opened", &problems)
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-empty.ppm"}, context.temp_allocator)) do return 1
 	theme.dark = true
 	palette_apply()
@@ -230,63 +225,57 @@ render_check :: proc(out: string) -> int {
 	theme.dark = false
 	palette_apply()
 	redraw(W, H, lw, lh)
-	chat_submit("/searchyoutube RAG explained in 7 minutes")
+	// sentences, not commands: each is understood, checked and answered
+	chat_submit("watch RAG explained in 7 minutes on youtube")
 	chat_submit("what is the capital of france")
-	chat_submit("/agent")
-	chat_submit("/nope")
+	chat_submit("new space Trip")
+	trip := chat_cur().space
+	_, trip_ok := container_get(trip)
+	expect(len(trip) > 0 && trip_ok, "\"new space Trip\" did not make a space and go to it", &problems)
+	chat_submit("new space Trip")
+	expect(chat_cur().space == trip, "making a space that exists did not go to it instead", &problems)
+	chat_submit("what did I search yesterday")
+	chat_submit("finish the banana tab")
 	cc := chat_cur()
-	expect(len(cc.msgs) == 13, fmt.tprintf("the chat did not answer every line (%d messages)", len(cc.msgs)), &problems)
+	said_no := false
+	for m in cc.msgs do if m.kind == .Said && strings.contains(m.text, "banana") do said_no = true
+	expect(said_no, "finishing a tab that is not there was not refused in words", &problems)
+	// two chats' messages are kept on one day, with their times
+	for m in cc.msgs do if m.kind != .Day do expect(m.at > 0, "a message has no time", &problems)
+	chat_act({op = .Chat, n = int(Chat_Op.Space), s = ""})
+	redraw(W, H, lw, lh)
+	expect(chat_ui.open && button_rect_for_check(.Chat_New_Chat).z > 0, "a space's list did not open with its new chat row", &problems)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-list.ppm"}, context.temp_allocator)) do return 1
+	chat_act({op = .Chat, n = int(Chat_Op.Space), s = ""})
+	expect(!chat_ui.open, "the same space did not close its list", &problems)
+	// the youtube card, in the Home chat
+	chat_act({op = .Chat, n = int(Chat_Op.Row), n2 = 0})
+	home := chat_cur()
 	url_ok := false
-	for m in cc.msgs do if m.kind == .Result && strings.contains(m.result.url, "youtube.com/results?search_query=RAG") do url_ok = true
-	expect(url_ok, "/searchyoutube made no results card", &problems)
+	for m in home.msgs do if m.kind == .Result && strings.contains(m.result.url, "youtube.com/results?search_query=RAG") do url_ok = true
+	expect(url_ok, "the YouTube search made no results card", &problems)
 	redraw(W, H, lw, lh)
-	expect(button_rect_for_check(.Chat_Peek).z > 0, "the results card has no Open in peek", &problems)
+	expect(button_rect_for_check(.Chat_Open).z > 0, "the results card has no Open button", &problems)
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat.ppm"}, context.temp_allocator)) do return 1
-	// the agent: a sentence becomes steps, each runs and is shown
-	before := len(cc.msgs)
-	chat_submit("/agent find odin on youtube and then search odin-lang docs")
-	agent_pump()
-	cc = chat_cur()
-	expect(len(cc.msgs) == before + 5, fmt.tprintf("the agent made %d messages, want 5", len(cc.msgs) - before), &problems)
-	steps_done := 0
-	for m in cc.msgs do if m.kind == .Nodes && len(m.nodes) == 2 && m.nodes[0].state == .Done && m.nodes[1].state == .Done do steps_done += 1
-	expect(steps_done == 1, "the agent's two steps were not both done", &problems)
-	expect(!agent_busy(), "the agent is still busy", &problems)
-	redraw(W, H, lw, lh)
-	// the library through the chat: history, a bookmark, and search across all of it
-	lib_visit("https://odin-lang.org/", "Odin Programming Language", true)
-	n_before := len(cc.msgs)
-	chat_submit("/history")
-	expect(len(chat_cur().msgs) >= n_before + 3, "/history did not answer with a card", &problems)
-	chat_submit("/bookmark")
-	expect(lib_is_bookmarked("https://odin-lang.org/"), "/bookmark did not save the last page", &problems)
-	chat_submit("/bookmarks")
-	chat_submit("/find odin")
-	found_cards := 0
-	for m in chat_cur().msgs[n_before:] do if m.kind == .Result && m.result.url == "https://odin-lang.org/" do found_cards += 1
-	expect(found_cards == 3, fmt.tprintf("/history, /bookmarks and /find showed odin-lang.org %d times, want 3", found_cards), &problems)
-	chat_submit("/find agent")
-	chat_submit("/bookmark")
-	expect(!lib_is_bookmarked("https://odin-lang.org/"), "/bookmark again did not remove it", &problems)
-	redraw(W, H, lw, lh)
-	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-library.ppm"}, context.temp_allocator)) do return 1
-	// kept, and read back
+	// kept, and read back: the chats, their times and their spaces
 	chat_save()
 	chats = {}
 	chats_loaded = false
 	lib_close() // as after a restart: the file is opened again
 	chat_load()
-	expect(len(chats.chats) > 0 && len(chat_cur().msgs) >= 10, "the chats were not read back from the library", &problems)
-	// a second chat, and back to the first
+	expect(len(chats.chats) > 1 && len(chat_cur().msgs) >= 4, "the chats were not read back from the library", &problems)
+	back_space := false
+	for c in chats.chats do if c.space == trip && len(c.msgs) > 0 do back_space = true
+	expect(back_space, "a chat did not come back in its space", &problems)
+	expect(chat_cur().msgs[0].at > 0, "the times were not kept", &problems)
+	// a second chat in the space, and back to the first
 	n0 := len(chats.chats)
-	chat_act({op = .Chat, n = int(Chat_Op.New_Chat)})
-	expect(len(chats.chats) == n0 + 1 && chats.cur == n0 && len(chat_cur().msgs) == 0, "New chat did not open an empty chat", &problems)
-	chat_act({op = .Chat, n = int(Chat_Op.New_Chat)})
-	expect(len(chats.chats) == n0 + 1, "New chat made a second empty chat", &problems)
-	rows := chat_rows()
-	expect(len(rows) == 2 && rows[0].active && rows[1].index == 0, "the rail did not list the two chats newest first", &problems)
-	chat_act({op = .Chat, n = int(Chat_Op.Row), n2 = rows[1].index})
-	expect(chats.cur == 0 && len(chat_cur().msgs) >= 10, "a row did not open its chat", &problems)
+	chat_act({op = .Chat, n = int(Chat_Op.New_Chat), s = trip})
+	expect(len(chats.chats) == n0 + 1 && chats.cur == n0 && len(chat_cur().msgs) == 0 && chat_cur().space == trip, "New chat did not open an empty chat in the space", &problems)
+	spaces := shell_spaces()
+	in_trip := 0
+	for sp in spaces do if sp.id == trip do in_trip = len(sp.chats)
+	expect(in_trip >= 1, "the space does not list its chats", &problems)
 	// Sanguine by night (the default palette, dark), then another palette
 	theme.dark = true
 	palette_apply()
@@ -300,7 +289,7 @@ render_check :: proc(out: string) -> int {
 	settings().palette = ""
 	theme.dark = false
 	palette_apply()
-	// a narrow window: the rail goes, the conversation stays
+	// a narrow window: the conversation stays
 	lw2 := f32(700)
 	b.win.width = i32(lw2)
 	b.card = chrome_card(lw2, lh)
@@ -308,37 +297,37 @@ render_check :: proc(out: string) -> int {
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-narrow.ppm"}, context.temp_allocator)) do return 1
 	b.win.width = i32(lw)
 	// the static demo, for the picture in the docs
-	demo, dpins, drows, dtabs := chat_demo()
+	demo, dspaces := chat_demo()
 	for f in 0 ..< 3 {
 		frame_begin(W, H, SCALE)
 		draw_dawn()
-		draw_shell(lw, lh, &demo, dpins, drows, dtabs, "", 0.4, 0.016, false)
+		draw_shell(lw, lh, &demo, dspaces, 0.4, 0.016, false)
 		frame_scene_done()
 		free_all(context.temp_allocator)
 	}
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-demo.ppm"}, context.temp_allocator), 100) do return 1
 	// responsive: a medium window, and a phone, with a conversation and with none
-	still :: proc(fbo: u32, W, H: i32, out, name: string, w, h: f32, ch: ^Chat, pins: []Rail_Pin, rows: []Rail_Chat, tabs: []Rail_Tab, scale := f64(SCALE)) -> bool {
+	still :: proc(fbo: u32, W, H: i32, out, name: string, w, h: f32, ch: ^Chat, spaces: []Shell_Space, scale := f64(SCALE)) -> bool {
 		for f in 0 ..< 3 {
 			frame_begin(W, H, scale)
 			draw_dawn()
-			draw_shell(w, h, ch, pins, rows, tabs, "", 0.4, 0.016, false)
+			draw_shell(w, h, ch, spaces, 0.4, 0.016, false)
 			frame_scene_done()
 			free_all(context.temp_allocator)
 		}
 		return save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), name}, context.temp_allocator), 20)
 	}
 	none: Chat
-	if !still(fbo, W, H, out, "-medium.ppm", 1100, 700, &demo, dpins, drows, dtabs) do return 1
-	if !still(fbo, W, H, out, "-medium-empty.ppm", 1100, 700, &none, dpins, drows, dtabs) do return 1
-	if !still(fbo, W, H, out, "-phone.ppm", 420, 860, &demo, dpins, drows, dtabs) do return 1
-	if !still(fbo, W, H, out, "-phone-empty.ppm", 420, 860, &none, dpins, drows, dtabs) do return 1
+	if !still(fbo, W, H, out, "-medium.ppm", 1100, 700, &demo, dspaces) do return 1
+	if !still(fbo, W, H, out, "-medium-empty.ppm", 1100, 700, &none, dspaces) do return 1
+	if !still(fbo, W, H, out, "-phone.ppm", 420, 860, &demo, dspaces) do return 1
+	if !still(fbo, W, H, out, "-phone-empty.ppm", 420, 860, &none, dspaces) do return 1
 	// a big window (1600 by 1000 logical): her face at full size, by day and by night
-	if !still(fbo, W, H, out, "-wide-empty.ppm", 1600, 1000, &none, dpins, drows, dtabs, 1.0) do return 1
+	if !still(fbo, W, H, out, "-wide-empty.ppm", 1600, 1000, &none, dspaces, 1.0) do return 1
 	theme.dark = true
 	palette_apply()
-	if !still(fbo, W, H, out, "-wide-empty-night.ppm", 1600, 1000, &none, dpins, drows, dtabs, 1.0) do return 1
-	if !still(fbo, W, H, out, "-wide-chat-night.ppm", 1600, 1000, &demo, dpins, drows, dtabs, 1.0) do return 1
+	if !still(fbo, W, H, out, "-wide-empty-night.ppm", 1600, 1000, &none, dspaces, 1.0) do return 1
+	if !still(fbo, W, H, out, "-wide-chat-night.ppm", 1600, 1000, &demo, dspaces, 1.0) do return 1
 	theme.dark = false
 	palette_apply()
 	if problems > 0 do return 1

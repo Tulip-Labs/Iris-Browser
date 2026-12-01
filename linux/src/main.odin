@@ -138,7 +138,6 @@ main :: proc() {
 	cef_diag_exit("the main loop ended")
 	instance_close()
 	browser_save_session()
-	history_flush()
 	lib_close()
 	engine_stop()
 	plat.close_window(w)

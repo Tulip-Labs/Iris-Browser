@@ -20,14 +20,11 @@ Wid :: enum u16 {
 	Frame_Min, Frame_Max, Frame_Close, Drag, Row, Suggest, Find_Field, Find_Prev, Find_Next, Find_Close,
 	Toast, Toast_Action, Dialog, Dialog_Ok, Dialog_Cancel, Prompt, Name, Icon_Choice, Panel, Pill, Download_Act, Download_Row, Scrim, Start_Field,
 	// 2.3
-	Tab_Audio, Reader_Button, Split_Divider, Space_Chip, Peek_Scrim, Peek_Card, Peek_Open, Peek_Close,
-	Palette_Scrim, Palette_Card, Palette_Field, Palette_Row,
+	Tab_Audio, Reader_Button, Split_Divider, Space_Chip,
 	// a certificate that fails (interstitial.odin)
 	Cert_Card, Cert_Proceed,
 	// the chat (chat.odin)
-	Chat_Pin, Chat_New_Space, Chat_Chip, Chat_Send, Chat_Peek, Chat_Open, Chat_Row, Chat_New_Chat, Chat_Search, Chat_Util, Chat_Tab, Chat_Tab_Close,
-	// add-ons (extensions.odin)
-	Addons,
+	Chat_Space, Chat_Space_Add, Chat_Chip, Chat_Send, Chat_Open, Chat_Row, Chat_New_Chat, Chat_Tab, Chat_Palette, Chat_Downloads, Chat_Util,
 }
 
 Id :: distinct u64
@@ -44,8 +41,6 @@ Op :: enum u8 {
 	Minimize, Maximize, Close_Window, Focus_Address,
 	/// Iris's page for a failing certificate (n: the tab)
 	Cert_Back, Cert_Details, Cert_Proceed,
-	/// add-ons: install a file, the Mozilla page open, remove one (s: its id)
-	Ext_File, Ext_Here, Ext_Remove, Ext_Page,
 	/// one of Iris 2.3's commands (palette.odin): n is the Command, n2 a tab
 	Command,
 	/// the chat's buttons (chat.odin): n is the Chat_Op
@@ -67,7 +62,7 @@ Hit :: struct {
 	cursor: plat.Cursor_Shape,
 }
 
-Panel :: enum u8 { None, Shields, Downloads, Containers, New_Container, Remove_Container, Tab_Menu, Context, Option, New_Space, Report, Addons }
+Panel :: enum u8 { None, Shields, Downloads, Containers, New_Container, Remove_Container, Tab_Menu, Context, Option, New_Space, Report }
 
 Toast :: struct {
 	text, action, url: string,
@@ -89,7 +84,7 @@ Option_Item :: struct {
 	group, selected, enabled: bool,
 }
 
-Field :: enum u8 { None, Address, Find, Prompt, Name, Start, Palette }
+Field :: enum u8 { None, Address, Find, Prompt, Name, Start }
 
 /// the kinds of dialog a page asks for (the engine's, chrome_dialog)
 DIALOG_ALERT :: 0
@@ -154,14 +149,6 @@ Ui :: struct {
 	compact_show:   bool,
 	/// the split view's divider is being dragged
 	split_drag:     bool,
-	peek_t0:        f64,
-	/// the command palette (palette.odin)
-	palette_open:   bool,
-	palette:        Line,
-	palette_items:  [dynamic]Palette_Item,
-	palette_sel:    int,
-	palette_rect:   [4]f32,
-	palette_t0:     f64,
 }
 
 ui: Ui
@@ -189,7 +176,7 @@ chrome_hit_at :: proc(p: [2]f32) -> (Hit, bool) {
 }
 
 /// anything open that takes every click (a menu, a dialog)
-chrome_modal :: proc() -> bool { return ui.dialog_open || ui.panel != .None || ui.palette_open }
+chrome_modal :: proc() -> bool { return ui.dialog_open || ui.panel != .None }
 
 /// the keyboard goes to the chrome (a field, a menu, a dialog)
 chrome_wants_keys :: proc() -> bool { return ui.focus != .None || chrome_modal() }
@@ -261,10 +248,6 @@ chrome_open_downloads :: proc() { open_panel(.Downloads, button_rect(.Downloads)
 chrome_close_all :: proc() {
 	if ui.dialog_open {
 		answer_dialog(false)
-		return
-	}
-	if ui.palette_open {
-		palette_close()
 		return
 	}
 	close_panel()
@@ -353,7 +336,6 @@ chrome_dialog :: proc(id, kind: int, title, message, default_text: string) {
 	ui.panel_t0 = ui.clock
 	ui.sel = -1
 	clear_suggestions()
-	if ui.palette_open do palette_close()
 	if p == .New_Container || p == .New_Space {
 		line_set(&ui.name, "")
 		focus_field(.Name)
@@ -464,11 +446,6 @@ chrome_dismiss_dialog :: proc() {
 		append(&ui.suggestions, Suggestion{.Search, strings.clone(text), strings.clone("Search Google"), strings.clone(first)})
 		append(&ui.suggestions, Suggestion{.Sparkle, strings.clone(text), strings.clone("Ask Google AI Mode"), strings.clone(ai_url(text, context.temp_allocator))})
 	}
-	for v in history_suggest(text, 6) {
-		if v.url == first do continue
-		title := len(v.title) > 0 ? v.title : display_url(v.url, context.temp_allocator)
-		append(&ui.suggestions, Suggestion{.History, strings.clone(title), strings.clone(display_url(v.url, context.temp_allocator)), strings.clone(v.url)})
-	}
 }
 
 // ---------------------------------------------------------------- find in page
@@ -516,23 +493,7 @@ chrome_dismiss_dialog :: proc() {
 		chrome_set_focus(false)
 		browser_go(u)
 	case .Focus_Address: chrome_focus_address()
-	case .Toggle_Panel: toggle_panel(Panel(a.n), button_rect(a.n == int(Panel.Shields) ? .Shield : a.n == int(Panel.Downloads) ? .Downloads : a.n == int(Panel.Addons) ? .Addons : .Containers), true)
-	case .Ext_File:
-		close_panel()
-		portal_open_file(false, proc(d: rawptr, files: []cstring) {
-			if len(files) < 2 || files[0] == nil do return
-			extension_install_file(string(files[0]))
-		}, nil)
-	case .Ext_Here:
-		close_panel()
-		extension_install_here(t)
-	case .Ext_Page: // the add-on search on Mozilla's site, in a tab
-		close_panel()
-		browser_new_tab({url = "https://addons.mozilla.org/firefox/", select = true})
-	case .Ext_Remove:
-		id := strings.clone(a.s, context.temp_allocator)
-		if extension_remove(id) do browser_toast("Add-on removed")
-		chrome_push()
+	case .Toggle_Panel: toggle_panel(Panel(a.n), button_rect(a.n == int(Panel.Shields) ? .Shield : a.n == int(Panel.Downloads) ? .Downloads : .Containers), true)
 	case .Shield_Site:
 		if t == nil do break
 		host, _ := host_of(t.url, context.temp_allocator)
@@ -599,7 +560,7 @@ chrome_dismiss_dialog :: proc() {
 		if len(name) == 0 do break
 		k := container_add(name, ui.new_color)
 		close_panel()
-		browser_new_tab({container = k.id, select = true})
+		chat_goto_space(k.id)
 	case .Remove_Container_Panel: open_panel(.Remove_Container, ui.panel_anchor, true)
 	case .Remove_Container:
 		close_panel()
@@ -608,6 +569,7 @@ chrome_dismiss_dialog :: proc() {
 			if b.tabs[i].container == id { browser_close(b.tabs[i]) } else { i += 1 }
 		}
 		container_remove(id)
+		chat_space_removed(id)
 	case .Ctx_Tab, .Ctx_In, .Ctx_Copy, .Ctx_Save, .Ctx_Edit, .Ctx_Back, .Ctx_Forward, .Ctx_Reload, .Ctx_Ask_AI:
 		close_panel()
 		context_action(a)
@@ -626,10 +588,9 @@ chrome_dismiss_dialog :: proc() {
 			} else if x.tab != 0 && len(x.url) > 0 {
 				// https first's way back: the http address, in its own tab
 				target := tab_by_id(x.tab)
-				if target == nil && b.peek != nil && b.peek.id == x.tab do target = b.peek
 				if target != nil do https_fallback(target, x.url)
 			} else if len(x.url) > 0 {
-				if !extensions_toast_action(x.url) do browser_new_tab({url = x.url, select = true})
+				browser_new_tab({url = x.url, select = true})
 			}
 			toast_gone(x)
 		}
@@ -691,7 +652,7 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 			ui.drag_dx = p.x - ui.drag_x0
 			if abs(ui.drag_dx) > 6 do ui.dragging = true
 		}
-		if ui.pressed != 0 && (wid_of(ui.pressed) == .Address || wid_of(ui.pressed) == .Find_Field || wid_of(ui.pressed) == .Prompt || wid_of(ui.pressed) == .Name || wid_of(ui.pressed) == .Start_Field || wid_of(ui.pressed) == .Palette_Field) {
+		if ui.pressed != 0 && (wid_of(ui.pressed) == .Address || wid_of(ui.pressed) == .Find_Field || wid_of(ui.pressed) == .Prompt || wid_of(ui.pressed) == .Name || wid_of(ui.pressed) == .Start_Field) {
 			// selecting by dragging in a field
 			if l, r := field_of(wid_of(ui.pressed)); l != nil do l.cursor = line_index_at(l, r, p.x, field_size(wid_of(ui.pressed)))
 		}
@@ -700,7 +661,7 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 		ui.hot = 0
 		chrome_push()
 	case .Scroll, .Scroll_Stop:
-		if ui.panel == .None && !ui.palette_open && tab_is_start(b.current) && chat_scroll(p, f32(e.dy) * (e.precise ? 1 : 40)) do return
+		if ui.panel == .None && tab_is_start(b.current) && chat_scroll(p, f32(e.dy) * (e.precise ? 1 : 40)) do return
 		if ui.panel != .None && inside(ui.panel_rect, p) {
 			ui.panel_scroll = max(0, ui.panel_scroll + f32(e.dy) * (e.precise ? 1 : 40))
 			chrome_push()
@@ -716,13 +677,8 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 
 @(private="file") press :: proc(e: plat.Pointer_Event, p: [2]f32, h: Hit, over: bool) {
 	k := wid_of(h.id)
-	// a press away from the palette closes it (and does nothing else)
-	if ui.palette_open && !inside(ui.palette_rect, p) {
-		palette_close()
-		return
-	}
 	// a press away from an open panel closes it (and does nothing else)
-	if ui.panel != .None && !inside(ui.panel_rect, p) && k != .Shield && k != .Downloads && k != .Containers && k != .Addons && k != .Space_Chip {
+	if ui.panel != .None && !inside(ui.panel_rect, p) && k != .Shield && k != .Downloads && k != .Containers && k != .Space_Chip {
 		close_panel()
 		if !over || k == .Scrim do return
 	}
@@ -761,9 +717,6 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 		} else {
 			ui.split_drag = true
 		}
-	case .Palette_Field:
-		focus_field(.Palette)
-		field_press(&ui.palette, h.r, p, e.clicks, 16)
 	case .Drag:
 		ui.pressed = 0
 		if e.clicks == 2 {
@@ -858,7 +811,6 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 	case .Find_Field: return &ui.find, r
 	case .Prompt: return &ui.prompt, r
 	case .Name: return &ui.name, r
-	case .Palette_Field: return &ui.palette, r
 	case .Start_Field: return &ui.start, start_field_rect(r)
 	}
 	return nil, r
@@ -867,7 +819,7 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 /// the text's place inside the start page's search capsule
 start_field_rect :: proc(r: [4]f32) -> [4]f32 { return {r.x + 50, r.y, r.z - 70, r.w} }
 
-@(private="file") field_size :: proc(k: Wid) -> f32 { return k == .Address ? 14.5 : (k == .Start_Field || k == .Palette_Field) ? 16 : 14 }
+@(private="file") field_size :: proc(k: Wid) -> f32 { return k == .Address ? 14.5 : (k == .Start_Field) ? 16 : 14 }
 
 /// the byte in a field nearest x
 @(private="file") line_index_at :: proc(l: ^Line, r: [4]f32, x: f32, size: f32) -> int {
@@ -907,11 +859,6 @@ chrome_key :: proc(e: plat.Key_Event) -> bool {
 		} else if ui.focus == .Prompt {
 			line_key(&ui.prompt, e)
 		}
-		chrome_push()
-		return true
-	}
-	if ui.palette_open {
-		palette_key(e)
 		chrome_push()
 		return true
 	}
@@ -972,7 +919,7 @@ chrome_key :: proc(e: plat.Key_Event) -> bool {
 		}
 	case .Start:
 		start_key(e)
-	case .Prompt, .None, .Palette:
+	case .Prompt, .None:
 	}
 	ui.address.blink = 0
 	chrome_push()
@@ -1054,29 +1001,27 @@ chrome_draw :: proc(W, H: f32) {
 		chat_load()
 		front := shell_chat_front()
 		cont := b.current != nil ? b.current.container : ""
-		draw_shell(W, H, chat_cur(), chat_pins(), chat_rows(), chat_tabs(), cont, f32(ui.clock), dt, true, front ? nil : b.current)
+		draw_shell(W, H, chat_cur(), shell_spaces(), f32(ui.clock), dt, true, front ? nil : b.current)
 	} else {
 		chat_ui.card = {}
 	}
 	if split_on() && !full do draw_split(dt)
-	// a failing certificate: Iris's page in the tab's place (a peek's: draw_peek)
-	for t in screen_tabs() do if t != b.peek && t.cert_error != nil do draw_interstitial(t, browser_tab_rect(t), dt)
+	// a failing certificate: Iris's page in the tab's place 
+	for t in screen_tabs() do if t.cert_error != nil do draw_interstitial(t, browser_tab_rect(t), dt)
 	ui.compact_show = false
 	draw_find(dt)
 	draw_status()
-	if b.peek != nil do draw_peek(W, H, dt)
 	draw_toasts(W, H, dt)
 	if ui.focus == .Address && len(ui.suggestions) > 0 do draw_suggestions(dt)
 	if ui.panel != .None do draw_panel(W, H, dt)
-	if ui.palette_open do draw_palette(W, H, dt)
 	if ui.dialog_open do draw_dialog(W, H, dt)
 
 	ui.hits, ui.next_hits = ui.next_hits, ui.hits
 	ui.was_animating = ui.animating
 	// the layer can stand while only the page changes when nothing of the
 	// chrome lies over the page (its glass would bend a page gone by)
-	ui.cacheable = ui.panel == .None && len(ui.toasts) == 0 && !ui.find_open && len(ui.status) == 0 && b.peek == nil &&
-		!(ui.focus == .Address && len(ui.suggestions) > 0) && !ui.palette_open && !ui.dialog_open && !compact_on() && !split_on() && !cert_on_screen()
+	ui.cacheable = ui.panel == .None && len(ui.toasts) == 0 && !ui.find_open && len(ui.status) == 0 &&
+		!(ui.focus == .Address && len(ui.suggestions) > 0) && !ui.dialog_open && !compact_on() && !split_on() && !cert_on_screen()
 	if ui.animating {
 		after(16, proc(_: rawptr) { chrome_push() }, nil)
 	} else if ui.ticking && !ui.tick_pending {
@@ -1338,7 +1283,7 @@ elide_middle :: proc(glyph_x: []f32, glyph_byte: []int, total, max_w, ellipsis: 
 @(private="file") draw_toasts :: proc(W, H: f32, dt: f32) {
 	// over the chat they hang from the top (its input is at the bottom)
 	top := shell_chat_front()
-	c := top ? [4]f32{shell_rail_w(W), 0, W - shell_rail_w(W), H} : b.card
+	c := top ? [4]f32{0, 0, W, H} : b.card
 	y := top ? c.y + TOP_H + 8 : c.y + c.w - 22
 	#reverse for t, i in ui.toasts {
 		t.show = t.gone ? 0 : 1
@@ -1506,17 +1451,6 @@ Pill :: struct {
 		it.buttons[0] = {text = "Add", act = {op = .Add_Container}, primary = true}
 		it.n_buttons = 1
 		append(&items, it)
-	case .Addons:
-		width = 330
-		append(&items, Item{kind = .Title, text = "Add-ons"})
-		append(&items, Item{kind = .Note, text = "Mozilla add-ons (.xpi) can be added, listed and removed here. Iris does not run them yet: no background pages, content scripts or browser.* APIs, so an installed add-on has no effect on pages for now."})
-		list := extensions_list(context.temp_allocator)
-		if len(list) == 0 do append(&items, Item{kind = .Note, text = "No add-ons installed"})
-		for e in list do row(&items, .Trash, fmt.tprintf("%s %s: remove", len(e.name) > 0 ? e.name : e.id, e.version), {op = .Ext_Remove, s = keep(e.id)})
-		append(&items, Item{kind = .Sep})
-		if extension_page_here(t) do row(&items, .Plus, "Add this page's add-on to Iris", {op = .Ext_Here})
-		row(&items, .Open, "Add from a file (.xpi)…", {op = .Ext_File})
-		row(&items, .Globe, "Find add-ons on addons.mozilla.org", {op = .Ext_Page})
 	case .Remove_Container:
 		width = 290
 		append(&items, Item{kind = .Title, text = "Remove a Container"})
@@ -1565,7 +1499,6 @@ Pill :: struct {
 				row(&items, .Tab, "Open Link in New Tab", {op = .Ctx_Tab, s = keep(c.link)})
 				for k in containers do if ct == nil || k.id != ct.container do row(&items, container_icon(k.icon), fmt.tprintf("Open Link in %s", k.name), {op = .Ctx_In, s = keep(c.link), s2 = keep(k.id)}, color = space_color(k.color))
 			}
-			if opens do row(&items, .Eye, "Peek Link", {op = .Command, n = int(Command.Peek_Link), s = keep(c.link)}, "Alt+click")
 			row(&items, .Link, "Copy Link", {op = .Ctx_Copy, s = keep(c.link)})
 			if _, dirty := strip_tracking(c.link, context.temp_allocator); dirty do row(&items, .Link, "Copy Clean Link", {op = .Command, n = int(Command.Copy_Link), s = keep(c.link)})
 			if saves && opens do row(&items, .Download, "Download Link", {op = .Ctx_Save, s = keep(c.link)})

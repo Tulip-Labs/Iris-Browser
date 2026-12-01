@@ -1,5 +1,6 @@
-// The library: chats, page history and bookmarks, kept by the Rust core in
-// one SQLite file (iris.db, core/src/store.rs) with search across all three.
+// The library: chats, kept by the Rust core in one SQLite file (iris.db,
+// core/src/store.rs) with search over what was said. Iris keeps no page
+// history and no bookmarks.
 // These wrappers turn its JSON into Odin values. If the file cannot be opened,
 // lib_open() is false and the chat falls back to chats.json.
 package iris
@@ -12,9 +13,7 @@ import "core:testing"
 import "core:time"
 
 Lib_Chat :: struct { id: i64, title: string, updated: i64 }
-Lib_Page :: struct { url, title: string, visits, last: i64 } // a visited page
-Lib_Bookmark :: struct { url, title: string, added: i64 }
-Lib_Found :: struct { kind, ref, title, snippet: string } // kind: chat, history, bookmark
+Lib_Found :: struct { kind, ref, title, snippet: string } // kind: chat
 
 now_seconds :: proc() -> i64 { return time.to_unix_seconds(time.now()) }
 
@@ -27,8 +26,8 @@ now_seconds :: proc() -> i64 { return time.to_unix_seconds(time.now()) }
 
 @(private="file") store: ^Lib_Store
 
-/// opens iris.db the first time (main does, at start: history, bookmarks and
-/// search only work on an open library); false if it cannot be opened
+/// opens iris.db the first time (main does, at start: search only works on an
+/// open library); false if it cannot be opened
 lib_open :: proc() -> bool {
 	if store != nil do return true
 	store = iris_store_open(strings.clone_to_cstring(data_path("iris.db"), context.temp_allocator))
@@ -83,38 +82,7 @@ lib_chat_delete :: proc(id: i64) -> bool {
 	return lib_open() && iris_store_chat_delete(store, id)
 }
 
-/// a page was loaded (count), or its title changed (not count); http and https only
-lib_visit :: proc(url, title: string, count: bool) {
-	if store == nil do return
-	iris_store_visit(store, strings.clone_to_cstring(url, context.temp_allocator), strings.clone_to_cstring(title, context.temp_allocator), count, now_seconds())
-}
-
-lib_history :: proc(limit: int) -> []Lib_Page {
-	if store == nil do return nil
-	return rows_of(Lib_Page, take_string(iris_store_history(store, i64(limit)), context.temp_allocator))
-}
-
-/// forgets what was visited before `before` (unix seconds); how many
-lib_history_clear :: proc(before: i64) -> int {
-	if store == nil do return 0
-	return int(iris_store_history_clear(store, before))
-}
-
-lib_bookmark_set :: proc(url, title: string, on: bool) -> bool {
-	if store == nil do return false
-	return iris_store_bookmark_set(store, strings.clone_to_cstring(url, context.temp_allocator), strings.clone_to_cstring(title, context.temp_allocator), on, now_seconds())
-}
-
-lib_is_bookmarked :: proc(url: string) -> bool {
-	return store != nil && iris_store_is_bookmarked(store, strings.clone_to_cstring(url, context.temp_allocator))
-}
-
-lib_bookmarks :: proc() -> []Lib_Bookmark {
-	if store == nil do return nil
-	return rows_of(Lib_Bookmark, take_string(iris_store_bookmarks(store), context.temp_allocator))
-}
-
-/// chats, history and bookmarks that match the words, best first
+/// chats that match the words, best first
 lib_search :: proc(query: string, limit: int) -> []Lib_Found {
 	if store == nil do return nil
 	return rows_of(Lib_Found, take_string(iris_store_search(store, strings.clone_to_cstring(query, context.temp_allocator), i64(limit)), context.temp_allocator))
@@ -174,27 +142,6 @@ lib_reset_for_check :: proc() {
 	hits := lib_search("capit fra", 10)
 	testing.expect(t, len(hits) > 0 && hits[0].kind == "chat")
 	testing.expect_value(t, len(lib_search("https", 10)), 0)
-
-	// history: a load counts, a title change does not; only the web is kept
-	lib_visit("https://odin-lang.org/", "", true)
-	lib_visit("https://odin-lang.org/", "Odin Programming Language", false)
-	lib_visit("file:///tmp/x.html", "x", true)
-	h := lib_history(10)
-	testing.expect_value(t, len(h), 1)
-	testing.expect_value(t, h[0].visits, 1)
-	testing.expect_value(t, h[0].title, "Odin Programming Language")
-	hits = lib_search("odin lang", 10)
-	testing.expect(t, len(hits) == 1 && hits[0].kind == "history")
-	testing.expect_value(t, lib_history_clear(max(i64)), 1)
-	testing.expect_value(t, len(lib_history(10)), 0)
-
-	// bookmarks
-	testing.expect(t, !lib_is_bookmarked("https://odin-lang.org/"))
-	testing.expect(t, lib_bookmark_set("https://odin-lang.org/", "Odin", true))
-	testing.expect(t, lib_is_bookmarked("https://odin-lang.org/"))
-	testing.expect_value(t, len(lib_bookmarks()), 1)
-	testing.expect(t, lib_bookmark_set("https://odin-lang.org/", "", false))
-	testing.expect_value(t, len(lib_bookmarks()), 0)
 
 	// the last open chat is remembered
 	testing.expect(t, lib_meta_set("cur", fmt.tprintf("%d", id)))

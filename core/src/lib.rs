@@ -2,11 +2,7 @@
 //!
 //! - `adblock`: Brave's adblock-rust (network rules, redirects, removeparam,
 //!   cosmetic filters, scriptlets).
-//! - `xpi`: Mozilla add-ons: download-side checks, Zip-Slip safe extraction,
-//!   `manifest.json` (Manifest V2 and V3) parsing.
-//! - `store`: chats, page history and bookmarks in SQLite, with search.
-//! - `urls`: which address is an add-on page of Mozilla's or of the Chrome
-//!   Web Store.
+//! - `store`: chats in SQLite, with search.
 //!
 //! Only flat C types cross the boundary: `*const c_char`, `u8`, `u32`,
 //! `bool` and opaque pointers. Every opaque pointer has a `_create` (or a
@@ -16,8 +12,6 @@
 
 pub mod adblock_ffi;
 pub mod store;
-pub mod urls;
-pub mod xpi;
 
 use std::ffi::{c_char, CStr, CString};
 
