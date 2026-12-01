@@ -71,7 +71,7 @@ cert_block :: proc(t: ^Tab, uri, reason, code: string, engine: rawptr) {
 	c^ = {url = strings.clone(uri), host = strings.clone(h), reason = strings.clone(reason), code = strings.clone(code), engine = engine, t0 = ui.clock,
 		back_url = strings.clone(t.committed_url), armed_at = now_s()}
 	t.cert_error = c
-	if t == b.current || t == b.peek do chrome_set_focus(false)
+	if t == b.current do chrome_set_focus(false)
 	browser_tab_changed(t)
 }
 
@@ -114,7 +114,6 @@ cert_go_back :: proc(t: ^Tab) {
 	cert_clear(t)
 	switch {
 	case stayed: browser_tab_changed(t)
-	case t == b.peek: peek_close()
 	case t.can_back: tab_back(t)
 	case: browser_go_start(t)
 	}

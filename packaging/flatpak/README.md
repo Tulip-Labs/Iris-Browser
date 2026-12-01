@@ -7,7 +7,7 @@ GNOME 50 SDK, and CEF 156.0.32 from its minimal binary distribution,
 downloaded rather than built: the bundle builds in minutes. libcef.so, its
 `.pak` files, `icudtl.dat` and `locales/` go to `/app/lib/iris-cef` (CEF reads
 the ICU data from libcef.so's folder). Iris itself is built with
-`CEF_DIR=... linux/build.sh release`.
+`CEF_DIR=... nim r linux/build.nim release`.
 
 CI builds it on every push (`.github/workflows/linux.yml`, jobs `odin-cef` and
 `flatpak-cef`), and each release (tags `cef-v*`) carries the bundle,
@@ -45,19 +45,19 @@ the window stays nearly solid.
 
 ## Its own releases (tags `cef-v*`)
 
-Iris for Linux is delivered apart from Android: a tag
+Iris for Linux has releases of its own: a tag
 `cef-vX.Y.Z` runs `.github/workflows/release-cef.yml`, which builds this
 Flatpak (linux.yml's `odin-cef` and `flatpak-cef` jobs) and publishes a
 release "Iris (Chromium) X.Y.Z" with only `Iris-Cef-x86_64.flatpak` and
 `SHA256SUMS`, its notes from `packaging/release-notes-cef.md`. It is never
-marked latest, so Android's update check
-(`releases/latest`) never sees it; Iris (Chromium) looks for the newest
+marked latest, so the update check of old Android
+installs (`releases/latest`) never reads it; Iris (Chromium) looks for the newest
 `cef-v*` release itself and links to its bundle. Its version is
-`CEF_VERSION` in `linux/src/version_cef.odin`; `packaging/check/versions-cef.sh`
+`CEF_VERSION` in `linux/src/version_cef.odin`; `nim r tools/repocheck.nim versions-cef`
 checks it against the notes and the tag.
 
     # CEF_VERSION and the top line of release-notes-cef.md say 2.4.0
-    sh packaging/check/versions-cef.sh cef-v2.4.0
+    nim r tools/repocheck.nim versions-cef cef-v2.4.0
     git tag cef-v2.4.0 && git push origin cef-v2.4.0
 
 CI also runs Speedometer 3.1 in this Flatpak and in Google Chrome (job

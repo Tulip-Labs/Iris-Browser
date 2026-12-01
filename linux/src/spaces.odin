@@ -43,7 +43,6 @@ space_switch :: proc(id: string) {
 	if id == b.space || !space_exists(id) do return
 	if b.current != nil do b.space_last[b.space] = b.current.id
 	split_end()
-	peek_close()
 	set_str(&b.space, id)
 	set_str(&settings().space, id)
 	want := b.space_last[id] or_else 0

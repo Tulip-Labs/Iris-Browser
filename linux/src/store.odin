@@ -248,37 +248,6 @@ toggle_site :: proc(site: string) {
 	settings_save()
 }
 
-// ---------------------------------------------------------------- history
-
-/// The pages you have been to, for the address bar's suggestions. Private
-/// and sandboxed tabs leave nothing here.
-Visit :: struct {
-	url:    string,
-	title:  string,
-	visits: u32,
-	last:   f64,
-}
-
-@(private="file") history: [dynamic]Visit
-@(private="file") history_loaded, history_dirty: bool
-
-@(private="file") history_ensure :: proc() {
-	if history_loaded do return
-	history_loaded = true
-	if v, ok := load_json([dynamic]Visit, "history.json"); ok do history = v
-}
-
-@(private="file") score :: proc(v: Visit, t: f64) -> f64 {
-	days := max(0, t - v.last) / 86400
-	return f64(v.visits) / (1 + days / 7)
-}
-
-/// a page that writes megabytes into its address or title (with
-/// history.pushState, or a title that keeps growing) leaves none of it in
-/// your history: longer addresses are not kept, titles are clipped
-HISTORY_URL_MAX :: 8192
-HISTORY_TITLE_MAX :: 512
-
 /// at most n bytes of s, never cutting a character in two
 clip :: proc(s: string, n: int) -> string {
 	if len(s) <= n do return s
@@ -287,144 +256,7 @@ clip :: proc(s: string, n: int) -> string {
 	return s[:i]
 }
 
-history_record :: proc(url, title0: string) {
-	history_ensure()
-	if !strings.has_prefix(url, "http") || len(url) > HISTORY_URL_MAX do return
-	title := clip(title0, HISTORY_TITLE_MAX)
-	if _, ok := ai_query(url, context.temp_allocator); ok do return
-	lib_visit(url, title, true) // the library keeps it for search, with no limit
-	t := now_s()
-	for &v in history do if v.url == url {
-		v.visits += 1
-		v.last = t
-		if len(title) > 0 do set_str(&v.title, title)
-		history_later()
-		return
-	}
-	append(&history, Visit{url = strings.clone(url), title = strings.clone(title), visits = 1, last = t})
-	history_trim(&history, t)
-	history_later()
-}
-
-HISTORY_MAX :: 3000
-HISTORY_KEEP :: 2500
-
-/// past HISTORY_MAX visits, the ones you are least likely to want again go
-/// (the same score the suggestions use: often, and lately), and their
-/// memory with them
-history_trim :: proc(h: ^[dynamic]Visit, now: f64) {
-	if len(h) <= HISTORY_MAX do return
-	Ranked :: struct {
-		v: Visit,
-		s: f64,
-	}
-	r := make([]Ranked, len(h), context.temp_allocator)
-	for v, i in h do r[i] = {v, score(v, now)}
-	slice.stable_sort_by(r, proc(a, b: Ranked) -> bool { return a.s > b.s })
-	for x, i in r {
-		if i < HISTORY_KEEP {
-			h[i] = x.v
-		} else {
-			delete(x.v.url)
-			delete(x.v.title)
-		}
-	}
-	resize(h, HISTORY_KEEP)
-}
-
-history_title :: proc(url, title0: string) {
-	history_ensure()
-	title := clip(title0, HISTORY_TITLE_MAX)
-	if len(title) == 0 do return
-	for &v in history do if v.url == url {
-		// a page that keeps changing its title (a chat, a timer) no longer
-		// leaves a copy of every one behind
-		if v.title == title do return
-		set_str(&v.title, title)
-		lib_visit(url, title, false)
-		history_later()
-		return
-	}
-}
-
-@(private="file") history_later :: proc() {
-	if history_dirty do return
-	history_dirty = true
-	after(2000, proc(_: rawptr) { history_flush() }, nil)
-}
-
-history_flush :: proc() {
-	if !history_dirty do return
-	history_dirty = false
-	save_json("history.json", history[:])
-}
-
-/// every visit forgotten, on disk too (clear on exit)
-history_clear :: proc() {
-	history_ensure()
-	for v in history {
-		delete(v.url)
-		delete(v.title)
-	}
-	clear(&history)
-	history_dirty = false
-	os.remove(data_path("history.json"))
-	lib_history_clear(max(i64))
-}
-
-/// the visits that match what was typed, best first
-history_suggest :: proc(q0: string, n: int, allocator := context.temp_allocator) -> []Visit {
-	history_ensure()
-	q := strings.to_lower(strings.trim_space(q0), context.temp_allocator)
-	if len(q) == 0 do return nil
-	t := now_s()
-	Scored :: struct {
-		v: Visit,
-		s: f64,
-	}
-	hits := make([dynamic]Scored, context.temp_allocator)
-	for v in history {
-		host := strings.to_lower(display_url(v.url, context.temp_allocator), context.temp_allocator)
-		u := strings.to_lower(v.url, context.temp_allocator)
-		ti := strings.to_lower(v.title, context.temp_allocator)
-		s := 0.0
-		if strings.has_prefix(host, q) {
-			s = 4
-		} else if strings.contains(u, q) {
-			s = 2
-		} else if strings.contains(ti, q) {
-			s = 1.5
-		}
-		if s > 0 do append(&hits, Scored{v, s * (1 + score(v, t))})
-	}
-	slice.sort_by(hits[:], proc(a, b: Scored) -> bool { return a.s > b.s })
-	out := make([]Visit, min(n, len(hits)), allocator)
-	for &o, i in out do o = hits[i].v
-	return out
-}
-
 // ---------------------------------------------------------------- tests
-
-@(test) test_history_trim :: proc(t: ^testing.T) {
-	h := make([dynamic]Visit)
-	defer {
-		for v in h {
-			delete(v.url)
-			delete(v.title)
-		}
-		delete(h)
-	}
-	now := 1_000_000_000.0
-	for i in 0 ..< HISTORY_MAX + 1 {
-		// one visit each, a day older each time; the last is visited often
-		append(&h, Visit{url = fmt.aprintf("https://e.com/%d", i), title = strings.clone("t"), visits = 1, last = now - f64(i) * 86400})
-	}
-	h[HISTORY_MAX].visits = 500
-	history_trim(&h, now)
-	testing.expect_value(t, len(h), HISTORY_KEEP)
-	testing.expect_value(t, h[0].url, fmt.tprintf("https://e.com/%d", HISTORY_MAX))
-	testing.expect_value(t, h[1].url, "https://e.com/0")
-}
 
 @(test) test_settings_migrate :: proc(t: ^testing.T) {
 	// a profile from before: aggressive (or anything) becomes ultra, once
@@ -474,7 +306,7 @@ history_suggest :: proc(q0: string, n: int, allocator := context.temp_allocator)
 	testing.expect(t, !ok)
 }
 
-@(test) test_history_limits :: proc(t: ^testing.T) {
+@(test) test_clip :: proc(t: ^testing.T) {
 	testing.expect_value(t, clip("hello", 10), "hello")
 	testing.expect_value(t, clip("hello", 3), "hel")
 	// "é" is two bytes: it is kept whole or not at all

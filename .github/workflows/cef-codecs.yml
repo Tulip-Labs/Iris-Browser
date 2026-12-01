@@ -65,5 +65,5 @@ jobs:
           tag="cef-codecs-${{ inputs.version }}"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease --latest=false \
             --title "CEF ${{ inputs.version }} with proprietary codecs" \
-            --notes "CEF built with proprietary_codecs=true ffmpeg_branding=Chrome. Use it with packaging/flatpak/use-codecs.sh. H.264/H.265/AAC are patented: licensing is the publisher's to settle."
+            --notes "CEF built with proprietary_codecs=true ffmpeg_branding=Chrome. Use it with packaging/flatpak/use_codecs.nim. H.264/H.265/AAC are patented: licensing is the publisher's to settle."
           gh release upload "$tag" out/* --clobber

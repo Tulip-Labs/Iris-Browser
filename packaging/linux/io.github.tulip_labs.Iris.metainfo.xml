@@ -9,11 +9,13 @@
     <name>Tulip Labs</name>
   </developer>
   <description>
-    <p>Iris is a browser you talk to. Type an address, a command, or what you want to find, and Iris carries it to the web. It is written in Odin for Wayland, its pages are drawn by Chromium, and its whole interface is a grid of characters on a Swiss layout.</p>
+    <p>Iris is a browser you talk to. Say what you want, and Iris carries it to the web. It is written in Odin for Wayland, its pages are drawn by Chromium, and its whole interface is a grid of characters on a Swiss layout.</p>
     <ul>
-      <li>A chat is the window: no tab strip, no address bar; pages open over the conversation</li>
-      <li>A library on your computer: chats, history and bookmarks in one file, searched together with /find</li>
-      <li>Spaces: worlds apart, each with its own cookies, storage and sign-ins, and a private one</li>
+      <li>A chat is the window: no tab strip, no address bar, no side bar; spaces drop down their tabs and chats</li>
+      <li>Tabs rest and resume where you left them; a tab stays until you finish it</li>
+      <li>Models do the work: a small local planner turns a sentence into checked steps, with dates and recall of your chats</li>
+      <li>A library on your computer: your chats in one file, searched on the device</li>
+      <li>Spaces: as many as you like, each with its own cookies, storage and sign-ins, and a private one</li>
       <li>Iris Shields: ads and trackers blocked inside the engine, cookie banners hidden, https first</li>
       <li>Light by default in cream and crimson, and a night palette in black, crimson and gold</li>
     </ul>
@@ -27,6 +29,7 @@
     <category>WebBrowser</category>
   </categories>
   <releases>
+    <release version="3.7.0" date="2026-12-01"/>
     <release version="3.6.0" date="2026-11-29"/>
   </releases>
 </component>

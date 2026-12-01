@@ -35,8 +35,7 @@
 //   own where the engine has one), tab_show_html(t, html, base) and
 //   tab_reader_exit(t) (the reader), engine_theme_changed() (Iris went
 //   light or dark, theme.dark: pages follow where the engine can; call
-//   it wherever theme.dark changes), tab_isolate(t) (a peek: processes
-//   of its own), tab_end_isolated(t), tab_view_free(t); and they call
+//   it wherever theme.dark changes), tab_view_free(t); and they call
 //   browser_page_audio, browser_page_committed, browser_page_finished,
 //   browser_load_failed (page_events.odin), https_first/https_wanted/
 //   https_is_upgrade (features.odin) where they load and decide

@@ -1,6 +1,6 @@
 # The CEF build Iris (Chromium) is made against. Written by
-# .github/workflows/cef-update.yml (packaging/check/cef-update.py); read by
-# linux.yml and cef-smoke.yml, and mirrored into the Flatpak manifest. Do
+# .github/workflows/cef-update.yml (packaging/check/cef_update.nim); read by
+# linux.yml, and mirrored into the Flatpak manifest. Do
 # not edit by hand unless you are pinning a build yourself.
 #   cef_version: as Spotify's index lists it (CEF version + git hash + Chromium)
 #   sha1:        what Spotify's index.json says the minimal tarball's SHA-1 is

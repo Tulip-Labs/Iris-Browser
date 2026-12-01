@@ -8,27 +8,27 @@ them into Iris without anyone typing a version.
 
 Twice a day (`23 5,17 * * *` UTC) and on demand from the Actions tab:
 
-1. `packaging/check/cef-update.py latest` reads Spotify's `index.json`, takes
+1. `nim r packaging/check/cef_update.nim latest` reads Spotify's `index.json`, takes
    the newest **stable** linux64 build that has a **minimal** tarball, and
    compares it with `packaging/cef_version.lock`.
 2. If it is newer (or Spotify rebuilt the same version: another SHA-1, or the
    lock has no checksums yet), the workflow downloads the tarball (about
    320 MB), checks the SHA-1 against the index, and measures the SHA-256.
-3. `cef-update.py apply` rewrites the lock, the CEF source in the Flatpak
+3. `cef_update apply` rewrites the lock, the CEF source in the Flatpak
    manifest (URL, SHA-256, comment), the docs that name the build, Iris
    (Chromium)'s patch version and its release notes. It opens a pull request
    from `cef-update/<chromium version>`.
 4. A pull request made with the workflow's token starts no workflows, so the
    workflow starts `linux.yml` (Rust core tests, bindings checked
    against the new headers, ABI check, Odin tests, Flatpak build, headless
-   Weston run) and `cef-smoke.yml` on that branch, and waits.
+   Weston run) on that branch, and waits.
 5. Green and the same Chromium major: it merges (squash) and starts
    `release-cef.yml` for the new `cef-vX.Y.Z`. Green and a **new major**: it
    comments and leaves the merge to a person. Red: it comments and fails the
    run, so GitHub emails you; nothing is merged and Iris stays on the CEF in
    the lock.
 
-The workflows read the pin from the lock (`packaging/check/cef-pin.sh`) and
+The workflows read the pin from the lock (`nim r tools/repocheck.nim cef-pin`) and
 never name a CEF version, so the bot never has to edit a workflow file (a
 workflow run with `GITHUB_TOKEN` is not allowed to).
 
@@ -64,6 +64,6 @@ workflow run with `GITHUB_TOKEN` is not allowed to).
   without activity.** The workflow re-enables itself each run (best effort,
   unverified); merged update pull requests count as activity.
 - **Major versions** change the C API: the bindings are frozen at API 15600
-  and `bind_cef.sh` regenerates them in CI, so a new major usually needs a
+  and `nim r linux/build.nim bind` regenerates them in CI, so a new major usually needs a
   person even when the build is green.
 - The first run fills in the lock's empty checksums (same CEF, no release).

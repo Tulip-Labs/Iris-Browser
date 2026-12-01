@@ -1,5 +1,6 @@
-//! The store: chats, page history and bookmarks in one SQLite file
-//! (`iris.db`), with full-text search (FTS5) across all three.
+//! The store: chats in one SQLite file (`iris.db`), with full-text search
+//! (FTS5) across what was said in them. Iris keeps no page history and no
+//! bookmarks; a file from a version that did has those tables dropped.
 //!
 //! The caller owns the clock (every write that has a time takes `now`, in
 //! seconds), so the tests do not depend on it. Rows travel as JSON text:
@@ -32,22 +33,13 @@ CREATE TABLE IF NOT EXISTS msgs (
     body TEXT NOT NULL,
     PRIMARY KEY (chat, seq)
 );
-CREATE TABLE IF NOT EXISTS history (
-    url TEXT PRIMARY KEY,
-    title TEXT NOT NULL DEFAULT '',
-    visits INTEGER NOT NULL DEFAULT 1,
-    last INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS history_last ON history(last DESC);
-CREATE TABLE IF NOT EXISTS bookmarks (
-    url TEXT PRIMARY KEY,
-    title TEXT NOT NULL DEFAULT '',
-    added INTEGER NOT NULL
-);
 CREATE VIRTUAL TABLE IF NOT EXISTS find USING fts5(
     kind UNINDEXED, ref UNINDEXED, title, body,
     tokenize = 'unicode61 remove_diacritics 2'
 );
+DROP TABLE IF EXISTS history;
+DROP TABLE IF EXISTS bookmarks;
+DELETE FROM find WHERE kind IN ('history', 'bookmark');
 ";
 
 impl Store {
@@ -154,96 +146,6 @@ impl Store {
             c.execute("DELETE FROM chats WHERE id = ?1", [id])
         })
         .is_some_and(|n| n > 0)
-    }
-
-    // ---- history ----
-
-    /// a page was loaded (`count`) or its title changed (not `count`): keeps
-    /// the newest title, and counts the visit only when it is one
-    pub fn visit(&self, url: &str, title: &str, count: bool, now: i64) -> bool {
-        if !(url.starts_with("http://") || url.starts_with("https://")) {
-            return false; // about:, file:, data: and the like are not history
-        }
-        let Ok(mut g) = self.db.lock() else { return false };
-        let run = |g: &mut Connection| -> rusqlite::Result<()> {
-            let tx = g.transaction()?;
-            tx.execute(
-                "INSERT INTO history(url, title, visits, last) VALUES(?1, ?2, 1, ?3)
-                 ON CONFLICT(url) DO UPDATE SET visits = visits + ?4, last = excluded.last,
-                    title = CASE WHEN excluded.title != '' THEN excluded.title ELSE title END",
-                params![url, title, now, count as i64],
-            )?;
-            let t: String = tx.query_row("SELECT title FROM history WHERE url = ?1", [url], |r| r.get(0))?;
-            let ref_ = format!("history:{url}");
-            tx.execute("DELETE FROM find WHERE kind = 'history' AND ref = ?1", [&ref_])?;
-            tx.execute("INSERT INTO find(kind, ref, title, body) VALUES('history', ?1, ?2, ?3)", params![ref_, t, url])?;
-            tx.commit()
-        };
-        run(&mut g).is_ok()
-    }
-
-    /// newest first, as JSON `[{url, title, visits, last}]`
-    pub fn history(&self, limit: i64) -> String {
-        self.with(|c| {
-            let mut s = c.prepare("SELECT url, title, visits, last FROM history ORDER BY last DESC LIMIT ?1")?;
-            let rows = s.query_map([limit], |r| {
-                Ok(json!({"url": r.get::<_, String>(0)?, "title": r.get::<_, String>(1)?,
-                          "visits": r.get::<_, i64>(2)?, "last": r.get::<_, i64>(3)?}))
-            })?;
-            Ok(Value::Array(rows.flatten().collect()).to_string())
-        })
-        .unwrap_or_else(|| "[]".into())
-    }
-
-    /// forgets what was visited before `before` (seconds); `i64::MAX` forgets all
-    pub fn history_clear(&self, before: i64) -> i64 {
-        self.with(|c| {
-            c.execute("DELETE FROM find WHERE kind = 'history' AND ref IN (SELECT 'history:' || url FROM history WHERE last < ?1)", [before])?;
-            c.execute("DELETE FROM history WHERE last < ?1", [before]).map(|n| n as i64)
-        })
-        .unwrap_or(0)
-    }
-
-    // ---- bookmarks ----
-
-    /// adds or removes a bookmark
-    pub fn bookmark_set(&self, url: &str, title: &str, on: bool, now: i64) -> bool {
-        let Ok(mut g) = self.db.lock() else { return false };
-        let run = |g: &mut Connection| -> rusqlite::Result<()> {
-            let tx = g.transaction()?;
-            let ref_ = format!("bookmark:{url}");
-            tx.execute("DELETE FROM find WHERE kind = 'bookmark' AND ref = ?1", [&ref_])?;
-            if on {
-                tx.execute(
-                    "INSERT INTO bookmarks(url, title, added) VALUES(?1, ?2, ?3)
-                     ON CONFLICT(url) DO UPDATE SET title = excluded.title",
-                    params![url, title, now],
-                )?;
-                tx.execute("INSERT INTO find(kind, ref, title, body) VALUES('bookmark', ?1, ?2, ?3)", params![ref_, title, url])?;
-            } else {
-                tx.execute("DELETE FROM bookmarks WHERE url = ?1", [url])?;
-            }
-            tx.commit()
-        };
-        run(&mut g).is_ok()
-    }
-
-    pub fn is_bookmarked(&self, url: &str) -> bool {
-        self.with(|c| c.query_row("SELECT 1 FROM bookmarks WHERE url = ?1", [url], |_| Ok(())).optional())
-            .flatten()
-            .is_some()
-    }
-
-    /// newest first, as JSON `[{url, title, added}]`
-    pub fn bookmarks(&self) -> String {
-        self.with(|c| {
-            let mut s = c.prepare("SELECT url, title, added FROM bookmarks ORDER BY added DESC")?;
-            let rows = s.query_map([], |r| {
-                Ok(json!({"url": r.get::<_, String>(0)?, "title": r.get::<_, String>(1)?, "added": r.get::<_, i64>(2)?}))
-            })?;
-            Ok(Value::Array(rows.flatten().collect()).to_string())
-        })
-        .unwrap_or_else(|| "[]".into())
     }
 
     // ---- search ----
@@ -374,90 +276,46 @@ mod tests {
     }
 
     #[test]
-    fn search_finds_prefixes_across_chats_history_and_bookmarks() {
+    fn search_finds_prefixes_across_chats() {
         let s = st();
         let id = s.chat_new(1).unwrap();
         s.chat_save(id, "rust", msgs(), 2);
-        s.visit("https://doc.rust-lang.org/book/", "The Rust Programming Language", true, 3);
-        s.bookmark_set("https://odin-lang.org/", "Odin Programming Language", true, 4);
         let r: Value = serde_json::from_str(&s.search("rust bor", 10)).unwrap();
         assert!(r.as_array().unwrap().iter().any(|x| x["kind"] == "chat"));
-        let r: Value = serde_json::from_str(&s.search("programming lang", 10)).unwrap();
-        let kinds: Vec<&str> = r.as_array().unwrap().iter().map(|x| x["kind"].as_str().unwrap()).collect();
-        assert!(kinds.contains(&"history") && kinds.contains(&"bookmark"));
-        let r: Value = serde_json::from_str(&s.search("odin", 10)).unwrap();
-        assert_eq!(r[0]["ref"], "bookmark:https://odin-lang.org/");
+    }
+
+    #[test]
+    fn a_file_from_a_version_with_history_loses_it() {
+        let dir = std::env::temp_dir().join(format!("iris-store-old-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("iris.db");
+        {
+            let s = Store::open(p.to_str().unwrap()).unwrap();
+            let g = s.db.lock().unwrap();
+            g.execute_batch(
+                "CREATE TABLE history (url TEXT PRIMARY KEY, title TEXT, visits INTEGER, last INTEGER);
+                 INSERT INTO history VALUES('https://a.test/', 'A', 1, 1);
+                 INSERT INTO find(kind, ref, title, body) VALUES('history', 'history:https://a.test/', 'A', 'https://a.test/');",
+            )
+            .unwrap();
+        }
+        let s = Store::open(p.to_str().unwrap()).unwrap();
+        assert_eq!(s.search("a", 10), "[]");
+        let g = s.db.lock().unwrap();
+        assert!(g.prepare("SELECT 1 FROM history").is_err(), "the table is gone");
+        drop(g);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn typed_words_are_never_fts_syntax() {
         let s = st();
-        s.visit("https://example.com/", "Example", true, 1);
-        for q in ["\"", "*", "a OR b", "NEAR(", "title:x", "-", "(", "'; DROP TABLE history;--", ""] {
+        let id = s.chat_new(1).unwrap();
+        s.chat_save(id, "example", msgs(), 1);
+        for q in ["\"", "*", "a OR b", "NEAR(", "title:x", "-", "(", "'; DROP TABLE chats;--", ""] {
             let _ = s.search(q, 5); // must not panic (the core aborts on panic)
         }
-        assert!(s.history(5).contains("example.com"));
-    }
-
-    #[test]
-    fn a_visit_counts_keeps_the_newest_title_and_skips_what_is_not_the_web() {
-        let s = st();
-        assert!(s.visit("https://a.test/", "Old", true, 1));
-        assert!(s.visit("https://a.test/", "New", true, 2));
-        assert!(s.visit("https://a.test/", "", true, 3)); // no title yet: keep New
-        assert!(!s.visit("about:blank", "x", true, 4));
-        assert!(!s.visit("file:///tmp/x.html", "x", true, 4));
-        let h: Value = serde_json::from_str(&s.history(10)).unwrap();
-        assert_eq!(h.as_array().unwrap().len(), 1);
-        assert_eq!(h[0]["visits"], 3);
-        assert_eq!(h[0]["title"], "New");
-        assert_eq!(h[0]["last"], 3);
-        assert_eq!(serde_json::from_str::<Value>(&s.search("new", 5)).unwrap().as_array().unwrap().len(), 1);
-    }
-
-    #[test]
-    fn a_title_change_is_not_a_visit() {
-        let s = st();
-        s.visit("https://a.test/", "", true, 1); // loaded: no title yet
-        s.visit("https://a.test/", "Hello world", false, 2); // the title arrives
-        s.visit("https://a.test/", "Hello again", false, 3); // and changes
-        let h: Value = serde_json::from_str(&s.history(10)).unwrap();
-        assert_eq!(h[0]["visits"], 1);
-        assert_eq!(h[0]["title"], "Hello again");
-        assert_eq!(serde_json::from_str::<Value>(&s.search("hello", 5)).unwrap().as_array().unwrap().len(), 1);
-        assert_eq!(s.search("world", 5), "[]"); // only the latest title is searchable
-    }
-
-    #[test]
-    fn history_is_newest_first_and_can_be_cleared() {
-        let s = st();
-        s.visit("https://a.test/", "A", true, 10);
-        s.visit("https://b.test/", "B", true, 20);
-        s.visit("https://c.test/", "C", true, 30);
-        let h: Value = serde_json::from_str(&s.history(2)).unwrap();
-        assert_eq!(h[0]["title"], "C");
-        assert_eq!(h.as_array().unwrap().len(), 2);
-        assert_eq!(s.history_clear(25), 2);
-        let h: Value = serde_json::from_str(&s.history(10)).unwrap();
-        assert_eq!(h.as_array().unwrap().len(), 1);
-        assert_eq!(s.search("a", 5), "[]"); // cleared pages are not searchable either
-        assert_eq!(s.history_clear(i64::MAX), 1);
-        assert_eq!(s.history(10), "[]");
-    }
-
-    #[test]
-    fn bookmarks_toggle() {
-        let s = st();
-        assert!(!s.is_bookmarked("https://a.test/"));
-        assert!(s.bookmark_set("https://a.test/", "A", true, 1));
-        assert!(s.is_bookmarked("https://a.test/"));
-        assert!(s.bookmark_set("https://a.test/", "A2", true, 2)); // again: renamed, not doubled
-        let b: Value = serde_json::from_str(&s.bookmarks()).unwrap();
-        assert_eq!(b.as_array().unwrap().len(), 1);
-        assert_eq!(b[0]["title"], "A2");
-        assert!(s.bookmark_set("https://a.test/", "", false, 3));
-        assert!(!s.is_bookmarked("https://a.test/"));
-        assert_eq!(s.search("a2", 5), "[]");
+        assert!(s.chat_load(id).contains("borrow checker"));
     }
 
     #[test]
@@ -479,12 +337,10 @@ mod tests {
             let s = Store::open(p).unwrap();
             let id = s.chat_new(1).unwrap();
             s.chat_save(id, "kept", msgs(), 2);
-            s.bookmark_set("https://a.test/", "A", true, 3);
             id
         };
         let s = Store::open(p).unwrap();
         assert!(s.chat_load(id).contains("borrow checker"));
-        assert!(s.is_bookmarked("https://a.test/"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
@@ -579,43 +435,7 @@ pub unsafe extern "C" fn iris_store_chat_delete(s: *const Store, id: i64) -> boo
     store!(s, false).chat_delete(id)
 }
 
-#[no_mangle]
-pub unsafe extern "C" fn iris_store_visit(s: *const Store, url: *const c_char, title: *const c_char, count: bool, now: i64) -> bool {
-    let s = store!(s, false);
-    s.visit(text!(url, false), text!(title, false), count, now)
-}
-
-/// JSON `[{url, title, visits, last}]`, newest first
-#[no_mangle]
-pub unsafe extern "C" fn iris_store_history(s: *const Store, limit: i64) -> *mut c_char {
-    to_c(store!(s, std::ptr::null_mut()).history(limit))
-}
-
-/// forgets what was visited before `before`; how many
-#[no_mangle]
-pub unsafe extern "C" fn iris_store_history_clear(s: *const Store, before: i64) -> i64 {
-    store!(s, 0).history_clear(before)
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn iris_store_bookmark_set(s: *const Store, url: *const c_char, title: *const c_char, on: bool, now: i64) -> bool {
-    let s = store!(s, false);
-    s.bookmark_set(text!(url, false), text!(title, false), on, now)
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn iris_store_is_bookmarked(s: *const Store, url: *const c_char) -> bool {
-    let s = store!(s, false);
-    s.is_bookmarked(text!(url, false))
-}
-
-/// JSON `[{url, title, added}]`, newest first
-#[no_mangle]
-pub unsafe extern "C" fn iris_store_bookmarks(s: *const Store) -> *mut c_char {
-    to_c(store!(s, std::ptr::null_mut()).bookmarks())
-}
-
-/// JSON `[{kind, ref, title, snippet}]`: chats, history and bookmarks
+/// JSON `[{kind, ref, title, snippet}]`: what was said in chats
 #[no_mangle]
 pub unsafe extern "C" fn iris_store_search(s: *const Store, query: *const c_char, limit: i64) -> *mut c_char {
     let s = store!(s, std::ptr::null_mut());

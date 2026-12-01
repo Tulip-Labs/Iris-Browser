@@ -1,0 +1,229 @@
+// The local model, FunctionGemma (270M parameters), as a planner.
+//
+// FunctionGemma is trained to answer a request with a function call in a
+// fixed text format. This file writes the prompt from the tool table
+// (tools.odin), runs the model, and reads the calls back. Nothing it says is
+// trusted: the calls go through check_plan like any other planner's.
+//
+// The model runs as a child process (llama.cpp's command line tool) on a
+// GGUF file, so Iris links no inference code and a llama.cpp update cannot
+// break the build. Where to look, in this order:
+//   IRIS_MODEL   the .gguf file (default: models/functiongemma-270m-it-Q8_0.gguf
+//                in Iris's data folder)
+//   IRIS_LLAMA   the program (default: llama-cli, found on PATH)
+// With either missing the model planner says it is not there and the rules
+// plan instead; nothing else changes.
+//
+// The format (from the model's card): a developer turn lists the functions as
+//   <start_function_declaration>declaration:NAME{description:<escape>..<escape>,
+//     parameters:{properties:{p:{description:<escape>..<escape>,type:<escape>STRING<escape>}},
+//     required:[<escape>p<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration>
+// and the model answers
+//   <start_function_call>call:NAME{key:<escape>value<escape>}<end_function_call>
+package iris
+
+import "core:fmt"
+import "core:os"
+import "core:strings"
+import "core:testing"
+
+@(private="file") ESC :: "<escape>"
+
+// ---------------------------------------------------------------- the prompt
+
+fg_declarations :: proc(b: ^strings.Builder) {
+	for t in TOOLS {
+		fmt.sbprintf(b, "<start_function_declaration>declaration:%s{{description:%s%s%s,parameters:{{properties:{{", t.name, ESC, t.desc, ESC)
+		for p, i in t.params {
+			if i > 0 do strings.write_string(b, ",")
+			fmt.sbprintf(b, "%s:{{description:%s%s%s,type:%sSTRING%s}}", p.name, ESC, p.desc, ESC, ESC, ESC)
+		}
+		strings.write_string(b, "},required:[")
+		first := true
+		for p in t.params do if p.required {
+			if !first do strings.write_string(b, ",")
+			first = false
+			fmt.sbprintf(b, "%s%s%s", ESC, p.name, ESC)
+		}
+		fmt.sbprintf(b, "],type:%sOBJECT%s}}}}<end_function_declaration>", ESC, ESC)
+	}
+}
+
+/// the whole prompt: the functions, what Iris knows that bears on the
+/// request (with when), the request, and, after a rejected try, why
+fg_prompt :: proc(text: string, sources: []Recall_Hit, now: i64, feedback := "") -> string {
+	b := strings.builder_make(context.temp_allocator)
+	strings.write_string(&b, "<bos><start_of_turn>developer\nYou are a model that can do function calling with the following functions")
+	fg_declarations(&b)
+	strings.write_string(&b, "<end_of_turn>\n<start_of_turn>user\n")
+	if len(sources) > 0 {
+		strings.write_string(&b, "What Iris remembers that may help:\n")
+		for h in sources {
+			fmt.sbprintf(&b, "- %s %s: %s\n", day_label(h.doc.at, now), h.doc.kind == .Tab ? "(open tab)" : "(chat)", h.doc.title)
+		}
+	}
+	if len(feedback) > 0 do fmt.sbprintf(&b, "Your last call was rejected: %s Call again, correctly.\n", feedback)
+	strings.write_string(&b, text)
+	strings.write_string(&b, "<end_of_turn>\n<start_of_turn>model\n")
+	return strings.to_string(b)
+}
+
+// ---------------------------------------------------------------- reading the answer
+
+/// the calls in the model's text, in order; anything else it wrote is the say
+fg_parse :: proc(out: string) -> (calls: []Call, say: string) {
+	text := out
+	if i := strings.last_index(text, "<start_of_turn>model"); i >= 0 do text = text[i + len("<start_of_turn>model"):]
+	list := make([dynamic]Call, context.temp_allocator)
+	say_b := strings.builder_make(context.temp_allocator)
+	rest := text
+	for {
+		s := strings.index(rest, "<start_function_call>")
+		if s < 0 {
+			strings.write_string(&say_b, rest)
+			break
+		}
+		strings.write_string(&say_b, rest[:s])
+		body := rest[s + len("<start_function_call>"):]
+		e := strings.index(body, "<end_function_call>")
+		if e < 0 do e = len(body)
+		if c, ok := fg_call(body[:e]); ok do append(&list, c)
+		rest = body[min(len(body), e + len("<end_function_call>")):]
+	}
+	say = strings.trim_space(strings.join(strings.split(strings.to_string(say_b), "<end_of_turn>", context.temp_allocator), "", context.temp_allocator))
+	say, _ = strings.replace_all(say, "<eos>", "", context.temp_allocator)
+	return list[:], strings.trim_space(say)
+}
+
+/// "call:open_url{url:<escape>odin-lang.org<escape>}"
+@(private="file") fg_call :: proc(s0: string) -> (c: Call, ok: bool) {
+	s := strings.trim_space(s0)
+	if !strings.has_prefix(s, "call:") do return
+	s = s[len("call:"):]
+	br := strings.index_byte(s, '{')
+	if br < 0 do return {tool = strings.trim_space(s)}, len(strings.trim_space(s)) > 0
+	name := strings.trim_space(s[:br])
+	if len(name) == 0 do return
+	body := s[br + 1:]
+	if end := strings.last_index_byte(body, '}'); end >= 0 do body = body[:end]
+	args := make([dynamic]Arg, context.temp_allocator)
+	for len(body) > 0 {
+		body = strings.trim_left(body, " ,\n")
+		colon := strings.index_byte(body, ':')
+		if colon <= 0 do break
+		key := strings.trim_space(body[:colon])
+		body = body[colon + 1:]
+		val: string
+		if strings.has_prefix(body, ESC) {
+			body = body[len(ESC):]
+			e := strings.index(body, ESC)
+			if e < 0 {
+				val, body = body, ""
+			} else {
+				val, body = body[:e], body[e + len(ESC):]
+			}
+		} else {
+			e := strings.index_byte(body, ',')
+			if e < 0 do e = len(body)
+			val, body = strings.trim_space(body[:e]), body[min(len(body), e + 1):]
+		}
+		append(&args, Arg{key, strings.clone(val, context.temp_allocator)})
+	}
+	return Call{tool = name, args = args[:]}, true
+}
+
+// ---------------------------------------------------------------- running it
+
+fg_model_path :: proc() -> string {
+	if p := env("IRIS_MODEL"); len(p) > 0 do return p
+	return join({data_dir(), "models", "functiongemma-270m-it-Q8_0.gguf"}, context.temp_allocator)
+}
+
+fg_program :: proc() -> string {
+	if p := env("IRIS_LLAMA"); len(p) > 0 do return p
+	return "llama-cli"
+}
+
+/// the model file is there (the program is looked for when it runs)
+fg_available :: proc() -> bool {
+	return os.exists(fg_model_path())
+}
+
+fg_command :: proc(program, model, prompt: string) -> []string {
+	argv := make([]string, 13, context.temp_allocator)
+	copy(argv, []string{program, "-m", model, "-p", prompt, "-n", "160", "--temp", "0", "--no-display-prompt", "-no-cnv", "--log-disable", ""})
+	return argv[:12]
+}
+/// the model's text for a prompt; false if it could not run
+fg_run :: proc(prompt: string) -> (string, bool) {
+	state, out, _, err := os.process_exec(os.Process_Desc{command = fg_command(fg_program(), fg_model_path(), prompt)}, context.temp_allocator)
+	if err != nil || !state.exited || state.exit_code != 0 do return "", false
+	return string(out), true
+}
+
+/// the model as a planner: it is asked, and what it answers is read back
+fg_plan :: proc(req: ^Plan_Request) -> (Plan_Reply, bool) {
+	if !fg_available() do return {}, false
+	out, ok := fg_run(fg_prompt(req.text, req.sources, req.world.now, req.feedback))
+	if !ok do return {}, false
+	calls, say := fg_parse(out)
+	if len(calls) == 0 && len(say) == 0 do return {}, false
+	return {calls = calls, say = say}, true
+}
+
+// ---------------------------------------------------------------- tests
+
+@(test) test_fg_prompt :: proc(t: ^testing.T) {
+	p := fg_prompt("open odin-lang.org", nil, 0)
+	testing.expect(t, strings.has_prefix(p, "<bos><start_of_turn>developer\n"))
+	testing.expect(t, strings.contains(p, "<start_function_declaration>declaration:open_url{description:<escape>Open a web page in a tab of the current space.<escape>,parameters:{properties:{url:{description:<escape>The address, like odin-lang.org<escape>,type:<escape>STRING<escape>}},required:[<escape>url<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration>"), p)
+	testing.expect(t, strings.contains(p, "declaration:show_downloads{description:<escape>Show the downloads.<escape>,parameters:{properties:{},required:[],type:<escape>OBJECT<escape>}}"))
+	testing.expect(t, strings.has_suffix(p, "<start_of_turn>user\nopen odin-lang.org<end_of_turn>\n<start_of_turn>model\n"))
+	f := fg_prompt("x", nil, 0, "No tab matches \"y\".")
+	testing.expect(t, strings.contains(f, "Your last call was rejected: No tab matches"))
+}
+
+@(test) test_fg_parse :: proc(t: ^testing.T) {
+	calls, say := fg_parse("<start_function_call>call:open_url{url:<escape>https://odin-lang.org<escape>}<end_function_call><end_of_turn>")
+	testing.expect_value(t, len(calls), 1)
+	testing.expect_value(t, calls[0].tool, "open_url")
+	testing.expect_value(t, call_arg(calls[0], "url"), "https://odin-lang.org")
+	testing.expect_value(t, say, "")
+	// two calls, a comma inside a value, and text around them
+	calls, say = fg_parse("Sure.<start_function_call>call:new_space{name:<escape>Trip, 2027<escape>}<end_function_call><start_function_call>call:switch_space{space:<escape>Trip<escape>}<end_function_call>")
+	testing.expect_value(t, len(calls), 2)
+	testing.expect_value(t, call_arg(calls[0], "name"), "Trip, 2027")
+	testing.expect_value(t, call_arg(calls[1], "space"), "Trip")
+	testing.expect_value(t, say, "Sure.")
+	// a call with no arguments, and a bare number
+	calls, _ = fg_parse("<start_function_call>call:show_downloads{}<end_function_call>")
+	testing.expect(t, len(calls) == 1 && calls[0].tool == "show_downloads" && len(calls[0].args) == 0)
+	calls, _ = fg_parse("<start_function_call>call:finish_tab{tab:3}<end_function_call>")
+	testing.expect_value(t, call_arg(calls[0], "tab"), "3")
+	// the model's turn only, when the prompt is echoed
+	calls, _ = fg_parse("<start_of_turn>user\ncall:no{}<end_of_turn>\n<start_of_turn>model\n<start_function_call>call:recall{query:<escape>flights<escape>}<end_function_call>")
+	testing.expect(t, len(calls) == 1 && calls[0].tool == "recall")
+	// plain words, no call: that is the answer
+	calls, say = fg_parse("I cannot do that.<end_of_turn>")
+	testing.expect_value(t, len(calls), 0)
+	testing.expect_value(t, say, "I cannot do that.")
+	// a cut-off call is read as far as it goes
+	calls, _ = fg_parse("<start_function_call>call:search_web{query:<escape>rust<escape>}")
+	testing.expect(t, len(calls) == 1 && call_arg(calls[0], "query") == "rust")
+}
+
+@(test) test_fg_every_tool_round_trips :: proc(t: ^testing.T) {
+	// a call written the way the model writes it, for every tool, is read back whole
+	for def in TOOLS {
+		b := strings.builder_make(context.temp_allocator)
+		fmt.sbprintf(&b, "<start_function_call>call:%s{{", def.name)
+		for p, i in def.params {
+			if i > 0 do strings.write_string(&b, ",")
+			fmt.sbprintf(&b, "%s:%sx y%s", p.name, ESC, ESC)
+		}
+		strings.write_string(&b, "}<end_function_call>")
+		calls, _ := fg_parse(strings.to_string(b))
+		testing.expectf(t, len(calls) == 1 && calls[0].tool == def.name && len(calls[0].args) == len(def.params), "%s: %v", def.name, calls)
+		for p in def.params do testing.expect_value(t, call_arg(calls[0], p.name), "x y")
+	}
+}

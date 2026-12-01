@@ -14,8 +14,8 @@ on:
     paths:
       - "shell/**"
       - "linux/wl/**"
-      - "linux/tools/check-fmt-braces.py"
-      - "packaging/check/versions-shell.sh"
+      - "linux/tools/check-fmt-braces.mojo"
+      - "tools/repocheck.nim"
       - "packaging/release-notes-shell.md"
       - ".github/workflows/shell.yml"
       - ".github/workflows/release-shell.yml"
@@ -23,8 +23,8 @@ on:
     paths:
       - "shell/**"
       - "linux/wl/**"
-      - "linux/tools/check-fmt-braces.py"
-      - "packaging/check/versions-shell.sh"
+      - "linux/tools/check-fmt-braces.mojo"
+      - "tools/repocheck.nim"
       - "packaging/release-notes-shell.md"
       - ".github/workflows/shell.yml"
   workflow_dispatch:
@@ -49,8 +49,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Wayland, EGL, sway (a headless compositor with layer-shell) and the tools
         run: |
-          pacman -Syu --noconfirm --needed wayland wayland-protocols mesa libdrm pkgconf clang gcc python diffutils git sway grim procps-ng > /dev/null
+          pacman -Syu --noconfirm --needed wayland wayland-protocols mesa libdrm pkgconf clang gcc nim python diffutils git sway grim procps-ng > /dev/null
           pkg-config --modversion wayland-client wayland-egl egl glesv2 wayland-protocols
+      - name: Mojo (the format-string check; Python only installs it)
+        run: python -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo
       - name: Odin
         run: |
           curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
@@ -59,26 +61,26 @@ jobs:
           echo /opt/odin >> $GITHUB_PATH
           echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
       - name: The version, and the release notes' first line
-        run: sh packaging/check/versions-shell.sh
+        run: nim r tools/repocheck.nim versions-shell
       - name: Format strings with a brace (Odin reads { as a placeholder)
-        run: python3 linux/tools/check-fmt-braces.py shell/src shell/logic
+        run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo shell/src shell/logic
       - name: The browser's Wayland tables are copied here unchanged
         run: |
           cmp linux/wl/client.odin shell/wl/client.odin
           cmp linux/wl/protocols.odin shell/wl/protocols.odin
-      - name: wl/protocols_shell.odin is what tools/gen.sh makes from protocols/*.xml
+      - name: wl/protocols_shell.odin is what shell/build.nim gen makes from protocols/*.xml
         run: |
           cp shell/wl/protocols_shell.odin /tmp/protocols_shell.committed
-          sh shell/tools/gen.sh
+          nim r shell/build.nim gen
           cmp shell/wl/protocols_shell.odin /tmp/protocols_shell.committed
       - name: The layer-shell and capture tables against wayland-scanner's
-        run: sh shell/abi/check.sh
+        run: nim r shell/build.nim abi
       - name: Type-check (with vet)
-        run: sh shell/build.sh check
+        run: nim r shell/build.nim check
       - name: Tests
-        run: sh shell/build.sh test
+        run: nim r shell/build.nim test
       - name: Build (optimised) and package
-        run: sh shell/build.sh package
+        run: nim r shell/build.nim package
       - uses: actions/upload-artifact@v4
         with:
           name: shell
@@ -119,12 +121,7 @@ jobs:
           shell/iris-shell --status
           grep -E 'VmRSS|VmHWM' /proc/$pid/status
           grim /tmp/shell.png
-          python3 - <<'PY'
-          d = open('/tmp/shell.png', 'rb').read()
-          print("screenshot:", len(d), "bytes")
-          assert len(d) > 50000 and len(set(d[1000:200000])) > 64, "the screen is empty"
-          print("drawn")
-          PY
+          nim r tools/repocheck.nim screenshot /tmp/shell.png
           # still: no CPU used while nothing changes
           t0=$(awk '{print $14+$15}' /proc/$pid/stat); sleep 5; t1=$(awk '{print $14+$15}' /proc/$pid/stat)
           echo "CPU ticks used in 5 idle seconds: $((t1 - t0))"

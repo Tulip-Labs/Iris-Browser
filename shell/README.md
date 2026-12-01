@@ -14,13 +14,13 @@ From the release (`iris-shell-x86_64.tar.gz`, Linux x86_64; it needs libwayland-
 
 ```sh
 tar xzf iris-shell-x86_64.tar.gz && cd iris-shell-x86_64
-./install.sh               # ~/.local/bin/iris-shell (put that folder in PATH: niri starts programs with it)
+./install               # ~/.local/bin/iris-shell (put that folder in PATH: niri starts programs with it)
 iris-shell --setup-niri    # niri 25.11 or newer
 ```
 
-niri reloads its settings by itself; the shell starts with your next sign-in, or run `iris-shell &` now. To remove everything: `./install.sh --remove` (it runs `iris-shell --remove-niri` first).
+niri reloads its settings by itself; the shell starts with your next sign-in, or run `iris-shell &` now. To remove everything: `./install --remove` (it runs `iris-shell --remove-niri` first).
 
-From source: `sh shell/build.sh release` (needs Odin dev-2026-11 or newer, a C compiler, and the development files of wayland, wayland-egl, EGL and GLES), then `sh shell/build.sh package`.
+From source: `nim r shell/build.nim release` (needs Odin dev-2026-11 or newer, a C compiler, and the development files of wayland, wayland-egl, EGL and GLES), then `sh shell/build.sh package`.
 
 ## Commands
 

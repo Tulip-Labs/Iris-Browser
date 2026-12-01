@@ -48,6 +48,8 @@ Page :: struct {
 	/// where the page was scrolled when it went to sleep, for its address
 	restore_url:   string,
 	restore_scroll: [2]f64,
+	/// seconds into the video the page was playing when it was put to rest
+	restore_time:   f64,
 	/// hidden: since when, and which time (a later show or hide makes a
 	/// timer of the time before do nothing); frozen by DevTools'
 	/// Page.setWebLifecycleState (cef_sleep.odin)

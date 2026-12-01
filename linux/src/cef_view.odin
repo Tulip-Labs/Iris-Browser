@@ -184,12 +184,11 @@ views_each_context :: proc(f: proc(c: ^cef_request_context_t)) {
 	}
 }
 
-/// Iris quits: every browser closes, the peek's and a pop-up's being made
+/// Iris quits: every browser closes, a pop-up's being made
 /// too (CEF must see them all close before it shuts down); false if one
 /// did not in time
 views_close_all :: proc() -> bool {
 	for t in b.tabs do tab_release_web(t)
-	if b.peek != nil do tab_release_web(b.peek)
 	for len(all_views) > 0 {
 		rest: ^Tab
 		for v in all_views do if v.tab != nil do rest = v.tab
@@ -716,7 +715,6 @@ run_in :: proc(f: ^cef_frame_t, js: string) {
 /// the tab a job was for, if it is still there with the same view
 @(private="file") job_tab :: proc(j: Job) -> ^Tab {
 	for t in b.tabs do if t.id == j.tab_id && t.cv == j.view do return t
-	if p := b.peek; p != nil && p.id == j.tab_id && p.cv == j.view do return p
 	return nil
 }
 
@@ -1348,7 +1346,6 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 			// connections, typing), counted from the document's start
 			if strings.has_prefix(u, "http") do run_in(frame, SLEEP_WATCH_JS)
 			browser_page_committed(t, u)
-			extensions_page_seen(t, u)
 		}
 	}
 	ld.on_load_end = proc "c" (self: ^cef_load_handler_t, browser: ^cef_browser_t, frame: ^cef_frame_t, status: i32) {
@@ -1365,7 +1362,6 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 		}
 		page_scripts(t, frame)
 		if frame.is_main(frame) != 0 do cef_sleep_woke(t, frame)
-		if frame.is_main(frame) != 0 && !tab_is_private(t) && !t.sandboxed do history_record(t.url, t.title)
 		if frame.is_main(frame) != 0 do browser_page_finished(t)
 		if frame.is_main(frame) != 0 do cef_gpu_watch(t)
 	}
@@ -1407,7 +1403,6 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 		t := vw(self).tab
 		if t == nil do return
 		set_str(&t.title, clip(from_cef(title), TITLE_MAX))
-		if !tab_is_private(t) && !t.sandboxed do history_title(t.url, t.title)
 		browser_tab_changed(t)
 	}
 	d.on_loading_progress_change = proc "c" (self: ^cef_display_handler_t, browser: ^cef_browser_t, progress: f64) {

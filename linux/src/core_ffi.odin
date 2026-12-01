@@ -1,5 +1,5 @@
-// Bindings to Iris's Rust core (core/, include/iris_core.h): Brave's
-// adblock-rust and the Mozilla add-on installer, behind flat C functions.
+// Bindings to Iris's Rust core (core/; tools/abi_rust.nim checks them against its exports): Brave's
+// adblock-rust and the chat store, behind flat C functions.
 // Each opaque pointer has a create and a destroy; the wrappers below are
 // what the rest of Iris calls, so the raw functions stay in this file.
 package iris
@@ -10,7 +10,7 @@ import "core:strings"
 /// an engine: immutable, any thread may ask (opaque: the Rust core's)
 Adblock :: struct {}
 Adblock_Builder :: struct {}
-/// the store: chats, history, bookmarks (opaque: the Rust core's)
+/// the store: chats (opaque: the Rust core's)
 Lib_Store :: struct {}
 
 
@@ -46,12 +46,6 @@ iris_adblock_class_id_css :: proc(e: ^Adblock, classes, ids, exceptions: cstring
 iris_adblock_serialize :: proc(e: ^Adblock, n: ^uint) -> [^]u8 ---
 iris_adblock_deserialize :: proc(p: [^]u8, n: uint) -> ^Adblock ---
 
-iris_xpi_inspect :: proc(xpi: [^]u8, n: uint) -> [^]u8 ---
-iris_xpi_install :: proc(xpi: [^]u8, n: uint, dest_dir, sha256: cstring, out: ^[^]u8) -> i32 ---
-iris_xpi_uninstall :: proc(dest_dir, dir: cstring) -> bool ---
-
-iris_url_classify :: proc(url: cstring) -> [^]u8 ---
-
 iris_store_open :: proc(path: cstring) -> ^Lib_Store ---
 iris_store_close :: proc(s: ^Lib_Store) ---
 iris_store_meta_get :: proc(s: ^Lib_Store, key: cstring) -> [^]u8 ---
@@ -61,12 +55,6 @@ iris_store_chat_save :: proc(s: ^Lib_Store, id: i64, title, msgs: cstring, now: 
 iris_store_chats :: proc(s: ^Lib_Store, limit: i64) -> [^]u8 ---
 iris_store_chat_load :: proc(s: ^Lib_Store, id: i64) -> [^]u8 ---
 iris_store_chat_delete :: proc(s: ^Lib_Store, id: i64) -> bool ---
-iris_store_visit :: proc(s: ^Lib_Store, url, title: cstring, count: bool, now: i64) -> bool ---
-iris_store_history :: proc(s: ^Lib_Store, limit: i64) -> [^]u8 ---
-iris_store_history_clear :: proc(s: ^Lib_Store, before: i64) -> i64 ---
-iris_store_bookmark_set :: proc(s: ^Lib_Store, url, title: cstring, on: bool, now: i64) -> bool ---
-iris_store_is_bookmarked :: proc(s: ^Lib_Store, url: cstring) -> bool ---
-iris_store_bookmarks :: proc(s: ^Lib_Store) -> [^]u8 ---
 iris_store_search :: proc(s: ^Lib_Store, query: cstring, limit: i64) -> [^]u8 ---
 }
 
@@ -120,17 +108,5 @@ cosmetic_fields :: proc(j: string, allocator := context.temp_allocator) -> (css,
 c: Cosmetic
 if json.unmarshal(transmute([]u8)j, &c, allocator = allocator) != nil do return
 return c.css, c.script, c.generichide
-}
-
-core_xpi_install :: proc(data: []u8, dest_dir: string, sha256: string) -> (summary: string, code: i32) {
-out: [^]u8
-sum := len(sha256) > 0 ? strings.clone_to_cstring(sha256, context.temp_allocator) : nil
-code = iris_xpi_install(raw_data(data), uint(len(data)), strings.clone_to_cstring(dest_dir, context.temp_allocator), sum, &out)
-if code == 0 do summary = take_string(out, context.temp_allocator)
-return
-}
-
-core_url_classify :: proc(url: string, allocator := context.temp_allocator) -> string {
-return take_string(iris_url_classify(strings.clone_to_cstring(url, context.temp_allocator)), allocator)
 }
 

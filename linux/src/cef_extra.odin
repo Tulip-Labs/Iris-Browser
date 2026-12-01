@@ -1,7 +1,7 @@
 // The CEF engine's side of Iris 2.3's features (engine_api.odin). Sound
 // comes from the page's media watcher (cef_view.odin), commits and loads
 // from its load handler; a closed browser's renderers are reaped by
-// cef_engine.odin, so a peek leaves no process behind without more here.
+// cef_engine.odin.
 package iris
 
 // (not indented: the whole file is this engine's)
@@ -10,10 +10,6 @@ tab_set_muted :: proc(t: ^Tab, on: bool) {
 	if v := t.cv; v != nil && v.host != nil do v.host.set_audio_muted(v.host, on ? 1 : 0)
 }
 
-/// a peek's view: CEF gives each browser its own renderer, ended when it
-/// closes (the reaper), so nothing more is needed
-tab_isolate :: proc(t: ^Tab) { t.isolated = true }
-tab_end_isolated :: proc(t: ^Tab) {}
 tab_view_free :: proc(t: ^Tab) {}
 
 /// the reader's page, in a fresh document of its own: the tab goes to a

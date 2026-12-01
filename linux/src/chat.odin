@@ -1,11 +1,12 @@
 // The chat: Iris's front door, and the page a new tab opens on. A
-// conversation on a dotted canvas (the grid of a flow editor): what you
-// type goes on the right, what Iris does comes back as a chain of nodes,
-// small cards joined by a line, and what it found as a card you can open
-// in a peek. On the left, your containers (spaces) and your chats.
-// Pure Odin, drawn by Iris's own renderer with the paper design
-// (tokens.odin). The words are run by code (command.odin); no model is
-// needed for anything here.
+// conversation: what you type goes down as a line, what Iris does comes back
+// as steps (what it recalled, what it planned, what it checked, what it did)
+// and then words or a card. Spaces hold chats and tabs; the chat you are in
+// decides which space a page opens in. Every message has its time.
+//
+// Pure Odin, drawn by Iris's own renderer (shell.odin). What you say is
+// understood by the harness (harness.odin): the local model when it is there,
+// the rules always, and every plan checked before anything runs.
 package iris
 
 import "core:encoding/json"
@@ -14,11 +15,10 @@ import "core:os"
 import "core:strconv"
 import "core:slice"
 import "core:strings"
-import "core:time"
 
 Node_State :: enum u8 { Pending, Running, Done, Failed }
 
-/// one step of what Iris did: an icon, what it is doing, with what, how long
+/// one step of what Iris did: an icon, what it is doing, with what
 Chat_Node :: struct {
 	icon:   Icon,
 	title:  string,
@@ -34,8 +34,11 @@ Result_Card :: struct {
 	source: string,
 	blurb:  string,
 	url:    string,
+	tab:    int, // an open tab it is about (it resumes), 0 for none
 }
 
+/// Day is from older versions (a date written into the chat); dates are
+/// now each message's own `at`, and the line between days is drawn from them
 Msg_Kind :: enum u8 { Day, User, Said, Nodes, Result }
 
 Chat_Msg :: struct {
@@ -43,13 +46,15 @@ Chat_Msg :: struct {
 	text:   string,
 	nodes:  []Chat_Node,
 	result: Result_Card,
+	at:     i64, // unix seconds; 0 in chats from before there were dates
 }
 
-/// a conversation; kept in the library (iris.db), or in chats.json if that
-/// file cannot be opened
+/// a conversation in a space; kept in the library (iris.db), or in chats.json
+/// if that file cannot be opened
 Chat :: struct {
-	msgs: [dynamic]Chat_Msg,
-	id:   i64, // its row in the library; 0 until it has been kept
+	msgs:  [dynamic]Chat_Msg,
+	id:    i64, // its row in the library; 0 until it has been kept
+	space: string, // the space it belongs to ("" is Home)
 }
 
 // ---------------------------------------------------------------- what is kept
@@ -67,8 +72,11 @@ chat_ui: struct {
 	scroll:   f32, // logical pixels the conversation is moved down from its bottom
 	total:    f32, // the conversation's height, from the last frame
 	viewport: f32,
-	anchor:   [4]f32, // where "New space" is, for its panel
+	anchor:   [4]f32, // where "+" (new space) is, for its panel
 	card:     [4]f32, // the chat's place in the window
+	open:     bool, // a space's list is open above the strip
+	open_id:  string, // which one
+	list_x:   int, // the column its list starts at
 }
 
 chat_load :: proc() {
@@ -80,8 +88,16 @@ chat_load :: proc() {
 		defer delete(data)
 		if json.unmarshal(data, &chats) != nil do chats = {}
 	}
+	for &c in chats.chats do chat_drop_days(&c)
 	if len(chats.chats) == 0 do append(&chats.chats, Chat{})
 	chats.cur = clamp(chats.cur, 0, len(chats.chats) - 1)
+}
+
+/// the Day lines older versions wrote into a chat go; the day is drawn from the times
+@(private="file") chat_drop_days :: proc(c: ^Chat) {
+	for i := 0; i < len(c.msgs); {
+		if c.msgs[i].kind == .Day { ordered_remove(&c.msgs, i) } else { i += 1 }
+	}
 }
 
 LAST_CHATS :: 40 // the chats the rail lists; older ones stay in the library and in search
@@ -94,6 +110,8 @@ LAST_CHATS :: 40 // the chats the rail lists; older ones stay in the library and
 		for r in rows {
 			c := Chat{id = r.id}
 			if json.unmarshal(transmute([]u8)lib_chat_load(r.id), &c.msgs) != nil do continue
+			chat_drop_days(&c)
+			c.space = strings.clone(lib_meta_get(fmt.tprintf("chat.%d.space", r.id)))
 			append(&chats.chats, c)
 		}
 	}
@@ -134,6 +152,7 @@ LAST_CHATS :: 40 // the chats the rail lists; older ones stay in the library and
 	if c.id == 0 do c.id = lib_chat_new()
 	if c.id == 0 do return
 	lib_chat_save(c.id, chat_title(c), chat_json(c))
+	lib_meta_set(fmt.tprintf("chat.%d.space", c.id), c.space)
 }
 
 chat_save :: proc() {
@@ -142,7 +161,7 @@ chat_save :: proc() {
 	chats.cur = clamp(chats.cur, 0, len(chats.chats) - 1)
 	if lib_open() {
 		chat_persist(chats.cur)
-		if a := agent_chat(); a != chats.cur do chat_persist(a)
+		for i in 0 ..< len(chats.chats) do if i != chats.cur && chats.chats[i].id == 0 && len(chats.chats[i].msgs) > 0 do chat_persist(i)
 		if id := chats.chats[chats.cur].id; id != 0 do lib_meta_set("cur", fmt.tprintf("%d", id))
 		return
 	}
@@ -156,26 +175,28 @@ chat_cur :: proc() -> ^Chat {
 	return &chats.chats[chats.cur]
 }
 
+
+/// the first thing said, as the chat's name
 chat_title :: proc(c: ^Chat) -> string {
 	for m in c.msgs do if m.kind == .User {
 		t := m.text
-		// the words after a command, if it had some
-		if in_ := command_parse(t); (in_.kind == .Search || in_.kind == .Search_Youtube || in_.kind == .Agent) && len(in_.arg) > 0 do t = in_.arg
-		if len(t) > 34 do t = fmt.tprintf("%s…", t[:34])
+		if len(t) > 34 do t = fmt.tprintf("%s…", clip(t, 33))
 		return t
 	}
 	return "New chat"
 }
 
-@(private="file") MONTHS := [12]string{"JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"}
-
-@(private="file") today_label :: proc() -> string {
-	y, m, d := time.date(time.now())
-	_ = y
-	return fmt.aprintf("%s %d", MONTHS[int(m) - 1], d)
+/// when the chat last had a message (0 if none or from before dates)
+chat_updated :: proc(c: ^Chat) -> i64 {
+	#reverse for m in c.msgs do if m.at > 0 do return m.at
+	return 0
 }
 
-push :: proc(c: ^Chat, m: Chat_Msg) { append(&c.msgs, m) }
+push :: proc(c: ^Chat, m: Chat_Msg) {
+	x := m
+	if x.at == 0 do x.at = now_seconds()
+	append(&c.msgs, x)
+}
 chat_push :: push
 chat_say :: proc(c: ^Chat, text: string) { say(c, text) }
 
@@ -193,142 +214,216 @@ nodes_of :: proc(n: ..Chat_Node) -> []Chat_Node {
 	return out
 }
 
+@(private="file") short :: proc(s: string, n: int) -> string {
+	// kept in the chat: its own copy, never the frame's
+	return len(s) > n ? fmt.aprintf("%s…", clip(s, n)) : strings.clone(s)
+}
+
 @(private="file") youtube_url :: proc(q: string) -> string {
 	return strings.concatenate({"https://www.youtube.com/results?search_query=", escape(q, context.temp_allocator)})
 }
 
-@(private="file") short :: proc(s: string, n: int) -> string {
-	// kept in the chat: its own copy, never the frame's
-	return len(s) > n ? fmt.aprintf("%s…", s[:n]) : strings.clone(s)
+// ---------------------------------------------------------------- the world, as the harness sees it
+
+/// the tab's state: no page (start), a view (live), or kept without one (resting)
+tab_state_of :: proc(t: ^Tab) -> Tab_State {
+	if tab_is_start(t) do return .Start
+	if tab_has_view(t) do return .Live
+	return .Resting
 }
 
-/// a line the user sent: parsed by code, run, and answered in the chat
-chat_submit :: proc(text: string) {
-	in_ := command_parse(text)
-	if in_.kind == .Empty do return
-	c := chat_cur()
-	if len(c.msgs) == 0 do push(c, {kind = .Day, text = today_label()})
-	push(c, {kind = .User, text = strings.clone(strings.trim_space(text))})
-	chat_ui.scroll = 0
-	url: string
-	switch in_.kind {
-	case .Open_Url:
-		host, _ := host_of(in_.arg, context.temp_allocator)
-		push(c, {kind = .Nodes, nodes = nodes_of({.Globe, "Open the page", len(host) > 0 ? host : in_.arg, "", .Done})})
-		say(c, fmt.tprintf("Opening %s.", len(host) > 0 ? host : in_.arg))
-		url = in_.arg
-		chat_save()
-		chrome_set_focus(false)
-		shell_set_chat(false)
-		browser_go(url)
-		return
-	case .Search_Youtube:
-		if len(in_.arg) == 0 {
-			say(c, "Add what to look for, like /searchyoutube lofi beats.")
-			break
-		}
-		url = youtube_url(in_.arg)
-		push(c, {kind = .Nodes, nodes = nodes_of({.Search, "Search YouTube", in_.arg, "", .Done})})
-		say(c, "Here is the results page. Open it over this chat in a peek, or in this tab.")
-		push(c, {kind = .Result, result = {thumb = short(in_.arg, 22), title = short(in_.arg, 60), source = "youtube.com", blurb = "The YouTube results for your search.", url = strings.clone(url)}})
-	case .Search, .Free:
-		if len(in_.arg) == 0 {
-			say(c, "Add what to look for, like /search rust borrow checker.")
-			break
-		}
-		url = search_url(in_.arg, context.temp_allocator)
-		push(c, {kind = .Nodes, nodes = nodes_of({.Search, "Search the web", in_.arg, "", .Done})})
-		say(c, "Here is the results page. Open it over this chat in a peek, or in this tab.")
-		push(c, {kind = .Result, result = {thumb = short(in_.arg, 22), title = short(in_.arg, 60), source = "google.com", blurb = "The web results for your search.", url = strings.clone(url)}})
-	case .Find:
-		if len(in_.arg) == 0 {
-			say(c, "Add words to look for, like /find borrow checker.")
-			break
-		}
-		push(c, {kind = .Nodes, nodes = nodes_of({.Search, "Search your library", in_.arg, "", .Done})})
-		hits := lib_search(in_.arg, 8)
-		if len(hits) == 0 {
-			say(c, "Nothing in your chats, history or bookmarks matches that.")
-			break
-		}
-		// a page that is both visited and saved is one match, shown as saved
-		keep := make([dynamic]Lib_Found, context.temp_allocator)
-		for h in hits {
-			if h.kind == "history" && lib_is_bookmarked(strings.trim_prefix(h.ref, "history:")) do continue
-			append(&keep, h)
-		}
-		say(c, fmt.tprintf("%d %s.", len(keep), len(keep) == 1 ? "match" : "matches"))
-		for h in keep {
-			switch h.kind {
-			case "chat": say(c, fmt.tprintf("In a chat, %s: %s", short_tmp(h.title, 40), h.snippet))
-			case "history": push_page(c, "VISITED", h.title, strings.trim_prefix(h.ref, "history:"))
-			case "bookmark": push_page(c, "SAVED", h.title, strings.trim_prefix(h.ref, "bookmark:"))
-			}
-		}
-	case .History:
-		push(c, {kind = .Nodes, nodes = nodes_of({.Globe, "Pages you visited", "", "", .Done})})
-		visits := lib_history(8)
-		if len(visits) == 0 {
-			say(c, "Nothing yet. Pages you open show up here, apart from private tabs.")
-			break
-		}
-		say(c, "The latest pages you visited.")
-		for v in visits do push_page(c, "VISITED", v.title, v.url)
-	case .Bookmarks:
-		push(c, {kind = .Nodes, nodes = nodes_of({.Bookmark, "Pages you saved", "", "", .Done})})
-		marks := lib_bookmarks()
-		if len(marks) == 0 {
-			say(c, "Nothing saved yet. Type /bookmark while a page is open.")
-			break
-		}
-		say(c, fmt.tprintf("%d saved.", len(marks)))
-		for m in marks[:min(len(marks), 12)] do push_page(c, "SAVED", m.title, m.url)
-	case .Bookmark:
-		url, title := bookmark_target()
-		if len(url) == 0 {
-			say(c, "Open a page first, then type /bookmark.")
-			break
-		}
-		if lib_is_bookmarked(url) {
-			lib_bookmark_set(url, "", false)
-			say(c, fmt.tprintf("Removed %s from your bookmarks.", short_tmp(len(title) > 0 ? title : url, 50)))
-		} else if lib_bookmark_set(url, title, true) {
-			say(c, fmt.tprintf("Saved %s. /bookmarks lists them.", short_tmp(len(title) > 0 ? title : url, 50)))
-		} else {
-			say(c, "I could not save it.")
-		}
-	case .Agent:
-		if len(in_.arg) == 0 {
-			say(c, "Tell me what to do, like /agent open odin-lang.org and read it.")
-			break
-		}
-		chat_save()
-		agent_run(in_.arg)
-	case .Unknown_Command:
-		say(c, fmt.tprintf("I do not know %s. The chips below show what I can do.", in_.arg))
-	case .Empty:
+world_now :: proc() -> World {
+	chat_load()
+	w: World
+	w.now = now_seconds()
+	w.space = chat_cur().space
+	spaces := make([dynamic]W_Space, context.temp_allocator)
+	append(&spaces, W_Space{id = "", name = "Home"})
+	for k in containers do append(&spaces, W_Space{id = k.id, name = k.name})
+	has_private := w.space == PRIVATE_ID
+	for t in b.tabs do if t.container == PRIVATE_ID do has_private = true
+	for c in chats.chats do if c.space == PRIVATE_ID do has_private = true
+	if has_private do append(&spaces, W_Space{id = PRIVATE_ID, name = "Private", private = true})
+	w.spaces = spaces[:]
+	tabs := make([dynamic]W_Tab, context.temp_allocator)
+	for t in b.tabs {
+		host, _ := host_of(t.url, context.temp_allocator)
+		st := tab_state_of(t)
+		wt := W_Tab{id = t.id, title = t.title, url = t.url, host = host, space = t.container, state = st, site = site_class(host), seen = t.seen, current = t == b.current}
+		if t.page != nil do wt.at_time = int(t.page.restore_time)
+		append(&tabs, wt)
 	}
+	w.tabs = tabs[:]
+	if b.current != nil && !tab_is_start(b.current) do w.cur_tab = b.current.id
+	cs := make([dynamic]W_Chat, context.temp_allocator)
+	for &c, i in chats.chats do append(&cs, W_Chat{id = c.id, index = i, title = chat_title(&c), space = c.space, updated = chat_updated(&c), msgs = c.msgs[:]})
+	w.chats = cs[:]
+	return w
+}
+
+// ---------------------------------------------------------------- what a sentence does
+
+/// the stage's step in the chat
+@(private="file") stage_node :: proc(tr: Trace) -> Chat_Node {
+	icon: Icon
+	switch tr.stage {
+	case .Recall: icon = .History
+	case .Plan: icon = .Sparkle
+	case .Check: icon = .Check
+	case .Repair: icon = .Reload
+	}
+	return {icon = icon, title = strings.clone(strings.to_upper(tr.title, context.temp_allocator)), detail = strings.clone(tr.detail), state = tr.ok ? .Done : .Failed}
+}
+
+/// a line the user sent: understood by the harness, checked, run, answered
+chat_submit :: proc(text0: string) {
+	text := strings.trim_space(text0)
+	if len(text) == 0 do return
+	c := chat_cur()
+	push(c, {kind = .User, text = strings.clone(text)})
+	chat_ui.scroll = 0
+	w := world_now()
+	o := harness_think(&w, text)
+
+	nodes := make([dynamic]Chat_Node)
+	// the thinking is shown when there is something to see in it: a recall, a
+	// rejected plan, a repair; a plain open or search is just done
+	interesting := len(o.sources) > 0 || o.span.ok
+	for tr in o.trace do if !tr.ok || tr.stage == .Repair do interesting = true
+	if interesting do for tr in o.trace do append(&nodes, stage_node(tr))
+	after := make([dynamic]Chat_Msg, context.temp_allocator)
+	for call in o.calls do tool_run(c, call, &nodes, &after)
+	if len(nodes) > 0 do push(c, {kind = .Nodes, nodes = nodes[:]})
+	if len(o.say) > 0 do say(c, o.say)
+	for m in after do push(c, m)
 	if len(c.msgs) > 200 do ordered_remove_range(&c.msgs, 0, len(c.msgs) - 200)
 	chat_save()
 	chrome_push()
 }
 
-/// a page of the library as a card: what it is, its title, its address
-@(private="file") push_page :: proc(c: ^Chat, label, title, url: string) {
-	host, _ := host_of(url, context.temp_allocator)
-	push(c, {kind = .Result, result = {thumb = strings.clone(label), title = short(len(title) > 0 ? title : url, 60), source = strings.clone(host), blurb = short(url, 80), url = strings.clone(url)}})
+/// the tab in front, as the words "this tab" mean it
+@(private="file") ref_tab :: proc(w: ^World, ref: string) -> ^Tab {
+	id, how, _ := resolve_tab(w, ref)
+	if how != .Found do return nil
+	return tab_by_id(id)
 }
+
+/// goes to a page in a tab of the chat's space, in front
+chat_open :: proc(c: ^Chat, url: string) -> ^Tab {
+	cur := b.current
+	nt := browser_new_tab({url = url, container = c.space, select = true})
+	if cur != nil && nt != cur && tab_is_start(cur) do browser_close(cur)
+	chrome_set_focus(false)
+	shell_set_chat(false)
+	return nt
+}
+
+@(private="file") tool_run :: proc(c: ^Chat, call: Call, nodes: ^[dynamic]Chat_Node, after: ^[dynamic]Chat_Msg) {
+	def, _ := tool_by_name(call.tool)
+	w := world_now()
+	node := Chat_Node{icon = def.icon, title = strings.clone(strings.to_upper(def.title, context.temp_allocator)), state = .Done}
+	said :: proc(after: ^[dynamic]Chat_Msg, text: string) { append(after, Chat_Msg{kind = .Said, text = strings.clone(text), at = now_seconds()}) }
+	switch call.tool {
+	case "open_url":
+		u := call_arg(call, "url")
+		host, _ := host_of(u, context.temp_allocator)
+		node.detail = strings.clone(len(host) > 0 ? host : u)
+		said(after, fmt.tprintf("Opening %s.", len(host) > 0 ? host : u))
+		chat_open(c, u)
+	case "search_web":
+		q := call_arg(call, "query")
+		node.detail = strings.clone(q)
+		append(after, Chat_Msg{kind = .Said, text = strings.clone("Here are the web results."), at = now_seconds()})
+		append(after, Chat_Msg{kind = .Result, at = now_seconds(), result = {thumb = short(q, 22), title = short(q, 60), source = "google.com", blurb = "The web results for your search.", url = strings.clone(search_url(q, context.temp_allocator))}})
+	case "search_youtube":
+		q := call_arg(call, "query")
+		node.detail = strings.clone(q)
+		append(after, Chat_Msg{kind = .Said, text = strings.clone("Here are the YouTube results."), at = now_seconds()})
+		append(after, Chat_Msg{kind = .Result, at = now_seconds(), result = {thumb = short(q, 22), title = short(q, 60), source = "youtube.com", blurb = "The YouTube results for your search.", url = strings.clone(youtube_url(q))}})
+	case "open_tab":
+		t := ref_tab(&w, call_arg(call, "tab"))
+		if t == nil {
+			node.state, node.detail = .Failed, strings.clone("That tab is gone.")
+			break
+		}
+		node.detail = strings.clone(len(t.title) > 0 ? t.title : display_url(t.url, context.temp_allocator))
+		chat_leave_page_focus()
+		browser_select(t)
+		shell_set_chat(false)
+	case "finish_tab":
+		t := ref_tab(&w, call_arg(call, "tab"))
+		if t == nil {
+			node.state, node.detail = .Failed, strings.clone("No such tab.")
+			break
+		}
+		node.detail = strings.clone(len(t.title) > 0 ? t.title : display_url(t.url, context.temp_allocator))
+		browser_close(t)
+		said(after, fmt.tprintf("Finished %s.", node.detail))
+	case "new_space":
+		name := strings.trim_space(call_arg(call, "name"))
+		k := container_add(name, "")
+		node.detail = strings.clone(name)
+		chat_goto_space(k.id)
+		said(after, fmt.tprintf("Made the space %s. You are in it.", name))
+	case "switch_space":
+		id, _ := resolve_space(&w, call_arg(call, "space"))
+		node.detail = strings.clone(space_name_of(&w, id))
+		chat_goto_space(id)
+		said(after, fmt.tprintf("You are in %s.", node.detail))
+	case "recall":
+		hits, span := rag_retrieve(&w, call_arg(call, "query"), 5)
+		node.detail = strings.clone(span.ok ? span.label : call_arg(call, "query"))
+		if len(hits) == 0 {
+			said(after, span.ok ? fmt.tprintf("I find nothing from %s that matches.", span.label) : "I find nothing in your chats or tabs about that.")
+			break
+		}
+		said(after, fmt.tprintf("%d %s%s.", len(hits), len(hits) == 1 ? "thing" : "things", span.ok ? fmt.tprintf(", from %s", span.label) : ""))
+		for h in hits {
+			when_s := fmt.tprintf("%s %s", day_label(h.doc.at, w.now), clock_label(h.doc.at))
+			if h.doc.kind == .Tab {
+				host, _ := host_of(h.doc.url, context.temp_allocator)
+				append(after, Chat_Msg{kind = .Result, at = now_seconds(), result = {thumb = short(h.doc.title, 22), title = short(h.doc.title, 60), source = strings.clone(host), blurb = strings.clone(fmt.tprintf("An open tab, last seen %s.", len(when_s) > 1 ? when_s : "before")), url = strings.clone(h.doc.url), tab = h.doc.tab}})
+			} else {
+				said(after, fmt.tprintf("%s, in the chat %s: matches %s.", len(when_s) > 1 ? when_s : "Earlier", short_tmp(h.doc.title, 36), len(h.why) > 0 ? h.why : "it"))
+			}
+		}
+	case "show_downloads":
+		chrome_open_downloads()
+	case "change_palette":
+		palette_next()
+		node.detail = strings.clone(palette_title(first(palette_by_name(settings().palette))))
+	}
+	append(nodes, node)
+}
+
+@(private="file") first :: proc(a: $T, _: $U) -> T { return a }
 
 @(private="file") short_tmp :: proc(s: string, n: int) -> string {
 	return len(s) > n ? fmt.tprintf("%s…", clip(s, n)) : s
 }
 
-/// the page /bookmark means: the one open in this tab behind the chat, or
-/// else the last one you visited
-@(private="file") bookmark_target :: proc() -> (url, title: string) {
-	if t := b.current; t != nil && !tab_is_start(t) && strings.has_prefix(t.url, "http") do return t.url, t.title
-	if v := lib_history(1); len(v) > 0 do return v[0].url, v[0].title
-	return
+@(private="file") space_name_of :: proc(w: ^World, id: string) -> string {
+	for s in w.spaces do if s.id == id do return s.name
+	return "Home"
+}
+
+/// the keys and the pointer go to the chat, not to a page that was in front
+@(private="file") chat_leave_page_focus :: proc() { chrome_set_focus(false) }
+
+/// next palette: Sanguine by day, Sanguine by night, then the others
+palette_next :: proc() {
+	n, _ := palette_by_name(settings().palette)
+	if n == .Sanguine && !theme.dark {
+		settings().theme = "dark"
+	} else {
+		n = n == .Sanguine ? .Mulberry : Palette_Name((int(n) + 1) % len(Palette_Name))
+		settings().theme = "light"
+		settings().palette = PALETTE_NAMES[n]
+	}
+	settings_save()
+	theme.dark = settings().theme == "dark"
+	palette_apply()
+	engine_theme_changed()
 }
 
 ordered_remove_range :: proc(a: ^[dynamic]Chat_Msg, from, to: int) {
@@ -336,9 +431,43 @@ ordered_remove_range :: proc(a: ^[dynamic]Chat_Msg, from, to: int) {
 	resize(a, len(a) - (to - from))
 }
 
+// ---------------------------------------------------------------- spaces
+
+/// into a space: its latest chat, or a new one; the chat comes to the front
+chat_goto_space :: proc(id: string) {
+	chat_load()
+	pick := -1
+	best := i64(-1)
+	for &c, i in chats.chats {
+		if c.space != id do continue
+		u := chat_updated(&c)
+		if u >= best { best, pick = u, i }
+	}
+	if pick < 0 {
+		append(&chats.chats, Chat{space = strings.clone(id)})
+		pick = len(chats.chats) - 1
+	}
+	chats.cur = pick
+	chat_ui.scroll = 0
+	chat_ui.open = false
+	shell_set_chat(true)
+	chat_save()
+}
+
+/// a space removed: its chats go to Home
+chat_space_removed :: proc(id: string) {
+	chat_load()
+	for &c in chats.chats do if c.space == id {
+		delete(c.space)
+		c.space = ""
+	}
+	if chat_ui.open_id == id do chat_ui.open = false
+	chat_save()
+}
+
 // ---------------------------------------------------------------- what a click does
 
-Chat_Op :: enum u8 { Pin, New_Space, Chip, Send, Peek, Open_Tab, Row, New_Chat, Palette, Search, Tab, New_Tab, To_Chat, Close_Page }
+Chat_Op :: enum u8 { Space, Space_Add, Example, Send, Open_Url, Open_Tab, Row, New_Chat, Palette, Downloads, To_Chat, Finish_Page }
 
 @(private="file") act_of :: proc(op: Chat_Op, n := 0, s := "") -> Action {
 	return {op = .Chat, n = int(op), n2 = n, s = len(s) > 0 ? keep(s) : ""}
@@ -346,60 +475,50 @@ Chat_Op :: enum u8 { Pin, New_Space, Chip, Send, Peek, Open_Tab, Row, New_Chat, 
 
 chat_act :: proc(a: Action) {
 	switch Chat_Op(a.n) {
-	case .Pin:
-		cur := b.current
-		nt := browser_new_tab({container = a.s, select = true})
-		if cur != nil && nt != cur && tab_is_start(cur) do browser_close(cur)
-	case .New_Space:
+	case .Space:
+		if chat_ui.open && chat_ui.open_id == a.s {
+			chat_ui.open = false
+		} else {
+			chat_ui.open, chat_ui.open_id = true, strings.clone(a.s)
+		}
+	case .Space_Add:
 		ui.panel_anchor = chat_ui.anchor
 		act({op = .New_Container})
-	case .Chip:
-		if a.n2 >= 0 && a.n2 < len(COMMANDS) {
-			line_set(&ui.start, strings.concatenate({COMMANDS[a.n2].name, " "}, context.temp_allocator))
-			focus_field(.Start)
-		}
+	case .Example:
+		line_set(&ui.start, a.s)
+		focus_field(.Start)
 	case .Send:
 		t := strings.clone(line_string(&ui.start), context.temp_allocator)
 		line_set(&ui.start, "")
+		chat_ui.open = false
 		chat_submit(t)
-	case .Peek: peek_open(b.current, a.s)
-	case .Open_Tab:
+	case .Open_Url:
 		chrome_set_focus(false)
-		shell_set_chat(false)
-		browser_go(a.s)
+		chat_open(chat_cur(), a.s)
+	case .Open_Tab:
+		if t := tab_by_id(a.n2); t != nil {
+			chat_ui.open = false
+			chrome_set_focus(false)
+			browser_select(t)
+			shell_set_chat(false)
+		}
 	case .Row:
 		chats.cur = clamp(a.n2, 0, len(chats.chats) - 1)
 		chat_ui.scroll = 0
+		chat_ui.open = false
+		shell_set_chat(true)
 		chat_save()
 	case .New_Chat:
-		if len(chat_cur().msgs) > 0 do append(&chats.chats, Chat{})
+		append(&chats.chats, Chat{space = strings.clone(a.s)})
 		chats.cur = len(chats.chats) - 1
 		chat_ui.scroll = 0
+		chat_ui.open = false
+		shell_set_chat(true)
 		chat_save()
-	case .Palette:
-		// Sanguine by day, Sanguine by night, then the others
-		n, _ := palette_by_name(settings().palette)
-		if n == .Sanguine && !theme.dark {
-			settings().theme = "dark"
-		} else {
-			n = n == .Sanguine ? .Mulberry : Palette_Name((int(n) + 1) % len(Palette_Name))
-			settings().theme = "light"
-			settings().palette = PALETTE_NAMES[n]
-		}
-		settings_save()
-		theme.dark = settings().theme == "dark"
-		palette_apply()
-		engine_theme_changed()
-	case .Search: palette_open()
-	case .Tab:
-		if t := tab_by_id(a.n2); t != nil {
-			browser_select(t)
-			shell_set_chat(tab_is_start(t))
-		}
-	case .New_Tab:
-		act({op = .New_Tab})
+	case .Palette: palette_next()
+	case .Downloads: chrome_open_downloads()
 	case .To_Chat: shell_set_chat(true)
-	case .Close_Page:
+	case .Finish_Page:
 		if t := b.current; t != nil do browser_close(t)
 	}
 	chrome_push()
@@ -414,4 +533,3 @@ chat_scroll :: proc(p: [2]f32, dy: f32) -> bool {
 	chrome_push()
 	return true
 }
-
