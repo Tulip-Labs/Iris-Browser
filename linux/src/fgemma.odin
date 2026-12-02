@@ -10,7 +10,7 @@
 // break the build. Where to look, in this order:
 //   IRIS_MODEL   the .gguf file (default: models/functiongemma-270m-it-Q8_0.gguf
 //                in Iris's data folder)
-//   IRIS_LLAMA   the program (default: llama-cli, found on PATH)
+//   IRIS_LLAMA   the program (default: llama-completion, else llama-cli, found on PATH)
 // With either missing the model planner says it is not there and the rules
 // plan instead; nothing else changes.
 //
@@ -53,7 +53,7 @@ fg_declarations :: proc(b: ^strings.Builder) {
 /// request (with when), the request, and, after a rejected try, why
 fg_prompt :: proc(text: string, sources: []Recall_Hit, now: i64, feedback := "") -> string {
 	b := strings.builder_make(context.temp_allocator)
-	strings.write_string(&b, "<bos><start_of_turn>developer\nYou are a model that can do function calling with the following functions")
+	strings.write_string(&b, "<start_of_turn>developer\nYou are a model that can do function calling with the following functions")
 	fg_declarations(&b)
 	strings.write_string(&b, "<end_of_turn>\n<start_of_turn>user\n")
 	if len(sources) > 0 {
@@ -139,9 +139,19 @@ fg_model_path :: proc() -> string {
 	return join({data_dir(), "models", "functiongemma-270m-it-Q8_0.gguf"}, context.temp_allocator)
 }
 
-fg_program :: proc() -> string {
-	if p := env("IRIS_LLAMA"); len(p) > 0 do return p
-	return "llama-cli"
+@(private="file") FG_PROGRAMS := [?]string{"llama-completion", "llama-cli"}
+
+/// the programs to try, in order: IRIS_LLAMA alone if it is set. llama.cpp's
+/// llama-cli became a chat program (it has no -no-cnv now and wraps the prompt
+/// in the chat template again), and the raw prompt runner is llama-completion;
+/// an older llama.cpp has only llama-cli, which still does it.
+fg_programs :: proc() -> []string {
+	if p := env("IRIS_LLAMA"); len(p) > 0 {
+		one := make([]string, 1, context.temp_allocator)
+		one[0] = p
+		return one
+	}
+	return FG_PROGRAMS[:]
 }
 
 /// the model file is there (the program is looked for when it runs)
@@ -149,16 +159,24 @@ fg_available :: proc() -> bool {
 	return os.exists(fg_model_path())
 }
 
+/// llama.cpp adds the start of text itself (the prompt has none); --no-escape
+/// keeps a backslash in a sentence a backslash; stdin is closed, so nothing
+/// waits for a person
 fg_command :: proc(program, model, prompt: string) -> []string {
 	argv := make([]string, 13, context.temp_allocator)
-	copy(argv, []string{program, "-m", model, "-p", prompt, "-n", "160", "--temp", "0", "--no-display-prompt", "-no-cnv", "--log-disable", ""})
-	return argv[:12]
+	copy(argv, []string{program, "-m", model, "-p", prompt, "-n", "160", "--temp", "0", "--no-display-prompt", "-no-cnv", "--no-escape", "--no-warmup"})
+	return argv
 }
+
 /// the model's text for a prompt; false if it could not run
 fg_run :: proc(prompt: string) -> (string, bool) {
-	state, out, _, err := os.process_exec(os.Process_Desc{command = fg_command(fg_program(), fg_model_path(), prompt)}, context.temp_allocator)
-	if err != nil || !state.exited || state.exit_code != 0 do return "", false
-	return string(out), true
+	for program in fg_programs() {
+		state, out, _, err := os.process_exec(os.Process_Desc{command = fg_command(program, fg_model_path(), prompt)}, context.temp_allocator)
+		if err != nil do continue // not found: the next program
+		if !state.exited || state.exit_code != 0 do continue // it does not know these options: the next program
+		return string(out), true
+	}
+	return "", false
 }
 
 /// the model as a planner: it is asked, and what it answers is read back
@@ -168,14 +186,26 @@ fg_plan :: proc(req: ^Plan_Request) -> (Plan_Reply, bool) {
 	if !ok do return {}, false
 	calls, say := fg_parse(out)
 	if len(calls) == 0 && len(say) == 0 do return {}, false
+	fg_tidy(calls)
 	return {calls = calls, say = say}, true
+}
+
+/// the model writes an address the way the declaration's example does,
+/// "odin-lang.org"; the browser opens https://odin-lang.org
+fg_tidy :: proc(calls: []Call) {
+	for c in calls do if c.tool == "open_url" {
+		for &a in c.args do if a.key == "url" {
+			u := strings.trim_space(a.val)
+			if looks_like_url(u) do a.val = normalize_url(u)
+		}
+	}
 }
 
 // ---------------------------------------------------------------- tests
 
 @(test) test_fg_prompt :: proc(t: ^testing.T) {
 	p := fg_prompt("open odin-lang.org", nil, 0)
-	testing.expect(t, strings.has_prefix(p, "<bos><start_of_turn>developer\n"))
+	testing.expect(t, strings.has_prefix(p, "<start_of_turn>developer\n"))
 	testing.expect(t, strings.contains(p, "<start_function_declaration>declaration:open_url{description:<escape>Open a web page in a tab of the current space.<escape>,parameters:{properties:{url:{description:<escape>The address, like odin-lang.org<escape>,type:<escape>STRING<escape>}},required:[<escape>url<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration>"), p)
 	testing.expect(t, strings.contains(p, "declaration:show_downloads{description:<escape>Show the downloads.<escape>,parameters:{properties:{},required:[],type:<escape>OBJECT<escape>}}"))
 	testing.expect(t, strings.has_suffix(p, "<start_of_turn>user\nopen odin-lang.org<end_of_turn>\n<start_of_turn>model\n"))
