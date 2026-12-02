@@ -2,6 +2,8 @@
 ##
 ##   repocheck versions-cef   [TAG]   Iris (Chromium)'s version, its notes and a cef-v tag agree
 ##   repocheck versions-shell [TAG]   Iris Shell's version, its notes and a shell-v tag agree
+##   repocheck versions-terminal [TAG] Iris Terminal's version, its notes, the version the emulator
+##                                    reports (XTVERSION, TERM_PROGRAM_VERSION) and a terminal-v tag agree
 ##   repocheck cef-pin [--print | --verify FILE]
 ##                                    packaging/cef_version.lock: write CEF_* to $GITHUB_ENV,
 ##                                    print them, or check FILE against the lock's checksums
@@ -19,6 +21,9 @@ proc versions*(root, what, tag: string): (bool, string) =
   if what == "cef":
     (file, constPat) = ("linux/src/version_cef.odin", r"^CEF_VERSION :: ""(.*)""$")
     (notesFile, notesPat, label, prefix) = ("packaging/release-notes-cef.md", r"^Iris \(Chromium\) ([0-9][0-9.]*):.*", "Iris (Chromium)", "cef-v")
+  elif what == "terminal":
+    (file, constPat) = ("terminal/src/version.odin", r"^VERSION :: ""(.*)""$")
+    (notesFile, notesPat, label, prefix) = ("packaging/release-notes-terminal.md", r"^Iris Terminal ([0-9][0-9.]*):.*", "Iris Terminal", "terminal-v")
   else:
     (file, constPat) = ("shell/src/version.odin", r"^VERSION :: ""(.*)""$")
     (notesFile, notesPat, label, prefix) = ("packaging/release-notes-shell.md", r"^Iris Shell ([0-9][0-9.]*):.*", "Iris Shell", "shell-v")
@@ -32,6 +37,13 @@ proc versions*(root, what, tag: string): (bool, string) =
   if notes != v:
     o.add "versions differ: " & v & " and release notes " & (if notes.len > 0: notes else: "(none)") & "\n"
     ok = false
+  if what == "terminal":
+    for (f, needle, desc) in [("terminal/term/term.odin", "t.version = \"" & v & "\"", "reports"),
+                              ("terminal/term/pty.odin", "TERM_PROGRAM_VERSION=" & v & "\"", "sets as TERM_PROGRAM_VERSION"),
+                              ("terminal/term/pty.odin", "IRIS_TERMINAL=" & v & "\"", "sets as IRIS_TERMINAL")]:
+      if needle notin readFile(root / f):
+        o.add f & " " & desc & " another version than " & v & "\n"
+        ok = false
   if tag.len > 0:
     if tag.startsWith(prefix):
       if tag[prefix.len .. ^1] != v:
@@ -82,10 +94,11 @@ proc screenshot*(file: string): (bool, string) =
 
 when isMainModule:
   let a = commandLineParams()
-  if a.len == 0: quit("usage: repocheck versions-cef|versions-shell|cef-pin|screenshot", 2)
+  if a.len == 0: quit("usage: repocheck versions-cef|versions-shell|versions-terminal|cef-pin|screenshot", 2)
   let (ok, o) = case a[0]
     of "versions-cef": versions(".", "cef", if a.len > 1: a[1] else: "")
     of "versions-shell": versions(".", "shell", if a.len > 1: a[1] else: "")
+    of "versions-terminal": versions(".", "terminal", if a.len > 1: a[1] else: "")
     of "cef-pin": cefPin(".", a[1 .. ^1])
     of "screenshot": screenshot(a[1])
     else: quit("unknown check " & a[0], 2)

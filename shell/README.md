@@ -20,7 +20,7 @@ iris-shell --setup-niri    # niri 25.11 or newer
 
 niri reloads its settings by itself; the shell starts with your next sign-in, or run `iris-shell &` now. To remove everything: `./install --remove` (it runs `iris-shell --remove-niri` first).
 
-From source: `nim r shell/build.nim release` (needs Odin dev-2026-11 or newer, a C compiler, and the development files of wayland, wayland-egl, EGL and GLES), then `sh shell/build.sh package`.
+From source: `nim r shell/build.nim release` (needs Odin dev-2026-11 or newer, a C compiler, and the development files of wayland, wayland-egl, EGL and GLES), then `nim r shell/build.nim package`.
 
 ## Commands
 

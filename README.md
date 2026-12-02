@@ -126,6 +126,7 @@ tools/                      Nim: bindings generators, ABI checks (Rust to Odin, 
 packaging/                  the Flatpak manifest, desktop file, metainfo, release notes
 site/                       the website, written in Nim and built in CI
 shell/                      Iris Shell, a Wayland shell, built apart from Iris for Linux
+terminal/                   Iris Terminal, a clear-glass terminal for niri, built apart from Iris
 ```
 
 ## License

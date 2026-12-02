@@ -260,7 +260,7 @@ linux/iris</code></pre>
 <p>Or the Flatpak, as CI builds it:</p>
 <pre><code>flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml</code></pre>
 <p><code>iris --render-check frame.ppm</code> draws the interface off screen into image files, with no window, and checks that it answers clicks and keys.</p>
-<p>The repository holds four languages. <strong>Odin</strong>: the browser and the shell. <strong>Rust</strong>: the core (ad blocking and the chat store). <strong>Nim</strong>: the build and release programs, the binding generators, the ABI checks, the CEF updater and this website. <strong>Mojo</strong>: the format-string check.</p>
+<p>The repository holds four languages. <strong>Odin</strong>: the browser, the shell and the terminal. <strong>Rust</strong>: the core (ad blocking and the chat store). <strong>Nim</strong>: the build and release programs, the binding generators, the ABI checks, the CEF updater and this website. <strong>Mojo</strong>: the format-string check.</p>
 
 <h2 id="trouble"><span class="l">Μ</span>When something is wrong</h2>
 <ul>
