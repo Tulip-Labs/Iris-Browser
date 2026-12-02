@@ -228,7 +228,7 @@ proc sway(bin: string) =
   addExitProc(killSway)
   var display = ""
   for i in 1 .. 50:
-    for f in walkFiles(runtime / "wayland-*"):
+    for f in walkPattern(runtime / "wayland-*"):
       if not f.endsWith(".lock"): display = extractFilename(f)
     if display.len > 0: break
     sleepMs(200)
