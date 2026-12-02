@@ -78,29 +78,55 @@ jobs:
         run: |
           mkdir -p /tmp/stubs && cd /tmp/stubs
           for l in soup-3.0 fontconfig harfbuzz glib-2.0 gobject-2.0 gio-2.0 iris_core cef wayland-client wayland-egl wayland-cursor xkbcommon; do gcc -shared -o lib$l.so -x c /dev/null; done
-      - name: What Iris sends, tried by hand on llama-cli
+      - name: What Iris sends, tried by hand on llama-completion
         run: |
           cd linux
           IRIS_FG_PROMPT=/tmp/fg/prompt.txt IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf \
             odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_dump_prompt \
             -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all"
           wc -c /tmp/fg/prompt.txt
+          ls -l $LLAMA_BIN | head -60
           M=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
           P="$(cat /tmp/fg/prompt.txt)"
-          echo "== the options that matter, from --help"
-          "$IRIS_LLAMA" --help 2>&1 | grep -n -i -B1 -A3 -e "conversation" -e "single-turn" -e "display-prompt" -e "--special" -e "log-disable" -e "log-verbosity" -e "simple-io" -e "--no-escape" -e "no-warmup" -e "--jinja" -e "reasoning" -e "--log-file" | cut -c1-200
+          PN="${P#<bos>}"
+          echo "== llama-completion options"
+          "$LLAMA_BIN/llama-completion" --help 2>&1 | grep -n -i -e "no-cnv" -e "conversation" -e "display-prompt" -e "--special" -e "log-disable" -e "simple-io" -e "--no-escape" -e "no-warmup" -e "--version" | cut -c1-160
           try() {
-            echo "== llama-cli $*"
-            ( time timeout 60 "$IRIS_LLAMA" -m $M -p "$P" -n 160 --temp 0 "$@" < /dev/null > /tmp/fg/try.out 2> /tmp/fg/try.err ) 2>&1 | grep real
-            echo "-- exit $?; stdout $(wc -c < /tmp/fg/try.out) bytes, stderr $(wc -c < /tmp/fg/try.err) bytes"
-            echo "-- stdout:"; head -c 1500 /tmp/fg/try.out | cat -A | head -30
-            echo "-- stderr (head):"; head -c 600 /tmp/fg/try.err | cat -A | head -12
+            echo "== llama-completion $*"
+            ( time timeout 60 "$LLAMA_BIN/llama-completion" -m $M -n 160 --temp 0 "$@" < /dev/null > /tmp/fg/try.out 2> /tmp/fg/try.err ) 2>&1 | grep real
+            echo "-- stdout $(wc -c < /tmp/fg/try.out) bytes, stderr $(wc -c < /tmp/fg/try.err) bytes"
+            echo "-- stdout:"; head -c 1200 /tmp/fg/try.out | cat -A | head -30
           }
-          try --no-display-prompt --no-conversation --log-disable
-          try --no-display-prompt -st --log-disable
-          try --no-display-prompt -st --log-disable --special
-          try --no-display-prompt -st --simple-io --log-disable --no-warmup
-          try --no-display-prompt -st --simple-io --perf --no-warmup
+          try -p "$P" --no-display-prompt -no-cnv --log-disable
+          try -p "$P" --no-display-prompt -no-cnv --log-disable --special
+          try -p "$PN" --no-display-prompt -no-cnv --log-disable --special
+          try -p "$PN" --no-display-prompt -no-cnv --log-disable --special --no-warmup --no-escape
+          echo "== the log of one run (BOS warning, tokens, speed)"
+          "$LLAMA_BIN/llama-completion" -m $M -n 160 --temp 0 -p "$P" --no-display-prompt -no-cnv --special --perf < /dev/null 2>&1 >/dev/null | grep -v "^llama_model_loader\|^print_info\|^load_tensors\|^llama_context\|^graph_\|^sched_" | head -50
+          echo "== threads: default vs 2 vs 4"
+          for t in 1 2 4; do echo "-t $t"; ( time "$LLAMA_BIN/llama-completion" -m $M -n 160 --temp 0 -p "$PN" --no-display-prompt -no-cnv --special --log-disable -t $t < /dev/null > /dev/null ) 2>&1 | grep real; done
+        continue-on-error: true
+      - name: llama-server, one process for many plans (the cache keeps the functions)
+        run: |
+          M=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
+          "$LLAMA_BIN/llama-server" --help 2>&1 | grep -n -i -e "--port" -e "cache-prompt" -e "--no-webui" -e "--parallel" -e "--slot" -e "--cache-reuse" | cut -c1-160
+          "$LLAMA_BIN/llama-server" -m $M --port 8089 --host 127.0.0.1 -c 4096 -np 1 --no-webui > /tmp/fg/server.log 2>&1 &
+          for i in $(seq 1 100); do curl -sf http://127.0.0.1:8089/health > /dev/null && break; sleep 0.1; done
+          echo "up after about $((i / 10)) s"
+          P="$(cat /tmp/fg/prompt.txt)"
+          PN="${P#<bos>}"
+          ask() {
+            jq -n --arg p "$1" '{prompt:$p, n_predict:160, temperature:0, cache_prompt:true, special:true}' > /tmp/fg/req.json
+            curl -s -o /tmp/fg/resp.json -w "HTTP %{http_code}, %{time_total} s\n" -H 'Content-Type: application/json' -d @/tmp/fg/req.json http://127.0.0.1:8089/completion
+            jq -c '{content, tokens_evaluated, tokens_cached, tokens_predicted, timings}' /tmp/fg/resp.json | cut -c1-700
+          }
+          ask "$PN"
+          ask "$PN"
+          Q="$(printf '%s' "$PN" | sed 's/open odin-lang.org<end_of_turn>/finish the lofi tab<end_of_turn>/')"
+          ask "$Q"
+          ask "$Q"
+          kill %1 || true
+          tail -5 /tmp/fg/server.log | cut -c1-200
         continue-on-error: true
       - name: The planner on 36 real sentences
         run: |
