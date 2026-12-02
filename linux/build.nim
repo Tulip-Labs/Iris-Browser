@@ -2,6 +2,7 @@
 ##   nim r linux/build.nim              a quick build for working on it: ./iris
 ##   nim r linux/build.nim release      the optimised build, as the Flatpak ships it
 ##   nim r linux/build.nim test         the tests (src, and voice)
+##                                      (IRIS_TEST_FLAGS: the flags for odin test, default -o:none)
 ##   nim r linux/build.nim check        the hand-written C bindings against the real headers
 ##                                      (and, with CEF_DIR, the CEF bindings)
 ##   nim r linux/build.nim check-types  type-check (odin check, no libraries)
@@ -48,9 +49,9 @@ proc build(opt, outName: string, test = false) =
   let flags = "-collection:iris=. -define:IRIS_CEF_DIR=" & rpath & " -extra-linker-flags:" &
               quoteShell(ldirs(Libs) & " " & extra & " -Wl,--as-needed")
   if test:
-    sh("odin test src " & flags & " -o:none")
+    sh("odin test src " & flags & " " & getEnv("IRIS_TEST_FLAGS", "-o:none"))
     # voice has no window or library in it (it loads its runtimes with dlopen): its own tests
-    sh("odin test voice -o:none")
+    sh("odin test voice " & getEnv("IRIS_TEST_FLAGS", "-o:none"))
   else: sh("odin build src " & flags & " " & opt & " -out:" & outName)
 
 proc checkCef() =

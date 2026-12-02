@@ -10,6 +10,7 @@
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use std::sync::Mutex;
 
 pub struct Store {
@@ -32,6 +33,14 @@ CREATE TABLE IF NOT EXISTS msgs (
     seq INTEGER NOT NULL,
     body TEXT NOT NULL,
     PRIMARY KEY (chat, seq)
+);
+CREATE TABLE IF NOT EXISTS vecs (
+    chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+    model TEXT NOT NULL,
+    hash TEXT NOT NULL,
+    dim INTEGER NOT NULL,
+    v BLOB NOT NULL,
+    PRIMARY KEY (chat, model, hash)
 );
 CREATE VIRTUAL TABLE IF NOT EXISTS find USING fts5(
     kind UNINDEXED, ref UNINDEXED, title, body,
@@ -148,6 +157,44 @@ impl Store {
         .is_some_and(|n| n > 0)
     }
 
+    // ---- vectors (what the embedding model made of a chat's text) ----
+
+    /// the vector kept for this text of this chat, made by this model, if it
+    /// has `dim` numbers. The key is the model's name and the text's hash, so
+    /// a changed text or another model finds nothing, and a deleted chat takes
+    /// its vectors with it.
+    pub fn vec_get(&self, chat: i64, model: &str, text: &str, dim: usize) -> Option<Vec<f32>> {
+        let (d, blob): (i64, Vec<u8>) = self
+            .with(|c| {
+                c.query_row(
+                    "SELECT dim, v FROM vecs WHERE chat = ?1 AND model = ?2 AND hash = ?3",
+                    params![chat, model, text_hash(text)],
+                    |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?)),
+                )
+                .optional()
+            })
+            .flatten()?;
+        if d < 0 || d as usize != dim || blob.len() != dim * 4 {
+            return None;
+        }
+        Some(blob.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect())
+    }
+
+    /// keeps a vector for this text of this chat; false if the chat is not there
+    pub fn vec_put(&self, chat: i64, model: &str, text: &str, v: &[f32]) -> bool {
+        if v.is_empty() {
+            return false;
+        }
+        let blob: Vec<u8> = v.iter().flat_map(|x| x.to_le_bytes()).collect();
+        self.with(|c| {
+            c.execute(
+                "INSERT OR REPLACE INTO vecs(chat, model, hash, dim, v) VALUES(?1, ?2, ?3, ?4, ?5)",
+                params![chat, model, text_hash(text), v.len() as i64, blob],
+            )
+        })
+        .is_some_and(|n| n > 0)
+    }
+
     // ---- search ----
 
     /// words typed by a person, turned into a safe FTS5 query: every word
@@ -177,6 +224,11 @@ impl Store {
         })
         .unwrap_or_else(|| "[]".into())
     }
+}
+
+/// the SHA-256 of a text, in hex: the key of its vector
+fn text_hash(text: &str) -> String {
+    format!("{:x}", Sha256::digest(text.as_bytes()))
 }
 
 /// every string in a message that a person wrote or read: what is under a
@@ -328,6 +380,56 @@ mod tests {
     }
 
     #[test]
+    fn a_vector_is_kept_per_text_and_model_and_goes_with_its_chat() {
+        let s = st();
+        let id = s.chat_new(1).unwrap();
+        let other = s.chat_new(1).unwrap();
+        let v = [0.5f32, -1.25, 3.0e-7, 1.0];
+        assert_eq!(s.vec_get(id, "m1", "cheap flights", 4), None);
+        assert!(s.vec_put(id, "m1", "cheap flights", &v));
+        assert_eq!(s.vec_get(id, "m1", "cheap flights", 4).as_deref(), Some(&v[..]));
+        // another text, another model, another chat, another width: nothing
+        assert_eq!(s.vec_get(id, "m1", "cheap flight", 4), None);
+        assert_eq!(s.vec_get(id, "m2", "cheap flights", 4), None);
+        assert_eq!(s.vec_get(other, "m1", "cheap flights", 4), None);
+        assert_eq!(s.vec_get(id, "m1", "cheap flights", 3), None);
+        // putting again replaces
+        assert!(s.vec_put(id, "m1", "cheap flights", &[9.0, 8.0, 7.0, 6.0]));
+        assert_eq!(s.vec_get(id, "m1", "cheap flights", 4).unwrap()[0], 9.0);
+        // saving the chat again keeps its vectors; deleting it drops them
+        s.chat_save(id, "t", msgs(), 5);
+        assert!(s.vec_get(id, "m1", "cheap flights", 4).is_some());
+        assert!(s.chat_delete(id));
+        assert_eq!(s.vec_get(id, "m1", "cheap flights", 4), None);
+        // no such chat, nothing to keep; and no empty vector
+        assert!(!s.vec_put(id, "m1", "x", &v));
+        assert!(!s.vec_put(other, "m1", "x", &[]));
+    }
+
+    #[test]
+    fn the_c_functions_keep_a_vector() {
+        use std::ffi::CString;
+        let s = Box::into_raw(Box::new(st()));
+        let (model, text) = (CString::new("m").unwrap(), CString::new("airfare").unwrap());
+        unsafe {
+            let id = (*s).chat_new(1).unwrap();
+            let v = [1.0f32, 2.0, 3.0];
+            let mut out = [0.0f32; 3];
+            assert!(!iris_store_vec_get(s, id, model.as_ptr(), text.as_ptr(), out.as_mut_ptr(), 3));
+            assert!(iris_store_vec_put(s, id, model.as_ptr(), text.as_ptr(), v.as_ptr(), 3));
+            assert!(iris_store_vec_get(s, id, model.as_ptr(), text.as_ptr(), out.as_mut_ptr(), 3));
+            assert_eq!(out, v);
+            // nulls and sizes that make no sense are false, not a crash
+            assert!(!iris_store_vec_get(s, id, model.as_ptr(), text.as_ptr(), std::ptr::null_mut(), 3));
+            assert!(!iris_store_vec_put(s, id, model.as_ptr(), text.as_ptr(), v.as_ptr(), 0));
+            assert!(!iris_store_vec_put(s, id, model.as_ptr(), text.as_ptr(), v.as_ptr(), 1 << 40));
+            assert!(!iris_store_vec_put(s, id, std::ptr::null(), text.as_ptr(), v.as_ptr(), 3));
+            assert!(!iris_store_vec_put(std::ptr::null(), id, model.as_ptr(), text.as_ptr(), v.as_ptr(), 3));
+            iris_store_close(s);
+        }
+    }
+
+    #[test]
     fn it_survives_a_restart() {
         let dir = std::env::temp_dir().join(format!("iris-store-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -441,3 +543,35 @@ pub unsafe extern "C" fn iris_store_search(s: *const Store, query: *const c_char
     let s = store!(s, std::ptr::null_mut());
     to_c(s.search(text!(query, std::ptr::null_mut()), limit))
 }
+
+/// the vector kept for a text of a chat (made by `model`) is copied to `out`,
+/// which has room for `dim` floats; false if there is none, or one of another width
+#[no_mangle]
+pub unsafe extern "C" fn iris_store_vec_get(s: *const Store, chat: i64, model: *const c_char, text: *const c_char, out: *mut f32, dim: usize) -> bool {
+    let s = store!(s, false);
+    let (model, text) = (text!(model, false), text!(text, false));
+    if out.is_null() || dim == 0 || dim > VEC_MAX {
+        return false;
+    }
+    match s.vec_get(chat, model, text, dim) {
+        Some(v) => {
+            std::ptr::copy_nonoverlapping(v.as_ptr(), out, dim);
+            true
+        }
+        None => false,
+    }
+}
+
+/// keeps the `dim` floats at `v` as the vector of a text of a chat; false if the chat is not there
+#[no_mangle]
+pub unsafe extern "C" fn iris_store_vec_put(s: *const Store, chat: i64, model: *const c_char, text: *const c_char, v: *const f32, dim: usize) -> bool {
+    let s = store!(s, false);
+    let (model, text) = (text!(model, false), text!(text, false));
+    if v.is_null() || dim == 0 || dim > VEC_MAX {
+        return false;
+    }
+    s.vec_put(chat, model, text, std::slice::from_raw_parts(v, dim))
+}
+
+/// the widest vector the store takes (a model's width, not a buffer to fill from the outside)
+const VEC_MAX: usize = 8192;

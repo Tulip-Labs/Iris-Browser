@@ -31,17 +31,127 @@ env:
   ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
 
 jobs:
+  # The static embedding model (minishlab/potion-base-8M, at a pinned revision)
+  # and what the model2vec package makes of a set of texts: token ids, vectors,
+  # and the ids of every character on its own. The Odin tests (odin-cef) compare
+  # linux/src/embed.odin with it. Python is here and only here, only to make
+  # reference data and to read the model's files from Hugging Face: nothing in
+  # the repository is Python, and the app downloads nothing.
+  embed-ref:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: model2vec, the model, and the reference
+        run: |
+          python3 -m venv /tmp/m2v && /tmp/m2v/bin/pip install -q model2vec==0.11.0 huggingface_hub
+          mkdir -p embed/model embed/ref
+          /tmp/m2v/bin/python - <<'PY'
+          import json, time
+          import numpy as np
+          from huggingface_hub import hf_hub_download
+          from model2vec import StaticModel
+          REV = "bf8b056651a2c21b8d2565580b8569da283cab23"
+          for f in ["config.json", "model.safetensors", "tokenizer.json"]:
+              hf_hub_download("minishlab/potion-base-8M", f, revision=REV, local_dir="embed/model")
+          sm = StaticModel.from_pretrained("embed/model")
+          print("max_length", sm.max_length, "median_token_length", sm.median_token_length, "normalize", sm.normalize)
+          texts = [
+              "cheap flights to Madrid",
+              "airfare",
+              "how does the rust borrow checker work",
+              "Flights to Madrid The web results",
+              "lofi beats - YouTube youtube.com video",
+              "¿Dónde puedo comprar boletos de avión baratos?",
+              "Una casa en venta en el barrio La Esperanza, Pamplona",
+              "naïve café résumé façade Ünïcödé Ñandú",
+              "Hello, World! It's 2026-12-01: 3.14159 & $100 (approx.)",
+              "日本語のテキスト and 中文 mixed with English",
+              "emoji \U0001F642 and symbols ™ © ® € £ ¥",
+              "[CLS] special [SEP] tokens in text [UNK] [MASK] [PAD]",
+              "supercalifragilisticexpialidocious antidisestablishmentarianism",
+              "a" * 120 + " ok",
+              "tabs\tand\nnewlines\r\nand   multiple    spaces",
+              "zero​width­soft hyphen﻿BOM",
+              "ǅ ǈ Ǌ ǆ ß æ ø đ ł ı İ",
+              "Tiếng Việt: Nguyễn Thị Minh Khai, Hà Nội, Đà Nẵng, phở",
+              "Привет, мир! Ёлка, йогурт",
+              "Ελληνικά: Ά έ ύ ώ ϊ ΐ",
+              "한국어 텍스트 입니다",
+              "مَرْحَبَا بِكَ",
+              "हिन्दी पाठ",
+              "Ａｂｃ　ｆｕｌｌ width １２３ plain",
+              "The quick brown fox jumps over the lazy dog. " * 120,
+              "!!! ???",
+              "THE QUICK BROWN FOX",
+              "don't won't can't y'all",
+              "https://example.org/path?q=a+b#frag user@mail.com",
+              "Ǻ ǻ Ǟ Ȁ Ȃ ǰ Ǵ",
+              "ガギグゲゴ ざじずぜぞ だぢづでど ばびぶべぼ ヴ",
+          ]
+          cut = sm.max_length * sm.median_token_length
+          def tok(t):
+              sm._set_max_length_in_tokenizer(sm.max_length)
+              return sm.tokenize([t])[0]
+          def mean_ids(ids):
+              v = sm.embedding[ids].mean(0)
+              return v / (np.linalg.norm(v) + 1e-32)
+          lines = []
+          for t in texts:
+              enc = sm.encode(t)
+              # model2vec cuts a long text by characters, then by tokens: say which one encode() matched
+              a, b = tok(t), tok(t[:cut])
+              ids = a if float(np.dot(mean_ids(a), enc)) >= float(np.dot(mean_ids(b), enc)) else b
+              lines.append(json.dumps({"text": t, "ids": [int(i) for i in ids], "vec": [float("%.6g" % x) for x in enc]}, ensure_ascii=False))
+          open("embed/ref/embed_ref.jsonl", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          # every BMP character, the first plane after it, and a sample of the rest, between two letters
+          cps = [c for c in range(0, 0x20000) if not 0xD800 <= c <= 0xDFFF] + list(range(0x20000, 0x30000, 16))
+          out = []
+          for i in range(0, len(cps), 2000):
+              chunk = cps[i:i + 2000]
+              sm._set_max_length_in_tokenizer(sm.max_length)
+              for c, ids in zip(chunk, sm.tokenize(["a" + chr(c) + "b" for c in chunk])):
+                  out.append("%x\t%s" % (c, " ".join(str(int(x)) for x in ids)))
+          open("embed/ref/chars.tsv", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          # how long the package itself takes for a sentence, for comparison
+          s = "cheap flights to Madrid next week"
+          sm.encode(s)
+          t0 = time.perf_counter()
+          for _ in range(2000):
+              sm.encode(s)
+          print("model2vec (Python, Rust tokenizer): %.1f us per sentence" % ((time.perf_counter() - t0) / 2000 * 1e6))
+          print("wrote", len(lines), "texts and", len(out), "characters")
+          PY
+          ls -l embed/model embed/ref
+      - name: The committed fixtures (linux/testdata) are what model2vec makes
+        run: |
+          jq -c '[.text, .ids]' linux/testdata/embed_ref.jsonl > /tmp/committed.ids
+          jq -c '[.text, .ids]' embed/ref/embed_ref.jsonl > /tmp/fresh.ids
+          diff /tmp/committed.ids /tmp/fresh.ids
+          paste -d '\n' linux/testdata/embed_ref.jsonl embed/ref/embed_ref.jsonl \
+            | jq -s '[range(0; length; 2) as $i | [.[$i].vec, .[$i + 1].vec] | transpose | map((.[0] - .[1]) | fabs) | max] | max' | tee /tmp/maxdiff
+          jq -e '. < 1e-5' /tmp/maxdiff > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: embed-ref
+          path: embed
+          retention-days: 7
+
   # The Odin app built and linked against the CEF distribution, every C
   # binding checked against the real headers (CEF's own among them), and
   # the binary started once (it loads libcef, registers the C API version
   # and answers --version).
   odin-cef:
     runs-on: ubuntu-24.04
+    needs: embed-ref
     container:
       image: archlinux:latest
       options: --shm-size=1g --privileged
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: embed-ref
+          path: /opt/embed
       - name: Wayland, EGL, the tools, and what libcef.so links to
         run: |
           pacman -Syu --noconfirm --needed libsoup3 harfbuzz fontconfig wayland wayland-protocols libxkbcommon mesa libdrm \
@@ -96,8 +206,14 @@ jobs:
           nim r linux/build.nim bind
           diff -u /tmp/cef_capi.odin linux/src/cef_capi.odin
           diff -u /tmp/cef_gen.odin linux/src/cef_gen.odin
-      - name: "Tests (CEF engine: adblock-rust and the chat store through the FFI, DRM staging)"
-        run: CORE_PREBUILT=1 CEF_RPATH=$CEF_DIR/Release nim r linux/build.nim test
+      - name: "Tests (CEF engine: adblock-rust and the chat store through the FFI, DRM staging; embed.odin against the real model and model2vec's reference)"
+        run: |
+          export IRIS_EMBED_MODEL=/opt/embed/model IRIS_EMBED_REF_DIR=/opt/embed/ref IRIS_EMBED_REQUIRED=1
+          CORE_PREBUILT=1 CEF_RPATH=$CEF_DIR/Release nim r linux/build.nim test
+      - name: "Embedding speed, optimised (the tests above are -o:none)"
+        run: |
+          export IRIS_EMBED_MODEL=/opt/embed/model IRIS_EMBED_REQUIRED=1
+          IRIS_TEST_FLAGS="-o:speed -define:ODIN_TEST_NAMES=iris.test_embed_speed" CORE_PREBUILT=1 CEF_RPATH=$CEF_DIR/Release nim r linux/build.nim test
       - name: Build (optimised, CEF engine)
         run: CORE_PREBUILT=1 CEF_RPATH=$CEF_DIR/Release nim r linux/build.nim release
       - name: It starts (libcef loads, the API version is accepted)
