@@ -6,7 +6,8 @@
 # prints colours, wide characters, the alternate screen and a link and the
 # screen must be exactly what is expected; the frame it drew is checked pixel
 # by pixel; keys and a paste arrive in a program; an idle terminal uses no CPU;
-# a 50 MB cat must run at 50 MB/s or more. A real zsh runs the zsh setup.
+# a 50 MB cat must run at 50 MB/s or more without a window and at 30 with
+# one (software GL). A real zsh runs the zsh setup.
 # The release workflow (release-terminal.yml) calls this one and publishes
 # the tarball.
 name: Terminal
