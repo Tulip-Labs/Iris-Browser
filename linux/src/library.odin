@@ -9,6 +9,7 @@ import "core:encoding/json"
 import "core:fmt"
 import "core:os"
 import "core:strings"
+import "core:sync"
 import "core:testing"
 import "core:time"
 
@@ -88,6 +89,19 @@ lib_search :: proc(query: string, limit: int) -> []Lib_Found {
 	return rows_of(Lib_Found, take_string(iris_store_search(store, strings.clone_to_cstring(query, context.temp_allocator), i64(limit)), context.temp_allocator))
 }
 
+/// the vector the embedding model `model` made of `text` in chat `chat`, if the
+/// library has kept it (it opens nothing: no library, no cache)
+lib_vec_get :: proc(chat: i64, model, text: string, out: []f32) -> bool {
+	if store == nil || chat <= 0 || len(out) == 0 do return false
+	return iris_store_vec_get(store, chat, strings.clone_to_cstring(model, context.temp_allocator), strings.clone_to_cstring(text, context.temp_allocator), raw_data(out), uint(len(out)))
+}
+
+/// keeps that vector with the chat (it goes when the chat does)
+lib_vec_put :: proc(chat: i64, model, text: string, v: []f32) -> bool {
+	if store == nil || chat <= 0 || len(v) == 0 do return false
+	return iris_store_vec_put(store, chat, strings.clone_to_cstring(model, context.temp_allocator), strings.clone_to_cstring(text, context.temp_allocator), raw_data(v), uint(len(v)))
+}
+
 /// for the render check: forgets the file and the open handle
 lib_reset_for_check :: proc() {
 	lib_close()
@@ -100,7 +114,12 @@ lib_reset_for_check :: proc() {
 
 
 
+/// tests that open a library of their own take this (the library is one global, tests run side by side)
+lib_test_mutex: sync.Mutex
+
 @(test) test_library_round_trip :: proc(t: ^testing.T) {
+	sync.mutex_lock(&lib_test_mutex)
+	defer sync.mutex_unlock(&lib_test_mutex)
 	dir := fmt.tprintf("/tmp/iris-lib-test-%d", os.get_pid())
 	os.make_directory_all(dir)
 	defer os.remove_all(dir)
@@ -144,9 +163,18 @@ lib_reset_for_check :: proc() {
 	testing.expect_value(t, len(lib_search("https", 10)), 0)
 
 	// the last open chat is remembered
+	// a vector kept for a text of the chat, found again, and gone with the chat
+	vec := []f32{0.5, -1, 2}
+	got: [3]f32
+	testing.expect(t, !lib_vec_get(id, "m", "what is the capital of france", got[:]))
+	testing.expect(t, lib_vec_put(id, "m", "what is the capital of france", vec))
+	testing.expect(t, lib_vec_get(id, "m", "what is the capital of france", got[:]) && got == [3]f32{0.5, -1, 2})
+	testing.expect(t, !lib_vec_get(id, "m2", "what is the capital of france", got[:]), "another model")
+	testing.expect(t, !lib_vec_put(id + 1000, "m", "x", vec), "no such chat")
 	testing.expect(t, lib_meta_set("cur", fmt.tprintf("%d", id)))
 	testing.expect_value(t, lib_meta_get("cur"), fmt.tprintf("%d", id))
 	testing.expect(t, lib_chat_delete(id))
+	testing.expect(t, !lib_vec_get(id, "m", "what is the capital of france", got[:]), "the vector went with the chat")
 	testing.expect_value(t, len(lib_chats(40)), 0)
 }
 
