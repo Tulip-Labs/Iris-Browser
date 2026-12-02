@@ -70,7 +70,7 @@ jobs:
           case "$url" in *.zip) unzip -q pkg ;; *) tar -xzf pkg ;; esac
           find . -name 'llama-cli' -o -name 'llama-server' | tee /tmp/fg/bins.txt
           cli=$(find "$PWD" -name llama-cli | head -1)
-          echo "IRIS_LLAMA=$cli" >> $GITHUB_ENV
+          echo "IRIS_LLAMA=$(dirname "$cli")/llama-completion" >> $GITHUB_ENV
           echo "LLAMA_BIN=$(dirname "$cli")" >> $GITHUB_ENV
           "$cli" --version 2>&1 | tail -5
           "$cli" --help 2>&1 | head -60
