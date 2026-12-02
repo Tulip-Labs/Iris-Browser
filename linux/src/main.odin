@@ -89,6 +89,7 @@ main :: proc() {
 	}
 	// "forget everything on close": what sites kept last time goes first
 	lib_open() // chats, history, bookmarks, search (iris.db)
+	embed_install() // recall by meaning too, when the model is in the data folder (embed.odin)
 	clear_on_start()
 	containers_ensure()
 	if !engine_start() {

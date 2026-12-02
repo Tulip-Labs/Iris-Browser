@@ -2,44 +2,105 @@ name: Embed probe (temporary)
 on:
   push:
     branches: ["embeddings"]
-    paths: [".github/workflows/embed-probe.yml"]
+    paths: [".github/workflows/embed-probe.yml", ".github/embed-probe/**", "linux/src/embed.odin", "linux/testdata/**"]
+env:
+  ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
+  ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
 jobs:
   probe:
     runs-on: ubuntu-24.04
     steps:
-      - name: Model files and the reference code
+      - uses: actions/checkout@v4
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - name: Model and reference vectors
         run: |
           python3 -m venv /tmp/v && /tmp/v/bin/pip install -q model2vec huggingface_hub
+          mkdir -p /tmp/embed-model /tmp/embed-ref
           /tmp/v/bin/python - <<'PY'
-          import json, struct, inspect, os
-          from huggingface_hub import snapshot_download
-          d = snapshot_download("minishlab/potion-base-8M")
-          print("DIR", d)
-          for f in sorted(os.listdir(d)):
-              print("FILE", f, os.path.getsize(os.path.join(d, f)))
-          for f in ["config.json", "metadata.json"]:
-              p = os.path.join(d, f)
-              if os.path.exists(p): print(f, open(p).read())
-          with open(os.path.join(d, "model.safetensors"), "rb") as fh:
-              n = struct.unpack("<Q", fh.read(8))[0]
-              print("SAFETENSORS HEADER", n, fh.read(n).decode())
-          t = json.load(open(os.path.join(d, "tokenizer.json")))
-          print("TOKENIZER KEYS", list(t.keys()))
-          for k in ["version", "truncation", "padding", "added_tokens", "normalizer", "pre_tokenizer", "post_processor", "decoder"]:
-              print("TOK", k, json.dumps(t.get(k))[:1500])
-          m = t["model"]
-          print("TOK model", {k: (v if k != "vocab" else "len=%d" % len(v)) for k, v in m.items()})
-          v = m["vocab"]
-          print("VOCAB TYPE", type(v).__name__)
-          items = list(v.items())[:12] if isinstance(v, dict) else v[:12]
-          print("VOCAB HEAD", items)
-          import model2vec
+          import json, os
+          import numpy as np
+          from huggingface_hub import hf_hub_download
           from model2vec import StaticModel
-          print("MODEL2VEC", getattr(model2vec, "__version__", "?"))
-          print(inspect.getsource(StaticModel))
-          sm = StaticModel.from_pretrained("minishlab/potion-base-8M")
-          print("ATTRS", {k: (type(x).__name__, getattr(x, "shape", None), getattr(x, "dtype", None)) for k, x in vars(sm).items()})
-          print("normalize", sm.normalize, "unk", getattr(sm, "unk_token_id", None))
-          for s in ["Hello, World!", "airfare deals to Madrid", "naïve café 123 ünïcode", "日本語 text"]:
-              print("TOKENS", repr(s), sm.tokenizer.encode(s, add_special_tokens=False).ids, sm.tokenizer.encode(s, add_special_tokens=False).tokens)
+          d = "/tmp/embed-model"
+          for f in ["config.json", "model.safetensors", "tokenizer.json"]:
+              hf_hub_download("minishlab/potion-base-8M", f, local_dir=d)
+          sm = StaticModel.from_pretrained(d)
+          print("max_length", sm.max_length, "median_token_length", sm.median_token_length, "normalize", sm.normalize)
+          long_text = "The quick brown fox jumps over the lazy dog. " * 120
+          texts = [
+              "cheap flights to Madrid",
+              "airfare",
+              "how does the rust borrow checker work",
+              "Flights to Madrid The web results",
+              "lofi beats - YouTube youtube.com video",
+              "¿Dónde puedo comprar boletos de avión baratos?",
+              "Una casa en venta en el barrio La Esperanza, Pamplona",
+              "naïve café résumé façade Ünïcödé Ñandú",
+              "Hello, World! It's 2026-12-01: 3.14159 & $100 (approx.)",
+              "日本語のテキスト and 中文 mixed with English",
+              "emoji \U0001F642 and symbols ™ © ® € £ ¥",
+              "[CLS] special [SEP] tokens in text [UNK] [MASK] [PAD]",
+              "supercalifragilisticexpialidocious antidisestablishmentarianism",
+              "a" * 120 + " ok",
+              "tabs\tand\nnewlines\r\nand   multiple    spaces",
+              "zero​width­soft hyphen﻿BOM",
+              "ǅ ǈ Ǌ ǆ ß æ ø đ ł ı İ",
+              "Tiếng Việt: Nguyễn Thị Minh Khai, Hà Nội, Đà Nẵng, phở",
+              "Привет, мир! Ёлка, йогурт",
+              "Ελληνικά: Ά έ ύ ώ ϊ ΐ",
+              "한국어 텍스트 입니다",
+              "مَرْحَبَا بِكَ",
+              "हिन्दी पाठ",
+              "Ａｂｃ　ｆｕｌｌｗｉｄｔｈ １２３",
+              long_text,
+              "!!! ???",
+              "THE QUICK BROWN FOX",
+              "don't won't can't y'all",
+              "https://example.org/path?q=a+b#frag user@mail.com",
+              "Ǻ ǻ Ǟ Ȁ Ȃ ǰ Ǵ",
+          ]
+          cut = sm.max_length * sm.median_token_length
+          def mean_ids(ids):
+              v = sm.embedding[ids].mean(0)
+              return v / (np.linalg.norm(v) + 1e-32)
+          def tok(t):
+              sm._set_max_length_in_tokenizer(sm.max_length)
+              return sm.tokenize([t])[0]
+          lines = []
+          for t in texts:
+              enc = sm.encode(t)
+              a, b = tok(t), tok(t[:cut])
+              ca, cb = float(np.dot(mean_ids(a), enc)), float(np.dot(mean_ids(b), enc))
+              ids = a if ca >= cb else b
+              if a != b:
+                  print("CUT-DIFFERS", len(t), "nocut", len(a), round(ca, 6), "cut", len(b), round(cb, 6))
+              lines.append(json.dumps({"text": t, "ids": [int(i) for i in ids], "vec": [float("%.7g" % x) for x in enc]}, ensure_ascii=False))
+          open("/tmp/embed-ref/embed_ref.jsonl", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          cps = [c for c in range(0, 0x20000) if not 0xD800 <= c <= 0xDFFF] + list(range(0x20000, 0x30000, 16))
+          out = []
+          for i in range(0, len(cps), 2000):
+              chunk = cps[i:i + 2000]
+              sm._set_max_length_in_tokenizer(sm.max_length)
+              got = sm.tokenize(["a" + chr(c) + "b" for c in chunk])
+              for c, ids in zip(chunk, got):
+                  out.append("%x\t%s" % (c, " ".join(str(int(x)) for x in ids)))
+          open("/tmp/embed-ref/chars.tsv", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          print("wrote", len(lines), "texts and", len(out), "characters")
           PY
+          ls -l /tmp/embed-ref /tmp/embed-model
+          echo "=====EMBED_REF_BEGIN"
+          cat /tmp/embed-ref/embed_ref.jsonl
+          echo "=====EMBED_REF_END"
+      - name: Odin tests of embed.odin on its own
+        run: |
+          mkdir -p /tmp/scratch/src /tmp/scratch/testdata
+          cp linux/src/embed.odin .github/embed-probe/shim.odin /tmp/scratch/src/
+          if [ -f linux/testdata/embed_ref.jsonl ]; then cp linux/testdata/embed_ref.jsonl /tmp/scratch/testdata/; else cp /tmp/embed-ref/embed_ref.jsonl /tmp/scratch/testdata/; fi
+          cd /tmp/scratch
+          IRIS_EMBED_MODEL=/tmp/embed-model IRIS_EMBED_REF_DIR=/tmp/embed-ref IRIS_EMBED_REQUIRED=1 odin test src -collection:iris=. -o:speed 2>&1 | tee /tmp/odin-test.log | tail -150

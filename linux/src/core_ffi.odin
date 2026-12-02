@@ -56,6 +56,8 @@ iris_store_chats :: proc(s: ^Lib_Store, limit: i64) -> [^]u8 ---
 iris_store_chat_load :: proc(s: ^Lib_Store, id: i64) -> [^]u8 ---
 iris_store_chat_delete :: proc(s: ^Lib_Store, id: i64) -> bool ---
 iris_store_search :: proc(s: ^Lib_Store, query: cstring, limit: i64) -> [^]u8 ---
+iris_store_vec_get :: proc(s: ^Lib_Store, chat: i64, model, text: cstring, out: [^]f32, dim: uint) -> bool ---
+iris_store_vec_put :: proc(s: ^Lib_Store, chat: i64, model, text: cstring, v: [^]f32, dim: uint) -> bool ---
 }
 
 /// a string the core returned, copied; the core's is freed

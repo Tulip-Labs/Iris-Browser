@@ -21,7 +21,9 @@ package iris
 import "core:fmt"
 import "core:math"
 import "core:slice"
+import "core:os"
 import "core:strings"
+import "core:sync"
 import "core:testing"
 
 Doc_Kind :: enum u8 { Chat, Tab }
@@ -33,6 +35,7 @@ Doc :: struct {
 	at:    i64,
 	space: string,
 	chat:  int, // index in chats.chats (Chat)
+	chat_id: i64, // the chat's id in the library (Chat): its vectors are kept under it
 	tab:   int, // tab id (Tab)
 	url:   string, // the page, for a tab or a result card
 }
@@ -220,7 +223,7 @@ rag_docs :: proc(w: ^World) -> []Doc {
 			case .Nodes, .Day: continue
 			}
 			if len(strings.trim_space(text)) == 0 do continue
-			append(&out, Doc{kind = .Chat, text = text, title = c.title, at = m.at > 0 ? m.at : c.updated, space = c.space, chat = c.index, url = m.kind == .Result ? m.result.url : ""})
+			append(&out, Doc{kind = .Chat, text = text, title = c.title, at = m.at > 0 ? m.at : c.updated, space = c.space, chat = c.index, chat_id = c.id, url = m.kind == .Result ? m.result.url : ""})
 		}
 	}
 	for t in w.tabs {
@@ -278,13 +281,23 @@ RRF_K :: f32(60)
 	return out[:]
 }
 
+/// the vector of a document. A chat's are kept in the library, under the chat and
+/// the model's name, so a text is embedded once and not at every question.
+@(private="file") doc_vector :: proc(e: Embedder, d: Doc, out: []f32) -> bool {
+	kept := d.kind == .Chat && d.chat_id > 0
+	if kept && lib_vec_get(d.chat_id, e.name, d.text, out) do return true
+	if !e.embed(d.text, out) do return false
+	if kept do lib_vec_put(d.chat_id, e.name, d.text, out)
+	return true
+}
+
 @(private="file") dense :: proc(e: Embedder, docs: []Doc, qtext: string) -> []Ranked {
 	qv := make([]f32, e.dim, context.temp_allocator)
 	if !e.embed(qtext, qv) do return nil
 	dv := make([]f32, e.dim, context.temp_allocator)
 	out := make([dynamic]Ranked, context.temp_allocator)
 	for d, i in docs {
-		if !e.embed(d.text, dv) do continue
+		if !doc_vector(e, d, dv) do continue
 		s := f32(0)
 		for k in 0 ..< e.dim do s += qv[k] * dv[k]
 		if s > 0.25 do append(&out, Ranked{i, s, "close in meaning"})
@@ -351,6 +364,9 @@ rag_retrieve :: proc(w: ^World, question: string, k := 4) -> (hits: []Recall_Hit
 
 // ---------------------------------------------------------------- tests
 
+// the embedder is one global: the tests that read or set it take turns
+@(private="file") rag_test_mutex: sync.Mutex
+
 @(private="file") keep_msgs :: proc(m: ..Chat_Msg) -> []Chat_Msg { return slice.clone(m, context.temp_allocator) }
 
 @(private="file") test_world :: proc() -> World {
@@ -378,6 +394,8 @@ rag_retrieve :: proc(w: ^World, question: string, k := 4) -> (hits: []Recall_Hit
 }
 
 @(test) test_rag_topic :: proc(t: ^testing.T) {
+	sync.mutex_lock(&rag_test_mutex)
+	defer sync.mutex_unlock(&rag_test_mutex)
 	date_zone_override = 0
 	defer date_zone_override = nil
 	w := test_world()
@@ -389,6 +407,8 @@ rag_retrieve :: proc(w: ^World, question: string, k := 4) -> (hits: []Recall_Hit
 }
 
 @(test) test_rag_private_axiom :: proc(t: ^testing.T) {
+	sync.mutex_lock(&rag_test_mutex)
+	defer sync.mutex_unlock(&rag_test_mutex)
 	date_zone_override = 0
 	defer date_zone_override = nil
 	w := test_world()
@@ -400,6 +420,8 @@ rag_retrieve :: proc(w: ^World, question: string, k := 4) -> (hits: []Recall_Hit
 }
 
 @(test) test_rag_when :: proc(t: ^testing.T) {
+	sync.mutex_lock(&rag_test_mutex)
+	defer sync.mutex_unlock(&rag_test_mutex)
 	date_zone_override = 0
 	defer date_zone_override = nil
 	w := test_world()
@@ -422,6 +444,8 @@ rag_retrieve :: proc(w: ^World, question: string, k := 4) -> (hits: []Recall_Hit
 }
 
 @(test) test_rag_class_expansion :: proc(t: ^testing.T) {
+	sync.mutex_lock(&rag_test_mutex)
+	defer sync.mutex_unlock(&rag_test_mutex)
 	date_zone_override = 0
 	defer date_zone_override = nil
 	w := test_world()
@@ -430,6 +454,8 @@ rag_retrieve :: proc(w: ^World, question: string, k := 4) -> (hits: []Recall_Hit
 }
 
 @(test) test_rag_fusion :: proc(t: ^testing.T) {
+	sync.mutex_lock(&rag_test_mutex)
+	defer sync.mutex_unlock(&rag_test_mutex)
 	date_zone_override = 0
 	defer date_zone_override = nil
 	w := test_world()
@@ -449,4 +475,111 @@ rag_retrieve :: proc(w: ^World, question: string, k := 4) -> (hits: []Recall_Hit
 
 @(test) test_words :: proc(t: ^testing.T) {
 	testing.expect_value(t, strings.join(words_of("The Borrowing of flights, and tabs!"), " ", context.temp_allocator), "borrow flight tab")
+}
+
+@(private="file") counted_calls: int
+
+@(private="file") counting_embed :: proc(text: string, out: []f32) -> bool {
+	counted_calls += 1
+	out[0], out[1] = f32(len(text)), 1
+	return true
+}
+
+@(test) test_rag_vectors_are_kept :: proc(t: ^testing.T) {
+	sync.mutex_lock(&lib_test_mutex)
+	defer sync.mutex_unlock(&lib_test_mutex)
+	dir := fmt.tprintf("/tmp/iris-rag-test-%d", os.get_pid())
+	os.make_directory_all(dir)
+	defer os.remove_all(dir)
+	testing.expect(t, lib_open_at(fmt.tprintf("%s/iris.db", dir)))
+	defer lib_close()
+	id := lib_chat_new()
+	e := Embedder{name = "counting", dim = 2, embed = counting_embed}
+	d := Doc{kind = .Chat, text = "cheap flights to Madrid", chat_id = id}
+	v := make([]f32, 2, context.temp_allocator)
+
+	counted_calls = 0
+	testing.expect(t, doc_vector(e, d, v))
+	testing.expect_value(t, counted_calls, 1)
+	testing.expect_value(t, v[0], f32(len(d.text)))
+	v[0], v[1] = 0, 0
+	testing.expect(t, doc_vector(e, d, v)) // the second time it comes from the library
+	testing.expect_value(t, counted_calls, 1)
+	testing.expect_value(t, v[0], f32(len(d.text)))
+	// another text, another model, a tab (not kept) and a chat that is not in the library are embedded again
+	d2 := d
+	d2.text = "cheap flights to Lima"
+	testing.expect(t, doc_vector(e, d2, v))
+	testing.expect_value(t, counted_calls, 2)
+	e2 := e
+	e2.name = "counting-2"
+	testing.expect(t, doc_vector(e2, d, v))
+	testing.expect_value(t, counted_calls, 3)
+	d3 := d
+	d3.kind = .Tab
+	testing.expect(t, doc_vector(e, d3, v) && doc_vector(e, d3, v))
+	testing.expect_value(t, counted_calls, 5)
+	d4 := d
+	d4.chat_id = id + 99
+	testing.expect(t, doc_vector(e, d4, v) && doc_vector(e, d4, v))
+	testing.expect_value(t, counted_calls, 7)
+	// and when the chat goes, so do its vectors
+	testing.expect(t, lib_chat_delete(id))
+	testing.expect(t, doc_vector(e, d, v))
+	testing.expect_value(t, counted_calls, 8)
+}
+
+/// the real model (CI; IRIS_EMBED_MODEL): the meaning of "airfare" is found in a chat about flights,
+/// through the harness as the chat uses it
+@(test) test_rag_meaning_with_the_model :: proc(t: ^testing.T) {
+	sync.mutex_lock(&rag_test_mutex)
+	defer sync.mutex_unlock(&rag_test_mutex)
+	date_zone_override = 0
+	defer date_zone_override = nil
+	if !embed_available() {
+		if len(env("IRIS_EMBED_REQUIRED")) > 0 do testing.fail_now(t, "IRIS_EMBED_REQUIRED is set and the model is not there")
+		fmt.eprintln("rag: the model is not installed, the meaning test is skipped")
+		return
+	}
+	saved := embedder
+	embedder = nil
+	embed_install()
+	testing.expect(t, embedder != nil, "the model is installed")
+	defer embedder = saved
+	w := test_world()
+	// without the model the words alone find nothing
+	{
+		e := embedder
+		embedder = nil
+		hits, _ := rag_retrieve(&w, "airfare")
+		testing.expect_value(t, len(hits), 0)
+		embedder = e
+	}
+	hits, _ := rag_retrieve(&w, "airfare")
+	for h in hits do fmt.eprintfln("rag: airfare -> chat %d %q %s %.4f", h.doc.chat, h.doc.title, h.why, h.score)
+	testing.expect(t, len(hits) > 0 && hits[0].doc.chat == 1 && hits[0].doc.kind == .Chat, "airfare recalls the flights chat")
+	out := harness_think(&w, "airfare", {{"rules", rules_plan}})
+	testing.expect(t, len(out.sources) > 0 && out.sources[0].doc.chat == 1, "the harness recalls it too")
+	// and a question about something else does not bring it first
+	hits, _ = rag_retrieve(&w, "memory safety in rust")
+	for h in hits do fmt.eprintfln("rag: memory safety in rust -> chat %d %q %s %.4f", h.doc.chat, h.doc.title, h.why, h.score)
+	testing.expect(t, len(hits) > 0 && hits[0].doc.chat == 0, "rust memory safety recalls the borrow checker chat")
+	// what the cosines look like, for the threshold in dense()
+	e := embedder.?
+	a, b := make([]f32, e.dim, context.temp_allocator), make([]f32, e.dim, context.temp_allocator)
+	pairs := [?][2]string{
+		{"airfare", "cheap flights to Madrid"},
+		{"airfare", "Flights to Madrid The web results"},
+		{"airfare", "borrow checker explained"},
+		{"airfare", "lofi beats - YouTube youtube.com video"},
+		{"memory safety in rust", "borrow checker explained"},
+		{"memory safety in rust", "cheap flights to Madrid"},
+		{"vuelos baratos", "cheap flights to Madrid"},
+	}
+	for p in pairs {
+		if !e.embed(p[0], a) || !e.embed(p[1], b) do continue
+		s := f32(0)
+		for k in 0 ..< e.dim do s += a[k] * b[k]
+		fmt.eprintfln("rag: cosine %.3f  %q ~ %q", s, p[0], p[1])
+	}
 }
