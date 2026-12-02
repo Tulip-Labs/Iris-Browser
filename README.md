@@ -65,7 +65,7 @@ Also: Reader for articles, downloads, and DRM video through a Widevine module yo
 
 Dates are first class: "yesterday", "last week" and "in March" become a span that RECALL filters on. The whole path is plain data and runs, and is tested, with no window.
 
-What is not done yet: the FunctionGemma weights are not shipped (put the `.gguf` in `models/` in the data folder, or set `IRIS_MODEL`), so without them the rules plan. Embeddings (potion-base) and voice (Moonshine in, Kokoro out) are planned, not written.
+What is not done yet: the FunctionGemma weights are not shipped (put the `.gguf` in `models/` in the data folder, or set `IRIS_MODEL`), so without them the rules plan. Embeddings (potion-base-8M, put its folder in `models/` in the data folder) are written and tested against the reference library, but not shipped; without the files recall is BM25 only. Voice (Moonshine in, Kokoro out) is planned, not written.
 
 ## Install
 
