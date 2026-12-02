@@ -18,7 +18,7 @@
 ##                                    the --dump-state file, for emit's screen
 ## Compile it once (nim c -o:/tmp/functional terminal/tests/functional.nim): the terminal
 ## runs this same program for `emit`.
-import std/[algorithm, os, osproc, strutils, tempfiles]
+import std/[algorithm, exitprocs, os, osproc, strutils, tempfiles]
 
 const here = currentSourcePath().parentDir
 
