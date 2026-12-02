@@ -50,33 +50,13 @@ fg_declarations :: proc(b: ^strings.Builder, tools: []Tool_Def = nil) {
 	}
 }
 
-/// a request and the answer the model should give, shown before the real
-/// request: a 270M model does not know from the functions alone which to use
-Fg_Shot :: struct { say, reply: string }
-
-FG_SHOTS := [?]Fg_Shot{
-	{"open example.org", "<start_function_call>call:open_url{url:<escape>example.org<escape>}<end_function_call>"},
-	{"look up how to bake bread", "<start_function_call>call:search_web{query:<escape>how to bake bread<escape>}<end_function_call>"},
-	{"find guitar lessons on youtube", "<start_function_call>call:search_youtube{query:<escape>guitar lessons<escape>}<end_function_call>"},
-	{"go back to the gmail tab", "<start_function_call>call:open_tab{tab:<escape>gmail<escape>}<end_function_call>"},
-	{"close the news tab", "<start_function_call>call:finish_tab{tab:<escape>news<escape>}<end_function_call>"},
-	{"start a space named Books", "<start_function_call>call:new_space{name:<escape>Books<escape>}<end_function_call>"},
-	{"switch to the Travel space", "<start_function_call>call:switch_space{space:<escape>Travel<escape>}<end_function_call>"},
-	{"what did I read last month", "<start_function_call>call:recall{query:<escape>what did I read last month<escape>}<end_function_call>"},
-	{"open the downloads list", "<start_function_call>call:show_downloads{}<end_function_call>"},
-	{"use another palette", "<start_function_call>call:change_palette{}<end_function_call>"},
-	{"close this tab and open example.net", "<start_function_call>call:finish_tab{}<end_function_call><start_function_call>call:open_url{url:<escape>example.net<escape>}<end_function_call>"},
-	{"what is your name", "I can open pages, search, and manage tabs and spaces."},
-}
-
-/// the whole prompt: the functions, examples, what Iris knows that bears on
+/// the whole prompt: the functions, what Iris knows that bears on
 /// the request (with when), the request, and, after a rejected try, why
-fg_prompt :: proc(text: string, sources: []Recall_Hit, now: i64, feedback := "", tools: []Tool_Def = nil, shots: []Fg_Shot = nil) -> string {
+fg_prompt :: proc(text: string, sources: []Recall_Hit, now: i64, feedback := "", tools: []Tool_Def = nil) -> string {
 	b := strings.builder_make(context.temp_allocator)
 	strings.write_string(&b, "<start_of_turn>developer\nYou are a model that can do function calling with the following functions")
 	fg_declarations(&b, tools)
 	strings.write_string(&b, "<end_of_turn>\n")
-	for x in shots do fmt.sbprintf(&b, "<start_of_turn>user\n%s<end_of_turn>\n<start_of_turn>model\n%s<end_of_turn>\n", x.say, x.reply)
 	strings.write_string(&b, "<start_of_turn>user\n")
 	if len(sources) > 0 {
 		strings.write_string(&b, "What Iris remembers that may help:\n")
@@ -189,16 +169,19 @@ fg_available :: proc() -> bool {
 
 /// llama.cpp adds the start of text itself (the prompt has none); --no-escape
 /// keeps a backslash in a sentence a backslash; stdin is closed, so nothing
-/// waits for a person
-fg_command :: proc(program, model, prompt: string, tokens := 160, extra: []string = nil) -> []string {
+/// waits for a person. The model ends its call with <start_function_response>,
+/// which llama.cpp neither stops at nor prints unless asked (--special): not
+/// stopping at it, the model goes on inventing calls.
+fg_command :: proc(program, model, prompt: string, tokens := 96, extra: []string = nil) -> []string {
 	argv := make([dynamic]string, context.temp_allocator)
 	append(&argv, program, "-m", model, "-p", prompt, "-n", fmt.tprintf("%d", tokens), "--temp", "0", "--no-display-prompt", "-no-cnv", "--no-escape", "--no-warmup")
+	append(&argv, "--special", "-r", "<start_function_response>")
 	append(&argv, ..extra)
 	return argv[:]
 }
 
 /// the model's text for a prompt; false if it could not run
-fg_run :: proc(prompt: string, tokens := 160, extra: []string = nil) -> (string, bool) {
+fg_run :: proc(prompt: string, tokens := 96, extra: []string = nil) -> (string, bool) {
 	for program in fg_programs() {
 		state, out, _, err := os.process_exec(os.Process_Desc{command = fg_command(program, fg_model_path(), prompt, tokens, extra)}, context.temp_allocator)
 		if err != nil do continue // not found: the next program
@@ -208,14 +191,34 @@ fg_run :: proc(prompt: string, tokens := 160, extra: []string = nil) -> (string,
 	return "", false
 }
 
-/// the model as a planner: it is asked, and what it answers is read back
-fg_plan :: proc(req: ^Plan_Request) -> (Plan_Reply, bool) {
-	if !fg_available() do return {}, false
-	out, ok := fg_run(fg_prompt(req.text, req.sources, req.world.now, req.feedback))
-	if !ok do return {}, false
+/// how many things the sentence asks for: its parts joined by "and" or "then"
+fg_clauses :: proc(text: string) -> int {
+	t, _ := strings.replace_all(strings.to_lower(text, context.temp_allocator), " and then ", " then ", context.temp_allocator)
+	t, _ = strings.replace_all(t, ", then ", " then ", context.temp_allocator)
+	return 1 + strings.count(t, " then ") + strings.count(t, " and ")
+}
+
+/// the model as a planner: it is asked, and what it answers is read back.
+/// raw is its text, for the test that shows it.
+fg_plan_raw :: proc(req: ^Plan_Request) -> (reply: Plan_Reply, raw: string, ok: bool) {
+	if !fg_available() do return
+	// "what Iris remembers" is left out of the prompt: with it a 270M model
+	// answers with the tabs it was shown (open_tab "Odin Programming Language")
+	// where the request was to search or open something else
+	wanted := fg_clauses(req.text)
+	// one thing asked for: stop at the end of the first call, the rest is invention
+	stop_after_one := []string{"-r", "<end_function_call>"}
+	out, ran := fg_run(fg_prompt(req.text, nil, req.world.now, req.feedback), 96, wanted == 1 ? stop_after_one : nil)
+	if !ran do return
 	calls, say := fg_parse(out)
-	if len(calls) == 0 && len(say) == 0 do return {}, false
-	return {calls = fg_tidy(calls), say = say}, true
+	if len(calls) == 0 && len(say) == 0 do return
+	if len(calls) > wanted do calls = calls[:wanted]
+	return {calls = fg_tidy(calls), say = say}, out, true
+}
+
+fg_plan :: proc(req: ^Plan_Request) -> (Plan_Reply, bool) {
+	reply, _, ok := fg_plan_raw(req)
+	return reply, ok
 }
 
 /// what the model writes that is not a plan yet: it copies the declaration's
@@ -252,8 +255,8 @@ fg_tidy :: proc(calls: []Call) -> []Call {
 @(test) test_fg_prompt :: proc(t: ^testing.T) {
 	p := fg_prompt("open odin-lang.org", nil, 0)
 	testing.expect(t, strings.has_prefix(p, "<start_of_turn>developer\n"))
-	testing.expect(t, strings.contains(p, "<start_function_declaration>declaration:open_url{description:<escape>Open a web page in a tab of the current space.<escape>,parameters:{properties:{url:{description:<escape>The address, like odin-lang.org<escape>,type:<escape>STRING<escape>}},required:[<escape>url<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration>"), p)
-	testing.expect(t, strings.contains(p, "declaration:show_downloads{description:<escape>Show the downloads.<escape>,parameters:{properties:{},required:[],type:<escape>OBJECT<escape>}}"))
+	testing.expect(t, strings.contains(p, "<start_function_declaration>declaration:open_url{description:<escape>Open a website. Use when the user gives an address like odin-lang.org, or says open, go to or visit.<escape>,parameters:{properties:{url:{description:<escape>The address, like odin-lang.org<escape>,type:<escape>STRING<escape>}},required:[<escape>url<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration>"), p)
+	testing.expect(t, strings.contains(p, "declaration:show_downloads{description:<escape>Show the downloaded files. Use for downloads.<escape>,parameters:{properties:{},required:[],type:<escape>OBJECT<escape>}}"))
 	testing.expect(t, strings.has_suffix(p, "<start_of_turn>user\nopen odin-lang.org<end_of_turn>\n<start_of_turn>model\n"))
 	f := fg_prompt("x", nil, 0, "No tab matches \"y\".")
 	testing.expect(t, strings.contains(f, "Your last call was rejected: No tab matches"))

@@ -49,16 +49,16 @@ Tool_Def :: struct {
 }
 
 TOOLS := [?]Tool_Def{
-	{"open_url", "Open a web page in a tab of the current space.", {{"url", .Url, "The address, like odin-lang.org", true}}, .Navigate, .Globe, "Open the page"},
-	{"search_web", "Search the web.", {{"query", .Text, "What to search for", true}}, .Navigate, .Search, "Search the web"},
-	{"search_youtube", "Search YouTube for videos.", {{"query", .Text, "What to search for", true}}, .Navigate, .Play, "Search YouTube"},
-	{"open_tab", "Go back to a tab that is already open, and resume it where it was.", {{"tab", .Tab, "Which tab: its title, site or number", true}}, .Navigate, .Globe, "Resume the tab"},
-	{"finish_tab", "Finish a tab: it is closed for good.", {{"tab", .Tab, "Which tab: its title, site or number; this tab if none", false}}, .Destroy, .Close, "Finish the tab"},
-	{"new_space", "Make a new space, a named group of tabs and chats.", {{"name", .Name, "The space's name", true}}, .Create, .Plus, "Make the space"},
-	{"switch_space", "Go to a space.", {{"space", .Space, "The space's name", true}}, .Navigate, .Globe, "Go to the space"},
-	{"recall", "Find what the user did or saw before: earlier chats and open tabs, by topic and by when.", {{"query", .Text, "What to look for, with when if said (yesterday, last week)", true}}, .Read, .Search, "Look it up"},
-	{"show_downloads", "Show the downloads.", {}, .Read, .Download, "Show downloads"},
-	{"change_palette", "Change the colours of Iris to the next palette.", {}, .Setting, .Eye, "Change the colours"},
+	{"open_url", "Open a website. Use when the user gives an address like odin-lang.org, or says open, go to or visit.", {{"url", .Url, "The address, like odin-lang.org", true}}, .Navigate, .Globe, "Open the page"},
+	{"search_web", "Search the web. Use when the user wants to search for or look up a topic.", {{"query", .Text, "What to search for", true}}, .Navigate, .Search, "Search the web"},
+	{"search_youtube", "Search YouTube. Use when the user wants videos or music, or says play or watch.", {{"query", .Text, "What to search for", true}}, .Navigate, .Play, "Search YouTube"},
+	{"open_tab", "Switch back to a tab that is already open. Use for go back to, resume or switch to a tab.", {{"tab", .Tab, "Which tab: its title, site or number", true}}, .Navigate, .Globe, "Resume the tab"},
+	{"finish_tab", "Close a tab for good. Use when the user says finish, close or done with a tab.", {{"tab", .Tab, "Which tab: its title, site or number; this tab if none", false}}, .Destroy, .Close, "Finish the tab"},
+	{"new_space", "Make a new space, a named group of tabs. Use when the user says new space or make a space.", {{"name", .Name, "The space's name", true}}, .Create, .Plus, "Make the space"},
+	{"switch_space", "Go to a space that exists. Use when the user says go to or switch to a space.", {{"space", .Space, "The space's name", true}}, .Navigate, .Globe, "Go to the space"},
+	{"recall", "Find what the user did or saw before, by topic and by when. Use for questions like what did I read, where did I see.", {{"query", .Text, "What to look for, with when if said (yesterday, last week)", true}}, .Read, .Search, "Look it up"},
+	{"show_downloads", "Show the downloaded files. Use for downloads.", {}, .Read, .Download, "Show downloads"},
+	{"change_palette", "Change the colour theme of Iris. Use for colors, theme or palette.", {}, .Setting, .Eye, "Change the colours"},
 }
 
 tool_by_name :: proc(name: string) -> (^Tool_Def, bool) {

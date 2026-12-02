@@ -121,7 +121,7 @@ jobs:
       - name: The planner on 36 real sentences
         run: |
           cd linux
-          export IRIS_FG_LIVE=1 IRIS_FG_LOG=/tmp/fg/live.log IRIS_FG_NOHARNESS=1 IRIS_FG_NORULES=1
+          export IRIS_FG_LIVE=1 IRIS_FG_LOG=/tmp/fg/live.log
           export IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
           odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_live \
             -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fg/live.out

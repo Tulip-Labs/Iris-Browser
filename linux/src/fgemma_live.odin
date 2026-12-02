@@ -131,44 +131,32 @@ import "core:time"
 }
 
 // ---------------------------------------------------------------- ways to write the prompt
+// What was tried (the first run of each is in the log). The tools as written
+// in tools.odin are the one Iris uses.
 
 @(private="file") Variant :: struct {
 	name:    string,
 	sources: bool, // "what Iris remembers" in the prompt
-	hints:   int, // 0 the descriptions as they are, 1 and 2 two ways of saying when to use each tool
-	shots:   bool, // worked examples before the request
+	table:   int, // the descriptions: 0 as written, 1 the first ones, 2 with examples in them
 	reverse: bool, // the functions in the other order
 	tokens:  int,
 	extra:   []string,
 }
 
-@(private="file") HINTS := [?][2]string{
-	{"open_url", "Open a website. Use when the user gives an address like odin-lang.org, or says open, go to or visit."},
-	{"search_web", "Search the web. Use when the user wants to search for or look up a topic."},
-	{"search_youtube", "Search YouTube. Use when the user wants videos or music, or says play or watch."},
-	{"open_tab", "Switch back to a tab that is already open. Use for go back to, resume or switch to a tab."},
-	{"finish_tab", "Close a tab for good. Use when the user says finish, close or done with a tab."},
-	{"new_space", "Make a new space, a named group of tabs. Use when the user says new space or make a space."},
-	{"switch_space", "Go to a space that exists. Use when the user says go to or switch to a space."},
-	{"recall", "Find what the user did or saw before, by topic and by when. Use for questions like what did I read, where did I see."},
-	{"show_downloads", "Show the downloaded files. Use for downloads."},
-	{"change_palette", "Change the colour theme of Iris. Use for colors, theme or palette."},
+@(private="file") DESC_FIRST := [?][2]string{
+	{"open_url", "Open a web page in a tab of the current space."},
+	{"search_web", "Search the web."},
+	{"search_youtube", "Search YouTube for videos."},
+	{"open_tab", "Go back to a tab that is already open, and resume it where it was."},
+	{"finish_tab", "Finish a tab: it is closed for good."},
+	{"new_space", "Make a new space, a named group of tabs and chats."},
+	{"switch_space", "Go to a space."},
+	{"recall", "Find what the user did or saw before: earlier chats and open tabs, by topic and by when."},
+	{"show_downloads", "Show the downloads."},
+	{"change_palette", "Change the colours of Iris to the next palette."},
 }
 
-@(private="file") HINTS2 := [?][2]string{
-	{"open_url", "Open a web page by its address, like odin-lang.org."},
-	{"search_web", "Search the web for words."},
-	{"search_youtube", "Search YouTube for videos or music."},
-	{"open_tab", "Go back to a tab that is already open."},
-	{"finish_tab", "Close a tab that is open."},
-	{"new_space", "Make a new space (a named group of tabs). Not for web pages."},
-	{"switch_space", "Go to a space (a named group of tabs) by its name. Not for web pages."},
-	{"recall", "Look up what the user did or saw before, by topic and when."},
-	{"show_downloads", "Show the list of downloaded files."},
-	{"change_palette", "Change the colours of Iris."},
-}
-
-@(private="file") HINTS3 := [?][2]string{
+@(private="file") DESC_EXAMPLES := [?][2]string{
 	{"open_url", "Open a web page by its address. Example: visit example.org"},
 	{"search_web", "Search the web. Example: look up cheap flights"},
 	{"search_youtube", "Search YouTube for videos or music. Example: play jazz"},
@@ -181,16 +169,15 @@ import "core:time"
 	{"change_palette", "Change the colours of Iris. Example: use another palette"},
 }
 
-@(private="file") hinted_tools :: proc(which: int, reverse := false) -> []Tool_Def {
-	if which == 0 && !reverse do return nil
+@(private="file") variant_tools :: proc(table: int, reverse: bool) -> []Tool_Def {
+	if table == 0 && !reverse do return nil
 	list := make([]Tool_Def, len(TOOLS), context.temp_allocator)
 	for t, i in TOOLS {
 		j := reverse ? len(TOOLS) - 1 - i : i
 		list[j] = t
-		table := HINTS[:]
-		if which == 2 do table = HINTS2[:]
-		if which == 3 do table = HINTS3[:]
-		if which > 0 do for h in table do if h[0] == t.name do list[j].desc = h[1]
+		names := DESC_FIRST[:]
+		if table == 2 do names = DESC_EXAMPLES[:]
+		if table > 0 do for h in names do if h[0] == t.name do list[j].desc = h[1]
 	}
 	return list
 }
@@ -198,7 +185,7 @@ import "core:time"
 @(private="file") live_prompt :: proc(v: Variant, k: Live_Case, w: ^World) -> string {
 	sources: []Recall_Hit
 	if v.sources do sources, _ = rag_retrieve(w, k.say)
-	return fg_prompt(k.say, sources, w.now, "", hinted_tools(v.hints, v.reverse), v.shots ? FG_SHOTS[:] : nil)
+	return fg_prompt(k.say, sources, w.now, "", variant_tools(v.table, v.reverse))
 }
 
 // ---------------------------------------------------------------- the run
@@ -220,6 +207,19 @@ import "core:time"
 	return len(s) > 0 ? s[len(s) / 2] : 0
 }
 
+@(private="file") max_of :: proc(xs: []f64) -> f64 {
+	m := 0.0
+	for x in xs do m = max(m, x)
+	return m
+}
+
+/// the model as the harness uses it, and what it wrote each time
+@(private="file") logged_plan :: proc(req: ^Plan_Request) -> (Plan_Reply, bool) {
+	reply, raw, ok := fg_plan_raw(req)
+	say_line(fmt.tprintf("HARNESS|raw|try %d|%s|%q%s", req.attempt + 1, req.text, raw, req.attempt > 0 ? fmt.tprintf("|told: %s", req.feedback) : ""))
+	return reply, ok
+}
+
 @(test) test_fg_live :: proc(t: ^testing.T) {
 	if len(env("IRIS_FG_LIVE")) == 0 do return
 	live_log = strings.builder_make(context.allocator)
@@ -228,13 +228,12 @@ import "core:time"
 	date_zone_override = 0
 	defer date_zone_override = nil
 
-	stop := []string{"--special", "-r", "<start_function_response>"}
 	variants := [?]Variant{
-		{"hints", false, 1, false, false, 64, stop},
-		{"hints3", false, 3, false, false, 64, stop},
-		{"hints,reverse", false, 1, false, true, 64, stop},
-		{"hints3,reverse", false, 3, false, true, 64, stop},
-		{"orig,reverse", false, 0, false, true, 64, stop},
+		{"as written", false, 0, false, 96, nil},
+		{"with sources", true, 0, false, 96, nil},
+		{"first descriptions", false, 1, false, 96, nil},
+		{"examples in descriptions", false, 2, false, 96, nil},
+		{"reversed order", false, 0, true, 96, nil},
 	}
 	only := strings.join({",", env("IRIS_FG_VARIANTS"), ","}, "", context.temp_allocator)
 	for v in variants {
@@ -266,6 +265,30 @@ import "core:time"
 		say_line(fmt.tprintf("FG|SUMMARY|%s|%d ran of %d: first call right %d, wanted calls right %d, exactly right %d|median %.0f ms per plan", v.name, ran, len(LIVE_CASES), first, prefix, exact, median(times[:])))
 	}
 
+	// what Iris does: fg_plan_raw (no sources, one call when one thing is asked)
+	{
+		first, prefix, exact, ran := 0, 0, 0, 0
+		times := make([dynamic]f64, context.temp_allocator)
+		for k, n in LIVE_CASES {
+			w := live_world(k.world)
+			req := Plan_Request{text = k.say, world = &w}
+			t0 := time.tick_now()
+			reply, raw, ok := fg_plan_raw(&req)
+			ms := ms_since(t0)
+			if !ok {
+				say_line(fmt.tprintf("FG|production|%d|%d|%s|%.0f|NO ANSWER", n + 1, k.world, k.say, ms))
+				continue
+			}
+			ran += 1
+			append(&times, ms)
+			f, p, e := score(reply.calls, k.want)
+			if f do first += 1
+			if p do prefix += 1
+			if e do exact += 1
+			say_line(fmt.tprintf("FG|production|%d|%d|%s|%.0f|%s|%s|%s|%s|%s|%q", n + 1, k.world, k.say, ms, f ? "FIRST" : "-", p ? "PREFIX" : "-", e ? "EXACT" : "-", k.want, tools_of(reply.calls), raw))
+		}
+		say_line(fmt.tprintf("FG|SUMMARY|production|%d ran of %d: first call right %d, wanted calls right %d, exactly right %d|median %.0f ms per plan, max %.0f", ran, len(LIVE_CASES), first, prefix, exact, median(times[:]), max_of(times[:])))
+	}
 	// the rules planner on the same sentences, to compare
 	{
 		first, prefix, exact := 0, 0, 0
@@ -285,7 +308,7 @@ import "core:time"
 		return
 	}
 	// the whole harness with the real model first and the rules after it, as Iris runs it
-	pls := []Planner{{"FunctionGemma", fg_plan}, {"rules", rules_plan}}
+	pls := []Planner{{"FunctionGemma", logged_plan}, {"rules", rules_plan}}
 	via_model, via_rules, tries_all := 0, 0, 0
 	for k, n in LIVE_CASES {
 		w := live_world(k.world)
