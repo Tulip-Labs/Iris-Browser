@@ -123,7 +123,7 @@ proc home(): string =
 <div><h3>Plan</h3><p>A small local model (FunctionGemma) turns the sentence into tool calls. Without the model file, plain rules do it.</p></div>
 <div><h3>Check and repair</h3><p>Each call must fit its schema and what is true: the tab exists, the name is unique, the address opens. If not, the plan is repaired, up to three times, with the reason.</p></div>
 </div>
-<p class="fine">The model is optional and runs on your computer. Voice and embeddings are not built yet.</p>
+<p class="fine">The model is optional and runs on your computer. Voice is optional too (see below); embeddings are not built yet.</p>
 </div>
 </section>
 
@@ -232,7 +232,17 @@ flatpak run io.github.tulip_labs.Iris</code></pre>
 <li>Iris runs <code>llama-cli</code> from your path, or the one in <code>IRIS_LLAMA</code>, with the temperature at 0.</li>
 <li>Without the file, the rules planner runs and the chat says so in the PLAN step.</li>
 </ul>
-<p>Whatever the model plans is checked like any other plan. Embeddings for recall (potion-base) and voice (Moonshine in, Kokoro out) are not built yet.</p>
+<p>Whatever the model plans is checked like any other plan. Embeddings for recall (potion-base) are not built yet.</p>
+
+<h3 id="voice">Voice</h3>
+<p>Optional, local, off until you use it. Beside the input are a mic and a speaker.</p>
+<ul>
+<li>Hold the mic and speak; let go, and what Moonshine (tiny, streaming) heard goes into the input. You read it and send it: it never runs by itself. A tap keeps it listening until the next tap.</li>
+<li>The speaker reads each reply of Iris aloud, with Kokoro (82M). Esc stops it.</li>
+<li>Without the models the buttons say how to install them: <code>nim r tools/voice_models.nim</code> fetches about 270 MB into <code>models/voice</code> in the data folder. Iris itself downloads nothing.</li>
+<li>Both models run on your computer. Nothing is sent anywhere.</li>
+</ul>
+<p>CI checks it with the real models: a recorded voice is heard, Kokoro's speech is sound and the right length, and it works with the network cut off. Nobody has yet tried it with a real microphone and speakers. English only.</p>
 
 <h2 id="spaces"><span class="l">Ζ</span>Spaces</h2>
 <p>A space is a world apart: its tabs, cookies, storage, cache and sign-ins are its own. The strip above the input lists them; <code>+ SPACE</code> makes one, and there is no limit. Opening a space's dropdown shows its tabs (A) and its chats (B). The space of the conversation decides where a page opens. <strong>Private</strong> keeps nothing once its last tab is finished. There is no close button on a tab or a chat: a tab ends when you say so, and a chat stays.</p>

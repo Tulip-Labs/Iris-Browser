@@ -1,0 +1,133 @@
+# Iris's voice (linux/voice): Moonshine tiny streaming to hear, Kokoro 82M to
+# speak, both through Moonshine Voice's library loaded with dlopen. This is
+# the one place the models are downloaded and run: it fetches them with the
+# tool a user would run (tools/voice_models.nim), hears a real recording,
+# makes Kokoro say a sentence and judges the sound, plays the voice into a
+# PulseAudio null sink and hears it come back through the sink's monitor (the
+# capture and playback path of the window), and runs the models again in a
+# network namespace with no network. It cannot speak into a real microphone.
+name: Voice
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "linux/voice/**"
+      - "tools/voice_models.nim"
+      - ".github/workflows/voice.yml"
+  pull_request:
+    paths:
+      - "linux/voice/**"
+      - "tools/voice_models.nim"
+      - ".github/workflows/voice.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: voice-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Odin dev-2026-11a, pinned by checksum (as linux.yml)
+  ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
+  ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+  # a recording of a person reading (LibriVox, public domain: A Tale of Two
+  # Cities), from Moonshine Voice's test assets at the commit of its v0.1.6
+  SAMPLE_URL: https://raw.githubusercontent.com/moonshine-ai/moonshine/d8d8fa29d05ca67441a7719e70099f9f48917a93/test-assets/two_cities_16k.wav
+  SAMPLE_SHA256: 14a5a09479cab470db7de4fd16c0e18a8a88c03cc6d92a09a658e857ee1f73a5
+  VOICE_DIR: /opt/iris-voice
+
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: stable
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+          echo ODIN_CLANG_PATH=$(command -v gcc) >> $GITHUB_ENV
+      - name: "The plumbing's tests (ring buffer, WAV, the mic's state machine, paths, text)"
+        working-directory: linux
+        run: odin test voice -o:none -vet
+      - name: The check, built as Iris builds it (optimised)
+        working-directory: linux
+        run: odin build voice/check -o:speed -vet -out:/tmp/voice-check
+      - name: "The models, fetched with the tool a user runs (tools/voice_models.nim)"
+        run: |
+          mkdir -p /tmp/voice-logs
+          start=$(date +%s)
+          nim r tools/voice_models.nim "$VOICE_DIR" 2>&1 | tee /tmp/voice-logs/install.txt
+          echo "TIMING install_seconds=$(( $(date +%s) - start ))" | tee -a /tmp/voice-logs/install.txt
+          du -sh "$VOICE_DIR"/* | tee -a /tmp/voice-logs/install.txt
+          find "$VOICE_DIR" -type f | sort | tee /tmp/voice-logs/files.txt
+      - name: The recording to hear
+        run: |
+          curl -sSfL "$SAMPLE_URL" -o /tmp/two_cities_16k.wav
+          echo "$SAMPLE_SHA256  /tmp/two_cities_16k.wav" | sha256sum -c -
+      - name: "Hear a real recording (Moonshine tiny streaming)"
+        run: |
+          set -o pipefail
+          /tmp/voice-check "$VOICE_DIR" phrases /tmp/two_cities_16k.wav 4 \
+            "best of times" "worst of times" "age of wisdom" "age of foolishness" \
+            "epoch of belief" "epoch of incredulity" "season of light" "season of darkness" \
+            2>&1 | tee /tmp/voice-logs/hear.txt
+      - name: "Say a sentence (Kokoro 82M): sound, not silence, a sensible length"
+        run: |
+          set -o pipefail
+          /tmp/voice-check "$VOICE_DIR" tts "Opening odin-lang.org. Here are the web results." /tmp/iris-tts.wav 2>&1 | tee /tmp/voice-logs/say.txt
+      - name: "The voice, then the recognizer: what Kokoro says, Moonshine hears"
+        run: |
+          set -o pipefail
+          /tmp/voice-check "$VOICE_DIR" roundtrip "Iris opens the page you asked for, and checks each step before it does it." 2>&1 | tee /tmp/voice-logs/roundtrip.txt
+      - name: "Through a sound server: the voice plays to a PulseAudio sink, the microphone is its monitor"
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils libpulse0 > /dev/null
+          export XDG_RUNTIME_DIR=/tmp/xdg-voice
+          mkdir -p $XDG_RUNTIME_DIR && chmod 700 $XDG_RUNTIME_DIR
+          pulseaudio --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/voice-logs/pulse.txt -n \
+            --load="module-native-protocol-unix" --load="module-null-sink sink_name=iris_test"
+          for i in $(seq 1 20); do pactl info > /dev/null 2>&1 && break; sleep 0.5; done
+          pactl list short sinks | tee /tmp/voice-logs/sinks.txt
+          pactl list short sources | tee -a /tmp/voice-logs/sinks.txt
+          /tmp/voice-check "$VOICE_DIR" loop "Open the downloads and show me my history." iris_test 2>&1 | tee /tmp/voice-logs/loop.txt
+      - name: "With no network at all (a network namespace with nothing in it)"
+        run: |
+          set -o pipefail
+          sudo unshare -n sh -c '
+            if curl -sS -m 5 -o /dev/null https://github.com 2>/dev/null; then echo "the namespace has a network"; exit 1; fi
+            echo "no network here: github.com is unreachable"
+            /tmp/voice-check "$0" phrases /tmp/two_cities_16k.wav 4 "best of times" "worst of times" "age of wisdom" "age of foolishness" "epoch of belief" "epoch of incredulity" "season of light" "season of darkness"
+            /tmp/voice-check "$0" roundtrip "Iris opens the page you asked for, and checks each step before it does it."
+          ' "$VOICE_DIR" 2>&1 | tee /tmp/voice-logs/offline.txt
+      - name: The timings, in the job summary
+        if: always()
+        run: |
+          {
+            echo "### Voice: Moonshine tiny streaming + Kokoro 82M, on a GitHub runner (CPU only)"
+            echo
+            for f in install hear say roundtrip loop offline; do
+              [ -f /tmp/voice-logs/$f.txt ] || continue
+              echo "**$f**"
+              echo '```'
+              grep -E '^(TIMING|INFO|HEARD|SAID|WANTED|PASS|FAIL)|^  (ok|FAIL|--) ' /tmp/voice-logs/$f.txt || true
+              echo '```'
+            done
+          } >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice
+          path: |
+            /tmp/voice-logs
+            /tmp/iris-tts.wav
+          if-no-files-found: ignore

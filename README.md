@@ -35,7 +35,7 @@
 
 ## What it is
 
-Iris is one window and one conversation. Your spaces sit in a strip above the input; open one and its tabs and chats drop down as a list. Type below what you want, and Iris answers with a short chain of steps. There is no tab strip, no address bar and no side bar. Beside the input are two buttons: the palette and the downloads.
+Iris is one window and one conversation. Your spaces sit in a strip above the input; open one and its tabs and chats drop down as a list. Type below what you want, and Iris answers with a short chain of steps. There is no tab strip, no address bar and no side bar. Beside the input are four buttons: the mic and the speaker (voice, off until you use it), the palette and the downloads.
 
 - **Spaces are dropdowns.** Each space holds its tabs and its chats, with no limit on how many spaces you make. Each has its own cookies, storage, cache and sign-ins. Private keeps nothing.
 - **Tabs rest and come back.** A tab you leave is not closed. Video sites stop where you were when you leave; other pages rest after a short grace and wake where they were. A tab stays until you finish it.
@@ -65,7 +65,17 @@ Also: Reader for articles, downloads, and DRM video through a Widevine module yo
 
 Dates are first class: "yesterday", "last week" and "in March" become a span that RECALL filters on. The whole path is plain data and runs, and is tested, with no window.
 
-What is not done yet: the FunctionGemma weights are not shipped (put the `.gguf` in `models/` in the data folder, or set `IRIS_MODEL`), so without them the rules plan. Embeddings (potion-base) and voice (Moonshine in, Kokoro out) are planned, not written.
+What is not done yet: the FunctionGemma weights are not shipped (put the `.gguf` in `models/` in the data folder, or set `IRIS_MODEL`), so without them the rules plan. Embeddings (potion-base) are planned, not written.
+
+## Voice
+
+Optional, local, and off until you use it. Hold the mic beside the input and speak; let go, and what Moonshine (tiny, streaming, English) heard goes into the input, for you to read and send (it never runs by itself). A quick tap keeps it listening until the next tap; Esc drops it. The speaker button reads Iris's reply aloud with Kokoro (82M, the voice af_heart) while it is on; Esc stops a reply.
+
+Nothing is shipped or fetched by Iris. Without the models, the buttons only say how to install them; with them, the mic and speakers are opened through the sound server's `libpulse-simple` (PulseAudio or PipeWire; the Flatpak's `--socket=pulseaudio` is all it needs), and both models run on your computer through Moonshine Voice's library, loaded with `dlopen` the first time you press a button. Nothing about it touches the network.
+
+    nim r tools/voice_models.nim      # about 270 MB, into models/voice in the data folder (needs curl and tar)
+
+What is true: CI (`.github/workflows/voice.yml`) downloads the models, hears a real recording and a sentence Kokoro says, checks the speech is sound and of a sensible length, plays it through a PulseAudio null sink and hears it come back through the sink's monitor, and does the same with the network cut off. What is not: nobody has yet spoken into a real microphone or heard the speakers answer; accents, noise and latency on real hardware are untested. Voice is English only.
 
 ## Install
 
@@ -101,6 +111,9 @@ Or the Flatpak, as CI builds it:
 ```
 linux/                      Iris for Linux (Odin; no GTK, no X11)
   build.nim                 builds, tests and checks (also: gen, bind, shield, install)
+  voice/                    voice, with no window in it: the ring, WAV, the mic's state,
+                            Moonshine Voice and the sound server through dlopen; voice/check
+                            is what CI runs
   plat/, wl/                the window: its own Wayland client (xdg-shell, fractional scale,
                             cursor shapes, background blur), keys, EGL; the protocols as tables
   src/
@@ -109,6 +122,7 @@ linux/                      Iris for Linux (Odin; no GTK, no X11)
     world.odin, tools.odin  the ontology and rules; the tool table and symbolic execution
     rag.odin, dates.odin    recall by topic and by date
     fgemma.odin             the local planner (llama.cpp), with the rules as fallback
+    voice.odin              the mic and speaker buttons, the line above the input
     spaces.odin, tab.odin   spaces and their tabs; cef_sleep.odin lets tabs rest and resume
     library.odin            chats and search, through the Rust core
     tokens.odin, theme.odin the palettes, light and night

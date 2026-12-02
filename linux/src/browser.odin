@@ -88,6 +88,7 @@ browser_quit :: proc() {
 	browser_save_session()
 	privacy_flush()
 	clear_on_exit()
+	voice_shutdown()
 	b.win.closed = true
 	g_main_loop_quit(main_loop)
 }

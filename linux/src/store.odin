@@ -177,6 +177,8 @@ Settings :: struct {
 	palette:           string,
 	/// "light" (the default), "dark", or "system" (follows the desktop)
 	theme:             string,
+	/// voice: Iris's replies are read aloud (off until you turn it on; needs the voice installed)
+	speakReplies:      bool,
 }
 
 /// 1: Shields at the ultra level, the new default, once for everyone (a

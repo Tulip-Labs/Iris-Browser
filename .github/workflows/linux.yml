@@ -87,7 +87,7 @@ jobs:
       - name: Every C binding against the real headers (CEF's among them)
         run: nim r linux/build.nim check
       - name: No format string turns a page script into a syntax error
-        run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo
+        run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo linux/src linux/voice
       - name: The CEF bindings are what linux/build.nim bind makes
         run: |
           # the checkout may have no .git here, so compare against copies

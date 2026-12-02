@@ -45,7 +45,7 @@ finish-args:
   - --share=ipc # Chromium's shared memory (/dev/shm)
   - --share=network
   - --socket=wayland # Iris is Wayland only; Chromium's GPU buffers come through it too (no X11)
-  - --socket=pulseaudio
+  - --socket=pulseaudio # sound for pages, and Iris's optional voice: the microphone and speakers through libpulse-simple (linux/voice/pulse.odin); no other permission, and nothing of voice is on unless you install it
   - --device=dri # the GPU (Chromium's GPU process, VA-API); cameras come through the portal and PipeWire
   - --filesystem=xdg-run/pipewire-0
   - --filesystem=xdg-download
