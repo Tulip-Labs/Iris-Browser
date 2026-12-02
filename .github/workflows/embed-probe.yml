@@ -11,28 +11,20 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Odin
+      - name: model2vec, the model, and the reference
         run: |
-          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
-          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
-          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
-          echo /opt/odin >> $GITHUB_PATH
-          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
-      - name: Model and reference vectors
-        run: |
-          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q model2vec huggingface_hub
-          mkdir -p /tmp/embed-model /tmp/embed-ref
-          /tmp/v/bin/python - <<'PY'
-          import json, os
+          python3 -m venv /tmp/m2v && /tmp/m2v/bin/pip install -q model2vec==0.11.0 huggingface_hub
+          mkdir -p embed/model embed/ref
+          /tmp/m2v/bin/python - <<'PY'
+          import json, time
           import numpy as np
           from huggingface_hub import hf_hub_download
           from model2vec import StaticModel
-          d = "/tmp/embed-model"
+          REV = "bf8b056651a2c21b8d2565580b8569da283cab23"
           for f in ["config.json", "model.safetensors", "tokenizer.json"]:
-              hf_hub_download("minishlab/potion-base-8M", f, local_dir=d)
-          sm = StaticModel.from_pretrained(d)
+              hf_hub_download("minishlab/potion-base-8M", f, revision=REV, local_dir="embed/model")
+          sm = StaticModel.from_pretrained("embed/model")
           print("max_length", sm.max_length, "median_token_length", sm.median_token_length, "normalize", sm.normalize)
-          long_text = "The quick brown fox jumps over the lazy dog. " * 120
           texts = [
               "cheap flights to Madrid",
               "airfare",
@@ -58,94 +50,66 @@ jobs:
               "مَرْحَبَا بِكَ",
               "हिन्दी पाठ",
               "Ａｂｃ　ｆｕｌｌ width １２３ plain",
-              long_text,
+              "The quick brown fox jumps over the lazy dog. " * 120,
               "!!! ???",
               "THE QUICK BROWN FOX",
               "don't won't can't y'all",
               "https://example.org/path?q=a+b#frag user@mail.com",
               "Ǻ ǻ Ǟ Ȁ Ȃ ǰ Ǵ",
+              "ガギグゲゴ ざじずぜぞ だぢづでど ばびぶべぼ ヴ",
           ]
           cut = sm.max_length * sm.median_token_length
-          def mean_ids(ids):
-              v = sm.embedding[ids].mean(0)
-              return v / (np.linalg.norm(v) + 1e-32)
           def tok(t):
               sm._set_max_length_in_tokenizer(sm.max_length)
               return sm.tokenize([t])[0]
+          def mean_ids(ids):
+              v = sm.embedding[ids].mean(0)
+              return v / (np.linalg.norm(v) + 1e-32)
           lines = []
           for t in texts:
               enc = sm.encode(t)
+              # model2vec cuts a long text by characters, then by tokens: say which one encode() matched
               a, b = tok(t), tok(t[:cut])
-              ca, cb = float(np.dot(mean_ids(a), enc)), float(np.dot(mean_ids(b), enc))
-              ids = a if ca >= cb else b
-              if a != b:
-                  print("CUT-DIFFERS", len(t), "nocut", len(a), round(ca, 6), "cut", len(b), round(cb, 6))
+              ids = a if float(np.dot(mean_ids(a), enc)) >= float(np.dot(mean_ids(b), enc)) else b
               lines.append(json.dumps({"text": t, "ids": [int(i) for i in ids], "vec": [float("%.6g" % x) for x in enc]}, ensure_ascii=False))
-          open("/tmp/embed-ref/embed_ref.jsonl", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          open("embed/ref/embed_ref.jsonl", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          # every BMP character, the first plane after it, and a sample of the rest, between two letters
           cps = [c for c in range(0, 0x20000) if not 0xD800 <= c <= 0xDFFF] + list(range(0x20000, 0x30000, 16))
           out = []
           for i in range(0, len(cps), 2000):
               chunk = cps[i:i + 2000]
               sm._set_max_length_in_tokenizer(sm.max_length)
-              got = sm.tokenize(["a" + chr(c) + "b" for c in chunk])
-              for c, ids in zip(chunk, got):
+              for c, ids in zip(chunk, sm.tokenize(["a" + chr(c) + "b" for c in chunk])):
                   out.append("%x\t%s" % (c, " ".join(str(int(x)) for x in ids)))
-          open("/tmp/embed-ref/chars.tsv", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          open("embed/ref/chars.tsv", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          # how long the package itself takes for a sentence, for comparison
+          s = "cheap flights to Madrid next week"
+          sm.encode(s)
+          t0 = time.perf_counter()
+          for _ in range(2000):
+              sm.encode(s)
+          print("model2vec (Python, Rust tokenizer): %.1f us per sentence" % ((time.perf_counter() - t0) / 2000 * 1e6))
           print("wrote", len(lines), "texts and", len(out), "characters")
           PY
-          ls -l /tmp/embed-ref /tmp/embed-model
+          ls -l embed/model embed/ref
+      - name: Print the fixtures
+        run: |
           echo "=====EMBED_REF_BEGIN"
-          cat /tmp/embed-ref/embed_ref.jsonl
+          cat embed/ref/embed_ref.jsonl
           echo "=====EMBED_REF_END"
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
       - name: Odin tests of embed.odin on its own
         run: |
           mkdir -p /tmp/scratch/src /tmp/scratch/testdata
           cp linux/src/embed.odin .github/embed-probe/shim.odin /tmp/scratch/src/
-          if [ -f linux/testdata/embed_ref.jsonl ]; then cp linux/testdata/embed_ref.jsonl /tmp/scratch/testdata/; else cp /tmp/embed-ref/embed_ref.jsonl /tmp/scratch/testdata/; fi
+          cp embed/ref/embed_ref.jsonl /tmp/scratch/testdata/
           cd /tmp/scratch
-          IRIS_EMBED_MODEL=/tmp/embed-model IRIS_EMBED_REF_DIR=/tmp/embed-ref IRIS_EMBED_REQUIRED=1 odin test src -collection:iris=. -o:speed 2>&1 | tee /tmp/odin-test.log | tail -150
-      - name: The NFD table, as Odin source (Python only reads Unicode here)
-        run: |
-          /tmp/v/bin/python - <<'PY'
-          import unicodedata
-          rows = {}
-          for c in list(range(0x80, 0xAC00)) + list(range(0xD7A4, 0xD800)) + list(range(0xE000, 0x30000)):
-              s = unicodedata.normalize("NFD", chr(c))
-              t = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
-              if t and t != chr(c):
-                  rows[c] = t
-          single = sorted(c for c, t in rows.items() if len(t) == 1)
-          multi = sorted(c for c, t in rows.items() if len(t) > 1)
-          def esc(s):
-              out = ""
-              for ch in s:
-                  o = ord(ch)
-                  if ch in '"\\': out += "\\" + ch
-                  elif 0x20 <= o < 0x7f: out += ch
-                  elif o < 0x10000: out += "\\u%04x" % o
-                  else: out += "\\U%08x" % o
-              return out
-          runs = []
-          for c in single:
-              if runs and c - runs[-1][1] <= 6:
-                  lo, last, txt = runs[-1]
-                  runs[-1] = (lo, c, txt + "_" * (c - last - 1) + rows[c])
-              else:
-                  runs.append((c, c, rows[c]))
-          print("NFD single", len(single), "multi", len(multi), "runs", len(runs))
-          print("=====NFD_BEGIN")
-          for lo, hi, txt in runs:
-              print('\t{0x%X, "%s"},' % (lo, esc(txt)))
-          print("=====MULTI")
-          for c in multi:
-              print('\t{0x%X, "%s"},' % (c, esc(rows[c])))
-          print("=====NFD_END")
-          PY
-      - name: Everything the comparison found
-        run: |
-          cd /tmp/scratch
-          IRIS_EMBED_MODEL=/tmp/embed-model IRIS_EMBED_REF_DIR=/tmp/embed-ref IRIS_EMBED_REQUIRED=1 odin test src -collection:iris=. -o:speed > /tmp/odin-test.log 2>&1 || true
+          IRIS_EMBED_MODEL=$GITHUB_WORKSPACE/embed/model IRIS_EMBED_REF_DIR=$GITHUB_WORKSPACE/embed/ref IRIS_EMBED_REQUIRED=1 odin test src -collection:iris=. -o:speed > /tmp/odin-test.log 2>&1 || true
           grep -v "^embed: U+" /tmp/odin-test.log | tail -60
-          echo "=====MISMATCH_BEGIN"
-          grep "^embed: U+" /tmp/odin-test.log
-          echo "=====MISMATCH_END"
+          grep "^embed: U+" /tmp/odin-test.log | grep -v "want \[\]" || true

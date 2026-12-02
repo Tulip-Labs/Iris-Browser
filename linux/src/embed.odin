@@ -34,6 +34,7 @@ import "core:math"
 import "core:os"
 import "core:slice"
 import "core:strings"
+import "core:sync"
 import "core:testing"
 import "core:time"
 import "core:unicode"
@@ -339,24 +340,27 @@ safetensors_parse :: proc(file: []u8, allocator := context.allocator) -> (tensor
 	{0x1D1C0, "\U0001d1ba\U0001d165\U0001d16f"},
 }
 
+@(private="file") decomp_once: sync.Once
 @(private="file") decomp_one: map[rune]rune
 @(private="file") decomp_many: map[rune]string
 
+@(private="file") decomp_build :: proc() {
+	context.allocator = runtime.heap_allocator() // for good: not a test's to track
+	decomp_one = make(map[rune]rune, 2048)
+	decomp_many = make(map[rune]string, 64)
+	for run in DECOMP_RUNS {
+		at := run.lo
+		for b in run.base {
+			if b != '_' do decomp_one[at] = b
+			at += 1
+		}
+	}
+	for m in DECOMP_MULTI do decomp_many[m.c] = m.to
+}
+
 /// what a character folds to: false when it stays as it is
 @(private="file") decomp :: proc(c: rune) -> (one: rune, many: string, ok: bool) {
-	if decomp_one == nil {
-		context.allocator = runtime.heap_allocator() // for good: not a test's to track
-		decomp_one = make(map[rune]rune, 2048)
-		decomp_many = make(map[rune]string, 64)
-		for run in DECOMP_RUNS {
-			at := run.lo
-			for b in run.base {
-				if b != '_' do decomp_one[at] = b
-				at += 1
-			}
-		}
-		for m in DECOMP_MULTI do decomp_many[m.c] = m.to
-	}
+	sync.once_do(&decomp_once, decomp_build)
 	if b, found := decomp_one[c]; found do return b, "", true
 	if s, found := decomp_many[c]; found do return 0, s, true
 	return c, "", false
@@ -724,12 +728,15 @@ embed_available :: proc() -> bool {
 	return os.exists(join({d, "model.safetensors"}, context.temp_allocator)) && os.exists(join({d, "tokenizer.json"}, context.temp_allocator))
 }
 
+@(private="file") load_mutex: sync.Mutex
 @(private="file") loaded: ^Static_Model
 @(private="file") load_failed: bool
 embed_load_error: string // why the model could not be read, for the log
 
 /// the model, read the first time it is asked for; nil if it cannot be read
 embed_model :: proc() -> ^Static_Model {
+	sync.mutex_lock(&load_mutex)
+	defer sync.mutex_unlock(&load_mutex)
 	if loaded != nil || load_failed do return loaded
 	context.allocator = runtime.heap_allocator() // for good: not a test's to track
 	m, err := model_load(embed_dir())
@@ -1106,7 +1113,13 @@ REF_FILE :: #directory + "../testdata/embed_ref.jsonl"
 
 /// every character, between two letters, tokenizes as the reference does (the
 /// reference's ids come from the CI step, in IRIS_EMBED_REF_DIR/chars.tsv: one
-/// line per character, its code point in hex, a tab, the ids)
+/// line per character, its code point in hex, a tab, the ids).
+///
+/// The reference's Unicode tables are older than Odin's: a character that was
+/// assigned since (a mark, a sign) is a letter to the reference, which then
+/// finds no piece for the whole word ("want []"), and a mark or a sign to us.
+/// That is not a mistake in the folding and the test does not count it; any
+/// other difference below U+0800 (Latin, Greek, Cyrillic, Hebrew, Arabic) is.
 @(test) test_embed_ref_every_character :: proc(t: ^testing.T) {
 	d := env("IRIS_EMBED_REF_DIR")
 	if len(d) == 0 do return
@@ -1118,9 +1131,7 @@ REF_FILE :: #directory + "../testdata/embed_ref.jsonl"
 		return
 	}
 	s := string(data)
-	total, bad := 0, 0
-	by_block := make(map[int]int, 64, context.temp_allocator)
-	shown := 0
+	total, bad, skew, real_bad := 0, 0, 0, 0
 	for line in strings.split_lines_iterator(&s) {
 		runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
 		tab := strings.index_byte(line, '\t')
@@ -1134,20 +1145,17 @@ REF_FILE :: #directory + "../testdata/embed_ref.jsonl"
 			strings.write_int(&b, int(id))
 		}
 		total += 1
-		if strings.to_string(b) != line[tab + 1:] {
-			bad += 1
-			by_block[cp >> 8] += 1
-			if shown < 5000 {
-				shown += 1
-				fmt.eprintfln("embed: U+%04X: want [%s] got [%s]", cp, line[tab + 1:], strings.to_string(b))
-			}
-		}
+		want := line[tab + 1:]
+		if strings.to_string(b) == want do continue
+		bad += 1
+		is_skew := len(want) == 0
+		if is_skew do skew += 1
+		else if cp < 0x800 do real_bad += 1
+		fmt.eprintfln("embed: U+%04X: want [%s] got [%s]%s", cp, want, strings.to_string(b), is_skew ? " (newer than the reference's Unicode)" : "")
 	}
-	fmt.eprintfln("embed: characters compared with the reference: %d, different: %d", total, bad)
-	blocks := make([dynamic]int, context.temp_allocator)
-	for k in by_block do append(&blocks, k)
-	slice.sort(blocks[:])
-	for k in blocks do fmt.eprintfln("embed:   U+%02X00..U+%02XFF: %d", k, k, by_block[k])
+	fmt.eprintfln("embed: characters compared with the reference: %d, different: %d (%d of them newer than the reference's Unicode, %d below U+0800 otherwise)", total, bad, skew, real_bad)
+	testing.expect_value(t, real_bad, 0)
+	testing.expectf(t, total > 100000 && bad * 100 < total, "%d of %d characters differ", bad, total)
 }
 
 @(test) test_embed_speed :: proc(t: ^testing.T) {
