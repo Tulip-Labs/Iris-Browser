@@ -23,6 +23,7 @@
 package iris
 
 import "core:fmt"
+import "core:hash"
 import "core:os"
 import "core:strings"
 import "core:testing"
@@ -180,15 +181,56 @@ fg_command :: proc(program, model, prompt: string, tokens := 96, extra: []string
 	return argv[:]
 }
 
+/// the program's output, read as it comes. (os.process_exec polls the pipes in
+/// a loop that never sleeps: it kept one core busy and made the model's own
+/// threads wait, a second or more on a CI runner.)
+@(private="file") fg_exec :: proc(argv: []string) -> (out: []byte, ok: bool) {
+	r, w, perr := os.pipe()
+	if perr != nil do return
+	defer os.close(r)
+	proc_, serr := os.process_start(os.Process_Desc{command = argv, stdout = w})
+	os.close(w)
+	if serr != nil do return
+	buf := make([dynamic]byte, context.temp_allocator)
+	chunk: [4096]u8
+	for {
+		n, rerr := os.read(r, chunk[:])
+		if n > 0 do append(&buf, ..chunk[:n])
+		if rerr != nil || n <= 0 do break
+	}
+	state, werr := os.process_wait(proc_)
+	if werr != nil || !state.exited || state.exit_code != 0 do return nil, false
+	return buf[:], true
+}
+
 /// the model's text for a prompt; false if it could not run
 fg_run :: proc(prompt: string, tokens := 96, extra: []string = nil) -> (string, bool) {
+	// the program that is not there, or does not know these options (an
+	// llama-cli that chats), fails: the next one
 	for program in fg_programs() {
-		state, out, _, err := os.process_exec(os.Process_Desc{command = fg_command(program, fg_model_path(), prompt, tokens, extra)}, context.temp_allocator)
-		if err != nil do continue // not found: the next program
-		if !state.exited || state.exit_code != 0 do continue // it does not know these options: the next program
-		return string(out), true
+		if out, ok := fg_exec(fg_command(program, fg_model_path(), prompt, tokens, extra)); ok do return string(out), true
 	}
 	return "", false
+}
+
+/// llama.cpp keeps what it worked out for the functions (the start of every
+/// prompt: about 600 of its 700 tokens) in a file, and reads it back instead of
+/// working it out again: 2.3 s to 1.0 s on a slow CI runner. The file is named
+/// for the model and the text it holds, so a changed tool table or model makes
+/// a new one; it is made by the first plan and only read after that.
+@(private="file") fg_cache_args :: proc(prompt: string) -> []string {
+	cut := strings.index(prompt, "<start_of_turn>user\n")
+	if cut < 0 do return nil
+	size := i64(0)
+	if fi, err := os.stat(fg_model_path(), context.temp_allocator); err == nil do size = fi.size
+	key := hash.fnv64a(transmute([]byte)fmt.tprintf("%s|%d|%s", fg_model_path(), size, prompt[:cut]))
+	dir := join({cache_dir(), "fgemma"}, context.temp_allocator)
+	_ = os.make_directory_all(dir)
+	file := join({dir, fmt.tprintf("%016x.cache", key)}, context.temp_allocator)
+	out := make([dynamic]string, context.temp_allocator)
+	append(&out, "--prompt-cache", file)
+	if os.exists(file) do append(&out, "--prompt-cache-ro")
+	return out[:]
 }
 
 /// how many things the sentence asks for: its parts joined by "and" or "then"
@@ -207,8 +249,11 @@ fg_plan_raw :: proc(req: ^Plan_Request) -> (reply: Plan_Reply, raw: string, ok: 
 	// where the request was to search or open something else
 	wanted := fg_clauses(req.text)
 	// one thing asked for: stop at the end of the first call, the rest is invention
-	stop_after_one := []string{"-r", "<end_function_call>"}
-	out, ran := fg_run(fg_prompt(req.text, nil, req.world.now, req.feedback), 96, wanted == 1 ? stop_after_one : nil)
+	prompt := fg_prompt(req.text, nil, req.world.now, req.feedback)
+	extra := make([dynamic]string, context.temp_allocator)
+	if wanted == 1 do append(&extra, "-r", "<end_function_call>")
+	append(&extra, ..fg_cache_args(prompt))
+	out, ran := fg_run(prompt, 96, extra[:])
 	if !ran do return
 	calls, say := fg_parse(out)
 	if len(calls) == 0 && len(say) == 0 do return

@@ -78,39 +78,10 @@ jobs:
         run: |
           mkdir -p /tmp/stubs && cd /tmp/stubs
           for l in soup-3.0 fontconfig harfbuzz glib-2.0 gobject-2.0 gio-2.0 iris_core cef wayland-client wayland-egl wayland-cursor xkbcommon; do gcc -shared -o lib$l.so -x c /dev/null; done
-      - name: What Iris sends, tried by hand on llama-completion
-        run: |
-          cd linux
-          IRIS_FG_PROMPT=/tmp/fg/prompt.txt IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf \
-            odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_dump_prompt \
-            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all"
-          wc -c /tmp/fg/prompt.txt /tmp/fg/prompt.txt.2
-          M=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
-          # $(cat) drops the last newline, which the prompt needs
-          P="$(cat /tmp/fg/prompt.txt; echo x)"; P="${P%x}"
-          P2="$(cat /tmp/fg/prompt.txt.2; echo x)"; P2="${P2%x}"
-          rm -f /tmp/fg/pc.bin
-          try() {
-            pr="$1"; shift
-            echo "== llama-completion $*"
-            ( time timeout 60 "$LLAMA_BIN/llama-completion" -m $M --temp 0 -p "$pr" -n 96 --perf --no-display-prompt -no-cnv --no-escape --no-warmup --special -r "<start_function_response>" -r "<end_function_call>" "$@" < /dev/null > /tmp/fg/try.out 2> /tmp/fg/try.err ) 2>&1 | grep real
-            echo "-- stdout: $(head -c 300 /tmp/fg/try.out | tr '\n' ' ')"
-            grep -e "prompt eval time" -e " eval time" -e "load time" -e "session" -e "cache" /tmp/fg/try.err | cut -c1-200
-          }
-          try "$P"
-          try "$P"
-          try "$P" -c 2048
-          try "$P" -c 1024
-          try "$P" -c 2048 --no-mmap
-          try "$P" -c 2048 --prompt-cache /tmp/fg/pc.bin
-          ls -l /tmp/fg/pc.bin
-          try "$P2" -c 2048 --prompt-cache /tmp/fg/pc.bin --prompt-cache-ro
-          try "$P" -c 2048 --prompt-cache /tmp/fg/pc.bin --prompt-cache-ro
-        continue-on-error: true
       - name: The planner on 36 real sentences
         run: |
           cd linux
-          export IRIS_FG_LIVE=1 IRIS_FG_LOG=/tmp/fg/live.log IRIS_FG_VARIANTS=none
+          export IRIS_FG_LIVE=1 IRIS_FG_LOG=/tmp/fg/live.log IRIS_FG_VARIANTS=none XDG_CACHE_HOME=/tmp/fg/cache
           export IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
           odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_live \
             -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fg/live.out

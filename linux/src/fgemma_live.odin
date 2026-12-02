@@ -265,16 +265,21 @@ import "core:time"
 		say_line(fmt.tprintf("FG|SUMMARY|%s|%d ran of %d: first call right %d, wanted calls right %d, exactly right %d|median %.0f ms per plan", v.name, ran, len(LIVE_CASES), first, prefix, exact, median(times[:])))
 	}
 
-	// what starting a program costs on its own, to tell it from the model's time
+	// os.process_exec polls its pipes without sleeping; fg_run reads them as they fill
 	{
-		prog := fg_programs()[0]
-		for name in ([?]string{prog, "/bin/true"}) {
+		w := live_world(0)
+		prompt := fg_prompt("close the lofi tab", nil, w.now)
+		one := []string{"-r", "<end_function_call>"}
+		for _ in 0 ..< 3 {
 			t0 := time.tick_now()
-			for _ in 0 ..< 5 do _, _, _, _ = os.process_exec(os.Process_Desc{command = []string{name, "--version"}}, context.temp_allocator)
-			say_line(fmt.tprintf("FG|OVERHEAD|%s --version, 5 runs: %.0f ms each", name, ms_since(t0) / 5))
+			_, _, _, _ = os.process_exec(os.Process_Desc{command = fg_command(fg_programs()[0], fg_model_path(), prompt, 96, one)}, context.temp_allocator)
+			a := ms_since(t0)
+			t1 := time.tick_now()
+			_, _ = fg_run(prompt, 96, one)
+			say_line(fmt.tprintf("FG|EXEC|the same command: os.process_exec %.0f ms, fg_run %.0f ms", a, ms_since(t1)))
 		}
 	}
-	// what Iris does: fg_plan_raw (no sources, one call when one thing is asked)
+	// what Iris does: fg_plan_raw (no sources, one call when one thing is asked, the functions cached)
 	{
 		first, prefix, exact, ran := 0, 0, 0, 0
 		times := make([dynamic]f64, context.temp_allocator)
