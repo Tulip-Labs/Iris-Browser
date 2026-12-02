@@ -87,12 +87,20 @@ jobs:
           wc -c /tmp/fg/prompt.txt
           M=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
           P="$(cat /tmp/fg/prompt.txt)"
-          echo "== the command Iris runs now"
-          time "$IRIS_LLAMA" -m $M -p "$P" -n 160 --temp 0 --no-display-prompt -no-cnv --log-disable < /dev/null | cat -A | head -20
-          echo "== the same, with the log on (token counts, speed)"
-          "$IRIS_LLAMA" -m $M -p "$P" -n 160 --temp 0 --no-display-prompt -no-cnv < /dev/null 2>&1 | cat -A | tail -30
-          echo "== with --special"
-          "$IRIS_LLAMA" -m $M -p "$P" -n 160 --temp 0 --no-display-prompt -no-cnv --special --log-disable < /dev/null | cat -A | head -20
+          echo "== the options that matter, from --help"
+          "$IRIS_LLAMA" --help 2>&1 | grep -n -i -B1 -A3 -e "conversation" -e "single-turn" -e "display-prompt" -e "--special" -e "log-disable" -e "log-verbosity" -e "simple-io" -e "--no-escape" -e "no-warmup" -e "--jinja" -e "reasoning" -e "--log-file" | cut -c1-200
+          try() {
+            echo "== llama-cli $*"
+            ( time timeout 60 "$IRIS_LLAMA" -m $M -p "$P" -n 160 --temp 0 "$@" < /dev/null > /tmp/fg/try.out 2> /tmp/fg/try.err ) 2>&1 | grep real
+            echo "-- exit $?; stdout $(wc -c < /tmp/fg/try.out) bytes, stderr $(wc -c < /tmp/fg/try.err) bytes"
+            echo "-- stdout:"; head -c 1500 /tmp/fg/try.out | cat -A | head -30
+            echo "-- stderr (head):"; head -c 600 /tmp/fg/try.err | cat -A | head -12
+          }
+          try --no-display-prompt --no-conversation --log-disable
+          try --no-display-prompt -st --log-disable
+          try --no-display-prompt -st --log-disable --special
+          try --no-display-prompt -st --simple-io --log-disable --no-warmup
+          try --no-display-prompt -st --simple-io --perf --no-warmup
         continue-on-error: true
       - name: The planner on 36 real sentences
         run: |
