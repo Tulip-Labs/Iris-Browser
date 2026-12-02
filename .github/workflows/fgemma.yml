@@ -84,44 +84,33 @@ jobs:
           IRIS_FG_PROMPT=/tmp/fg/prompt.txt IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf \
             odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_dump_prompt \
             -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all"
-          wc -c /tmp/fg/prompt.txt
+          wc -c /tmp/fg/prompt.txt /tmp/fg/prompt.txt.2
           M=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
           # $(cat) drops the last newline, which the prompt needs
           P="$(cat /tmp/fg/prompt.txt; echo x)"; P="${P%x}"
+          P2="$(cat /tmp/fg/prompt.txt.2; echo x)"; P2="${P2%x}"
+          rm -f /tmp/fg/pc.bin
           try() {
+            pr="$1"; shift
             echo "== llama-completion $*"
-            ( time timeout 60 "$LLAMA_BIN/llama-completion" -m $M --temp 0 -p "$P" "$@" < /dev/null > /tmp/fg/try.out 2> /tmp/fg/try.err ) 2>&1 | grep real
-            echo "-- stdout $(wc -c < /tmp/fg/try.out) bytes:"; head -c 800 /tmp/fg/try.out | cat -A | head -12
-            grep -e "BOS" -e "prompt eval time" -e "eval time" -e "load time" /tmp/fg/try.err | cut -c1-200
+            ( time timeout 60 "$LLAMA_BIN/llama-completion" -m $M --temp 0 -p "$pr" -n 96 --perf --no-display-prompt -no-cnv --no-escape --no-warmup --special -r "<start_function_response>" -r "<end_function_call>" "$@" < /dev/null > /tmp/fg/try.out 2> /tmp/fg/try.err ) 2>&1 | grep real
+            echo "-- stdout: $(head -c 300 /tmp/fg/try.out | tr '\n' ' ')"
+            grep -e "prompt eval time" -e " eval time" -e "load time" -e "session" -e "cache" /tmp/fg/try.err | cut -c1-200
           }
-          try -n 96 --perf --no-display-prompt -no-cnv --no-escape --no-warmup --special -r "<start_function_response>"
-          try -n 96 --perf --no-display-prompt -no-cnv --no-escape --no-warmup --special -r "<start_function_response>"
-          try -n 96 --perf --no-display-prompt -no-cnv --no-escape --no-warmup --special -r "<start_function_response>" -t 4
-        continue-on-error: true
-      - name: llama-server, one process for many plans (the cache keeps the functions)
-        run: |
-          M=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
-          "$LLAMA_BIN/llama-server" -m $M --port 8089 --host 127.0.0.1 -c 4096 -np 1 --no-webui > /tmp/fg/server.log 2>&1 &
-          t0=$(date +%s.%N)
-          for i in $(seq 1 200); do curl -sf http://127.0.0.1:8089/health > /dev/null && break; sleep 0.05; done
-          echo "up after $(echo "$(date +%s.%N) - $t0" | bc) s"
-          ask() {
-            jq -n --rawfile p "$1" '{prompt:$p, n_predict:64, temperature:0, cache_prompt:true, special:true, stop:["<start_function_response>"]}' > /tmp/fg/req.json
-            curl -s -o /tmp/fg/resp.json -w "HTTP %{http_code}, %{time_total} s\n" -H 'Content-Type: application/json' -d @/tmp/fg/req.json http://127.0.0.1:8089/completion
-            jq -c '{content, stop_type, stopping_word, tokens_evaluated, tokens_cached, tokens_predicted, timings: (.timings | {cache_n, prompt_n, prompt_ms, predicted_n, predicted_ms})}' /tmp/fg/resp.json | cut -c1-600
-          }
-          cp /tmp/fg/prompt.txt /tmp/fg/p1.txt
-          sed 's/open odin-lang.org<end_of_turn>/close the lofi tab<end_of_turn>/' /tmp/fg/prompt.txt > /tmp/fg/p2.txt
-          ask /tmp/fg/p1.txt
-          ask /tmp/fg/p1.txt
-          ask /tmp/fg/p2.txt
-          ask /tmp/fg/p2.txt
-          kill %1 || true
+          try "$P"
+          try "$P"
+          try "$P" -c 2048
+          try "$P" -c 1024
+          try "$P" -c 2048 --no-mmap
+          try "$P" -c 2048 --prompt-cache /tmp/fg/pc.bin
+          ls -l /tmp/fg/pc.bin
+          try "$P2" -c 2048 --prompt-cache /tmp/fg/pc.bin --prompt-cache-ro
+          try "$P" -c 2048 --prompt-cache /tmp/fg/pc.bin --prompt-cache-ro
         continue-on-error: true
       - name: The planner on 36 real sentences
         run: |
           cd linux
-          export IRIS_FG_LIVE=1 IRIS_FG_LOG=/tmp/fg/live.log
+          export IRIS_FG_LIVE=1 IRIS_FG_LOG=/tmp/fg/live.log IRIS_FG_VARIANTS=none
           export IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
           odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_live \
             -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fg/live.out
