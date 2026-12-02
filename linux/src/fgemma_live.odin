@@ -137,6 +137,7 @@ import "core:time"
 	sources: bool, // "what Iris remembers" in the prompt
 	hints:   int, // 0 the descriptions as they are, 1 and 2 two ways of saying when to use each tool
 	shots:   bool, // worked examples before the request
+	reverse: bool, // the functions in the other order
 	tokens:  int,
 	extra:   []string,
 }
@@ -167,13 +168,29 @@ import "core:time"
 	{"change_palette", "Change the colours of Iris."},
 }
 
-@(private="file") hinted_tools :: proc(which: int) -> []Tool_Def {
-	if which == 0 do return nil
+@(private="file") HINTS3 := [?][2]string{
+	{"open_url", "Open a web page by its address. Example: visit example.org"},
+	{"search_web", "Search the web. Example: look up cheap flights"},
+	{"search_youtube", "Search YouTube for videos or music. Example: play jazz"},
+	{"open_tab", "Go back to a tab that is already open. Example: go back to the news tab"},
+	{"finish_tab", "Close a tab. Example: close the news tab"},
+	{"new_space", "Make a new space, a named group of tabs. Example: start a space named Books"},
+	{"switch_space", "Go to a space by its name. Example: switch to the Travel space"},
+	{"recall", "Find what the user did or saw before. Example: what did I read last month"},
+	{"show_downloads", "Show the downloaded files. Example: open the downloads list"},
+	{"change_palette", "Change the colours of Iris. Example: use another palette"},
+}
+
+@(private="file") hinted_tools :: proc(which: int, reverse := false) -> []Tool_Def {
+	if which == 0 && !reverse do return nil
 	list := make([]Tool_Def, len(TOOLS), context.temp_allocator)
 	for t, i in TOOLS {
-		list[i] = t
-		table := which == 1 ? HINTS[:] : HINTS2[:]
-		for h in table do if h[0] == t.name do list[i].desc = h[1]
+		j := reverse ? len(TOOLS) - 1 - i : i
+		list[j] = t
+		table := HINTS[:]
+		if which == 2 do table = HINTS2[:]
+		if which == 3 do table = HINTS3[:]
+		if which > 0 do for h in table do if h[0] == t.name do list[j].desc = h[1]
 	}
 	return list
 }
@@ -181,7 +198,7 @@ import "core:time"
 @(private="file") live_prompt :: proc(v: Variant, k: Live_Case, w: ^World) -> string {
 	sources: []Recall_Hit
 	if v.sources do sources, _ = rag_retrieve(w, k.say)
-	return fg_prompt(k.say, sources, w.now, "", hinted_tools(v.hints), v.shots ? FG_SHOTS[:] : nil)
+	return fg_prompt(k.say, sources, w.now, "", hinted_tools(v.hints, v.reverse), v.shots ? FG_SHOTS[:] : nil)
 }
 
 // ---------------------------------------------------------------- the run
@@ -212,13 +229,12 @@ import "core:time"
 	defer date_zone_override = nil
 
 	stop := []string{"--special", "-r", "<start_function_response>"}
-	stop4 := []string{"--special", "-r", "<start_function_response>", "-t", "4"}
 	variants := [?]Variant{
-		{"orig,stop", false, 0, false, 64, stop},
-		{"hints,stop", false, 1, false, 64, stop},
-		{"hints,stop,t4", false, 1, false, 64, stop4},
-		{"hints2,stop", false, 2, false, 64, stop},
-		{"hints,stop,src", true, 1, false, 64, stop},
+		{"hints", false, 1, false, false, 64, stop},
+		{"hints3", false, 3, false, false, 64, stop},
+		{"hints,reverse", false, 1, false, true, 64, stop},
+		{"hints3,reverse", false, 3, false, true, 64, stop},
+		{"orig,reverse", false, 0, false, true, 64, stop},
 	}
 	only := strings.join({",", env("IRIS_FG_VARIANTS"), ","}, "", context.temp_allocator)
 	for v in variants {
