@@ -1,3 +1,18 @@
+Iris (Chromium) 3.7.1: your whole chat is kept, and clearer permission prompts.
+
+- **Long chats keep every message.** Once a chat passed 200 messages, its oldest ones were removed from your library and from search each time you wrote. Every message is kept now; the window still draws the newest 200.
+- **A site that asks to see your screen says so.** A request to record your screen was shown as a request for your camera or microphone. Permission prompts now name everything a site asks for, so Allow never grants something the prompt did not mention.
+- **The address is never another site's.** A page that sent a window it had opened to a blank page could keep the earlier site's address in the bar and in permission prompts. A blank page now keeps an address only for a new tab, a pop-up on its way or the reader.
+- **Your chats file is yours alone.** The library (iris.db) is now readable only by your account, including one made by an earlier version.
+- **Downloads.** Names with invisible characters, line separators or control characters are cleaned, so two files cannot look the same and a name cannot break across lines. A download Chromium resumes by itself no longer shows as failed, and finished downloads use less memory.
+- **Steadier.** A delayed load or close can no longer reach a different tab that took a closed tab's place; a program that connects to Iris's launch socket and says nothing can no longer freeze the window; a malformed embedding model file is refused instead of being read past its end; the update notice only links to GitHub.
+- **Recall by meaning**, when you put the potion-base-8M model in `models/` in the data folder: chats and tabs are also ranked by what they mean, not only by their words.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.7.0: spaces you open, models that do the work.
 
 - **Spaces are dropdowns.** Your spaces sit in a strip above the input, as many as you like. Open one and its tabs and chats drop down as a list. The left bar is gone, and so are the search box (Ctrl+K), Peek, history and bookmarks. The palette and the downloads are buttons beside the input.

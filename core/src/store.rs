@@ -51,9 +51,29 @@ DROP TABLE IF EXISTS bookmarks;
 DELETE FROM find WHERE kind IN ('history', 'bookmark');
 ";
 
+/// The chats are yours alone: the file is made readable by you only (0600)
+/// before SQLite opens it, and an older one made with the default mode is
+/// narrowed. SQLite gives its -wal and -shm files the database's mode.
+fn private_file(path: &str) {
+    if path.is_empty() || path == ":memory:" || path.starts_with("file:") {
+        return;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        let _ = std::fs::OpenOptions::new().create(true).append(true).mode(0o600).open(path);
+        if let Ok(m) = std::fs::metadata(path) {
+            if m.is_file() && m.permissions().mode() & 0o077 != 0 {
+                let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+            }
+        }
+    }
+}
+
 impl Store {
     /// opens (and makes) the file; `:memory:` is fine for tests
     pub fn open(path: &str) -> Result<Store, rusqlite::Error> {
+        private_file(path);
         let db = Connection::open(path)?;
         db.execute_batch(SCHEMA)?;
         Ok(Store { db: Mutex::new(db) })
@@ -258,6 +278,23 @@ fn collect_words(v: &Value, out: &mut String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn the_file_is_private() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("iris-store-mode-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("iris.db");
+        let p = path.to_str().unwrap();
+        drop(Store::open(p).expect("open"));
+        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
+        // one an older Iris made readable by others is narrowed
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        drop(Store::open(p).expect("open again"));
+        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     fn st() -> Store {
         Store::open(":memory:").expect("open")

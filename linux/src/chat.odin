@@ -101,6 +101,9 @@ chat_load :: proc() {
 }
 
 LAST_CHATS :: 40 // the chats the rail lists; older ones stay in the library and in search
+/// the messages of a chat the conversation draws (the newest); every message
+/// stays in the chat, in the library and in search
+CHAT_VIEW_MSGS :: 200
 
 @(private="file") chat_load_library :: proc() {
 	rows := lib_chats(LAST_CHATS)
@@ -156,7 +159,7 @@ LAST_CHATS :: 40 // the chats the rail lists; older ones stay in the library and
 }
 
 chat_save :: proc() {
-	// the view keeps the last 40 chats and 200 messages each
+	// the view keeps the last 40 chats; older ones stay in the library
 	for len(chats.chats) > LAST_CHATS do ordered_remove(&chats.chats, 0)
 	chats.cur = clamp(chats.cur, 0, len(chats.chats) - 1)
 	if lib_open() {
@@ -296,7 +299,6 @@ chat_submit :: proc(text0: string) {
 	if len(nodes) > 0 do push(c, {kind = .Nodes, nodes = nodes[:]})
 	if len(o.say) > 0 do say(c, o.say)
 	for m in after do push(c, m)
-	if len(c.msgs) > 200 do ordered_remove_range(&c.msgs, 0, len(c.msgs) - 200)
 	chat_save()
 	chrome_push()
 }
