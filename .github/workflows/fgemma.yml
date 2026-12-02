@@ -1,0 +1,97 @@
+# FunctionGemma for real: downloads the model (Hugging Face) and llama.cpp's
+# release build, runs Iris's planner on real sentences (linux/src/fgemma_live.odin),
+# and keeps the raw output and the timings. Not part of the normal checks:
+# it needs the internet and the weights. Runs by hand, and when the planner
+# or this file change.
+name: FunctionGemma
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/fgemma.yml"
+      - "linux/src/fgemma.odin"
+      - "linux/src/fgemma_live.odin"
+      - "linux/src/harness.odin"
+      - "linux/src/tools.odin"
+
+concurrency:
+  group: fgemma-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # the same Odin as linux.yml, pinned by checksum
+  ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
+  ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - name: The model (Hugging Face API, then the Q8_0 file)
+        run: |
+          mkdir -p /tmp/fg/models
+          nproc; lscpu | grep -i "model name"; free -m | head -2
+          for repo in unsloth/functiongemma-270m-it-GGUF ggml-org/functiongemma-270m-it-GGUF google/functiongemma-270m-it-GGUF; do
+            echo "== $repo"
+            code=$(curl -sS -o /tmp/fg/tree.json -w '%{http_code}' "https://huggingface.co/api/models/$repo/tree/main" || true)
+            echo "tree: HTTP $code"
+            [ "$code" = 200 ] || continue
+            grep -o '"path":"[^"]*"' /tmp/fg/tree.json | tee /tmp/fg/files.txt
+            f=$(grep -o '"path":"[^"]*Q8_0[^"]*\.gguf"' /tmp/fg/tree.json | head -1 | cut -d'"' -f4)
+            [ -n "$f" ] || continue
+            echo "file: $f"
+            curl -sSfL "https://huggingface.co/$repo/resolve/main/$f" -o /tmp/fg/models/functiongemma-270m-it-Q8_0.gguf && break
+          done
+          ls -l /tmp/fg/models
+          head -c 4 /tmp/fg/models/functiongemma-270m-it-Q8_0.gguf; echo
+          sha256sum /tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
+      - name: llama.cpp (the latest release, the Ubuntu x64 CPU build)
+        run: |
+          # "latest" is not always a build (v1.1.0 has only a tag file): take the first release with an Ubuntu x64 CPU build
+          gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '.[] | "\(.tag_name) \(.published_at) \(.assets | length) assets"' | head -12
+          gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '[.[] | select(any(.assets[]; .name | test("ubuntu-x64")))][0] | .tag_name, (.assets[].name)' | head -60
+          url=$(gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '[.[].assets[] | select(.name | test("bin-ubuntu-x64\\.(zip|tar\\.gz)$")) | .browser_download_url][0]')
+          echo "asset: $url"
+          [ -n "$url" ]
+          mkdir -p /tmp/fg/llama && cd /tmp/fg/llama
+          curl -sSfL "$url" -o pkg
+          case "$url" in *.zip) unzip -q pkg ;; *) tar -xzf pkg ;; esac
+          find . -name 'llama-cli' -o -name 'llama-server' | tee /tmp/fg/bins.txt
+          cli=$(find "$PWD" -name llama-cli | head -1)
+          echo "IRIS_LLAMA=$(dirname "$cli")/llama-completion" >> $GITHUB_ENV
+          echo "LLAMA_BIN=$(dirname "$cli")" >> $GITHUB_ENV
+          "$cli" --version 2>&1 | tail -5
+          "$cli" --help 2>&1 | head -60
+      - name: Stand-ins for the libraries the app links (the planner tests use none of them)
+        run: |
+          mkdir -p /tmp/stubs && cd /tmp/stubs
+          for l in soup-3.0 fontconfig harfbuzz glib-2.0 gobject-2.0 gio-2.0 iris_core cef wayland-client wayland-egl wayland-cursor xkbcommon; do gcc -shared -o lib$l.so -x c /dev/null; done
+      - name: The planner on 36 real sentences
+        run: |
+          cd linux
+          export IRIS_FG_LIVE=1 IRIS_FG_LOG=/tmp/fg/live.log XDG_CACHE_HOME=/tmp/fg/cache
+          export IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
+          odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_live \
+            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fg/live.out
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fgemma-log
+          path: |
+            /tmp/fg/live.log
+            /tmp/fg/live.out
+            /tmp/fg/prompt.txt
+            /tmp/fg/files.txt

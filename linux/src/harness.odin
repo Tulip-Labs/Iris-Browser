@@ -8,7 +8,8 @@
 //           call must be well formed, name things that exist, say what it
 //           means, and agree with the calls before it
 //   REPAIR  a plan that fails is not run: the planner is told which rule said
-//           no and why, and tries again (twice); then the next planner tries
+//           no and why, and tries again (twice, unless it says the same again);
+//           then the next planner tries
 //
 // So a model that guesses badly cannot open a tab that is not there or finish
 // the wrong one: what reaches the browser has passed the same rules whoever
@@ -98,12 +99,17 @@ harness_think :: proc(w: ^World, text: string, planners: []Planner = nil) -> Out
 				break
 			}
 			append(&tr, Trace{.Plan, "Plan", fmt.tprintf("%s: %s", pl.name, describe_calls(reply.calls, reply.say)), true})
+			if req.attempt > 0 && same_calls(reply.calls, req.last) {
+				// told why and it said the same: asking again costs a model run and gets the same
+				append(&tr, Trace{.Repair, "Repair", fmt.tprintf("%s said the same again", pl.name), false})
+				break
+			}
 			if len(reply.calls) == 0 {
 				// nothing to run: whatever it said is the answer
 				out.say, out.planner, out.trace = reply.say, pl.name, tr[:]
 				return out
 			}
-			v, at := check_plan(w, reply.calls)
+			v, at := check_plan(w, reply.calls, req.text)
 			if v.ok {
 				append(&tr, Trace{.Check, "Check", fmt.tprintf("%d %s agree with what is open", len(reply.calls), len(reply.calls) == 1 ? "step" : "steps"), true})
 				out.calls, out.say, out.planner, out.trace = reply.calls, reply.say, pl.name, tr[:]
@@ -119,6 +125,15 @@ harness_think :: proc(w: ^World, text: string, planners: []Planner = nil) -> Out
 	out.say = len(last_why) > 0 ? last_why : "I did not understand that. Try saying where to go, or what to look up."
 	out.trace = tr[:]
 	return out
+}
+
+@(private="file") same_calls :: proc(a, b: []Call) -> bool {
+	if len(a) != len(b) do return false
+	for c, i in a {
+		if c.tool != b[i].tool || len(c.args) != len(b[i].args) do return false
+		for x, j in c.args do if x != b[i].args[j] do return false
+	}
+	return true
 }
 
 @(private="file") describe_calls :: proc(calls: []Call, say: string) -> string {
