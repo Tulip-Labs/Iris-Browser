@@ -31,8 +31,9 @@ import "core:testing"
 
 // ---------------------------------------------------------------- the prompt
 
-fg_declarations :: proc(b: ^strings.Builder) {
-	for t in TOOLS {
+fg_declarations :: proc(b: ^strings.Builder, tools: []Tool_Def = nil) {
+	list := len(tools) > 0 ? tools : TOOLS[:]
+	for t in list {
 		fmt.sbprintf(b, "<start_function_declaration>declaration:%s{{description:%s%s%s,parameters:{{properties:{{", t.name, ESC, t.desc, ESC)
 		for p, i in t.params {
 			if i > 0 do strings.write_string(b, ",")
@@ -51,10 +52,10 @@ fg_declarations :: proc(b: ^strings.Builder) {
 
 /// the whole prompt: the functions, what Iris knows that bears on the
 /// request (with when), the request, and, after a rejected try, why
-fg_prompt :: proc(text: string, sources: []Recall_Hit, now: i64, feedback := "") -> string {
+fg_prompt :: proc(text: string, sources: []Recall_Hit, now: i64, feedback := "", tools: []Tool_Def = nil) -> string {
 	b := strings.builder_make(context.temp_allocator)
 	strings.write_string(&b, "<start_of_turn>developer\nYou are a model that can do function calling with the following functions")
-	fg_declarations(&b)
+	fg_declarations(&b, tools)
 	strings.write_string(&b, "<end_of_turn>\n<start_of_turn>user\n")
 	if len(sources) > 0 {
 		strings.write_string(&b, "What Iris remembers that may help:\n")
@@ -162,16 +163,17 @@ fg_available :: proc() -> bool {
 /// llama.cpp adds the start of text itself (the prompt has none); --no-escape
 /// keeps a backslash in a sentence a backslash; stdin is closed, so nothing
 /// waits for a person
-fg_command :: proc(program, model, prompt: string) -> []string {
-	argv := make([]string, 13, context.temp_allocator)
-	copy(argv, []string{program, "-m", model, "-p", prompt, "-n", "160", "--temp", "0", "--no-display-prompt", "-no-cnv", "--no-escape", "--no-warmup"})
-	return argv
+fg_command :: proc(program, model, prompt: string, tokens := 160, extra: []string = nil) -> []string {
+	argv := make([dynamic]string, context.temp_allocator)
+	append(&argv, program, "-m", model, "-p", prompt, "-n", fmt.tprintf("%d", tokens), "--temp", "0", "--no-display-prompt", "-no-cnv", "--no-escape", "--no-warmup")
+	append(&argv, ..extra)
+	return argv[:]
 }
 
 /// the model's text for a prompt; false if it could not run
-fg_run :: proc(prompt: string) -> (string, bool) {
+fg_run :: proc(prompt: string, tokens := 160, extra: []string = nil) -> (string, bool) {
 	for program in fg_programs() {
-		state, out, _, err := os.process_exec(os.Process_Desc{command = fg_command(program, fg_model_path(), prompt)}, context.temp_allocator)
+		state, out, _, err := os.process_exec(os.Process_Desc{command = fg_command(program, fg_model_path(), prompt, tokens, extra)}, context.temp_allocator)
 		if err != nil do continue // not found: the next program
 		if !state.exited || state.exit_code != 0 do continue // it does not know these options: the next program
 		return string(out), true
