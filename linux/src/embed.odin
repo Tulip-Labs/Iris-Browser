@@ -215,66 +215,153 @@ safetensors_parse :: proc(file: []u8, allocator := context.allocator) -> (tensor
 	return unicode.is_punct(c)
 }
 
-// runs of code points and the letter each loses its mark to ('_': no canonical
-// decomposition, the character stays)
+// The canonical decomposition (NFD) of the characters that the BERT normaliser
+// folds, with the combining marks (Mn) taken off: each run is the characters from
+// `lo` on, each with what it becomes ('_': stays as it is). Read from Unicode 15
+// (Python's unicodedata, once), checked against the reference character by
+// character (the CI step "every character"). Hangul is arithmetic, below.
 @(private="file") Decomp_Run :: struct { lo: rune, base: string }
 @(private="file") DECOMP_RUNS := [?]Decomp_Run{
-	{0xC0, "AAAAAA_CEEEEIIII_NOOOOO__UUUUY__aaaaaa_ceeeeiiii_nooooo__uuuuy_y"},
-	{0x100, "AaAaAaCcCcCcCcDd__EeEeEeEeEeGgGgGgGgHh__IiIiIiIiI___JjKk_LlLlLl____NnNnNn___OoOoOo__RrRrRrSsSsSsSsTtTt__UuUuUuUuUuUuWwYyYZzZzZz_"},
+	{0xC0, "AAAAAA_CEEEEIIII_NOOOOO__UUUUY__aaaaaa_ceeeeiiii_nooooo__uuuuy_yAaAaAaCcCcCcCcDd__EeEeEeEeEeGgGgGgGgHh__IiIiIiIiI___JjKk_LlLlLl____NnNnNn___OoOoOo__RrRrRrSsSsSsSsTtTt__UuUuUuUuUuUuWwYyYZzZzZz"},
 	{0x1A0, "Oo"},
 	{0x1AF, "Uu"},
-	{0x1CD, "AaIiOoUuUuUuUuUu"},
-	{0x1DE, "AaAa"},
-	{0x1E6, "GgKkOoOo"},
-	{0x1F0, "j"},
-	{0x1F4, "Gg"},
-	{0x1F8, "NnAa"},
-	{0x200, "AaAaEeEeIiIiOoOoRrRrUuUuSsTt"},
-	{0x21E, "Hh"},
+	{0x1CD, "AaIiOoUuUuUuUuUu_AaAa\u00c6\u00e6__GgKkOoOo\u01b7\u0292j___Gg__NnAa\u00c6\u00e6\u00d8\u00f8AaAaEeEeIiIiOoOoRrRrUuUuSsTt__Hh"},
 	{0x226, "AaEeOoOoOoOoYy"},
-	{0x386, "Α·ΕΗΙ_Ο_ΥΩ"},
-	{0x390, "ι"},
-	{0x3AA, "ΙΥαεηιυ"},
-	{0x3CA, "ιυουω"},
-	{0x400, "ЕЕ_Г___І_____ЌИУ"},
-	{0x419, "И"},
-	{0x439, "и"},
-	{0x450, "ее_г___і_____ќиу"},
+	{0x374, "\u02b9"},
+	{0x37E, ";"},
+	{0x385, "\u00a8\u0391\u00b7\u0395\u0397\u0399_\u039f_\u03a5\u03a9\u03b9"},
+	{0x3AA, "\u0399\u03a5\u03b1\u03b5\u03b7\u03b9\u03c5"},
+	{0x3CA, "\u03b9\u03c5\u03bf\u03c5\u03c9____\u03d2\u03d2"},
+	{0x400, "\u0415\u0415_\u0413___\u0406____\u041a\u0418\u0423"},
+	{0x419, "\u0418"},
+	{0x439, "\u0438"},
+	{0x450, "\u0435\u0435_\u0433___\u0456____\u043a\u0438\u0443"},
+	{0x476, "\u0474\u0475"},
+	{0x4C1, "\u0416\u0436"},
+	{0x4D0, "\u0410\u0430\u0410\u0430__\u0415\u0435__\u04d8\u04d9\u0416\u0436\u0417\u0437__\u0418\u0438\u0418\u0438\u041e\u043e__\u04e8\u04e9\u042d\u044d\u0423\u0443\u0423\u0443\u0423\u0443\u0427\u0447__\u042b\u044b"},
+	{0x622, "\u0627\u0627\u0648\u0627\u064a"},
+	{0x6C0, "\u06d5_\u06c1"},
+	{0x6D3, "\u06d2"},
+	{0x929, "\u0928"},
+	{0x931, "\u0930__\u0933"},
+	{0x958, "\u0915\u0916\u0917\u091c\u0921\u0922\u092b\u092f"},
+	{0x9DC, "\u09a1\u09a2_\u09af"},
+	{0xA33, "\u0a32__\u0a38"},
+	{0xA59, "\u0a16\u0a17\u0a1c__\u0a2b"},
+	{0xB48, "\u0b47"},
+	{0xB5C, "\u0b21\u0b22"},
+	{0xCC0, "\u0cd5"},
+	{0xCC7, "\u0cd5\u0cd6_\u0cc2"},
+	{0xDDA, "\u0dd9"},
+	{0xF43, "\u0f42"},
+	{0xF4D, "\u0f4c____\u0f51____\u0f56____\u0f5b"},
+	{0xF69, "\u0f40"},
+	{0x1026, "\u1025"},
+	{0x1B3B, "\u1b35_\u1b35_____\u1b35"},
+	{0x1E00, "AaBbBbBbCcDdDdDdDdDdEeEeEeEeEeFfGgHhHhHhHhHhIiIiKkKkKkLlLlLlLlMmMmMmNnNnNnNnOoOoOoOoPpPpRrRrRrRrSsSsSsSsSsTtTtTtTtUuUuUuUuUuVvVvWwWwWwWwWwXxXxYyZzZzZzhtwy_\u017f____AaAaAaAaAaAaAaAaAaAaAaAaEeEeEeEeEeEeEeEeIiIiOoOoOoOoOoOoOoOoOoOoOoOoUuUuUuUuUuUuUuYyYyYyYy"},
+	{0x1F00, "\u03b1\u03b1\u03b1\u03b1\u03b1\u03b1\u03b1\u03b1\u0391\u0391\u0391\u0391\u0391\u0391\u0391\u0391\u03b5\u03b5\u03b5\u03b5\u03b5\u03b5__\u0395\u0395\u0395\u0395\u0395\u0395__\u03b7\u03b7\u03b7\u03b7\u03b7\u03b7\u03b7\u03b7\u0397\u0397\u0397\u0397\u0397\u0397\u0397\u0397\u03b9\u03b9\u03b9\u03b9\u03b9\u03b9\u03b9\u03b9\u0399\u0399\u0399\u0399\u0399\u0399\u0399\u0399\u03bf\u03bf\u03bf\u03bf\u03bf\u03bf__\u039f\u039f\u039f\u039f\u039f\u039f__\u03c5\u03c5\u03c5\u03c5\u03c5\u03c5\u03c5\u03c5_\u03a5_\u03a5_\u03a5_\u03a5\u03c9\u03c9\u03c9\u03c9\u03c9\u03c9\u03c9\u03c9\u03a9\u03a9\u03a9\u03a9\u03a9\u03a9\u03a9\u03a9\u03b1\u03b1\u03b5\u03b5\u03b7\u03b7\u03b9\u03b9\u03bf\u03bf\u03c5\u03c5\u03c9\u03c9__\u03b1\u03b1\u03b1\u03b1\u03b1\u03b1\u03b1\u03b1\u0391\u0391\u0391\u0391\u0391\u0391\u0391\u0391\u03b7\u03b7\u03b7\u03b7\u03b7\u03b7\u03b7\u03b7\u0397\u0397\u0397\u0397\u0397\u0397\u0397\u0397\u03c9\u03c9\u03c9\u03c9\u03c9\u03c9\u03c9\u03c9\u03a9\u03a9\u03a9\u03a9\u03a9\u03a9\u03a9\u03a9\u03b1\u03b1\u03b1\u03b1\u03b1_\u03b1\u03b1\u0391\u0391\u0391\u0391\u0391_\u03b9__\u00a8\u03b7\u03b7\u03b7_\u03b7\u03b7\u0395\u0395\u0397\u0397\u0397\u1fbf\u1fbf\u1fbf\u03b9\u03b9\u03b9\u03b9__\u03b9\u03b9\u0399\u0399\u0399\u0399_\u1ffe\u1ffe\u1ffe\u03c5\u03c5\u03c5\u03c5\u03c1\u03c1\u03c5\u03c5\u03a5\u03a5\u03a5\u03a5\u03a1\u00a8\u00a8`__\u03c9\u03c9\u03c9_\u03c9\u03c9\u039f\u039f\u03a9\u03a9\u03a9\u00b4__\u2002\u2003"},
+	{0x2126, "\u03a9___KA"},
+	{0x219A, "\u2190\u2192"},
+	{0x21AE, "\u2194"},
+	{0x21CD, "\u21d0\u21d4\u21d2"},
+	{0x2204, "\u2203____\u2208__\u220b"},
+	{0x2224, "\u2223_\u2225"},
+	{0x2241, "\u223c__\u2243__\u2245_\u2248"},
+	{0x2260, "=_\u2261"},
+	{0x226D, "\u224d<>\u2264\u2265__\u2272\u2273__\u2276\u2277"},
+	{0x2280, "\u227a\u227b__\u2282\u2283__\u2286\u2287"},
+	{0x22AC, "\u22a2\u22a8\u22a9\u22ab"},
+	{0x22E0, "\u227c\u227d\u2291\u2292"},
+	{0x22EA, "\u22b2\u22b3\u22b4\u22b5"},
+	{0x2329, "\u3008\u3009"},
+	{0x2ADC, "\u2add"},
+	{0x304C, "\u304b_\u304d_\u304f_\u3051_\u3053_\u3055_\u3057_\u3059_\u305b_\u305d_\u305f_\u3061__\u3064_\u3066_\u3068"},
+	{0x3070, "\u306f\u306f_\u3072\u3072_\u3075\u3075_\u3078\u3078_\u307b\u307b"},
+	{0x3094, "\u3046"},
+	{0x309E, "\u309d"},
+	{0x30AC, "\u30ab_\u30ad_\u30af_\u30b1_\u30b3_\u30b5_\u30b7_\u30b9_\u30bb_\u30bd_\u30bf_\u30c1__\u30c4_\u30c6_\u30c8"},
+	{0x30D0, "\u30cf\u30cf_\u30d2\u30d2_\u30d5\u30d5_\u30d8\u30d8_\u30db\u30db"},
+	{0x30F4, "\u30a6__\u30ef\u30f0\u30f1\u30f2___\u30fd"},
+	{0xF900, "\u8c48\u66f4\u8eca\u8cc8\u6ed1\u4e32\u53e5\u9f9c\u9f9c\u5951\u91d1\u5587\u5948\u61f6\u7669\u7f85\u863f\u87ba\u88f8\u908f\u6a02\u6d1b\u70d9\u73de\u843d\u916a\u99f1\u4e82\u5375\u6b04\u721b\u862d\u9e1e\u5d50\u6feb\u85cd\u8964\u62c9\u81d8\u881f\u5eca\u6717\u6d6a\u72fc\u90ce\u4f86\u51b7\u52de\u64c4\u6ad3\u7210\u76e7\u8001\u8606\u865c\u8def\u9732\u9b6f\u9dfa\u788c\u797f\u7da0\u83c9\u9304\u9e7f\u8ad6\u58df\u5f04\u7c60\u807e\u7262\u78ca\u8cc2\u96f7\u58d8\u5c62\u6a13\u6dda\u6f0f\u7d2f\u7e37\u964b\u52d2\u808b\u51dc\u51cc\u7a1c\u7dbe\u83f1\u9675\u8b80\u62cf\u6a02\u8afe\u4e39\u5be7\u6012\u7387\u7570\u5317\u78fb\u4fbf\u5fa9\u4e0d\u6ccc\u6578\u7d22\u53c3\u585e\u7701\u8449\u8aaa\u6bba\u8fb0\u6c88\u62fe\u82e5\u63a0\u7565\u4eae\u5169\u51c9\u6881\u7ce7\u826f\u8ad2\u91cf\u52f5\u5442\u5973\u5eec\u65c5\u6ffe\u792a\u95ad\u9a6a\u9e97\u9ece\u529b\u66c6\u6b77\u8f62\u5e74\u6190\u6200\u649a\u6f23\u7149\u7489\u79ca\u7df4\u806f\u8f26\u84ee\u9023\u934a\u5217\u52a3\u54bd\u70c8\u88c2\u8aaa\u5ec9\u5ff5\u637b\u6bae\u7c3e\u7375\u4ee4\u56f9\u5be7\u5dba\u601c\u73b2\u7469\u7f9a\u8046\u9234\u96f6\u9748\u9818\u4f8b\u79ae\u91b4\u96b8\u60e1\u4e86\u50da\u5bee\u5c3f\u6599\u6a02\u71ce\u7642\u84fc\u907c\u9f8d\u6688\u962e\u5289\u677b\u67f3\u6d41\u6e9c\u7409\u7559\u786b\u7d10\u985e\u516d\u622e\u9678\u502b\u5d19\u6dea\u8f2a\u5f8b\u6144\u6817\u7387\u9686\u5229\u540f\u5c65\u6613\u674e\u68a8\u6ce5\u7406\u75e2\u7f79\u88cf\u88e1\u91cc\u96e2\u533f\u6eba\u541d\u71d0\u7498\u85fa\u96a3\u9c57\u9e9f\u6797\u6dcb\u81e8\u7acb\u7b20\u7c92\u72c0\u7099\u8b58\u4ec0\u8336\u523a\u5207\u5ea6\u62d3\u7cd6\u5b85\u6d1e\u66b4\u8f3b\u884c\u964d\u898b\u5ed3\u5140\u55c0__\u585a_\u6674__\u51de\u732a\u76ca\u793c\u795e\u7965\u798f\u9756\u7cbe\u7fbd_\u8612_\u8af8__\u9038\u90fd___\u98ef\u98fc\u9928\u9db4\u90de\u96b7\u4fae\u50e7\u514d\u52c9\u52e4\u5351\u559d\u5606\u5668\u5840\u58a8\u5c64\u5c6e\u6094\u6168\u618e\u61f2\u654f\u65e2\u6691\u6885\u6d77\u6e1a\u6f22\u716e\u722b\u7422\u7891\u793e\u7949\u7948\u7950\u7956\u795d\u798d\u798e\u7a40\u7a81\u7bc0\u7df4\u7e09\u7e41\u7f72\u8005\u81ed\u8279\u8279\u8457\u8910\u8996\u8b01\u8b39\u8cd3\u8d08\u8fb6\u9038\u96e3\u97ff\u983b\u6075\U000242ee\u8218__\u4e26\u51b5\u5168\u4f80\u5145\u5180\u52c7\u52fa\u559d\u5555\u5599\u55e2\u585a\u58b3\u5944\u5954\u5a62\u5b28\u5ed2\u5ed9\u5f69\u5fad\u60d8\u614e\u6108\u618e\u6160\u61f2\u6234\u63c4\u641c\u6452\u6556\u6674\u6717\u671b\u6756\u6b79\u6bba\u6d41\u6edb\u6ecb\u6f22\u701e\u716e\u77a7\u7235\u72af\u732a\u7471\u7506\u753b\u761d\u761f\u76ca\u76db\u76f4\u774a\u7740\u78cc\u7ab1\u7bc0\u7c7b\u7d5b\u7df4\u7f3e\u8005\u8352\u83ef\u8779\u8941\u8986\u8996\u8abf\u8af8\u8acb\u8b01\u8afe\u8aed\u8b39\u8b8a\u8d08\u8f38\u9072\u9199\u9276\u967c\u96e3\u9756\u97db\u97ff\u980b\u983b\u9b12\u9f9c\U0002284a\U00022844\U000233d5\u3b9d\u4018\u4039\U00025249\U00025cd0\U00027ed3\u9f43\u9f8e"},
+	{0xFB1D, "\u05d9_\u05f2"},
+	{0xFB2A, "\u05e9\u05e9\u05e9\u05e9\u05d0\u05d0\u05d0\u05d1\u05d2\u05d3\u05d4\u05d5\u05d6_\u05d8\u05d9\u05da\u05db\u05dc_\u05de_\u05e0\u05e1_\u05e3\u05e4_\u05e6\u05e7\u05e8\u05e9\u05ea\u05d5\u05d1\u05db\u05e4"},
+	{0x1109A, "\U00011099_\U0001109b"},
+	{0x110AB, "\U000110a5"},
+	{0x114BB, "\U000114b9"},
+	{0x2F800, "\u4e3d\u4e38\u4e41\U00020122\u4f60\u4fae\u4fbb\u5002\u507a\u5099\u50e7\u50cf\u349e\U0002063a\u514d\u5154\u5164\u5177\U0002051c\u34b9\u5167\u518d\U0002054b\u5197\u51a4\u4ecc\u51ac\u51b5\U000291df\u51f5\u5203\u34df\u523b\u5246\u5272\u5277\u3515\u52c7\u52c9\u52e4\u52fa\u5305\u5306\u5317\u5349\u5351\u535a\u5373\u537d\u537f\u537f\u537f\U00020a2c\u7070\u53ca\u53df\U00020b63\u53eb\u53f1\u5406\u549e\u5438\u5448\u5468\u54a2\u54f6\u5510\u5553\u5563\u5584\u5584\u5599\u55ab\u55b3\u55c2\u5716\u5606\u5717\u5651\u5674\u5207\u58ee\u57ce\u57f4\u580d\u578b\u5832\u5831\u58ac\U000214e4\u58f2\u58f7\u5906\u591a\u5922\u5962\U000216a8\U000216ea\u59ec\u5a1b\u5a27\u59d8\u5a66\u36ee\u36fc\u5b08\u5b3e\u5b3e\U000219c8\u5bc3\u5bd8\u5be7\u5bf3\U00021b18\u5bff\u5c06\u5f53\u5c22\u3781\u5c60\u5c6e\u5cc0\u5c8d\U00021de4\u5d43\U00021de6\u5d6e\u5d6b\u5d7c\u5de1\u5de2\u382f\u5dfd\u5e28\u5e3d\u5e69\u3862\U00022183\u387c\u5eb0\u5eb3\u5eb6\u5eca\U0002a392\u5efe\U00022331\U00022331\u8201\u5f22\u5f22\u38c7\U000232b8\U000261da\u5f62\u5f6b\u38e3\u5f9a\u5fcd\u5fd7\u5ff9\u6081\u393a\u391c\u6094\U000226d4\u60c7\u6148\u614c\u614e\u614c\u617a\u618e\u61b2\u61a4\u61af\u61de\u61f2\u61f6\u6210\u621b\u625d\u62b1\u62d4\u6350\U00022b0c\u633d\u62fc\u6368\u6383\u63e4\U00022bf1\u6422\u63c5\u63a9\u3a2e\u6469\u647e\u649d\u6477\u3a6c\u654f\u656c\U0002300a\u65e3\u66f8\u6649\u3b19\u6691\u3b08\u3ae4\u5192\u5195\u6700\u669c\u80ad\u43d9\u6717\u671b\u6721\u675e\u6753\U000233c3\u3b49\u67fa\u6785\u6852\u6885\U0002346d\u688e\u681f\u6914\u3b9d\u6942\u69a3\u69ea\u6aa8\U000236a3\u6adb\u3c18\u6b21\U000238a7\u6b54\u3c4e\u6b72\u6b9f\u6bba\u6bbb\U00023a8d\U00021d0b\U00023afa\u6c4e\U00023cbc\u6cbf\u6ccd\u6c67\u6d16\u6d3e\u6d77\u6d41\u6d69\u6d78\u6d85\U00023d1e\u6d34\u6e2f\u6e6e\u3d33\u6ecb\u6ec7\U00023ed1\u6df9\u6f6e\U00023f5e\U00023f8e\u6fc6\u7039\u701e\u701b\u3d96\u704a\u707d\u7077\u70ad\U00020525\u7145\U00024263\u719c\U000243ab\u7228\u7235\u7250\U00024608\u7280\u7295\U00024735\U00024814\u737a\u738b\u3eac\u73a5\u3eb8\u3eb8\u7447\u745c\u7471\u7485\u74ca\u3f1b\u7524\U00024c36\u753e\U00024c92\u7570\U0002219f\u7610\U00024fa1\U00024fb8\U00025044\u3ffc\u4008\u76f4\U000250f3\U000250f2\U00025119\U00025133\u771e\u771f\u771f\u774a\u4039\u778b\u4046\u4096\U0002541d\u784e\u788c\u78cc\u40e3\U00025626\u7956\U0002569a\U000256c5\u798f\u79eb\u412f\u7a40\u7a4a\u7a4f\U0002597c\U00025aa7\U00025aa7\u7aee\u4202\U00025bab\u7bc6\u7bc9\u4227\U00025c80\u7cd2\u42a0\u7ce8\u7ce3\u7d00\U00025f86\u7d63\u4301\u7dc7\u7e02\u7e45\u4334\U00026228\U00026247\u4359\U000262d9\u7f7a\U0002633e\u7f95\u7ffa\u8005\U000264da\U00026523\u8060\U000265a8\u8070\U0002335f\u43d5\u80b2\u8103\u440b\u813e\u5ab5\U000267a7\U000267b5\U00023393\U0002339c\u8201\u8204\u8f9e\u446b\u8291\u828b\u829d\u52b3\u82b1\u82b3\u82bd\u82e6\U00026b3c\u82e5\u831d\u8363\u83ad\u8323\u83bd\u83e7\u8457\u8353\u83ca\u83cc\u83dc\U00026c36\U00026d6b\U00026cd5\u452b\u84f1\u84f3\u8516\U000273ca\u8564\U00026f2c\u455d\u4561\U00026fb1\U000270d2\u456b\u8650\u865c\u8667\u8669\u86a9\u8688\u870e\u86e2\u8779\u8728\u876b\u8786\u45d7\u87e1\u8801\u45f9\u8860\u8863\U00027667\u88d7\u88de\u4635\u88fa\u34bb\U000278ae\U00027966\u46be\u46c7\u8aa0\u8aed\u8b8a\u8c55\U00027ca8\u8cab\u8cc1\u8d1b\u8d77\U00027f2f\U00020804\u8dcb\u8dbc\u8df0\U000208de\u8ed4\u8f38\U000285d2\U000285ed\u9094\u90f1\u9111\U0002872e\u911b\u9238\u92d7\u92d8\u927c\u93f9\u9415\U00028bfa\u958b\u4995\u95b7\U00028d77\u49e6\u96c3\u5db2\u9723\U00029145\U0002921a\u4a6e\u4a76\u97e0\U0002940a\u4ab2\U00029496\u980b\u980b\u9829\U000295b6\u98e2\u4b33\u9929\u99a7\u99c2\u99fe\u4bce\U00029b30\u9b12\u9c40\u9cfd\u4cce\u4ced\u9d67\U0002a0ce\u4cf8\U0002a105\U0002a20e\U0002a291\u9ebb\u4d56\u9ef9\u9efe\u9f05\u9f0f\u9f16\u9f3b\U0002a600"},
 }
 
-@(private="file") decomp_map: map[rune]rune
+// the characters that become more than one (Indic vowel signs, musical symbols)
+@(private="file") Decomp_Multi :: struct { c: rune, to: string }
+@(private="file") DECOMP_MULTI := [?]Decomp_Multi{
+	{0x9CB, "\u09c7\u09be"},
+	{0x9CC, "\u09c7\u09d7"},
+	{0xB4B, "\u0b47\u0b3e"},
+	{0xB4C, "\u0b47\u0b57"},
+	{0xB94, "\u0b92\u0bd7"},
+	{0xBCA, "\u0bc6\u0bbe"},
+	{0xBCB, "\u0bc7\u0bbe"},
+	{0xBCC, "\u0bc6\u0bd7"},
+	{0xCCB, "\u0cc2\u0cd5"},
+	{0xD4A, "\u0d46\u0d3e"},
+	{0xD4B, "\u0d47\u0d3e"},
+	{0xD4C, "\u0d46\u0d57"},
+	{0xDDC, "\u0dd9\u0dcf"},
+	{0xDDD, "\u0dd9\u0dcf"},
+	{0xDDE, "\u0dd9\u0ddf"},
+	{0x1B06, "\u1b05\u1b35"},
+	{0x1B08, "\u1b07\u1b35"},
+	{0x1B0A, "\u1b09\u1b35"},
+	{0x1B0C, "\u1b0b\u1b35"},
+	{0x1B0E, "\u1b0d\u1b35"},
+	{0x1B12, "\u1b11\u1b35"},
+	{0x1B40, "\u1b3e\u1b35"},
+	{0x1B41, "\u1b3f\u1b35"},
+	{0x1134B, "\U00011347\U0001133e"},
+	{0x1134C, "\U00011347\U00011357"},
+	{0x114BC, "\U000114b9\U000114b0"},
+	{0x114BE, "\U000114b9\U000114bd"},
+	{0x115BA, "\U000115b8\U000115af"},
+	{0x115BB, "\U000115b9\U000115af"},
+	{0x11938, "\U00011935\U00011930"},
+	{0x1D15E, "\U0001d157\U0001d165"},
+	{0x1D15F, "\U0001d158\U0001d165"},
+	{0x1D160, "\U0001d158\U0001d165\U0001d16e"},
+	{0x1D161, "\U0001d158\U0001d165\U0001d16f"},
+	{0x1D162, "\U0001d158\U0001d165\U0001d170"},
+	{0x1D163, "\U0001d158\U0001d165\U0001d171"},
+	{0x1D164, "\U0001d158\U0001d165\U0001d172"},
+	{0x1D1BB, "\U0001d1b9\U0001d165"},
+	{0x1D1BC, "\U0001d1ba\U0001d165"},
+	{0x1D1BD, "\U0001d1b9\U0001d165\U0001d16e"},
+	{0x1D1BE, "\U0001d1ba\U0001d165\U0001d16e"},
+	{0x1D1BF, "\U0001d1b9\U0001d165\U0001d16f"},
+	{0x1D1C0, "\U0001d1ba\U0001d165\U0001d16f"},
+}
 
-@(private="file") decomp :: proc(c: rune) -> (rune, bool) {
-	if decomp_map == nil {
+@(private="file") decomp_one: map[rune]rune
+@(private="file") decomp_many: map[rune]string
+
+/// what a character folds to: false when it stays as it is
+@(private="file") decomp :: proc(c: rune) -> (one: rune, many: string, ok: bool) {
+	if decomp_one == nil {
 		context.allocator = runtime.heap_allocator() // for good: not a test's to track
-		decomp_map = make(map[rune]rune, 512)
+		decomp_one = make(map[rune]rune, 2048)
+		decomp_many = make(map[rune]string, 64)
 		for run in DECOMP_RUNS {
 			at := run.lo
 			for b in run.base {
-				if b != '_' do decomp_map[at] = b
+				if b != '_' do decomp_one[at] = b
 				at += 1
 			}
 		}
+		for m in DECOMP_MULTI do decomp_many[m.c] = m.to
 	}
-	if b, ok := decomp_map[c]; ok do return b, true
-	// Vietnamese: the letters with two marks (even code points are the capitals)
-	if c >= 0x1EA0 && c <= 0x1EF9 {
-		base: rune
-		switch {
-		case c <= 0x1EB7: base = 'a'
-		case c <= 0x1EC7: base = 'e'
-		case c <= 0x1ECB: base = 'i'
-		case c <= 0x1EE3: base = 'o'
-		case c <= 0x1EF1: base = 'u'
-		case: base = 'y'
-		}
-		return c % 2 == 0 ? base - 32 : base, true
-	}
-	return c, false
+	if b, found := decomp_one[c]; found do return b, "", true
+	if s, found := decomp_many[c]; found do return 0, s, true
+	return c, "", false
 }
 
-HANGUL_S :: 0xAC00
-HANGUL_COUNT :: 11172
 
 // ---------------------------------------------------------------- the model
 
@@ -433,36 +520,47 @@ model_free :: proc(m: ^Static_Model) {
 
 // ---------------------------------------------------------------- tokenize
 
-@(private="file") normalize_into :: proc(m: ^Static_Model, b: ^strings.Builder, seg: string) {
-	for r in seg {
-		c := r
-		if m.clean {
-			if c == 0 || c == 0xFFFD || is_other(c) do continue
-			if unicode.is_space(c) do c = ' '
-		}
-		if m.chinese && is_cjk(c) {
-			strings.write_rune(b, ' ')
-			strings.write_rune(b, c)
-			strings.write_rune(b, ' ')
-			continue
-		}
-		if m.strip_accents && c >= 0x80 {
-			if c >= HANGUL_S && c < HANGUL_S + HANGUL_COUNT {
-				s := int(c) - HANGUL_S
-				strings.write_rune(b, rune(0x1100 + s / 588))
-				strings.write_rune(b, rune(0x1161 + (s % 588) / 28))
-				if t := s % 28; t != 0 do strings.write_rune(b, rune(0x11A7 + t))
-				continue
-			}
-			if base, ok := decomp(c); ok {
-				c = base
-			} else if unicode.is_nonspacing_mark(c) {
-				continue
-			}
-		}
-		if m.lower do c = unicode.to_lower(c)
-		strings.write_rune(b, c)
+HANGUL_S :: 0xAC00
+HANGUL_COUNT :: 11172
+
+/// one character through the normaliser: cleaned, its accents folded, lower
+/// case. A character with a mark to lose can be several (NFD), or none.
+@(private="file") normalize_rune :: proc(m: ^Static_Model, b: ^strings.Builder, r: rune) {
+	c := r
+	if m.clean {
+		if c == 0 || c == 0xFFFD || is_other(c) do return
+		if unicode.is_space(c) do c = ' '
 	}
+	wrap := m.chinese && is_cjk(c) // spaces around it, whatever it folds to
+	if wrap do strings.write_rune(b, ' ')
+	defer if wrap do strings.write_rune(b, ' ')
+	put :: proc(m: ^Static_Model, b: ^strings.Builder, c: rune) {
+		strings.write_rune(b, m.lower ? unicode.to_lower(c) : c)
+	}
+	if !m.strip_accents || c < 0x80 {
+		put(m, b, c)
+		return
+	}
+	if c >= HANGUL_S && c < HANGUL_S + HANGUL_COUNT {
+		s := int(c) - HANGUL_S
+		put(m, b, rune(0x1100 + s / 588))
+		put(m, b, rune(0x1161 + (s % 588) / 28))
+		if t := s % 28; t != 0 do put(m, b, rune(0x11A7 + t))
+		return
+	}
+	one, many, folds := decomp(c)
+	switch {
+	case !folds:
+		if !unicode.is_nonspacing_mark(c) do put(m, b, c)
+	case len(many) > 0:
+		for x in many do put(m, b, x)
+	case:
+		put(m, b, one)
+	}
+}
+
+@(private="file") normalize_into :: proc(m: ^Static_Model, b: ^strings.Builder, seg: string) {
+	for r in seg do normalize_rune(m, b, r)
 }
 
 /// WordPiece, longest match first; a word with a part the vocabulary does not
