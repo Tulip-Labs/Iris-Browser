@@ -59,9 +59,12 @@ jobs:
           sha256sum /tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
       - name: llama.cpp (the latest release, the Ubuntu x64 CPU build)
         run: |
-          gh api repos/ggml-org/llama.cpp/releases/latest --jq '.tag_name, (.assets[].name)'
-          url=$(gh api repos/ggml-org/llama.cpp/releases/latest --jq '[.assets[] | select(.name | test("bin-ubuntu-x64\\.(zip|tar\\.gz)$")) | .browser_download_url][0]')
+          # "latest" is not always a build (v1.1.0 has only a tag file): take the first release with an Ubuntu x64 CPU build
+          gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '.[] | "\(.tag_name) \(.published_at) \(.assets | length) assets"' | head -12
+          gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '[.[] | select(any(.assets[]; .name | test("ubuntu-x64")))][0] | .tag_name, (.assets[].name)' | head -60
+          url=$(gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '[.[].assets[] | select(.name | test("bin-ubuntu-x64\\.(zip|tar\\.gz)$")) | .browser_download_url][0]')
           echo "asset: $url"
+          [ -n "$url" ]
           mkdir -p /tmp/fg/llama && cd /tmp/fg/llama
           curl -sSfL "$url" -o pkg
           case "$url" in *.zip) unzip -q pkg ;; *) tar -xzf pkg ;; esac
