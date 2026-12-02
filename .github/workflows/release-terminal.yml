@@ -29,8 +29,12 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: stable
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: The tag is the version Iris Terminal carries
-        run: sh packaging/check/versions-terminal.sh "$TAG"
+        run: nim r tools/repocheck.nim versions-terminal "$TAG"
       - name: The release (never the latest one)
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
