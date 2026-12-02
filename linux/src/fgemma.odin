@@ -50,13 +50,34 @@ fg_declarations :: proc(b: ^strings.Builder, tools: []Tool_Def = nil) {
 	}
 }
 
-/// the whole prompt: the functions, what Iris knows that bears on the
-/// request (with when), the request, and, after a rejected try, why
-fg_prompt :: proc(text: string, sources: []Recall_Hit, now: i64, feedback := "", tools: []Tool_Def = nil) -> string {
+/// a request and the answer the model should give, shown before the real
+/// request: a 270M model does not know from the functions alone which to use
+Fg_Shot :: struct { say, reply: string }
+
+FG_SHOTS := [?]Fg_Shot{
+	{"open example.org", "<start_function_call>call:open_url{url:<escape>example.org<escape>}<end_function_call>"},
+	{"look up how to bake bread", "<start_function_call>call:search_web{query:<escape>how to bake bread<escape>}<end_function_call>"},
+	{"find guitar lessons on youtube", "<start_function_call>call:search_youtube{query:<escape>guitar lessons<escape>}<end_function_call>"},
+	{"go back to the gmail tab", "<start_function_call>call:open_tab{tab:<escape>gmail<escape>}<end_function_call>"},
+	{"close the news tab", "<start_function_call>call:finish_tab{tab:<escape>news<escape>}<end_function_call>"},
+	{"start a space named Books", "<start_function_call>call:new_space{name:<escape>Books<escape>}<end_function_call>"},
+	{"switch to the Travel space", "<start_function_call>call:switch_space{space:<escape>Travel<escape>}<end_function_call>"},
+	{"what did I read last month", "<start_function_call>call:recall{query:<escape>what did I read last month<escape>}<end_function_call>"},
+	{"open the downloads list", "<start_function_call>call:show_downloads{}<end_function_call>"},
+	{"use another palette", "<start_function_call>call:change_palette{}<end_function_call>"},
+	{"close this tab and open example.net", "<start_function_call>call:finish_tab{}<end_function_call><start_function_call>call:open_url{url:<escape>example.net<escape>}<end_function_call>"},
+	{"what is your name", "I can open pages, search, and manage tabs and spaces."},
+}
+
+/// the whole prompt: the functions, examples, what Iris knows that bears on
+/// the request (with when), the request, and, after a rejected try, why
+fg_prompt :: proc(text: string, sources: []Recall_Hit, now: i64, feedback := "", tools: []Tool_Def = nil, shots: []Fg_Shot = nil) -> string {
 	b := strings.builder_make(context.temp_allocator)
 	strings.write_string(&b, "<start_of_turn>developer\nYou are a model that can do function calling with the following functions")
 	fg_declarations(&b, tools)
-	strings.write_string(&b, "<end_of_turn>\n<start_of_turn>user\n")
+	strings.write_string(&b, "<end_of_turn>\n")
+	for x in shots do fmt.sbprintf(&b, "<start_of_turn>user\n%s<end_of_turn>\n<start_of_turn>model\n%s<end_of_turn>\n", x.say, x.reply)
+	strings.write_string(&b, "<start_of_turn>user\n")
 	if len(sources) > 0 {
 		strings.write_string(&b, "What Iris remembers that may help:\n")
 		for h in sources {
@@ -75,6 +96,8 @@ fg_prompt :: proc(text: string, sources: []Recall_Hit, now: i64, feedback := "",
 fg_parse :: proc(out: string) -> (calls: []Call, say: string) {
 	text := out
 	if i := strings.last_index(text, "<start_of_turn>model"); i >= 0 do text = text[i + len("<start_of_turn>model"):]
+	// the model ends its call with <start_function_response>, where the answer of the function would go
+	if i := strings.index(text, "<start_function_response>"); i >= 0 do text = text[:i]
 	list := make([dynamic]Call, context.temp_allocator)
 	say_b := strings.builder_make(context.temp_allocator)
 	rest := text
@@ -90,6 +113,8 @@ fg_parse :: proc(out: string) -> (calls: []Call, say: string) {
 		if e < 0 do e = len(body)
 		if c, ok := fg_call(body[:e]); ok do append(&list, c)
 		rest = body[min(len(body), e + len("<end_function_call>")):]
+		// a call with no <start_function_call> before it is the model running on, not a plan
+		if strings.has_prefix(strings.trim_left_space(rest), "call:") do break
 	}
 	say = strings.trim_space(strings.join(strings.split(strings.to_string(say_b), "<end_of_turn>", context.temp_allocator), "", context.temp_allocator))
 	say, _ = strings.replace_all(say, "<eos>", "", context.temp_allocator)
@@ -132,6 +157,8 @@ fg_parse :: proc(out: string) -> (calls: []Call, say: string) {
 	}
 	return Call{tool = name, args = args[:]}, true
 }
+
+@(private="file") FG_SCHEMA_WORDS := [?]string{"required", "type", "properties", "description", "parameters"}
 
 // ---------------------------------------------------------------- running it
 
@@ -188,19 +215,36 @@ fg_plan :: proc(req: ^Plan_Request) -> (Plan_Reply, bool) {
 	if !ok do return {}, false
 	calls, say := fg_parse(out)
 	if len(calls) == 0 && len(say) == 0 do return {}, false
-	fg_tidy(calls)
-	return {calls = calls, say = say}, true
+	return {calls = fg_tidy(calls), say = say}, true
 }
 
-/// the model writes an address the way the declaration's example does,
-/// "odin-lang.org"; the browser opens https://odin-lang.org
-fg_tidy :: proc(calls: []Call) {
-	for c in calls do if c.tool == "open_url" {
+/// what the model writes that is not a plan yet: it copies the declaration's
+/// own words into a call (required:[], type:OBJECT), and writes an address the
+/// way the declaration's example does, "odin-lang.org"; the browser opens
+/// https://odin-lang.org
+fg_tidy :: proc(calls: []Call) -> []Call {
+	out := make([]Call, len(calls), context.temp_allocator)
+	for &c, i in calls {
+		out[i] = c
+		def, known := tool_by_name(c.tool)
+		if !known do continue
+		kept := make([dynamic]Arg, context.temp_allocator)
+		for a in c.args {
+			param := false
+			for p in def.params do if p.name == a.key do param = true
+			noise := false
+			for w in FG_SCHEMA_WORDS do if a.key == w do noise = true
+			if param || !noise do append(&kept, a)
+		}
+		out[i].args = kept[:]
+	}
+	for c in out do if c.tool == "open_url" {
 		for &a in c.args do if a.key == "url" {
 			u := strings.trim_space(a.val)
 			if looks_like_url(u) do a.val = normalize_url(u)
 		}
 	}
+	return out
 }
 
 // ---------------------------------------------------------------- tests

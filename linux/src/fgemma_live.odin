@@ -135,7 +135,8 @@ import "core:time"
 @(private="file") Variant :: struct {
 	name:    string,
 	sources: bool, // "what Iris remembers" in the prompt
-	hints:   bool, // descriptions that say when to use each tool
+	hints:   int, // 0 the descriptions as they are, 1 and 2 two ways of saying when to use each tool
+	shots:   bool, // worked examples before the request
 	tokens:  int,
 	extra:   []string,
 }
@@ -153,11 +154,26 @@ import "core:time"
 	{"change_palette", "Change the colour theme of Iris. Use for colors, theme or palette."},
 }
 
-@(private="file") hinted_tools :: proc() -> []Tool_Def {
+@(private="file") HINTS2 := [?][2]string{
+	{"open_url", "Open a web page by its address, like odin-lang.org."},
+	{"search_web", "Search the web for words."},
+	{"search_youtube", "Search YouTube for videos or music."},
+	{"open_tab", "Go back to a tab that is already open."},
+	{"finish_tab", "Close a tab that is open."},
+	{"new_space", "Make a new space (a named group of tabs). Not for web pages."},
+	{"switch_space", "Go to a space (a named group of tabs) by its name. Not for web pages."},
+	{"recall", "Look up what the user did or saw before, by topic and when."},
+	{"show_downloads", "Show the list of downloaded files."},
+	{"change_palette", "Change the colours of Iris."},
+}
+
+@(private="file") hinted_tools :: proc(which: int) -> []Tool_Def {
+	if which == 0 do return nil
 	list := make([]Tool_Def, len(TOOLS), context.temp_allocator)
 	for t, i in TOOLS {
 		list[i] = t
-		for h in HINTS do if h[0] == t.name do list[i].desc = h[1]
+		table := which == 1 ? HINTS[:] : HINTS2[:]
+		for h in table do if h[0] == t.name do list[i].desc = h[1]
 	}
 	return list
 }
@@ -165,7 +181,7 @@ import "core:time"
 @(private="file") live_prompt :: proc(v: Variant, k: Live_Case, w: ^World) -> string {
 	sources: []Recall_Hit
 	if v.sources do sources, _ = rag_retrieve(w, k.say)
-	return fg_prompt(k.say, sources, w.now, "", v.hints ? hinted_tools() : nil)
+	return fg_prompt(k.say, sources, w.now, "", hinted_tools(v.hints), v.shots ? FG_SHOTS[:] : nil)
 }
 
 // ---------------------------------------------------------------- the run
@@ -195,13 +211,12 @@ import "core:time"
 	date_zone_override = 0
 	defer date_zone_override = nil
 
-	stop_call := []string{"-r", "<end_function_call>"}
 	variants := [?]Variant{
-		{"current", true, false, 160, nil},
-		{"nosrc", false, false, 96, nil},
-		{"hints", false, true, 96, nil},
-		{"hints+src", true, true, 96, nil},
-		{"hints,stop", false, true, 96, stop_call},
+		{"hints", false, 1, false, 96, nil},
+		{"shots", false, 0, true, 96, nil},
+		{"shots+hints", false, 1, true, 96, nil},
+		{"shots+hints2", false, 2, true, 96, nil},
+		{"shots+hints2+src", true, 2, true, 96, nil},
 	}
 	only := strings.join({",", env("IRIS_FG_VARIANTS"), ","}, "", context.temp_allocator)
 	for v in variants {
@@ -221,6 +236,7 @@ import "core:time"
 			ran += 1
 			append(&times, ms)
 			calls, _ := fg_parse(out)
+			calls = fg_tidy(calls)
 			f, p, e := score(calls, k.want)
 			if f do first += 1
 			if p do prefix += 1
@@ -232,6 +248,10 @@ import "core:time"
 		say_line(fmt.tprintf("FG|SUMMARY|%s|%d ran of %d: first call right %d, wanted calls right %d, exactly right %d|median %.0f ms per plan", v.name, ran, len(LIVE_CASES), first, prefix, exact, median(times[:])))
 	}
 
+	if len(env("IRIS_FG_NOHARNESS")) > 0 {
+		if p := env("IRIS_FG_LOG"); len(p) > 0 do _ = os.write_entire_file(p, transmute([]byte)strings.to_string(live_log))
+		return
+	}
 	// the whole harness with the real model first and the rules after it, as Iris runs it
 	pls := []Planner{{"FunctionGemma", fg_plan}, {"rules", rules_plan}}
 	via_model, via_rules, tries_all := 0, 0, 0
