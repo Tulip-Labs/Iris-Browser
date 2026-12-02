@@ -1,0 +1,45 @@
+name: Embed probe (temporary)
+on:
+  push:
+    branches: ["embeddings"]
+    paths: [".github/workflows/embed-probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Model files and the reference code
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q model2vec huggingface_hub
+          /tmp/v/bin/python - <<'PY'
+          import json, struct, inspect, os
+          from huggingface_hub import snapshot_download
+          d = snapshot_download("minishlab/potion-base-8M")
+          print("DIR", d)
+          for f in sorted(os.listdir(d)):
+              print("FILE", f, os.path.getsize(os.path.join(d, f)))
+          for f in ["config.json", "metadata.json"]:
+              p = os.path.join(d, f)
+              if os.path.exists(p): print(f, open(p).read())
+          with open(os.path.join(d, "model.safetensors"), "rb") as fh:
+              n = struct.unpack("<Q", fh.read(8))[0]
+              print("SAFETENSORS HEADER", n, fh.read(n).decode())
+          t = json.load(open(os.path.join(d, "tokenizer.json")))
+          print("TOKENIZER KEYS", list(t.keys()))
+          for k in ["version", "truncation", "padding", "added_tokens", "normalizer", "pre_tokenizer", "post_processor", "decoder"]:
+              print("TOK", k, json.dumps(t.get(k))[:1500])
+          m = t["model"]
+          print("TOK model", {k: (v if k != "vocab" else "len=%d" % len(v)) for k, v in m.items()})
+          v = m["vocab"]
+          print("VOCAB TYPE", type(v).__name__)
+          items = list(v.items())[:12] if isinstance(v, dict) else v[:12]
+          print("VOCAB HEAD", items)
+          import model2vec
+          from model2vec import StaticModel
+          print("MODEL2VEC", getattr(model2vec, "__version__", "?"))
+          print(inspect.getsource(StaticModel))
+          sm = StaticModel.from_pretrained("minishlab/potion-base-8M")
+          print("ATTRS", {k: (type(x).__name__, getattr(x, "shape", None), getattr(x, "dtype", None)) for k, x in vars(sm).items()})
+          print("normalize", sm.normalize, "unk", getattr(sm, "unk_token_id", None))
+          for s in ["Hello, World!", "airfare deals to Madrid", "naïve café 123 ünïcode", "日本語 text"]:
+              print("TOKENS", repr(s), sm.tokenizer.encode(s, add_special_tokens=False).ids, sm.tokenizer.encode(s, add_special_tokens=False).tokens)
+          PY
