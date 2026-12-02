@@ -211,12 +211,14 @@ import "core:time"
 	date_zone_override = 0
 	defer date_zone_override = nil
 
+	stop := []string{"--special", "-r", "<start_function_response>"}
+	stop4 := []string{"--special", "-r", "<start_function_response>", "-t", "4"}
 	variants := [?]Variant{
-		{"hints", false, 1, false, 96, nil},
-		{"shots", false, 0, true, 96, nil},
-		{"shots+hints", false, 1, true, 96, nil},
-		{"shots+hints2", false, 2, true, 96, nil},
-		{"shots+hints2+src", true, 2, true, 96, nil},
+		{"orig,stop", false, 0, false, 64, stop},
+		{"hints,stop", false, 1, false, 64, stop},
+		{"hints,stop,t4", false, 1, false, 64, stop4},
+		{"hints2,stop", false, 2, false, 64, stop},
+		{"hints,stop,src", true, 1, false, 64, stop},
 	}
 	only := strings.join({",", env("IRIS_FG_VARIANTS"), ","}, "", context.temp_allocator)
 	for v in variants {
@@ -248,6 +250,20 @@ import "core:time"
 		say_line(fmt.tprintf("FG|SUMMARY|%s|%d ran of %d: first call right %d, wanted calls right %d, exactly right %d|median %.0f ms per plan", v.name, ran, len(LIVE_CASES), first, prefix, exact, median(times[:])))
 	}
 
+	// the rules planner on the same sentences, to compare
+	{
+		first, prefix, exact := 0, 0, 0
+		for k, n in LIVE_CASES {
+			w := live_world(k.world)
+			o := harness_think(&w, k.say, []Planner{{"rules", rules_plan}})
+			f, p, e := score(o.calls, k.want)
+			if f do first += 1
+			if p do prefix += 1
+			if e do exact += 1
+			say_line(fmt.tprintf("FG|rules|%d|%d|%s|0|%s|%s|%s|%s|%s", n + 1, k.world, k.say, f ? "FIRST" : "-", p ? "PREFIX" : "-", e ? "EXACT" : "-", k.want, tools_of(o.calls)))
+		}
+		say_line(fmt.tprintf("FG|SUMMARY|rules planner|%d of %d: first call right %d, wanted calls right %d, exactly right %d", len(LIVE_CASES), len(LIVE_CASES), first, prefix, exact))
+	}
 	if len(env("IRIS_FG_NOHARNESS")) > 0 {
 		if p := env("IRIS_FG_LOG"); len(p) > 0 do _ = os.write_entire_file(p, transmute([]byte)strings.to_string(live_log))
 		return
