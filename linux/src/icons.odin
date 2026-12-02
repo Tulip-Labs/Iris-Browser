@@ -12,6 +12,7 @@ Icon :: enum u8 {
 	Layers, Search, Sparkle, Globe, Warn, Mask, History, Link, Tab, Copy, Image, Cut,
 	Paste, Select_All, Check, Folder, Trash, Up, Down, Min, Max, Restore, Open,
 	Pin, Speaker, Speaker_Off, Reader, Split, Compact, Expand, Command, Eye, Grid, Lock,
+	Play, Mic, Send, Chat, Playlist, Bookmark, Settings, Bolt,
 	Dot, // a container: a dot in its colour
 }
 
@@ -60,6 +61,14 @@ Icon :: enum u8 {
 	.Eye = #load("../resources/ui-icons/eye.svg", string),
 	.Grid = #load("../resources/ui-icons/grid.svg", string),
 	.Lock = #load("../resources/ui-icons/lock.svg", string),
+	.Play = #load("../resources/ui-icons/play.svg", string),
+	.Mic = #load("../resources/ui-icons/mic.svg", string),
+	.Send = #load("../resources/ui-icons/send.svg", string),
+	.Chat = #load("../resources/ui-icons/chat.svg", string),
+	.Playlist = #load("../resources/ui-icons/playlist.svg", string),
+	.Bookmark = #load("../resources/ui-icons/bookmark.svg", string),
+	.Settings = #load("../resources/ui-icons/settings.svg", string),
+	.Bolt = #load("../resources/ui-icons/bolt.svg", string),
 	.Dot = #load("../resources/ui-icons/dot.svg", string),
 }
 

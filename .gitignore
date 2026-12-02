@@ -3,9 +3,6 @@ build/
 third_party/
 linux/.build/
 linux/deps/
-android/.gradle/
-android/app/build/
-android/local.properties
 linux/.zig-cache/
 linux/zig-out/
 linux/iris
@@ -16,3 +13,8 @@ shell/dist/
 terminal/iris-terminal
 terminal/term.test
 terminal/dist/
+core/target/
+site/_site/
+site/style
+shell/install
+*.test

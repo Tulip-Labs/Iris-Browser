@@ -1,45 +1,38 @@
-Iris (Chromium) 2.4.3: starts again after Iris closed on its own.
+Iris (Chromium) 3.7.0: spaces you open, models that do the work.
 
-- A lock Chromium left in the profile when Iris closed or crashed is cleared when no Iris is running, so the next start works. If starting fails, the reason is printed in the terminal.
-
-**Install**
-- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
-
----
-
-Iris (Chromium) 2.4.2: one Iris at a time, and no more blank pages.
-
-- YouTube plays again: a script meant for the other engine hid the video formats this Chromium plays, and the ad blocker was not the cause.
-- Links opened in a normal tab no longer show garbage characters: normal tabs now live in their own profile, made the way a container's is. You sign in again once.
-- No made-up containers: none exist at the start; the docs said otherwise.
-
-**Linux (Flatpak, `io.github.tulip_labs.Iris.Cef`)**
-- **Opening Iris again works.** Starting it while it's already open (the launcher clicked again, `flatpak run` again, a link opened from another app) now opens a tab in the Iris you already have. Before, the second start failed with "Iris could not start its page engine".
-- **No more blank pages on GPUs where Chromium sends no frames.** If a page has loaded and nothing has appeared 3 seconds later, Iris shows that tab with CPU frames and uses them from then on. `IRIS_CEF_GPU=1` tries the GPU again.
+- **Spaces are dropdowns.** Your spaces sit in a strip above the input, as many as you like. Open one and its tabs and chats drop down as a list. The left bar is gone, and so are the search box (Ctrl+K), Peek, history and bookmarks. The palette and the downloads are buttons beside the input.
+- **Tabs rest and resume.** A tab you leave stays. Video sites stop where you were; other pages rest after a short grace and wake where they were. A tab goes only when you finish it.
+- **Models do the work, not slash commands.** A sentence is recalled against your chats and tabs (with dates: "yesterday", "last week"), planned into calls of a small tool table, checked against rules on a copy of the world, repaired if a rule says no, and only then run. The local planner is FunctionGemma through llama.cpp when its file is installed; without it, plain rules plan. Embeddings and voice are not in this release.
+- **A new eye**, drawn in fewer characters, is the icon.
+- **Add-ons and p5.js are gone**, and the Android app is no longer in the repository (its last release is 3.6.1). Your history and bookmarks tables are dropped from the local file the first time this version opens it; chats are kept.
+- **Only Odin, Rust, Nim and Mojo** are left in the repository. Every script is Nim now; Mojo checks the brace style. The website is built in CI.
+- Checked with the Odin and Rust tests, the ABI checks and the off-screen render check. The window has not been run on a real screen with this build, and the model weights were not available to test the model path itself; `crash.log` in the data folder and `iris --perf` say what happened if something breaks.
 
 **Install**
 - `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
 
 ---
 
-Iris (Chromium) 2.4.1: the page scripts work again.
+Iris (Chromium) 3.6.1: safer downloads and a working Chromium updater.
 
-**Linux (Flatpak, `io.github.tulip_labs.Iris.Cef`)**
-- **Copy, paste, reader, the audio indicator, page shortcuts and tab freezing work.** In 2.4.0, every script Iris runs inside a page failed before it started. Odin's text formatting reads `{` as a placeholder, so each script came out with "%!(MISSING CLOSE BRACE)" in it. Separately, the marker on every answer was being dropped. Both are fixed, and CI now refuses a format string like that.
-- **Background tabs really freeze now.** The message that freezes them was built the same broken way.
+- **Downloads cannot disguise their type.** A site could name a file with invisible direction marks so that, for example, a program ending in ".exe" looked like a ".pdf" in your file manager. Iris now replaces those marks when it saves a download, so the name you see is the name the file really has.
+- **Chromium updates reach Iris again.** The check that keeps Iris on the newest Chromium had been stopping on its own tests twice a day since it was set up; it now runs through, so new Chromium builds and their security fixes are picked up and proposed as they appear.
+- Add-on links from the Chrome Web Store are read more strictly when Iris looks for the matching Firefox add-on.
 
 **Install**
 - `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
 
 ---
 
-Iris (Chromium) 2.4.0: the Chromium build of Iris, now with releases of its own.
+Iris (Chromium) 3.6.0: Iris, a browser you talk to.
 
-**Linux (Flatpak, `io.github.tulip_labs.Iris.Cef`)**
-- **Its own releases.** Iris (Chromium) now ships on its own tags (`cef-v2.4.0`), apart from the WPE build and Android: a release here carries only `Iris-Cef-x86_64.flatpak` and its `SHA256SUMS`. It installs beside the WPE build (`io.github.tulip_labs.Iris`), which keeps its own releases.
-- **Updates**: Iris (Chromium) checks these releases once a day and links to the new bundle when there is one: `flatpak install --user Iris-Cef-x86_64.flatpak` installs it over the old one.
-- **Installing this one by hand (from 2.3.0).** Iris (Chromium) 2.3.0 looks for updates among the WPE build's releases and never sees these `cef-v` releases: download `Iris-Cef-x86_64.flatpak` once and run `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`. From 2.4.0 on it tells you itself.
-- **On the GPU by default.** Chromium now draws pages on your graphics card (ANGLE on OpenGL, GPU rasterization, VA-API video) and hands each frame to Iris without a copy through the CPU: far less CPU while browsing and scrolling. If your GPU or driver gives trouble, start Iris with `IRIS_CEF_GPU=0` to go back to software drawing (`flatpak run --env=IRIS_CEF_GPU=0 io.github.tulip_labs.Iris.Cef`); Iris also falls back by itself, and remembers it, if your system cannot share frames with it.
-- **Tabs you leave are frozen.** A tab out of sight stops its timers, animations and network work at once and costs next to no CPU; it is exactly as you left it when you come back (nothing reloads). Tabs playing sound or video, with a live connection (chats, calls), downloading, asking before you leave, or a sign-in pop-up open are never frozen (`IRIS_CEF_FREEZE=0` turns freezing off).
-- **Light tabs sleep after 10 minutes.** An article or documentation page you have not looked at for 10 minutes gives its memory back; Iris keeps its picture, address and scroll position and loads it again when you return (its back/forward history starts over). Anything with typed text, a session, media, a web app or a pop-up stays awake (`IRIS_CEF_SLEEP=0` turns sleeping off).
-- Still experimental: CEF 156 (Chromium 156), no H.264/AAC, no input methods yet, and Chromium's own sandbox is off inside the Flatpak (pages run in Flatpak's sandbox).
+- **A chat is the window.** A new tab opens a conversation: type an address, a command or what you want to find, and Iris answers with steps and cards you open in a peek or in the tab. No tab strip, no address bar.
+- **In characters.** The whole interface is a grid of characters on a Swiss layout, in cream and crimson by day (the default) and black, crimson and gold by night, and it scales down to a phone-sized window. Iris herself is drawn in characters on the empty chat, and her eye is the icon.
+- **A library on your computer.** Chats, the pages you visited and the pages you saved are kept in one SQLite file. `/find` searches all three, `/history` and `/bookmarks` list them, `/bookmark` saves a page.
+- **Spaces** with their own cookies and storage, a Private space, Shields (adblock-rust and uBlock Origin's lists, cookie banners hidden, tracking parameters stripped, https first, an automatic sandbox), Reader, Peek, downloads, DRM video through a Widevine module you already have.
+- **Add-ons**: Mozilla add-ons can be installed, listed and removed; Iris does not run them yet.
+- **/lab**: the moving portrait, drawn with p5.js. The website has it too.
+- Checked with the Odin and Rust tests and the off-screen render check. Not every part has run on every machine: if something breaks, `crash.log` in the data folder and `iris --perf` say what happened.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`

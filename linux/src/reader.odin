@@ -2,7 +2,7 @@
 // Iris's (its glass and its colours, light or dark). Iris looks at a page
 // once when it has loaded (privacy.odin's survey: is it an article?), and
 // the reader's button shows in the address only then. Ctrl+Alt+R or the
-// button: reader.js finds and cleans the article, in a world of Iris's own,
+// button: reader_script.odin finds and cleans the article, in a world of Iris's own,
 // and Iris shows it with a policy that runs no script at all.
 package iris
 
@@ -11,7 +11,6 @@ import "core:fmt"
 import "core:strings"
 import "core:testing"
 
-@(private="file") READER_JS :: #load("reader.js", string)
 
 Reader_Article :: struct {
 	title, byline, site, lang, dir, content: string,

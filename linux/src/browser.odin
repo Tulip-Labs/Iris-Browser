@@ -6,6 +6,7 @@
 package iris
 
 import "core:fmt"
+import "core:math"
 import "core:strings"
 import plat "../plat"
 
@@ -24,8 +25,6 @@ Browser :: struct {
 	/// split view: the left and right tabs (layout.odin)
 	split_a, split_b: ^Tab,
 	split_ratio:   f32,
-	/// a link open in a floating card over the page (peek.odin)
-	peek:          ^Tab,
 	/// the workspace shown, and the tab last on screen in each (spaces.odin)
 	space:         string,
 	space_last:    map[string]int,
@@ -85,8 +84,8 @@ browser_start :: proc() -> bool {
 }
 
 browser_quit :: proc() {
+	cef_diag_exit("Iris quits (the window was closed, or the quit command)")
 	browser_save_session()
-	history_flush()
 	privacy_flush()
 	clear_on_exit()
 	b.win.closed = true
@@ -99,19 +98,24 @@ browser_draw :: proc(w: ^plat.Window) {
 	frame_begin(w.pixel_w, w.pixel_h, w.scale)
 	draw_dawn()
 	// the pages in the scene, so the glass bends them: the tab on screen, or
-	// both halves of a split (a peek is drawn over its glass, in the chrome)
+	// both halves of a split
 	for t in screen_tabs() {
 		if t.page == nil do continue
 		p := t.page
 		page_latch(p)
-		if t == b.peek do continue
 		c := browser_tab_rect(t)
 		// a failing certificate: nothing of the site shows (interstitial.odin)
 		if t.cert_error != nil do continue
-		r: f32 = b.page_fullscreen ? 0 : 14
-		draw_fill(c.x, c.y + 6, c.z, c.w, r, {0, 0, 0, 0.12}, soft = 16)
+		r: f32 = b.page_fullscreen ? 0 : 4
 		draw_fill(c.x, c.y, c.z, c.w, r, {1, 1, 1, 1})
-		draw_texture(p.tex, c.x, c.y, c.z, c.w, r)
+		// the page's frame at its own size, on the device pixels (a frame
+		// drawn between pixels, or stretched by a fraction, is blurred)
+		tx, ty, tw, th := c.x, c.y, c.z, c.w
+		if sc := f32(w.scale); sc > 0 && p.tex.w > 0 && p.tex.h > 0 && abs(f32(p.tex.w) - c.z * sc) < sc + 1 && abs(f32(p.tex.h) - c.w * sc) < sc + 1 {
+			tx, ty = math.round(c.x * sc) / sc, math.round(c.y * sc) / sc
+			tw, th = f32(p.tex.w) / sc, f32(p.tex.h) / sc
+		}
+		draw_texture(p.tex, tx, ty, tw, th, r)
 	}
 	// the chrome unchanged and over nothing that moved: its layer, copied
 	// (no blur, no glass, no text this frame)
@@ -135,11 +139,11 @@ glass_style :: proc(g: Glass_Rect) -> Glass {
 	dk := theme.dark
 	switch g.kind {
 	case 1: // panels, menus, notes: frosted, for reading
-		return {radius = g.r, tint = dk ? {0.11, 0.12, 0.14, 0.78} : {0.99, 0.99, 1, 0.8}, bend = 3.5, rim = 10, lens = 0.01, frost = 1, shadow = 1.2, rim_light = dk ? 0.5 : 1, dispersion = true}
+		return {kind = 1, radius = g.r, tint = dk ? {0.11, 0.12, 0.14, 0.78} : {0.99, 0.99, 1, 0.8}, bend = 3.5, rim = 10, lens = 0.01, frost = 1, shadow = 1.2, rim_light = dk ? 0.5 : 1, dispersion = true}
 	case 2: // the selected tab's pill
-		return {radius = g.r, tint = dk ? {1, 1, 1, 0.12} : {1, 1, 1, 0.42}, bend = 6, rim = 12, lens = 0.02, shadow = 0.5, rim_light = dk ? 0.5 : 1}
+		return {kind = 2, radius = g.r, tint = dk ? {1, 1, 1, 0.12} : {1, 1, 1, 0.42}, bend = 6, rim = 12, lens = 0.02, shadow = 0.5, rim_light = dk ? 0.5 : 1}
 	case 3: // a hovered button
-		return {radius = g.r, tint = dk ? {1, 1, 1, 0.10} : {1, 1, 1, 0.3}, bend = 4, rim = 9, lens = 0.02, rim_light = dk ? 0.4 : 0.8}
+		return {kind = 3, radius = g.r, tint = dk ? {1, 1, 1, 0.10} : {1, 1, 1, 0.3}, bend = 4, rim = 9, lens = 0.02, rim_light = dk ? 0.4 : 0.8}
 	}
 	// bars: clear glass that bends the page
 	return {radius = g.r, tint = dk ? {0.08, 0.09, 0.10, 0.30} : {1, 1, 1, 0.22}, bend = 8, rim = 16, lens = 0.03, shadow = 0.8, rim_light = dk ? 0.5 : 1, dispersion = true}
@@ -156,18 +160,38 @@ browser_layout :: proc() {
 	chrome_push() // the chrome, laid out again
 }
 
-/// the tabs whose pages are on screen: the current one, its split partner,
-/// the peek (temporary)
+/// the tabs whose pages are on screen: the current one and its split partner (temporary)
 screen_tabs :: proc() -> []^Tab {
 	out := make([dynamic]^Tab, 0, 3, context.temp_allocator)
-	if b.current != nil do append(&out, b.current)
-	if o := split_other(b.current); o != nil do append(&out, o)
-	if b.peek != nil do append(&out, b.peek)
+	if b.current != nil && !shell_chat_front() do append(&out, b.current)
+	if o := split_other(b.current); o != nil && !shell_chat_front() do append(&out, o)
 	return out[:]
 }
 
+@(private="file") page_draw_at: f64
+@(private="file") page_draw_queued: bool
+
+/// the most window draws a second the pages' frames may ask for when Iris
+/// draws in software (a CPU-drawn glass window at 60 fps is every core)
+SOFT_DRAW_FPS :: 15.0
+
 browser_page_frame :: proc(t: ^Tab) {
 	if tab_on_screen(t) {
+		if rnd_software {
+			wait := 1 / SOFT_DRAW_FPS - (now_s() - page_draw_at)
+			if wait > 0 {
+				if !page_draw_queued {
+					page_draw_queued = true
+					after(u32(wait * 1000) + 1, proc(_: rawptr) {
+						page_draw_queued = false
+						page_draw_at = now_s()
+						plat.invalidate(&b.win)
+					}, nil)
+				}
+				return
+			}
+			page_draw_at = now_s()
+		}
 		plat.invalidate(&b.win)
 		return
 	}
@@ -283,6 +307,8 @@ browser_select :: proc(t: ^Tab) {
 		set_str(&settings().space, t.space)
 	}
 	if split_on() && !split_has(t) do split_end()
+	shell.chat = false
+	t.seen = now_seconds()
 	// (CEF engine agent) the new tab is current before the old one is
 	// hidden: the engine may freeze or put to sleep the tab you left, and
 	// must not take it for the current one
@@ -346,9 +372,7 @@ browser_close :: proc(t: ^Tab) {
 browser_close_later :: proc(t: ^Tab) {
 	idle(proc(d: rawptr) {
 		t := cast(^Tab)d
-		if t == b.peek {
-			peek_close()
-		} else if browser_has_tab(t) {
+		if browser_has_tab(t) {
 			browser_close(t)
 		}
 	}, t)
@@ -422,15 +446,15 @@ Window_Choice :: enum u8 { Block, Own_Tab, Related }
 /// what a page asking for a new window gets: nothing (an ad, a file, a
 /// script's pop-up without your click), a tab of Iris's own that loads the
 /// address itself, or (a pop-up of the same site or a sign-in page, which
-/// talks to its opener) a view WebKit fills
+/// talks to its opener) a view the engine fills
 new_window_choice :: proc(u, page_url: string, link, gesture, sandboxed, shield: bool) -> Window_Choice {
 	host, _ := host_of(u, context.temp_allocator)
 	page_host, _ := host_of(page_url, context.temp_allocator)
 	// a page opens web addresses in new tabs, never your files or other
-	// programs (WebKit would refuse them in the page itself)
+	// programs (the engine would refuse them in the page itself)
 	if len(u) > 0 && !page_may_open(u, page_url) do return .Block
 	// a link you click is a plain new tab, loaded by Iris (its address is
-	// known, and nothing then depends on WebKit filling a window later),
+	// known, and nothing then depends on the engine filling a window later),
 	// even through a host Iris's list blocks: a webmail's links go through
 	// email click-trackers, and a password reset must open
 	if link && len(u) > 0 && u != "about:blank" do return .Own_Tab
@@ -444,8 +468,7 @@ new_window_choice :: proc(u, page_url: string, link, gesture, sandboxed, shield:
 
 /// a link from t's page in a tab of its own, next to t
 browser_open_link :: proc(t: ^Tab, u: string, background: bool) {
-	// (a peek is in no strip: its links go next to the tab under it)
-	browser_new_tab({url = strings.clone(u, context.temp_allocator), container = t.container, after = t == b.peek ? b.current : t, select = !background})
+	browser_new_tab({url = strings.clone(u, context.temp_allocator), container = t.container, after = t, select = !background})
 }
 
 // ---------------------------------------------------------------- input
@@ -457,19 +480,13 @@ browser_open_link :: proc(t: ^Tab, u: string, background: bool) {
 @(private="file") target_at :: proc(x, y: f64) -> Target {
 	if chrome_modal() do return .Chrome
 	if interstitial_at(x, y) do return .Chrome
-	if _, ok := chrome_hit_at({f32(x), f32(y)}); ok && !over_peek_page(x, y) do return .Chrome
+	if _, ok := chrome_hit_at({f32(x), f32(y)}); ok do return .Chrome
 	if page_tab_at(x, y) != nil do return .Page
 	return .Chrome
 }
 
-@(private="file") over_peek_page :: proc(x, y: f64) -> bool {
-	return b.peek != nil && b.peek.page != nil && inside(peek_page_rect(), x, y)
-}
-
-/// the tab whose page is at a point: the peek's while one is open (the page
-/// under it waits), else either half of a split, else the current one
+/// the tab whose page is at a point: either half of a split, else the current one
 @(private="file") page_tab_at :: proc(x, y: f64) -> ^Tab {
-	if b.peek != nil do return over_peek_page(x, y) ? b.peek : nil
 	for t in screen_tabs() do if t.page != nil && inside(browser_tab_rect(t), x, y) do return t
 	return nil
 }
@@ -508,19 +525,6 @@ browser_pointer :: proc(e: plat.Pointer_Event) {
 		plat.set_cursor(&b.win, h.cursor)
 	}
 	if e.kind == .Enter do return
-	// Alt+click on a link: the link in a peek (the page never sees the click)
-	@(static) swallow: bool
-	if e.kind == .Button && t == .Page {
-		if e.pressed && pt != b.peek && len(ui.status) > 0 && link_wants_peek(e.button, e.mods) && page_may_open(ui.status, pt != nil ? pt.url : "") {
-			swallow = true
-			peek_open(pt, ui.status)
-			return
-		}
-		if !e.pressed && swallow {
-			swallow = false
-			return
-		}
-	}
 	if e.kind == .Button {
 		if e.pressed {
 			b.grab = t
@@ -528,9 +532,7 @@ browser_pointer :: proc(e: plat.Pointer_Event) {
 			// a press in the page gives it the keyboard; in the chrome, the chrome decides
 			if t == .Page {
 				chrome_set_focus(false)
-				if pt == b.peek {
-					peek_engage()
-				} else if pt != nil && pt != b.current {
+				if pt != nil && pt != b.current {
 					split_focus(pt)
 				}
 			}
@@ -558,12 +560,9 @@ browser_key :: proc(e: plat.Key_Event) {
 	if e.pressed && browser_shortcut(e) do return
 	if chrome_wants_keys() {
 		chrome_key(e)
-	} else if t := b.peek != nil ? b.peek : b.current; t != nil && t.cert_error != nil {
+	} else if t := b.current; t != nil && t.cert_error != nil {
 		// Iris's page for a failing certificate has the keys, not the site
 		interstitial_key(t, e)
-	} else if b.peek != nil {
-		if e.pressed && peek_key(e) do return
-		if b.peek.page != nil do page_key(b.peek.page, e)
 	} else if tab_is_start(b.current) {
 		// typing on the start page goes into its search
 		if e.pressed && len(e.text) > 0 do chrome_focus_start()
@@ -594,7 +593,7 @@ page_first_key :: proc(e: plat.Key_Event) -> bool {
 /// Iris's page for a failing certificate)
 @(private="file") key_page :: proc() -> ^Tab {
 	if chrome_wants_keys() || b.chrome_focus do return nil
-	t := b.peek != nil ? b.peek : b.current
+	t := b.current
 	if t == nil || t.page == nil || t.cert_error != nil || tab_is_start(t) do return nil
 	return t
 }
@@ -726,8 +725,6 @@ key_answer :: proc(result: string, seq: int) -> Key_Answer {
 		case 'k':
 			if shift {
 				if t := b.current; t != nil && !tab_is_start(t) do browser_new_tab({url = t.url, container = t.container, after = t, select = true})
-			} else {
-				palette_open()
 			}
 		case 's': if !shift do return false; split_toggle()
 		case 'c': if !shift do return false; compact_toggle()
@@ -778,10 +775,6 @@ key_answer :: proc(result: string, seq: int) -> Key_Answer {
 	case plat.KEY_Escape:
 		if chrome_modal() || ui.find_open {
 			chrome_close_all()
-			return true
-		}
-		if b.peek != nil && !chrome_wants_keys() {
-			peek_close()
 			return true
 		}
 		if b.fullscreen || b.page_fullscreen {

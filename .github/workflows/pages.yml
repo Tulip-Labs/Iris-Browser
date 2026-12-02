@@ -1,7 +1,8 @@
-# Publishes the website in site/ to the gh-pages branch, which GitHub Pages serves at
+# Builds the website (site/build.nim writes every page; nothing it makes is committed) and
+# publishes it to the gh-pages branch, which GitHub Pages serves at
 # https://tulip-labs.github.io/Iris-Browser/
 #
-# The files already on gh-pages (the old package repositories) are kept: site/ is
+# The files already on gh-pages (the old package repositories) are kept: the built site is
 # copied over the branch without deleting anything, so only the site's own files change.
 name: Pages
 
@@ -10,6 +11,8 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "assets/icon/**"
+      - "linux/resources/icons/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -29,6 +32,14 @@ jobs:
         with:
           path: src
 
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: stable
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the site
+        run: nim r src/site/build.nim "$PWD/built"
+
       - name: Check out gh-pages
         uses: actions/checkout@v4
         with:
@@ -37,7 +48,15 @@ jobs:
           fetch-depth: 1
 
       - name: Copy site/ over gh-pages (no deletions)
-        run: rsync -a --exclude '.git' src/site/ pages/
+        run: rsync -a --exclude '.git' built/ pages/
+
+      - name: Take down the pages and files of the old design
+        # the copy above never deletes (gh-pages also holds the old package repositories),
+        # so what the site no longer has is removed here, by name
+        working-directory: pages
+        run: |
+          rm -f assets/iris-art.js assets/iris-portrait.js assets/iris.svg main.js assets/iris-48.png assets/iris-64.png assets/iris-128.png assets/iris-256.png assets/iris-512.png
+          rm -f docs/building.html docs/contributing.html docs/privacy.html docs/shields.html docs/shortcuts.html docs/troubleshooting.html docs/using.html
 
       - name: Commit and push
         working-directory: pages

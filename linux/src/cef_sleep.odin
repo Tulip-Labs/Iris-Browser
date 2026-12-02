@@ -1,43 +1,43 @@
-// The CEF engine's hidden tabs (IRIS_ENGINE=cef): frozen at once, put to
-// sleep only much later.
+// The CEF engine's tabs you have left: every one of them can rest, and none
+// is lost. A tab ends only when you finish it (the chat's finish_tab, the
+// page's [DONE]); until then it is there in its space, and comes back where
+// it was.
 //
-// Freezing: a tab you leave is hidden (was_hidden) and frozen at once
-// (DevTools' Page.setWebLifecycleState "frozen": its timers, animation
-// frames, workers and network work stop; CPU goes to about nothing) and
-// unfrozen ("active") the moment it shows again. Nothing is lost: the
-// page, its state and its history stay as they were. Never frozen: a page
-// with sound or video, a live connection (WebSocket, WebRTC, EventSource),
-// one that asks before you leave it (beforeunload), one with a download
-// going, a pop-up or a page with a pop-up open (they talk to each other),
-// the peek. IRIS_CEF_FREEZE=0 turns it off.
+// Leaving a tab of a site that plays media (a video, music or a call: the
+// ontology says which, world.odin site_class) ends its view at once: the sound
+// stops, the page's process goes, and what stays is the address, the title,
+// where it was scrolled and how far into the video it was. Every other tab is
+// frozen at once (DevTools' Page.setWebLifecycleState "frozen": its timers,
+// frames, workers and network work stop; the CPU goes to about nothing) and
+// unfrozen the moment it shows again; after SLEEP_AFTER_S a light page
+// (an article, a blog, documentation) rests too, and after SLEEP_HARD_S any
+// page does, whatever it holds, so nothing stays open for ever.
 //
-// Sleeping (discarding): a tab hidden for SLEEP_AFTER_S that passes the
-// light test (an article, a blog, documentation) gives its browser back
-// (its renderer with it: cef_engine.odin's reaper); what stays is its last
-// frame (the Page with no view), its address and where it was scrolled.
-// Coming back to it makes the browser again, loads the address, shows the
-// last frame meanwhile (input waits) and scrolls back when it has loaded.
-// What sleeping costs: the tab's back and forward history, and whatever
-// the page kept in memory only; so not light is also: anything in
-// sessionStorage, a focused field or frame, something typed, a live
-// connection, beforeunload, a service worker in control, more than a few
-// frames, a big script heap, media, fullscreen; and never a pinned tab, a
-// sandboxed one (its world would be gone), a page from a form (waking
-// would send it again), the reader, a pop-up pair, a tab downloading.
-// IRIS_CEF_SLEEP=0 turns sleeping off.
+// Resting gives the page's browser back (its renderer with it:
+// cef_engine.odin's reaper). Coming back makes the browser again, loads the
+// address, shows the last frame meanwhile (input waits), scrolls back and, for
+// a video, seeks to where it was. What resting costs: the tab's back and
+// forward history, and whatever the page kept in memory only (something typed,
+// a live connection, sessionStorage). Never rested: a tab with a download
+// going, a pop-up or a page with a pop-up open (they talk to each other), a
+// page from a form (waking would send it again), the reader, a sandboxed tab
+// (its world would be gone), a page holding a dialog or a failing certificate.
+// IRIS_CEF_FREEZE=0 and IRIS_CEF_SLEEP=0 turn freezing and resting off.
 package iris
 
 import "core:fmt"
 import "core:strconv"
 import "core:strings"
+import "core:testing"
 
 // (not indented: the whole file is this engine's)
-when ENGINE_CEF {
 
 /// a woken tab's last frame stays at most this long while it loads again
 SLEEP_HOLD_S :: 4.0
-/// hidden this long (and light): the tab sleeps
-SLEEP_AFTER_S :: 600
+/// hidden this long (and light): the tab rests
+SLEEP_AFTER_S :: 30
+/// hidden this long, whatever the page is: the tab rests
+SLEEP_HARD_S :: 600
 /// a page whose scripts hold more than this is not light (bytes)
 SLEEP_HEAP_MAX :: 64 << 20
 SLEEP_FRAMES_MAX :: 3
@@ -81,6 +81,19 @@ SLEEP_WATCH_JS :: `(() => {
   const s = w();
   return s.live > 0 ? 'live' : s.unload ? 'unload' : 'ok';
 })()`
+
+/// where the page is scrolled: "1,<scrollX>,<scrollY>", always
+@(private="file") SCROLL_PROBE_JS :: `'1,' + Math.round(scrollX) + ',' + Math.round(scrollY)`
+
+/// a media page: its scroll and how far into the video it is
+@(private="file") MEDIA_PROBE_JS :: `(() => {
+  const v = document.querySelector('video,audio');
+  const t = v && isFinite(v.currentTime) ? Math.floor(v.currentTime) : 0;
+  return '1,' + Math.round(scrollX) + ',' + Math.round(scrollY) + ',' + t;
+})()`
+
+/// seeks the page's video to a time once it has loaded one (a player makes its video late)
+@(private="file") SEEK_JS :: `((t) => { let n = 0; const id = setInterval(() => { const v = document.querySelector('video,audio'); if (v && v.readyState >= 1) { v.currentTime = t; clearInterval(id); } else if (++n > 60) clearInterval(id); }, 250); })(%d)`
 
 /// is the page light? "1,<scrollX>,<scrollY>" if so, else "0"
 @(private="file") SLEEP_PROBE_JS :: `(() => {
@@ -126,7 +139,7 @@ SLEEP_WATCH_JS :: `(() => {
 
 /// what Iris itself knows says the hidden tab may be frozen
 @(private="file") may_freeze :: proc(t: ^Tab) -> bool {
-	if t == nil || !browser_has_tab(t) || t == b.current || t == b.peek do return false
+	if t == nil || !browser_has_tab(t) || t == b.current do return false
 	v := t.cv
 	p := t.page
 	if v == nil || p == nil || p.visible || v.host == nil || v.browser == nil do return false
@@ -135,13 +148,28 @@ SLEEP_WATCH_JS :: `(() => {
 	return strings.has_prefix(t.url, "http")
 }
 
-/// what Iris itself knows says the tab may sleep (before asking the page)
+/// what Iris itself knows says the tab may rest (before asking the page)
 @(private="file") may_sleep :: proc(t: ^Tab) -> bool {
 	if !may_freeze(t) do return false
 	v := t.cv
-	if t.pinned || t.sandboxed || t.reader || t.reader_pending || t.loading || v.posted do return false
+	return !(t.sandboxed || t.reader || t.reader_pending || t.loading || v.posted)
+}
+
+/// a tab of a site that plays media
+@(private="file") media_tab :: proc(t: ^Tab) -> bool {
 	h, _ := host_of(t.url, context.temp_allocator)
-	return !keep_awake_host(h)
+	return plays_media(site_class(h))
+}
+
+/// a media tab may end its view now, even while it plays (it is not in front)
+@(private="file") may_end :: proc(t: ^Tab) -> bool {
+	if t == nil || !browser_has_tab(t) || t == b.current do return false
+	v := t.cv
+	p := t.page
+	if v == nil || p == nil || p.visible || v.host == nil || v.browser == nil do return false
+	if t.held || t.cert_error != nil || b.dialog_tab == t || t.sandboxed || t.reader || t.reader_pending || v.posted do return false
+	if in_popup_pair(v) || downloading(t) do return false
+	return strings.has_prefix(t.url, "http")
 }
 
 /// a DevTools method on the page (fire and forget: no answer is read)
@@ -160,13 +188,35 @@ cef_sleep_consider :: proc(t: ^Tab) {
 	p := t.page
 	p.hidden_seq += 1
 	p.hidden_since = now_s()
+	// a video, a song, a call: left, it ends, and resumes where it was
+	if switch_on(&sleep_cache, "IRIS_CEF_SLEEP") && media_tab(t) && may_end(t) {
+		rest_media(t)
+		return
+	}
 	if !switch_on(&freeze_cache, "IRIS_CEF_FREEZE") || !may_freeze(t) do return
 	run_job(t, main_frame(t.cv), FREEZE_PROBE_JS, proc(t: ^Tab, result: string, data: rawptr) {
 		seq := int(uintptr(data))
 		if result != "ok" || !may_freeze(t) || t.page.hidden_seq != seq do return
 		freeze(t)
 	}, rawptr(uintptr(p.hidden_seq)))
-	if switch_on(&sleep_cache, "IRIS_CEF_SLEEP") do sleep_later(t)
+	if switch_on(&sleep_cache, "IRIS_CEF_SLEEP") {
+		sleep_later(t, false)
+		sleep_later(t, true)
+	}
+}
+
+/// the media tab's view ends: its place in the page and in the video is kept
+@(private="file") rest_media :: proc(t: ^Tab) {
+	run_job(t, main_frame(t.cv), MEDIA_PROBE_JS, proc(t: ^Tab, result: string, data: rawptr) {
+		if t.page == nil || t.page.hidden_seq != int(uintptr(data)) || !may_end(t) do return
+		x, y, secs := parse_media_probe(result)
+		t.page.restore_time = f64(secs)
+		tab_sleep(t, x, y)
+	}, rawptr(uintptr(t.page.hidden_seq)), failed = proc(t: ^Tab, data: rawptr) {
+		// the page did not answer: it rests anyway, from the start
+		if t.page == nil || t.page.hidden_seq != int(uintptr(data)) || !may_end(t) do return
+		tab_sleep(t, 0, 0)
+	})
 }
 
 @(private="file") freeze :: proc(t: ^Tab) {
@@ -191,15 +241,17 @@ cef_sleep_shown :: proc(t: ^Tab) {
 }
 
 @(private="file") Later :: struct {
-	t:   ^Tab,
-	id:  int,
-	seq: int,
+	t:    ^Tab,
+	id:   int,
+	seq:  int,
+	hard: bool,
 }
 
-@(private="file") sleep_later :: proc(t: ^Tab) {
+/// looked at again after a while: soft, the page must be light; hard, it rests whatever it is
+@(private="file") sleep_later :: proc(t: ^Tab, hard: bool) {
 	l := new(Later)
-	l^ = {t, t.id, t.page.hidden_seq}
-	after(SLEEP_AFTER_S * 1000, proc(d: rawptr) {
+	l^ = {t, t.id, t.page.hidden_seq, hard}
+	after((hard ? SLEEP_HARD_S : SLEEP_AFTER_S) * 1000, proc(d: rawptr) {
 		l := cast(^Later)d
 		defer free(l)
 		t := l.t
@@ -209,7 +261,7 @@ cef_sleep_shown :: proc(t: ^Tab) {
 		// again if it stays
 		was := t.page.frozen
 		unfreeze(t)
-		run_job(t, main_frame(t.cv), SLEEP_PROBE_JS, proc(t: ^Tab, result: string, data: rawptr) {
+		run_job(t, main_frame(t.cv), l.hard ? SCROLL_PROBE_JS : SLEEP_PROBE_JS, proc(t: ^Tab, result: string, data: rawptr) {
 			seq := int(uintptr(data) >> 1)
 			was := uintptr(data) & 1 != 0
 			if t.page == nil || t.page.hidden_seq != seq do return
@@ -251,9 +303,13 @@ cef_sleep_woke :: proc(t: ^Tab, frame: ^cef_frame_t) {
 	p := t.page
 	if p == nil do return
 	if len(p.restore_url) > 0 {
-		if from_userfree(frame.get_url(frame)) == p.restore_url && (p.restore_scroll.x != 0 || p.restore_scroll.y != 0) {
-			run_in(frame, fmt.tprintf("scrollTo(%d, %d)", int(p.restore_scroll.x), int(p.restore_scroll.y)))
+		if from_userfree(frame.get_url(frame)) == p.restore_url {
+			if p.restore_scroll.x != 0 || p.restore_scroll.y != 0 {
+				run_in(frame, fmt.tprintf("scrollTo(%d, %d)", int(p.restore_scroll.x), int(p.restore_scroll.y)))
+			}
+			if p.restore_time > 0 do run_in(frame, fmt.tprintf(SEEK_JS, int(p.restore_time)))
 		}
+		p.restore_time = 0
 		delete(p.restore_url)
 		p.restore_url = ""
 	}
@@ -266,14 +322,6 @@ cef_sleep_woke :: proc(t: ^Tab, frame: ^cef_frame_t) {
 // ---- pure logic, no CEF in it (scratch tests copy it from between the
 // markers) ---- BEGIN CEF_LOGIC_SLEEP
 
-/// sites never put to sleep, whatever they look like (media, by the user's
-/// rule: YouTube and its kin)
-keep_awake_host :: proc(h: string) -> bool {
-	KEEP :: [?]string{"youtube.com", "youtube-nocookie.com", "youtu.be", "music.youtube.com", "twitch.tv", "spotify.com", "soundcloud.com", "netflix.com", "vimeo.com", "meet.google.com", "teams.microsoft.com", "zoom.us", "discord.com", "web.whatsapp.com", "web.telegram.org"}
-	for k in KEEP do if h == k || strings.has_suffix(h, k) && len(h) > len(k) && h[len(h) - len(k) - 1] == '.' do return true
-	return false
-}
-
 /// the probe's answer: "1,x,y" when light
 parse_sleep_probe :: proc(r: string) -> (x, y: f64, light: bool) {
 	if !strings.has_prefix(r, "1,") do return
@@ -284,6 +332,18 @@ parse_sleep_probe :: proc(r: string) -> (x, y: f64, light: bool) {
 	yv, ok2 := strconv.parse_f64(rest[i + 1:])
 	if !ok1 || !ok2 do return
 	return max(xv, 0), max(yv, 0), true
+}
+
+/// the media probe's answer: "1,x,y,seconds"
+parse_media_probe :: proc(r: string) -> (x, y: f64, secs: int) {
+	if !strings.has_prefix(r, "1,") do return
+	parts := strings.split(r[2:], ",", context.temp_allocator)
+	if len(parts) < 3 do return
+	xv, ok1 := strconv.parse_f64(parts[0])
+	yv, ok2 := strconv.parse_f64(parts[1])
+	sv, ok3 := strconv.parse_int(parts[2])
+	if !ok1 || !ok2 || !ok3 do return
+	return max(xv, 0), max(yv, 0), max(sv, 0)
 }
 
 /// Chromium's own pages and tools: chrome://, chrome-untrusted://,
@@ -353,4 +413,17 @@ url_plausible :: proc(u: string) -> bool {
 
 // ---- END CEF_LOGIC_SLEEP
 
-} // when ENGINE_CEF
+
+@(test) test_probes :: proc(t: ^testing.T) {
+	x, y, light := parse_sleep_probe("1,10,250")
+	testing.expect(t, light && x == 10 && y == 250)
+	_, _, light = parse_sleep_probe("0")
+	testing.expect(t, !light)
+	secs: int
+	x, y, secs = parse_media_probe("1,0,120,754")
+	testing.expect(t, x == 0 && y == 120 && secs == 754)
+	_, _, secs = parse_media_probe("garbage")
+	testing.expect_value(t, secs, 0)
+	_, _, secs = parse_media_probe("1,0,0,-5")
+	testing.expect_value(t, secs, 0)
+}

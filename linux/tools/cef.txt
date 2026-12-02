@@ -1,5 +1,5 @@
 # CEF C API functions Iris's CEF engine calls (src/cef_gen.odin, by
-# tools/bind_cef.sh; structs in cef_structs.txt).
+# `nim r linux/build.nim bind`; structs in cef_structs.txt).
 cef_api_hash
 cef_execute_process
 cef_initialize

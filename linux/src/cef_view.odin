@@ -1,4 +1,4 @@
-// The CEF engine's tab view (IRIS_ENGINE=cef, see engine_api.odin): one
+// The CEF engine's tab view: one
 // windowless CefBrowser per tab and every handler CEF calls for it.
 //
 // A View is Iris's object for one browser: the client and all its
@@ -20,7 +20,6 @@ import "core:strings"
 import "core:time"
 
 // (not indented: the whole file is this engine's)
-when ENGINE_CEF {
 
 Tab_View :: struct {
 	cv: ^View,
@@ -185,12 +184,11 @@ views_each_context :: proc(f: proc(c: ^cef_request_context_t)) {
 	}
 }
 
-/// Iris quits: every browser closes, the peek's and a pop-up's being made
+/// Iris quits: every browser closes, a pop-up's being made
 /// too (CEF must see them all close before it shuts down); false if one
 /// did not in time
 views_close_all :: proc() -> bool {
 	for t in b.tabs do tab_release_web(t)
-	if b.peek != nil do tab_release_web(b.peek)
 	for len(all_views) > 0 {
 		rest: ^Tab
 		for v in all_views do if v.tab != nil do rest = v.tab
@@ -342,7 +340,7 @@ cef_view_remake_software :: proc(t: ^Tab) {
 	if v := t.cv; v != nil && v.gpu_good do return
 	if cef_gpu_frames {
 		cef_gpu_frames = false
-		cef_gpu_import_failed() // later starts go to software at once
+		cef_gpu_import_failed() // later starts go one step down at once
 	}
 	Remake :: struct { t: ^Tab, id: int }
 	idle(proc(d: rawptr) {
@@ -361,9 +359,12 @@ cef_view_remake_software :: proc(t: ^Tab) {
 /// stays blank). If no frame of any kind came 3 s after the load ended, the
 /// tab is made again with frames through OnPaint, and later starts go to
 /// software at once (IRIS_CEF_GPU=1 tries the GPU again)
+@(private="file") readback_failed: bool
+
 cef_gpu_watch :: proc(t: ^Tab) {
 	v := t.cv
-	if v == nil || !v.gpu_frames || v.gpu_good || v.painted do return
+	if v == nil || v.gpu_good || v.painted do return
+	if !v.gpu_frames && cef_gpu_level != GPU_LEVEL_READBACK do return
 	Watch :: struct { t: ^Tab, id: int }
 	after(3000, proc(d: rawptr) {
 		w := cast(^Watch)d
@@ -371,8 +372,18 @@ cef_gpu_watch :: proc(t: ^Tab) {
 		t := w.t
 		if !alive(t) || t.id != w.id || t != b.current do return
 		v := t.cv
-		if v == nil || !v.gpu_frames || v.gpu_good || v.painted do return
-		fmt.eprintln("iris: no frame from Chromium's GPU path 3 s after the page loaded: this tab and later ones use CPU frames")
+		if v == nil || v.gpu_good || v.painted do return
+		if !v.gpu_frames {
+			// already on the GPU's read-back frames and still nothing: the
+			// GPU process itself is not working here; software from the next start
+			if cef_gpu_level == GPU_LEVEL_READBACK && !readback_failed {
+				readback_failed = true
+				fmt.eprintln("iris: no frame from Chromium's GPU compositing 3 s after the page loaded: restart Iris to use software rendering")
+				cef_gpu_import_failed()
+			}
+			return
+		}
+		fmt.eprintln("iris: no frame from Chromium's GPU path 3 s after the page loaded: this tab and later ones use CPU frames (GPU compositing, read back); the next start does too")
 		cef_view_remake_software(t)
 	}, boxed(Watch{t, t.id}))
 }
@@ -704,7 +715,6 @@ run_in :: proc(f: ^cef_frame_t, js: string) {
 /// the tab a job was for, if it is still there with the same view
 @(private="file") job_tab :: proc(j: Job) -> ^Tab {
 	for t in b.tabs do if t.id == j.tab_id && t.cv == j.view do return t
-	if p := b.peek; p != nil && p.id == j.tab_id && p.cv == j.view do return p
 	return nil
 }
 
@@ -875,7 +885,7 @@ cef_copy_intent :: proc(t: ^Tab) {
 	yt := h == "youtube.com" || strings.has_suffix(h, ".youtube.com") || strings.has_suffix(h, ".youtube-nocookie.com")
 	if yt {
 		run_in(f, YOUTUBE)
-		// no LIGHT_VIDEO here: that script hides VP9/AV1 for the WPE engine,
+		// no LIGHT_VIDEO here: that script hid VP9/AV1 for an engine that had H.264,
 		// which has H.264. This Chromium has no H.264/AAC, so hiding the
 		// codecs it does have left YouTube nothing to play ("your browser
 		// can't play this video")
@@ -895,6 +905,13 @@ cef_copy_intent :: proc(t: ^Tab) {
 	if intrinsics.atomic_load(&v.shield_on) == 0 do return
 	h, _ := host_of(u, context.temp_allocator)
 	css := matcher_css(cef_matcher(), u, h, context.temp_allocator)
+	// Brave's cosmetic filters and scriptlets: a superset of the matcher's
+	// hiding, so they replace it once the engine is there
+	if e := cef_adblock(); e != nil && strings.has_prefix(u, "http") {
+		ecss, script, _ := core_adblock_cosmetic(e, u)
+		if len(script) > 0 do run_in(f, script)
+		css = ecss
+	}
 	if len(css) == 0 do return
 	run_in(f, fmt.tprintf(`(() => {{ const add = () => {{ const s = document.createElement('style'); s.textContent = %s; (document.head || document.documentElement).appendChild(s); }}; if (document.documentElement) add(); else document.addEventListener('readystatechange', add, {{ once: true }}); }})();`, json_str(css, context.temp_allocator)))
 }
@@ -902,7 +919,7 @@ cef_copy_intent :: proc(t: ^Tab) {
 // ---------------------------------------------------------------- pop-ups and new tabs
 
 /// a page asks for a new window (OnBeforePopup) or a link wants a tab of its
-/// own (OnOpenURLFromTab): the same choice as the WPE engine's
+/// own (OnOpenURLFromTab): the same choice as for any pop-up
 /// (new_window_choice). A link, or a page's own tab: a tab Iris makes
 /// itself with the address. A pop-up that talks to its opener (a sign-in,
 /// the same site's, a blank one the page writes into: Google, GitHub and
@@ -1345,7 +1362,6 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 		}
 		page_scripts(t, frame)
 		if frame.is_main(frame) != 0 do cef_sleep_woke(t, frame)
-		if frame.is_main(frame) != 0 && !tab_is_private(t) && !t.sandboxed do history_record(t.url, t.title)
 		if frame.is_main(frame) != 0 do browser_page_finished(t)
 		if frame.is_main(frame) != 0 do cef_gpu_watch(t)
 	}
@@ -1387,7 +1403,6 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 		t := vw(self).tab
 		if t == nil do return
 		set_str(&t.title, clip(from_cef(title), TITLE_MAX))
-		if !tab_is_private(t) && !t.sandboxed do history_title(t.url, t.title)
 		browser_tab_changed(t)
 	}
 	d.on_loading_progress_change = proc "c" (self: ^cef_display_handler_t, browser: ^cef_browser_t, progress: f64) {
@@ -1564,6 +1579,12 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 			tab_load_later(t, target)
 			return 1
 		}
+		// other redirectors (social "leaving" pages, click counters) and AMP
+		// viewers: the real address (debounce.odin)
+		if target, ok := debounce_url(u); ok {
+			tab_load_later(t, target)
+			return 1
+		}
 		// a link you click loses its tracking parameters
 		if gesture != 0 && redirect == 0 {
 			if clean := shields_clean_url(u); clean != u {
@@ -1648,6 +1669,30 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 		host, _ := host_of(url, context.temp_allocator)
 		page_host, _ := host_of(page, context.temp_allocator)
 		if len(page_host) == 0 do page_host = host
+		// Brave's engine, once it is built: blocks, surrogates (a
+		// harmless stand-in for a tracker's script) and $removeparam.
+		// Iris's own domain list still catches third-party hosts it knows
+		if e := cef_adblock(); e != nil && strings.has_prefix(url, "http") {
+			action, payload := core_adblock_check_c(e, url, len(page) > 0 ? page : url, adblock_type_of(rt))
+			switch action {
+			case CORE_BLOCK: return RV_CANCEL
+			case CORE_REDIRECT:
+				if strings.has_prefix(payload, "data:") {
+					u := cef_str(payload)
+					request.set_url(request, &u)
+					return RV_CONTINUE
+				}
+				return RV_CANCEL
+			case CORE_REWRITE:
+				if strings.has_prefix(payload, "http") {
+					u := cef_str(payload)
+					request.set_url(request, &u)
+				}
+			}
+			// Brave's engine is the one filter once it is there (the
+			// matcher below only answers until it is built)
+			return RV_CONTINUE
+		}
 		blocked := matcher_blocks(m, url, host, page_host, intrinsics.atomic_load(&v.page_ignore), req_type_of(rt), rt == RT_SUB_FRAME)
 		return blocked ? RV_CANCEL : RV_CONTINUE
 	}
@@ -1767,16 +1812,28 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 		}
 		return 1
 	}
+	// A download's callbacks come with a reference each, never kept past the
+	// call except the item callback (cef_engine.odin keeps the newest, to
+	// cancel). Nothing here may fail the process: a download that cannot
+	// start is cancelled (and said), the browser and the tab go on.
 	dl.on_before_download = proc "c" (self: ^cef_download_handler_t, browser: ^cef_browser_t, item: ^cef_download_item_t, suggested: ^cef_string_t, cb: ^cef_before_download_callback_t) -> i32 {
 		context = main_context
 		defer { rel(browser); rel(item); rel(cb) }
-		t := vw(self).tab
-		cef_download_start(item, from_cef(suggested), cb, t != nil ? t.id : 0)
+		if item == nil || cb == nil do return 1
+		vwv := vw(self)
+		t := vwv != nil ? vwv.tab : nil
+		tab_id := 0
+		if t != nil && alive(t) do tab_id = t.id
+		cef_download_start(item, suggested != nil ? from_cef(suggested) : "", cb, tab_id)
 		return 1
 	}
 	dl.on_download_updated = proc "c" (self: ^cef_download_handler_t, browser: ^cef_browser_t, item: ^cef_download_item_t, cb: ^cef_download_item_callback_t) {
 		context = main_context
 		defer { rel(browser); rel(item) }
+		if item == nil {
+			rel(cb)
+			return
+		}
 		cef_download_update(item, cb) // keeps cb
 	}
 
@@ -1819,4 +1876,3 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 	}
 }
 
-} // when ENGINE_CEF

@@ -11,20 +11,21 @@ no CPU when nothing changes, no tabs, no plugins.
 ## Install
 
 ```sh
-tar xzf iris-terminal-x86_64.tar.gz && cd iris-terminal-x86_64 && ./install.sh
+tar xzf iris-terminal-x86_64.tar.gz && cd iris-terminal-x86_64 && ./install
 iris-terminal --setup-niri      # rounded glass; blur on niri 26.04 and newer
 iris-terminal --setup-zsh       # the refined zsh (also offered once, on the first run)
 iris-terminal --install-fonts   # MesloLGS NF, only if you ask for it
 ```
 
-`install.sh` puts the binary in `~/.local/bin`, a launcher entry and an icon in
-`~/.local/share`. Nothing is layered, nothing needs root. `./install.sh --remove`
+`install` puts the binary in `~/.local/bin`, a launcher entry and an icon in
+`~/.local/share`. Nothing is layered, nothing needs root. `./install --remove`
 undoes `--setup-niri` and `--setup-zsh` and deletes it all (your settings stay).
 
-Build it yourself: `./build.sh release` (Odin dev-2026-11 or newer, a C compiler for
-linking, and the development files of wayland, wayland-egl, EGL, GLES, xkbcommon,
-fontconfig and harfbuzz). `./build.sh test` runs the unit tests, `./build.sh check`
-type-checks, `./build.sh package` makes the tarball.
+Build it yourself: `nim r terminal/build.nim release` (Odin dev-2026-11 or newer, Nim 2,
+a C compiler for linking, and the development files of wayland, wayland-egl, EGL, GLES,
+xkbcommon, fontconfig and harfbuzz). `nim r terminal/build.nim test` runs the unit
+tests, `nim r terminal/build.nim check` type-checks, `nim r terminal/build.nim package`
+makes the tarball.
 
 ## Keys
 

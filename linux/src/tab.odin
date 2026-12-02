@@ -15,7 +15,7 @@ Tab :: struct {
 	can_back:       bool,
 	can_forward:    bool,
 	zoom:           f64,
-	/// the engine's view of the page (wpe_tab.odin, cef_view.odin)
+	/// the engine's view of the page (cef_view.odin)
 	using view:     Tab_View,
 	page:           ^Page,
 	/// a site Iris does not trust: its own processes and a throwaway world
@@ -35,14 +35,16 @@ Tab :: struct {
 	dialogs_since:  f64,
 	dialogs_n:      int,
 	dialogs_blocked: bool,
-	// 2.3: what the tab strip, reader, peek and the privacy report know
-	// (features.odin, reader.odin, peek.odin, privacy.odin)
+	// what the reader and the privacy report know
+	// (features.odin, reader.odin, privacy.odin)
 	pinned:         bool,
 	muted:          bool,
 	/// the page is playing sound (the engine says so; nothing is polled)
 	audio:          bool,
 	/// the workspace the tab belongs to ("" the first one)
 	space:          string,
+	/// when the tab was opened and last in front (unix seconds)
+	opened, seen:   i64,
 	/// the page looks like an article: the reader can show it
 	article:        bool,
 	/// the tab shows the reader's page of its article; reader_pending until
@@ -52,8 +54,6 @@ Tab :: struct {
 	trackers:       [dynamic]string,
 	/// an http address tried over https first: the one it came from
 	upgraded_from:  string,
-	/// the view is a peek's: a process of its own, ended with it
-	isolated:       bool,
 	/// a certificate that failed: Iris's page over the tab says so, and
 	/// nothing of the site shows until you choose (interstitial.odin)
 	cert_error:     ^Cert_Error,
@@ -68,7 +68,7 @@ TITLE_MAX :: 1024
 
 tab_new :: proc(container: string) -> ^Tab {
 	t := new(Tab)
-	t^ = {id = next_tab_id, container = strings.clone(container), zoom = 1}
+	t^ = {id = next_tab_id, container = strings.clone(container), zoom = 1, opened = now_seconds(), seen = now_seconds()}
 	next_tab_id += 1
 	return t
 }
@@ -104,11 +104,10 @@ set_str :: proc(s: ^string, v: string) {
 
 // (browser_tab_alive, a tab in the strip or the peek: features.odin)
 
-/// every tab with a page Iris has: the strip's and the peek
+/// every tab with a page Iris has
 browser_all_tabs :: proc() -> []^Tab {
 	out := make([dynamic]^Tab, 0, len(b.tabs) + 1, context.temp_allocator)
 	append(&out, ..b.tabs[:])
-	if b.peek != nil do append(&out, b.peek)
 	return out[:]
 }
 

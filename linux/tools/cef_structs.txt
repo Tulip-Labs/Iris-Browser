@@ -1,5 +1,5 @@
 # The CEF C API structs and enums Iris's CEF engine uses. Generated into
-# src/cef_capi.odin by tools/bind_cef.sh (tools/bind_structs.py); held to the
+# src/cef_capi.odin by `nim r linux/build.nim bind` (tools/bind_structs.nim); held to the
 # headers by abi/check-cef.sh.
 struct cef_string_utf16_t
 struct cef_base_ref_counted_t

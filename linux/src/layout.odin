@@ -65,7 +65,6 @@ split_toggle :: proc() {
 /// t on the left, other on the right; t keeps the keys
 split_start :: proc(t, other: ^Tab) {
 	if t == nil || other == nil || t == other || tab_is_start(t) || tab_is_start(other) do return
-	peek_close()
 	if other.space != t.space do set_str(&other.space, t.space)
 	b.split_a, b.split_b = t, other
 	if b.split_ratio <= 0 do b.split_ratio = 0.5
@@ -99,15 +98,14 @@ split_focus :: proc(t: ^Tab) {
 	chrome_push()
 }
 
-/// a tab is drawn this frame: the one on screen, its split partner, the peek
+/// a tab is drawn this frame: the one on screen, or its split partner
 tab_on_screen :: proc(t: ^Tab) -> bool {
 	if t == nil do return false
-	return t == b.current || t == b.peek || split_has(t)
+	return t == b.current || split_has(t)
 }
 
 /// where a tab's page is in the window (logical pixels)
 browser_tab_rect :: proc(t: ^Tab) -> [4]f32 {
-	if t != nil && t == b.peek do return peek_page_rect()
 	if split_has(t) {
 		a, z := split_rects(b.card, b.split_ratio, SPLIT_GAP)
 		return t == b.split_a ? a : z

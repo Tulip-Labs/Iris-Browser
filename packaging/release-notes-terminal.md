@@ -11,9 +11,9 @@ Iris Terminal is a terminal emulator written in Odin (no GTK, no VTE, no X11). I
 - **Settings** are a text file, `~/.config/iris-terminal/config`, reloaded as you save it (`iris-terminal --write-config` writes a commented one). No settings window.
 
 **Install** (Linux x86_64, Wayland, GPU or software GLES 3)
-- `tar xzf iris-terminal-x86_64.tar.gz && cd iris-terminal-x86_64 && ./install.sh`
+- `tar xzf iris-terminal-x86_64.tar.gz && cd iris-terminal-x86_64 && ./install`
 - `iris-terminal --setup-niri`, `iris-terminal --setup-zsh`
-- To remove: `./install.sh --remove` (undoes the niri and zsh setup first).
+- To remove: `./install --remove` (undoes the niri and zsh setup first).
 
 **Limits**
 - No colour emoji (glyphs are drawn from outlines only); emoji in a text font show as outlines or boxes.

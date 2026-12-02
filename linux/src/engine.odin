@@ -1,6 +1,6 @@
 // What both engines share around the pages: the containers' list, the
 // scripts pages get, and the downloads' list (the engines' own parts:
-// wpe_engine.odin, cef_engine.odin).
+// cef_engine.odin).
 package iris
 
 import "core:fmt"
@@ -32,9 +32,6 @@ LIGHT_VIDEO :: `(() => {
   HTMLMediaElement.prototype.canPlayType = function (t) { return heavy.test(t) ? '' : can.call(this, t); };
 })();`
 
-/// YouTube with no ads and nothing for it to notice (the same file as Iris
-/// for Android's)
-YOUTUBE :: #load("youtube.js", string)
 
 /// a page left unable to scroll by a cookie notice the shield hid (the
 /// notice set overflow: hidden on the page, and only its own button undoes
@@ -90,7 +87,7 @@ Container :: struct {
 PRIVATE_ID :: "private"
 /// the colours a container can have (no purple): blue, teal, green,
 /// yellow, orange, red, pink, graphite
-PALETTE :: [?]string{"#0a84ff", "#30b0c7", "#30d158", "#ffd60a", "#ff9f0a", "#ff453a", "#ff6482", "#8e8e93"}
+PALETTE :: [?]string{"#C0485A", "#B9822B", "#4F8A4A", "#2F6EA5", "#D2693F", "#7B6A58", "#2E8B7A", "#8A4F7D"}
 
 containers: [dynamic]Container
 @(private="file") containers_loaded: bool
@@ -167,7 +164,7 @@ container_remove :: proc(id: string) {
 // ---------------------------------------------------------------- downloads
 
 Download :: struct {
-	/// the engine's handle on it (wpe_engine.odin, cef_engine.odin)
+	/// the engine's handle on it (cef_engine.odin)
 	using engine: Download_Engine,
 	id:        int,
 	name:      string,
@@ -215,14 +212,17 @@ downloads_active :: proc() -> int {
 }
 
 /// the name a site suggests, made safe for the Downloads folder: no folders,
-/// no control characters, not hidden, and short enough for the file system
-/// (255 bytes), its extension kept
+/// no control characters, no direction marks, not hidden, and short enough
+/// for the file system (255 bytes), its extension kept
 download_name :: proc(name: string, allocator := context.temp_allocator) -> string {
 	b := strings.builder_make(context.temp_allocator)
 	for r in name {
 		switch {
 		case r == '/' || r == '\\': strings.write_byte(&b, '_')
 		case r < 0x20 || r == 0x7f || r == 0xfffd: strings.write_byte(&b, '_')
+		// a direction mark turns the name around where it is shown:
+		// "invoice<U+202E>fdp.exe" reads "invoiceexe.pdf" in a file manager
+		case bidi_control(r): strings.write_byte(&b, '_')
 		case: strings.write_rune(&b, r)
 		}
 	}
@@ -238,6 +238,16 @@ download_name :: proc(name: string, allocator := context.temp_allocator) -> stri
 		clean = strings.concatenate({clean[:keep], ext}, context.temp_allocator)
 	}
 	return strings.clone(clean, allocator)
+}
+
+/// the invisible marks that change the direction text is shown in (the
+/// embeddings, overrides and isolates of Unicode's bidirectional algorithm,
+/// and the marks LRM, RLM and ALM)
+bidi_control :: proc(r: rune) -> bool {
+	switch r {
+	case 0x061c, 0x200e, 0x200f, 0x202a ..= 0x202e, 0x2066 ..= 0x2069: return true
+	}
+	return false
 }
 
 /// a free name in the Downloads folder ("a.pdf", "a (2).pdf", ...)
@@ -314,6 +324,11 @@ spawn :: proc(argv: []string) {
 	testing.expect_value(t, download_name("dir\\file.zip"), "dir_file.zip")
 	testing.expect_value(t, download_name(""), "download")
 	testing.expect_value(t, download_name(" .. "), "download")
+	// no name that reads backwards: the real extension stays the one shown
+	testing.expect_value(t, download_name("invoice\u202efdp.exe"), "invoice_fdp.exe")
+	testing.expect_value(t, download_name("a\u2067b\u2069\u200f.txt"), "a_b__.txt")
+	testing.expect_value(t, download_name("\u202e"), "_")
+	testing.expect_value(t, download_name("résumé.pdf"), "résumé.pdf")
 	long := strings.repeat("ñ", 150, context.temp_allocator) // 300 bytes
 	n := download_name(strings.concatenate({long, ".tar.gz"}, context.temp_allocator))
 	testing.expect(t, len(n) <= 200)
