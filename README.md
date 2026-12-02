@@ -73,7 +73,7 @@ Optional, local, and off until you use it. Hold the mic beside the input and spe
 
 Nothing is shipped or fetched by Iris. Without the models, the buttons only say how to install them; with them, the mic and speakers are opened through the sound server's `libpulse-simple` (PulseAudio or PipeWire; the Flatpak's `--socket=pulseaudio` is all it needs), and both models run on your computer through Moonshine Voice's library, loaded with `dlopen` the first time you press a button. Nothing about it touches the network.
 
-    nim r tools/voice_models.nim      # about 270 MB, into models/voice in the data folder (needs curl and tar)
+    nim r tools/voice_models.nim      # about 180 MB, into models/voice in the data folder (needs curl and tar)
 
 What is true: CI (`.github/workflows/voice.yml`) downloads the models, hears a real recording and a sentence Kokoro says, checks the speech is sound and of a sensible length, plays it through a PulseAudio null sink and hears it come back through the sink's monitor, and does the same with the network cut off. What is not: nobody has yet spoken into a real microphone or heard the speakers answer; accents, noise and latency on real hardware are untested. Voice is English only.
 

@@ -239,7 +239,7 @@ flatpak run io.github.tulip_labs.Iris</code></pre>
 <ul>
 <li>Hold the mic and speak; let go, and what Moonshine (tiny, streaming) heard goes into the input. You read it and send it: it never runs by itself. A tap keeps it listening until the next tap.</li>
 <li>The speaker reads each reply of Iris aloud, with Kokoro (82M). Esc stops it.</li>
-<li>Without the models the buttons say how to install them: <code>nim r tools/voice_models.nim</code> fetches about 270 MB into <code>models/voice</code> in the data folder. Iris itself downloads nothing.</li>
+<li>Without the models the buttons say how to install them: <code>nim r tools/voice_models.nim</code> fetches about 180 MB into <code>models/voice</code> in the data folder. Iris itself downloads nothing.</li>
 <li>Both models run on your computer. Nothing is sent anywhere.</li>
 </ul>
 <p>CI checks it with the real models: a recorded voice is heard, Kokoro's speech is sound and the right length, and it works with the network cut off. Nobody has yet tried it with a real microphone and speakers. English only.</p>

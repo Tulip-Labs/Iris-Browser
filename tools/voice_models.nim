@@ -8,7 +8,7 @@
 ## folder ($XDG_DATA_HOME/models/voice; for the Flatpak that is
 ## ~/.var/app/io.github.tulip_labs.Iris.Cef/data/models/voice).
 ##
-## What it puts there (about 270 MB; it needs curl and tar):
+## What it puts there (about 180 MB; it needs curl and tar):
 ##   lib/libmoonshine.so, lib/libonnxruntime.so.1
 ##        Moonshine Voice's library, MIT, from github.com/moonshine-ai/moonshine
 ##        (release v0.1.6, a pinned checksum)
@@ -30,7 +30,7 @@ const
   TtsLanguage = "en_us"
   TtsVoice = "kokoro_af_heart"
   # the library's tarball, by machine: its SHA-256 (empty: not pinned for that machine, the sum is shown)
-  LibX64Sha256 = ""
+  LibX64Sha256 = "0e6074838d47f174b0188533f1819d502f376e77dccb771df5c09380737b76ec"
   LibArm64Sha256 = ""
 
 type
@@ -77,7 +77,7 @@ proc fileOk(path: string, size: int64, crc: string): bool =
 proc fetch(url, dest: string) =
   createDir(parentDir(dest))
   let part = dest & ".part"
-  run "curl -fL --retry 3 --connect-timeout 30 -C - -o " & quoteShell(part) & " " & quoteShell(url)
+  run "curl -fL# --retry 3 --connect-timeout 30 -C - -o " & quoteShell(part) & " " & quoteShell(url)
   moveFile(part, dest)
 
 # ---------------------------------------------------------------- the library
