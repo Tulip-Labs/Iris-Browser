@@ -1039,7 +1039,7 @@ REF_FILE :: #directory + "../testdata/embed_ref.jsonl"
 		if strings.to_string(b) != line[tab + 1:] {
 			bad += 1
 			by_block[cp >> 8] += 1
-			if shown < 150 {
+			if shown < 5000 {
 				shown += 1
 				fmt.eprintfln("embed: U+%04X: want [%s] got [%s]", cp, line[tab + 1:], strings.to_string(b))
 			}

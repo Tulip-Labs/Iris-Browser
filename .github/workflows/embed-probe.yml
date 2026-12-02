@@ -80,7 +80,7 @@ jobs:
               ids = a if ca >= cb else b
               if a != b:
                   print("CUT-DIFFERS", len(t), "nocut", len(a), round(ca, 6), "cut", len(b), round(cb, 6))
-              lines.append(json.dumps({"text": t, "ids": [int(i) for i in ids], "vec": [float("%.7g" % x) for x in enc]}, ensure_ascii=False))
+              lines.append(json.dumps({"text": t, "ids": [int(i) for i in ids], "vec": [float("%.6g" % x) for x in enc]}, ensure_ascii=False))
           open("/tmp/embed-ref/embed_ref.jsonl", "w", encoding="utf-8").write("\n".join(lines) + "\n")
           cps = [c for c in range(0, 0x20000) if not 0xD800 <= c <= 0xDFFF] + list(range(0x20000, 0x30000, 16))
           out = []
@@ -104,3 +104,48 @@ jobs:
           if [ -f linux/testdata/embed_ref.jsonl ]; then cp linux/testdata/embed_ref.jsonl /tmp/scratch/testdata/; else cp /tmp/embed-ref/embed_ref.jsonl /tmp/scratch/testdata/; fi
           cd /tmp/scratch
           IRIS_EMBED_MODEL=/tmp/embed-model IRIS_EMBED_REF_DIR=/tmp/embed-ref IRIS_EMBED_REQUIRED=1 odin test src -collection:iris=. -o:speed 2>&1 | tee /tmp/odin-test.log | tail -150
+      - name: The NFD table, as Odin source (Python only reads Unicode here)
+        run: |
+          /tmp/v/bin/python - <<'PY'
+          import unicodedata
+          rows = {}
+          for c in list(range(0x80, 0xAC00)) + list(range(0xD7A4, 0xD800)) + list(range(0xE000, 0x30000)):
+              s = unicodedata.normalize("NFD", chr(c))
+              t = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
+              if t and t != chr(c):
+                  rows[c] = t
+          single = sorted(c for c, t in rows.items() if len(t) == 1)
+          multi = sorted(c for c, t in rows.items() if len(t) > 1)
+          def esc(s):
+              out = ""
+              for ch in s:
+                  o = ord(ch)
+                  if ch in '"\\': out += "\\" + ch
+                  elif 0x20 <= o < 0x7f: out += ch
+                  elif o < 0x10000: out += "\\u%04x" % o
+                  else: out += "\\U%08x" % o
+              return out
+          runs = []
+          for c in single:
+              if runs and c - runs[-1][1] <= 6:
+                  lo, last, txt = runs[-1]
+                  runs[-1] = (lo, c, txt + "_" * (c - last - 1) + rows[c])
+              else:
+                  runs.append((c, c, rows[c]))
+          print("NFD single", len(single), "multi", len(multi), "runs", len(runs))
+          print("=====NFD_BEGIN")
+          for lo, hi, txt in runs:
+              print('\t{0x%X, "%s"},' % (lo, esc(txt)))
+          print("=====MULTI")
+          for c in multi:
+              print('\t{0x%X, "%s"},' % (c, esc(rows[c])))
+          print("=====NFD_END")
+          PY
+      - name: Everything the comparison found
+        run: |
+          cd /tmp/scratch
+          IRIS_EMBED_MODEL=/tmp/embed-model IRIS_EMBED_REF_DIR=/tmp/embed-ref IRIS_EMBED_REQUIRED=1 odin test src -collection:iris=. -o:speed > /tmp/odin-test.log 2>&1 || true
+          grep -v "^embed: U+" /tmp/odin-test.log | tail -60
+          echo "=====MISMATCH_BEGIN"
+          grep "^embed: U+" /tmp/odin-test.log
+          echo "=====MISMATCH_END"
