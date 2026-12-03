@@ -31,6 +31,10 @@ on:
         type: boolean
         default: false
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: engine-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -119,7 +123,7 @@ jobs:
       - name: Throughput
         run: |
           /tmp/engine-parser bench 32 | tee /tmp/bench.txt
-          { echo '### Mojo parser throughput'; echo; echo '```'; cat /tmp/bench.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+          { echo '### Mojo parser throughput'; echo; echo '```'; cat /tmp/bench.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build with bounds checks on, and fuzz it (30 s)
         run: |
           /opt/mojo/bin/mojo build -D ASSERT=all engine/parser.mojo -o /tmp/engine-parser-checked
@@ -187,7 +191,7 @@ jobs:
             echo "== engine probe $v"
             engine/out/engine probe --zen "$BROWSER_BIN" --profile-root /tmp/probe --log-dir /tmp/probe --port 2910 $v | tee -a /tmp/probe/results.jsonl || true
           done
-          { echo '### Launch flags probed'; echo; echo '```'; cat /tmp/probe/results.jsonl; echo '```'; } >> $GITHUB_STEP_SUMMARY
+          { echo '### Launch flags probed'; echo; echo '```'; cat /tmp/probe/results.jsonl; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Fetch a page (Marionette end to end, parser cross-checked against std/json on every frame)
         run: |
           engine/out/engine fetch http://127.0.0.1:9101/fast "http://127.0.0.1:9102/redirect?n=3" "http://127.0.0.1:9103/big?kb=300" --zen "$BROWSER_BIN" --parser engine/out/engine-parser --verify --profile-root /tmp/prof --log-dir /tmp --port 2920 | tee /tmp/fetch.out
@@ -203,11 +207,11 @@ jobs:
         run: |
           engine/out/engine bench http://127.0.0.1:9101/fast 50 --zen "$BROWSER_BIN" --parser engine/out/engine-parser --profile-root /tmp/prof --log-dir /tmp --port 2920 > /tmp/bench.json
           engine/out/engine bench http://127.0.0.1:9101/fast 50 --zen "$BROWSER_BIN" --profile-root /tmp/prof --log-dir /tmp --port 2920 > /tmp/bench-nomojo.json
-          { echo '### Cold vs reused tab, with the Mojo parser'; echo; engine/out/report bench /tmp/bench.json; echo; echo '### The same with std/json'; echo; engine/out/report bench /tmp/bench-nomojo.json; echo; echo '### Scrub test'; echo '```'; cat /tmp/scrub-*.json; echo '```'; } >> $GITHUB_STEP_SUMMARY
+          { cat /tmp/bench.json /tmp/bench-nomojo.json; echo; echo '### Cold vs reused tab, with the Mojo parser'; echo; engine/out/report bench /tmp/bench.json; echo; echo '### The same with std/json'; echo; engine/out/report bench /tmp/bench-nomojo.json; echo; echo '### Scrub test'; echo '```'; cat /tmp/scrub-*.json; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: No browser outlives the engine (normal exit, kill -9, a failed batch, panics, SIGTERM)
         run: |
           engine/out/harness engine/out/engine "$BROWSER_DIR" http://127.0.0.1:9101 engine/out/engine-parser | tee /tmp/harness.out
-          { echo '### Zombie and dangling-process tests'; echo; sed -n '1,/^no browser/p' /tmp/harness.out | grep '^|'; } >> $GITHUB_STEP_SUMMARY
+          { echo '### Zombie and dangling-process tests'; echo; sed -n '1,/^no browser/p' /tmp/harness.out | grep '^|'; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Keep the binaries for the load jobs
         run: |
           mkdir -p /tmp/pack && cp engine/out/engine engine/out/engine-parser engine/out/libprocman.so engine/out/libgateway.so engine/out/pagesrv engine/out/sink engine/out/report engine/out/harness /tmp/pack/ 2>/dev/null || true
@@ -274,7 +278,7 @@ jobs:
       - name: Table
         if: always()
         run: |
-          { echo "### load: ${{ matrix.instances }} instances, ${{ matrix.tabs }} tabs each"; echo; /opt/engine/report load "/tmp/out/load-i${{ matrix.instances }}-t${{ matrix.tabs }}.json"; } >> $GITHUB_STEP_SUMMARY
+          { echo "### load: ${{ matrix.instances }} instances, ${{ matrix.tabs }} tabs each"; echo; /opt/engine/report load "/tmp/out/load-i${{ matrix.instances }}-t${{ matrix.tabs }}.json"; } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -322,7 +326,7 @@ jobs:
             /opt/engine/report load /tmp/out/summary.json; echo
             echo "Total PSS of the browsers after 30 s: $((first/1024)) MB; at the end: $((last/1024)) MB."
             echo; echo '```'; tail -25 /tmp/out/ticks.txt; echo '```'
-          } >> $GITHUB_STEP_SUMMARY
+          } | tee -a "$GITHUB_STEP_SUMMARY"
           jq -e '.left_after_kill == 0 and .own_zombies_end == 0 and .zombie_peak == 0' /tmp/out/summary.json
           test "$(pgrep -f "$BROWSER_DIR" | wc -l)" = 0
       - uses: actions/upload-artifact@v4
@@ -359,7 +363,7 @@ jobs:
           mkdir -p /tmp/out
           /opt/engine/engine measure memory --pages http://127.0.0.1:9101 --zen "$BROWSER_BIN" --profile-root /tmp/prof --log-dir /tmp/out \
             --port 2930 --markdown --out /tmp/out/memory.json > /tmp/out/memory.md
-          { echo '## Memory and processes by pref group'; echo; echo "Browser: $BROWSER_NAME $BROWSER_VERSION"; echo; cat /tmp/out/memory.md; } >> $GITHUB_STEP_SUMMARY
+          { echo '## Memory and processes by pref group'; echo; echo "Browser: $BROWSER_NAME $BROWSER_VERSION"; echo; cat /tmp/out/memory.md; } | tee -a "$GITHUB_STEP_SUMMARY"
           cat /tmp/out/memory.md
       - name: Memory between jobs (memory-pressure after every 10 jobs, in chrome context) against none
         run: |
@@ -371,7 +375,7 @@ jobs:
             echo '### memory-pressure between jobs (1 instance, 60 s of the load mix)'; echo
             echo '| minimize every | jobs/s | p50 ms | p95 ms | PSS peak MB | browser CPU ms per job |'; echo '|---|---|---|---|---|---|'
             for m in 0 10; do jq -r --arg m "$m" '"| \($m) | \(.jobs_per_s) | \(.latency_ms.p50) | \(.latency_ms.p95) | \(.pss_peak_total_kb/1024|floor) | \(.cpu_ms_per_ok_job) |"' /tmp/out/min$m.json; done
-          } >> $GITHUB_STEP_SUMMARY
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -433,7 +437,7 @@ jobs:
               if [ $n = defaults ]; then echo "### Default prefs (headless, only Marionette's port set)"; else echo "### The engine's profile"; fi
               echo; /opt/engine/report phone /tmp/out/sink-$n.jsonl /tmp/out/syn-$n.txt; echo
             done
-          } >> $GITHUB_STEP_SUMMARY
+          } | tee -a "$GITHUB_STEP_SUMMARY"
           cat /tmp/out/sink-defaults.jsonl | head -50
       - uses: actions/upload-artifact@v4
         if: always()
@@ -485,7 +489,7 @@ jobs:
           fi
       - name: Compare (fails on more than 30 percent worse)
         run: |
-          { echo '### Nightly benchmark'; echo; /opt/engine/report load /tmp/out/current.json; echo; /opt/engine/report bench /tmp/out/bench.json; } >> $GITHUB_STEP_SUMMARY
+          { echo '### Nightly benchmark'; echo; /opt/engine/report load /tmp/out/current.json; echo; /opt/engine/report bench /tmp/out/bench.json; } | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -f /tmp/prev/current.json ]; then
             { echo; echo '### Against the previous nightly'; echo; /opt/engine/report compare /tmp/prev/current.json /tmp/out/current.json 30; } | tee -a $GITHUB_STEP_SUMMARY
             /opt/engine/report compare /tmp/prev/current.json /tmp/out/current.json 30 > /dev/null

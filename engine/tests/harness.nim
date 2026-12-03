@@ -148,7 +148,7 @@ proc main() =
 
   # (e) SIGTERM during a job file: the first one drains
   block:
-    var lines = "[batch]\ninstances = 2\nretries = 0\n[gen:slow]\ntemplate = \"" & base & "/slow?ms=700&i={n}\"\ndomains = 1\ncount = 400\n"
+    var lines = "[batch]\ninstances = 2\nretries = 0\n[gen.slow]\ntemplate = \"" & base & "/slow?ms=700&i={n}\"\ndomains = 1\ncount = 400\n"
     writeFile(work / "drain.cfg", lines)
     let p = startProcess(eng, args = @["run", work / "drain.cfg", "--quiet"] & common, options = {poStdErrToStdOut})
     sleep(12000)

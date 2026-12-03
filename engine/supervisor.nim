@@ -143,6 +143,8 @@ proc browserEnv() =
   putEnv("MOZ_DISABLE_AUTO_SAFE_MODE", "1")
   putEnv("MOZ_DISABLE_CONTENT_SANDBOX", getEnv("MOZ_DISABLE_CONTENT_SANDBOX", ""))
   if gCfg.flags.headless: putEnv("MOZ_HEADLESS", "1")
+  # Firefox 138 and later (and Zen) want this variable for chrome-context scripts; the flag alone is not enough
+  if gCfg.flags.allowSystemAccess: putEnv("MOZ_REMOTE_ALLOW_SYSTEM_ACCESS", "1")
 
 proc startInstance(ins: ptr Instance) =
   ## spawn the browser, connect, open the session, adopt its first tab. Raises on failure.
