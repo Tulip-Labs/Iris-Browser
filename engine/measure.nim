@@ -8,7 +8,7 @@
 ##       start, load pages, stay idle: for the no-phone-home check (run it in a network
 ##       namespace with the sink; see .github/workflows/engine-measure.yml)
 import std/[os, json, strutils, tables, algorithm, math, sequtils]
-import config, procman, marionette, supervisor
+import config, procman, marionette, supervisor, clock
 
 const featureWait = """
 const done = arguments[arguments.length - 1];
@@ -112,12 +112,12 @@ proc cmdMeasure*(args: seq[string], kv: Table[string, string], flags: seq[string
     var alone: seq[JsonNode]
     for g in [pgProcs, pgCaches, pgJs, pgMedia]:
       alone.add one($g & " alone", req + {g}, base)
-    let out = %*{"cumulative": rows, "alone": alone}
-    if kv.hasKey("out"): writeFile(kv["out"], pretty(out))
+    let outJ = %*{"cumulative": rows, "alone": alone}
+    if kv.hasKey("out"): writeFile(kv["out"], pretty(outJ))
     if "markdown" in flags:
       echo markdown(rows, "Memory, one pref group added after the other (cumulative)")
       echo markdown(alone, "Memory, one group alone on top of the defaults")
-    else: echo $out
+    else: echo $outJ
     0
   of "idle":
     # the pages, then idle: the network is watched from outside

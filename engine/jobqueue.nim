@@ -10,7 +10,8 @@
 ## * a failed job comes back after an exponential backoff, up to `maxRetries` times, then it
 ##   goes to the dead-letter list
 ## * drain: no new job starts; the ones running finish; what is left is handed back
-import std/[locks, tables, hashes, monotimes, times, os, sets, strutils]
+import std/[locks, tables, hashes, os, sets, strutils]
+import clock
 
 type
   Job* = object
@@ -49,7 +50,6 @@ type
     deadJobs: seq[DeadJob]
     stats: QueueStats
 
-proc nowMs*(): int64 = getMonoTime().ticks div 1_000_000
 
 proc domainOf*(url: string): string =
   ## the host of a URL ("" for about: pages, whose "domain" is the scheme)

@@ -4,7 +4,7 @@
 ## A message is `[0, id, "Command", {params}]`; the answer is `[1, id, error, result]`.
 ## The server speaks first: a hello `{"applicationType":"gecko","marionetteProtocol":3}`.
 import std/[json, strutils, monotimes, times, options]
-import gateway, parserclient
+import gateway, parserclient, clock
 
 type
   ErrKind* = enum
@@ -31,7 +31,6 @@ type
     parserMicros*: int64
     mismatches*: int     ## the Mojo parser and std/json disagreed
 
-proc nowMs*(): int64 = getMonoTime().ticks div 1_000_000
 
 proc newMario*(port: int, parserPath = "", verify = false, cmdTimeoutMs = 15000): ref Mario =
   new result

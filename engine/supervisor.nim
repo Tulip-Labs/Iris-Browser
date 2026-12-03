@@ -5,8 +5,8 @@
 ## Marionette runs one command at a time per connection, so the parallelism is between
 ## instances; the tabs of an instance are for reuse (a warm tab per domain), not for
 ## concurrency.
-import std/[os, json, strutils, tables, locks, atomics, monotimes, times, options, sequtils]
-import config, procman, marionette, tab_pool, jobqueue, metrics, parserclient
+import std/[os, json, strutils, tables, locks, atomics, math, sequtils]
+import config, procman, marionette, tab_pool, jobqueue, metrics, parserclient, clock
 
 const MaxInst* = 64
 

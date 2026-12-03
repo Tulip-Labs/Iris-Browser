@@ -15,7 +15,7 @@
 ##          --metrics FILE  --results FILE  --dead FILE  --verify  --safe-mode  --private  --no-system-access
 ##          --minimize-every N  --wedge MS  --quiet
 import std/[os, strutils, json, tables, times, monotimes, algorithm, math, sequtils, random]
-import config, procman, marionette, tab_pool, jobqueue, jobfile, supervisor, metrics, measure
+import config, procman, marionette, tab_pool, jobqueue, jobfile, supervisor, metrics, measure, clock
 
 type Opts = object
   cmd: string
