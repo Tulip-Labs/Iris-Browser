@@ -61,12 +61,20 @@ release_pick :: proc(data: []u8) -> (version, link: string, ok: bool) {
 			}
 		}
 		if best == nil do return
-		link = len(best.html_url) > 0 ? best.html_url : RELEASES_PAGE
+		// the toast opens this link: only one on GitHub itself, whatever the answer says
+		link = from_github(best.html_url) ? best.html_url : RELEASES_PAGE
 		for a in best.assets {
-			if a.name == CEF_BUNDLE && len(a.browser_download_url) > 0 do link = a.browser_download_url
+			if a.name == CEF_BUNDLE && from_github(a.browser_download_url) do link = a.browser_download_url
 		}
 		return best_v, link, true
 	}
+}
+
+/// an https address of this repository's releases on github.com (a release
+/// page or one of its files): an answer can never send you to another
+/// project's download, even one on GitHub
+@(private="file") from_github :: proc(u: string) -> bool {
+	return strings.has_prefix(u, RELEASES_PAGE + "/") && !strings.contains_any(u, " \r\n\t\\") && !strings.contains(u, "..")
 }
 
 @(private="file") update_session: ^SoupSession
@@ -113,17 +121,29 @@ test_release_pick :: proc(t: ^testing.T) {
 		{"tag_name": "cef-v2.5.0", "draft": true, "html_url": "https://x/draft"},
 		{"tag_name": "cef-v2.6.0", "prerelease": true, "html_url": "https://x/pre"},
 		{"tag_name": "v2.4.1", "draft": false, "html_url": "https://x/v2.4.1"},
-		{"tag_name": "cef-v2.4.10", "draft": false, "html_url": "https://x/cef-v2.4.10",
-		 "assets": [{"name": "SHA256SUMS", "browser_download_url": "https://x/sums"},
-		            {"name": "Iris-Cef-x86_64.flatpak", "browser_download_url": "https://x/cef.flatpak"}]},
+		{"tag_name": "cef-v2.4.10", "draft": false, "html_url": "https://github.com/Tulip-Labs/Iris-Browser/releases/tag/cef-v2.4.10",
+		 "assets": [{"name": "SHA256SUMS", "browser_download_url": "https://github.com/Tulip-Labs/Iris-Browser/releases/download/cef-v2.4.10/SHA256SUMS"},
+		            {"name": "Iris-Cef-x86_64.flatpak", "browser_download_url": "https://github.com/Tulip-Labs/Iris-Browser/releases/download/cef-v2.4.10/Iris-Cef-x86_64.flatpak"}]},
 		{"tag_name": "cef-v2.4.9", "draft": false, "html_url": "https://x/cef-v2.4.9"}
 	]`
 	v, link, ok := release_pick(transmute([]u8)list)
 	testing.expect(t, ok)
 	testing.expect_value(t, v, "2.4.10")
-	testing.expect_value(t, link, "https://x/cef.flatpak")
+	testing.expect_value(t, link, "https://github.com/Tulip-Labs/Iris-Browser/releases/download/cef-v2.4.10/Iris-Cef-x86_64.flatpak")
 	_, _, ok = release_pick(transmute([]u8)string(`[{"tag_name": "v2.4.1"}]`))
 	testing.expect(t, !ok)
+	// a link off GitHub is never offered: the releases page instead
+	_, link, ok = release_pick(transmute([]u8)string(`[{"tag_name": "cef-v9.0.0", "html_url": "https://evil.example/x",
+		"assets": [{"name": "Iris-Cef-x86_64.flatpak", "browser_download_url": "http://github.com/x.flatpak"}]}]`))
+	testing.expect(t, ok)
+	testing.expect_value(t, link, RELEASES_PAGE)
+	_, link, ok = release_pick(transmute([]u8)string(`[{"tag_name": "cef-v9.0.0", "html_url": "https://github.com/Tulip-Labs/Iris-Browser/releases/tag/cef-v9.0.0"}]`))
+	testing.expect_value(t, link, "https://github.com/Tulip-Labs/Iris-Browser/releases/tag/cef-v9.0.0")
+	// another project's file on GitHub, or a way out of this repository's releases: the releases page
+	_, link, ok = release_pick(transmute([]u8)string(`[{"tag_name": "cef-v9.0.0", "html_url": "https://github.com/someone/else/releases/tag/x",
+		"assets": [{"name": "Iris-Cef-x86_64.flatpak", "browser_download_url": "https://github.com/Tulip-Labs/Iris-Browser/releases/../../other/x.flatpak"}]}]`))
+	testing.expect(t, ok)
+	testing.expect_value(t, link, RELEASES_PAGE)
 	// a pre-release only is no update
 	_, _, ok = release_pick(transmute([]u8)string(`[{"tag_name": "cef-v9.0.0", "prerelease": true}]`))
 	testing.expect(t, !ok)

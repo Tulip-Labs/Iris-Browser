@@ -997,13 +997,15 @@ cef_download_update :: proc(item: ^cef_download_item_t, cb: ^cef_download_item_c
 	d.received = u64(max(0, item.get_received_bytes(item)))
 	pc := item.get_percent_complete(item)
 	if pc >= 0 do d.progress = f64(pc) / 100
-	switch {
-	case item.is_complete(item) != 0:
-		d.done, d.progress = true, 1
-	case item.is_canceled(item) != 0 || item.is_interrupted(item) != 0:
-		d.failed = true
-	}
+	// read again each time, not latched: Chromium resumes some interrupted
+	// downloads by itself, and one that then finishes is not "Failed"
+	d.done = d.done || item.is_complete(item) != 0
+	d.failed = !d.done && (item.is_canceled(item) != 0 || item.is_interrupted(item) != 0)
+	if d.done do d.progress = 1
 	if d.cancelled && !d.failed && !d.done do cb.cancel(cb)
 	download_changed(d)
+	// a finished download needs no handle on it: the reference goes now,
+	// not when the list is cleared
+	if d.done do download_release(d)
 }
 

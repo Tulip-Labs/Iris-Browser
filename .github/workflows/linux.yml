@@ -178,6 +178,8 @@ jobs:
           cd core && cargo test --locked && cargo build --release --locked
       - name: The CEF build to use (packaging/cef_version.lock)
         run: nim r tools/repocheck.nim cef-pin
+      - name: "The CEF updater's own tests (cef-update.yml runs them only when Chromium moves)"
+        run: nim r -d:ssl packaging/check/cef_update_test.nim
       - uses: actions/cache@v4
         with:
           path: /opt/cef.tar.bz2

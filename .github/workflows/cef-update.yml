@@ -121,7 +121,7 @@ jobs:
           nim r -d:ssl packaging/check/cef_update_test.nim
           nim r -d:ssl packaging/check/cef_update.nim apply --cef-version "$CEF_VERSION" --sha1 "$SHA1" --sha256 "$SHA256" | tee /tmp/apply.out
           nim r tools/repocheck.nim versions-cef
-          git add -A packaging linux/src/version_cef.odin experiments
+          git add -A packaging linux/src/version_cef.odin
           git commit -q -m "CEF $CEF_VERSION (Chromium $CHROMIUM)" -m "From $CURRENT. Checked against Spotify's index (SHA-1) and measured (SHA-256) by .github/workflows/cef-update.yml."
           git push --force origin "$branch"
           if [ "$MAJOR_BUMP" = true ]; then
