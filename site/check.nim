@@ -33,16 +33,16 @@ proc text(file: string): string =
 
 const EmDash = "\xE2\x80\x94"
 
-proc checkFiles(out_: string) =
+proc checkFiles(outDir: string) =
   for f in ["index.html", "docs/index.html", "404.html", "style.css", "assets/site.js", "assets/portrait.js", "assets/iris.svg"]:
-    let p = out_ / f
+    let p = outDir / f
     if not fileExists(p): fail f & " is missing"
     elif getFileSize(p) == 0: fail f & " is empty"
     else: note f & ": " & $getFileSize(p) & " bytes"
     if EmDash in text(p): fail f & " has an em dash"
-  if getFileSize(out_ / "assets/portrait.js") < 20000:
+  if getFileSize(outDir / "assets/portrait.js") < 20000:
     fail "assets/portrait.js is too small to hold the art"
-  let index = text(out_ / "index.html")
+  let index = text(outDir / "index.html")
   for needle in ["<script src=\"assets/portrait.js\">", "id=\"portrait\"", "cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js",
                  "integrity=\"sha384-", "crossorigin=\"anonymous\"", "rel=\"icon\" type=\"image/svg+xml\" href=\"assets/iris.svg\"",
                  "<img src=\"assets/iris.svg\""]:
@@ -50,8 +50,8 @@ proc checkFiles(out_: string) =
   if index.find("assets/portrait.js") > index.find("p5.min.js") and index.find("p5.min.js") >= 0: discard
   else: fail "index.html must load p5 before portrait.js"
   for f in ["index.html", "docs/index.html", "404.html"]:
-    if ".png" in text(out_ / f): fail f & " still refers to a PNG"
-  for f in walkDirRec(out_):
+    if ".png" in text(outDir / f): fail f & " still refers to a PNG"
+  for f in walkDirRec(outDir):
     if f.toLowerAscii.endsWith(".png") or f.toLowerAscii.endsWith(".jpg") or f.toLowerAscii.endsWith(".ico"):
       fail "the site holds a raster image: " & f
 
@@ -97,23 +97,23 @@ proc dom(site: string, w, h, budget: int): string =
   chrome(@["--window-size=" & $w & "," & $h, "--virtual-time-budget=" & $budget, "--dump-dom",
            "file://" & absolutePath(site) / "index.html"])
 
-proc variant(out_, name, file, find, put: string): string =
+proc variant(outDir, name, file, find, put: string): string =
   ## a copy of the site whose script file has `find` replaced: the way to ask for night or for less motion
   result = getTempDir() / ("iris-site-" & name & "-" & $getCurrentProcessId())
   removeDir result
-  copyDir(out_, result)
+  copyDir(outDir, result)
   let p = result / "assets" / file
   let s = readFile(p)
   if find notin s: fail file & " does not have " & find & " (for the " & name & " run)"
   writeFile(p, s.replace(find, put))
 
-proc render(out_, shots: string) =
+proc render(outDir, shots: string) =
   createDir shots
-  let night = variant(out_, "night", "site.js", "matchMedia('(prefers-color-scheme: dark)').matches", "true")
-  let calm = variant(out_, "calm", "portrait.js", "matchMedia('(prefers-reduced-motion: reduce)').matches", "true")
+  let night = variant(outDir, "night", "site.js", "matchMedia('(prefers-color-scheme: dark)').matches", "true")
+  let calm = variant(outDir, "calm", "portrait.js", "matchMedia('(prefers-reduced-motion: reduce)').matches", "true")
   var cols: seq[int]
   type Run = tuple[name: string, site: string, w, h: int]
-  let runs: seq[Run] = @[("390", out_, 390, 844), ("1024", out_, 1024, 768), ("1920", out_, 1920, 1080), ("night-1024", night, 1024, 768)]
+  let runs: seq[Run] = @[("390", outDir, 390, 844), ("1024", outDir, 1024, 768), ("1920", outDir, 1920, 1080), ("night-1024", night, 1024, 768)]
   for r in runs:
     let d = dom(r.site, r.w, r.h, 6000)
     let c = attr(d, "data-cols")
@@ -137,7 +137,7 @@ proc render(out_, shots: string) =
     if not (cols[0] < cols[1] and cols[1] < cols[2]): fail "the columns do not grow with the window: " & $cols
     else: note "columns grow with the window: " & $cols
   # it moves, and with less motion it does not
-  for (name, site, moves) in [("motion", out_, true), ("calm", calm, false)]:
+  for (name, site, moves) in [("motion", outDir, true), ("calm", calm, false)]:
     let a = shots / ("iris-site-" & name & "-a.png")
     let b = shots / ("iris-site-" & name & "-b.png")
     shot(site, a, 1024, 768, 5000)
