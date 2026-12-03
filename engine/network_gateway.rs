@@ -477,7 +477,8 @@ impl Gateway {
     }
 }
 
-/// The C ABI. Return values: 0 or a count on success, a negative `Error::code()`
+/// The C ABI. The functions that take pointers are `unsafe`: the caller (C, Nim)
+/// promises they are valid. Return values: 0 or a count on success, a negative `Error::code()`
 /// on failure. A handle is used by one thread at a time (calls are serialised
 /// with a lock, but the pointer next_frame returns is only good until the next
 /// call on that handle).
@@ -518,7 +519,7 @@ pub mod ffi {
     /// Make a handle for "host:port". Nothing is connected yet. NULL on a bad argument.
     /// max_frame 0 means the default.
     #[no_mangle]
-    pub extern "C" fn gw_open(addr: *const c_char, connect_timeout_ms: u32, max_frame: u64) -> *mut Handle {
+    pub unsafe extern "C" fn gw_open(addr: *const c_char, connect_timeout_ms: u32, max_frame: u64) -> *mut Handle {
         if addr.is_null() {
             return std::ptr::null_mut();
         }
@@ -554,7 +555,7 @@ pub mod ffi {
     /// are the frame (prefix included) and *out_payload the offset of the payload
     /// in it. Valid until the next call on this handle.
     #[no_mangle]
-    pub extern "C" fn gw_next_frame(
+    pub unsafe extern "C" fn gw_next_frame(
         h: *mut Handle,
         timeout_ms: u32,
         out_ptr: *mut *const u8,
@@ -581,7 +582,7 @@ pub mod ffi {
 
     /// Send one message (the gateway adds the `<len>:` prefix).
     #[no_mangle]
-    pub extern "C" fn gw_send(h: *mut Handle, ptr: *const u8, len: usize, timeout_ms: u32) -> i32 {
+    pub unsafe extern "C" fn gw_send(h: *mut Handle, ptr: *const u8, len: usize, timeout_ms: u32) -> i32 {
         if ptr.is_null() && len > 0 {
             return Error::InvalidArg.code();
         }
@@ -610,7 +611,7 @@ pub mod ffi {
 
     /// Fill out[0..6] with: frames, bytes, buffer growths, compactions, capacity, connects.
     #[no_mangle]
-    pub extern "C" fn gw_stats(h: *mut Handle, out: *mut u64) -> i32 {
+    pub unsafe extern "C" fn gw_stats(h: *mut Handle, out: *mut u64) -> i32 {
         if out.is_null() {
             return Error::InvalidArg.code();
         }
@@ -625,7 +626,7 @@ pub mod ffi {
 
     /// Free the handle (and close the connection).
     #[no_mangle]
-    pub extern "C" fn gw_free(h: *mut Handle) {
+    pub unsafe extern "C" fn gw_free(h: *mut Handle) {
         if !h.is_null() {
             let _ = catch_unwind(AssertUnwindSafe(|| {
                 // SAFETY: h came from gw_open; the caller does not use it again

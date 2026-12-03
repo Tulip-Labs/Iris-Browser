@@ -557,7 +557,7 @@ def repeat_byte(b: UInt8, n: Int) -> List[UInt8]:
     out.reserve(n)
     for _ in range(n):
         out.append(b)
-    return out
+    return out^
 
 
 def run_tests() raises -> Int:
@@ -764,7 +764,7 @@ def run_tests() raises -> Int:
     big.extend(bytes_of('"}]'))
     var bigf = bytes_of(String(len(big)) + ":")
     var hl = len(bigf)
-    bigf.extend(big)
+    bigf.extend(big.copy())
     rc = parse_frame(Span(bigf), 0, len(bigf), t, f)
     fails += expect(rc == 0 and f.id == 9 and f.length == len(big), "1 MiB frame parses")
     fails += expect(t.count() == 6, "1 MiB frame has 6 tokens")
@@ -776,7 +776,7 @@ def run_tests() raises -> Int:
         many.extend(bytes_of('1,"ab",'))
     many.extend(bytes_of("null]]"))
     var manyf = bytes_of(String(len(many)) + ":")
-    manyf.extend(many)
+    manyf.extend(many.copy())
     rc = parse_frame(Span(manyf), 0, len(manyf), t, f)
     fails += expect(rc == 0 and t.count() == 4 + 1 + 300_001 + 0, "token heavy frame: " + String(t.count()) + " rc " + String(rc))
     fails += expect(consistent(t, f.payload, f.payload + f.length), "token heavy consistent")
@@ -822,7 +822,7 @@ def run_bench(mb: Int) raises -> Int:
         var fb = mkframe(js)
         offs.append(len(corpus))
         lens.append(len(fb))
-        corpus.extend(fb)
+        corpus.extend(fb.copy())
     var total_bytes = 0
     var total_frames = 0
     var total_tokens = 0
@@ -844,10 +844,10 @@ def run_bench(mb: Int) raises -> Int:
     var piece = bytes_of('<div class=\\"a\\">caf\\u00e9 \\n\\t日本語 text text text text</div>')
     var cnt = (mb * 1024 * 1024) // len(piece)
     for _ in range(cnt):
-        page.extend(piece)
+        page.extend(piece.copy())
     page.extend(bytes_of('"}]'))
     var pagef = bytes_of(String(len(page)) + ":")
-    pagef.extend(page)
+    pagef.extend(page.copy())
     t0 = now_ns()
     var rc2 = 0
     for _ in range(4):
@@ -862,10 +862,10 @@ def run_bench(mb: Int) raises -> Int:
     var item = bytes_of('{"id":12345,"name":"element","visible":true,"x":1.5e2,"tags":["a","b",null]},')
     var n_items = (mb * 1024 * 1024) // len(item)
     for _ in range(n_items):
-        arr.extend(item)
+        arr.extend(item.copy())
     arr.extend(bytes_of('null]}]'))
     var arrf = bytes_of(String(len(arr)) + ":")
-    arrf.extend(arr)
+    arrf.extend(arr.copy())
     t0 = now_ns()
     var tk = 0
     for _ in range(4):
@@ -933,7 +933,7 @@ def run_fuzz(seconds: Int) raises -> Int:
                 # nest it
                 var d = 1 + rng.below(400)
                 var w = repeat_byte(91, d)
-                w.extend(s)
+                w.extend(s.copy())
                 for _ in range(d):
                     w.append(93)
                 s = w^
@@ -956,7 +956,7 @@ def run_fuzz(seconds: Int) raises -> Int:
                     var a = rng.below(len(s))
                     var b = a + rng.below(len(s) - a)
                     var chunk = List[UInt8](s[a:b])
-                    s.extend(chunk)
+                    s.extend(chunk.copy())
             var rc = tokenize(Span(s), 0, len(s), t)
             if rc == 0:
                 accepted += 1
@@ -967,13 +967,13 @@ def run_fuzz(seconds: Int) raises -> Int:
                 rejected += 1
             # and as a frame, with a right and a wrong length
             var fb = bytes_of(String(len(s)) + ":")
-            fb.extend(s)
+            fb.extend(s.copy())
             var rc2 = parse_frame(Span(fb), 0, len(fb), t, f)
             if rc2 == 0 and not consistent(t, f.payload, f.payload + f.length):
                 print("FAIL inconsistent frame tokens")
                 fails += 1
             var wrong = bytes_of(String(len(s) + 1 + rng.below(5)) + ":")
-            wrong.extend(s)
+            wrong.extend(s.copy())
             if parse_frame(Span(wrong), 0, len(wrong), t, f) == 0:
                 print("FAIL a frame with a wrong length was accepted")
                 fails += 1

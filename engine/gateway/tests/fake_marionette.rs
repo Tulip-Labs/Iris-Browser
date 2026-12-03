@@ -266,6 +266,7 @@ async fn connect_gives_up() {
 
 #[test]
 fn the_c_abi() {
+    unsafe {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (l, addr) = rt.block_on(listener());
     rt.spawn(serve_one(l, |mut s| async move {
@@ -299,4 +300,5 @@ fn the_c_abi() {
     assert_eq!(ffi::gw_next_frame(h, 10, &mut p, &mut len, &mut off), Error::NotConnected.code());
     ffi::gw_free(h);
     assert!(ffi::gw_open(std::ptr::null(), 1, 0).is_null());
+    }
 }
