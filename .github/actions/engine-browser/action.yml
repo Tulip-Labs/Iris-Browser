@@ -18,7 +18,10 @@ runs:
         GH_TOKEN: ${{ github.token }}
       run: |
         set -u
-        mkdir -p /opt/browser
+        # Firefox refuses to run as root when HOME belongs to another user (the container's HOME is uid 1001's)
+        mkdir -p /root /opt/browser
+        export HOME=/root
+        echo "HOME=/root" >> "$GITHUB_ENV"
         try_start() {   # $1 = binary; true if Marionette accepts a connection within 60 s
           local bin="$1" prof; prof=$(mktemp -d)
           printf 'user_pref("marionette.port", 2899);\n' > "$prof/user.js"
