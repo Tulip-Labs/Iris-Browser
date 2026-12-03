@@ -114,7 +114,7 @@ proc pInk(p: P5, bg: int): int {.importjs: "(function (p, bg) { var c = p.drawin
 proc boxWidth(e: Element): int {.importjs: "#.clientWidth".}
 proc addClass(e: Element, c: cstring) {.importjs: "#.classList.add(#)".}
 proc observeVisible(cb: proc (v: bool), e: Element) {.importjs: "new IntersectionObserver(function (e) { #(e[0].isIntersecting); }, { threshold: 0 }).observe(#)".}
-proc viewWidth(): float {.importjs: "window.innerWidth".}
+proc viewWidth(): float {.importjs: "(window.innerWidth)".}
 proc pixelRatio(): float {.importjs: "(window.devicePixelRatio || 1)".}
 proc prefersCalm(): bool {.importjs: "matchMedia('(prefers-reduced-motion: reduce)').matches".}
 proc rnd(): float {.importjs: "Math.random()".}
