@@ -70,7 +70,7 @@ proc shardOf*(domain: string, shards: int): int = abs(hash(domain)) mod max(1, s
 
 proc initQueue*(q: var JobQueue, shards, cap, maxRetries, backoffMs, defaultDelayMs: int) =
   initLock q.lock
-  q.shards = newSeq[Deque[Job]](max(1, shards))
+  q.shards = newSeq[seq[Job]](max(1, shards))
   for i in 0 ..< q.shards.len: q.shards[i] = @[]
   q.cap = max(1, cap)
   q.maxRetries = maxRetries
