@@ -6,6 +6,8 @@ package iris
 
 import "core:strings"
 
+when !ENGINE_GECKO {
+
 // (not indented: the whole file is this engine's)
 
 tab_cert_proceed :: proc(t: ^Tab, url, host: string, engine: rawptr) {
@@ -18,3 +20,4 @@ tab_cert_proceed :: proc(t: ^Tab, url, host: string, engine: rawptr) {
 /// CEF keeps no hold on the certificate for Iris (it asks again)
 tab_cert_release :: proc(engine: rawptr) {}
 
+} // when !ENGINE_GECKO

@@ -20,6 +20,8 @@ import "core:time"
 
 foreign import diag_libc "system:c"
 
+when !ENGINE_GECKO {
+
 @(default_calling_convention = "c")
 foreign diag_libc {
 	backtrace :: proc(buf: [^]rawptr, size: i32) -> i32 ---
@@ -206,3 +208,4 @@ cef_perf_start :: proc() {
 }
 
 @(private = "file") perf_prev: map[i32]u64
+} // when !ENGINE_GECKO

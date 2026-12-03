@@ -19,6 +19,8 @@ import "core:math"
 import "core:strings"
 import "core:time"
 
+when !ENGINE_GECKO {
+
 // (not indented: the whole file is this engine's)
 
 Tab_View :: struct {
@@ -1930,3 +1932,4 @@ media_words :: proc(p: u32, allocator := context.temp_allocator) -> string {
 	}
 }
 
+} // when !ENGINE_GECKO

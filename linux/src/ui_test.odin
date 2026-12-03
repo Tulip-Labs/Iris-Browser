@@ -212,6 +212,9 @@ test_page_first_keys :: proc(t: ^testing.T) {
 	testing.expect_value(t, key_answer("", 7), Key_Answer.Other)
 }
 
+// (CEF's permission and address words: the Gecko engine has no use for them)
+when !ENGINE_GECKO {
+
 @(test)
 test_permission_words :: proc(t: ^testing.T) {
 	testing.expect_value(t, permission_words(CEF_PERMISSION_TYPE_GEOLOCATION), "know your location")
@@ -237,3 +240,5 @@ test_about_blank_address :: proc(t: ^testing.T) {
 	testing.expect(t, !about_blank_keeps_address("https://a.example/", "https://bank.example/", false, false))
 	testing.expect(t, !about_blank_keeps_address("about:blank", "", false, false))
 }
+
+} // when !ENGINE_GECKO

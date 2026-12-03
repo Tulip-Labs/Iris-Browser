@@ -30,6 +30,8 @@ import "core:strconv"
 import "core:strings"
 import "core:testing"
 
+when !ENGINE_GECKO {
+
 // (not indented: the whole file is this engine's)
 
 /// a woken tab's last frame stays at most this long while it loads again
@@ -427,3 +429,4 @@ url_plausible :: proc(u: string) -> bool {
 	_, _, secs = parse_media_probe("1,0,0,-5")
 	testing.expect_value(t, secs, 0)
 }
+} // when !ENGINE_GECKO

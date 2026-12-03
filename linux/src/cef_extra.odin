@@ -4,6 +4,8 @@
 // cef_engine.odin.
 package iris
 
+when !ENGINE_GECKO {
+
 // (not indented: the whole file is this engine's)
 
 tab_set_muted :: proc(t: ^Tab, on: bool) {
@@ -46,3 +48,4 @@ tab_run_isolated :: proc(t: ^Tab, js: string, done: proc(t: ^Tab, result: string
 	tab_run(t, js, done)
 }
 
+} // when !ENGINE_GECKO

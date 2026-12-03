@@ -16,6 +16,8 @@ import "core:strings"
 import "core:unicode/utf16"
 import plat "../plat"
 
+when !ENGINE_GECKO {
+
 // (not indented: the whole file is this engine's)
 
 Page :: struct {
@@ -225,6 +227,9 @@ page_focus :: proc(p: ^Page, on: bool) {
 
 /// CEF reads keys by Windows key code and xkb keycode: no keymap needed
 set_keymap :: proc(format: u32, fd: i32, size: u32) {}
+
+/// the keyboard's modifier state (the Gecko engine forwards it: CEF reads Iris's own flags)
+set_modifiers :: proc(depressed, latched, locked, group: u32) {}
 
 /// the desktop copied something: kept, and put on Chromium's own clipboard
 /// when a page pastes (cef_view.odin's clipboard_to_chromium; CEF's
@@ -623,3 +628,4 @@ windows_key_code :: proc(keysym, sym: u32) -> i32 {
 
 // ---- END CEF_LOGIC_KEYS
 
+} // when !ENGINE_GECKO

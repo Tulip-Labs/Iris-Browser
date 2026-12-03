@@ -1,0 +1,399 @@
+# Iris with the Gecko page engine (Zen, or Firefox): a prototype of the "remote
+# view". Zen/Firefox runs as a Wayland client inside a private headless sway that
+# Iris starts and owns; Iris captures that compositor's output (ext-image-copy-
+# capture-v1, damage tracked) into a texture inside its page rect, sends pointer,
+# wheel and keys to it (zwlr_virtual_pointer_v1, zwp_virtual_keyboard_v1), and
+# controls tabs and navigation over Marionette.
+#
+# This job builds that Iris (linux/src/gecko_*.odin, -define:IRIS_ENGINE_GECKO=true)
+# and runs it for real on a headless sway with software GL: the page must appear in
+# the page rect, be sharp (pixel tests), take clicks, typing and the wheel, list,
+# open, switch and close tabs, use no CPU while still, and leave no process behind
+# after a quit or a kill -9. The numbers (frame rate, latency, CPU) are printed and
+# kept in the artifact; they are software-GL numbers, not a GPU's.
+#
+# The firefox leg gates. The zen leg is informational (continue-on-error on the
+# scenario): Zen is a moving target and its release tarball is not pinned.
+name: Gecko view
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "linux/**"
+      - "core/**"
+      - ".github/workflows/gecko-view.yml"
+  pull_request:
+    paths:
+      - "linux/**"
+      - "core/**"
+      - ".github/workflows/gecko-view.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: gecko-view-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  # Odin dev-2026-11a, pinned by checksum (as linux.yml)
+  ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
+  ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+
+jobs:
+  gecko:
+    name: gecko (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    container:
+      image: archlinux:latest
+      options: --privileged --shm-size=1g --init
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, zen]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wayland, EGL, sway, Rust, and what Firefox links to
+        run: |
+          pacman -Syu --noconfirm --needed libsoup3 harfbuzz fontconfig wayland wayland-protocols libxkbcommon mesa libdrm \
+            pkgconf clang gcc nim python diffutils git rust sway grim procps-ng ffmpeg jq curl tar xz \
+            firefox ttf-dejavu noto-fonts dbus pixman > /dev/null
+          pkg-config --modversion wayland-client wayland-egl egl glesv2 wayland-protocols
+          sway --version
+      - name: Mojo (the format-string check; Python only installs it)
+        run: python -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - name: No format string with a brace (Odin reads { as a placeholder)
+        run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo
+      - name: No em-dash in what this change adds
+        run: |
+          ! LC_ALL=C grep -rnP '\xe2\x80\x94' linux/src/gecko_*.odin linux/src/engine_select.odin linux/wl/protocols_gecko.odin linux/tools .github/workflows/gecko-view.yml linux/testdata/gecko
+      - name: Type-check (CEF mode, Gecko mode, the test driver)
+        run: nim r linux/build.nim check-types
+      - name: The Gecko Wayland tables against the real protocol XML (informational)
+        continue-on-error: true
+        run: |
+          d=/tmp/proto && mkdir -p $d
+          curl -sSfL https://gitlab.freedesktop.org/wlroots/wlr-protocols/-/raw/master/unstable/wlr-virtual-pointer-unstable-v1.xml -o $d/wlr-virtual-pointer-unstable-v1.xml
+          curl -sSfL https://gitlab.freedesktop.org/wlroots/wlroots/-/raw/master/protocol/virtual-keyboard-unstable-v1.xml -o $d/virtual-keyboard-unstable-v1.xml
+          p=$(pkg-config --variable=pkgdatadir wayland-protocols)
+          x="$d/wlr-virtual-pointer-unstable-v1.xml $d/virtual-keyboard-unstable-v1.xml $p/staging/ext-image-capture-source/ext-image-capture-source-v1.xml $p/staging/ext-image-copy-capture/ext-image-copy-capture-v1.xml"
+          nim r tools/abi_wayland.nim --pkg linux/wl --names-xml $x --xml $x
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            core/target
+          key: core-${{ hashFiles('core/Cargo.lock') }}
+      - name: The Rust core
+        run: cd core && cargo build --release --locked
+      - name: Build Iris with the Gecko engine, the test driver and the checkers
+        run: |
+          CORE_PREBUILT=1 nim r linux/build.nim gecko
+          nim r linux/build.nim gecko-tools
+          mkdir -p /opt/gt
+          nim c -d:release --hints:off --warnings:off -o:/opt/gt/geckocheck linux/tools/geckocheck.nim
+          nim c -d:release --hints:off --warnings:off -o:/opt/gt/geckoserve linux/tools/geckoserve.nim
+          ls -l linux/iris-gecko linux/vinput /opt/gt
+          linux/iris-gecko --version
+      - name: "The browser: Zen (its GitHub release, found with the API), Firefox's own tarball when Zen cannot be had"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /opt/browser && cd /opt/browser
+          used=""
+          if [ "${{ matrix.browser }}" = zen ]; then
+            url=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              https://api.github.com/repos/zen-browser/desktop/releases/latest \
+              | jq -r '.assets[] | select(.name == "zen.linux-x86_64.tar.xz") | .browser_download_url' || true)
+            echo "zen asset: ${url:-none}"
+            if [ -n "$url" ] && curl -sSfL "$url" -o /tmp/browser.tar.xz; then used=zen; fi
+          fi
+          if [ -z "$used" ]; then
+            curl -sSfL "https://download.mozilla.org/?product=firefox-latest&os=linux64&lang=en-US" -o /tmp/browser.tar.xz
+            used=firefox
+          fi
+          tar -xf /tmp/browser.tar.xz -C /opt/browser
+          ls /opt/browser
+          bin=/opt/browser/$used/$used
+          [ -x "$bin" ] || bin=$(find /opt/browser -maxdepth 2 -type f -name "$used" | head -1)
+          echo "BROWSER_BIN=$bin" >> $GITHUB_ENV
+          echo "BROWSER_USED=$used" >> $GITHUB_ENV
+          echo "asked for ${{ matrix.browser }}, using $used"
+          $bin --version 2>&1 | tail -1
+          {
+            echo "### Gecko view, asked for ${{ matrix.browser }}"
+            echo "browser used: **$used** ($($bin --version 2>&1 | tail -1))"
+          } >> $GITHUB_STEP_SUMMARY
+      - name: Tests in Gecko mode (informational)
+        continue-on-error: true
+        run: CORE_PREBUILT=1 IRIS_ENGINE=gecko nim r linux/build.nim test
+      - name: "Iris on a headless sway: the page, sharpness, input, tabs, CPU, frames, no zombies"
+        id: scenario
+        continue-on-error: ${{ matrix.browser == 'zen' }}
+        shell: bash
+        run: |
+          set +e
+          export OUT=/tmp/gk BIN=/opt/gt
+          mkdir -p $OUT
+          # ---- the outer compositor: what a person's niri is, for this test
+          export XDG_RUNTIME_DIR=/tmp/xdg HOME=/tmp/home XDG_DATA_HOME=/tmp/home/.local/share XDG_CONFIG_HOME=/tmp/home/.config
+          mkdir -p -m 700 $XDG_RUNTIME_DIR $HOME
+          printf 'output HEADLESS-1 resolution 1280x800\ndefault_border none\nfocus_follows_mouse no\n' > /tmp/outer.conf
+          WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 WLR_HEADLESS_OUTPUTS=1 sway -c /tmp/outer.conf > $OUT/outer-sway.log 2>&1 &
+          OUTER=$!
+          for i in $(seq 1 100); do ls $XDG_RUNTIME_DIR/wayland-* >/dev/null 2>&1 && break; sleep 0.1; done
+          export WAYLAND_DISPLAY=$(basename $(ls $XDG_RUNTIME_DIR/wayland-* | grep -v lock | head -1))
+          echo "outer compositor: $WAYLAND_DISPLAY (pid $OUTER)"
+          # ---- the pages, and a clip for the video test
+          cp -r linux/testdata/gecko $OUT/site
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=30 -t 6 -c:v libvpx -b:v 800k -an $OUT/site/clip.webm
+          EV=$OUT/events.log; : > $EV
+          $BIN/geckoserve $OUT/site 8099 $EV > $OUT/server.log 2>&1 &
+          sleep 1
+          # ---- helpers
+          GKLOG=$OUT/iris-gecko.log
+          FAILS=0; RESULTS=$OUT/results.txt; : > $RESULTS
+          say() { echo "$*" | tee -a $RESULTS; }
+          check() { local name=$1; shift; if "$@"; then say "PASS  $name"; else say "FAIL  $name"; FAILS=$((FAILS+1)); fi; }
+          metric() { say "METRIC $*"; }
+          V() { linux/vinput -W 1280 -H 800 "$@"; }
+          waitfor() { local t=$1; shift; local end=$((SECONDS + t)); while [ $SECONDS -lt $end ]; do "$@" && return 0; sleep 0.2; done; return 1; }
+          mark() { MARK=$(wc -l < $EV); }
+          ev_since() { tail -n +$((MARK + 1)) $EV | grep -q -- "$1"; }
+          ev_time() { tail -n +$((MARK + 1)) $EV | grep -- "$1" | head -1 | cut -d' ' -f1; }
+          gkmark() { GKMARK=$(wc -l < $GKLOG); }
+          rect() {
+            local l=$(grep 'page rect:' $GKLOG | tail -1)
+            PX=$(echo "$l" | sed -E 's/.*x=([0-9.-]+) .*/\1/' | awk '{printf "%d", $1 + 0.5}')
+            PY=$(echo "$l" | sed -E 's/.*y=([0-9.-]+) .*/\1/' | awk '{printf "%d", $1 + 0.5}')
+            PW=$(echo "$l" | sed -E 's/.* w=([0-9.]+) .*/\1/' | awk '{printf "%d", $1}')
+            PH=$(echo "$l" | sed -E 's/.* h=([0-9.]+) .*/\1/' | awk '{printf "%d", $1}')
+            PSCALE=$(echo "$l" | sed -E 's/.*scale=([0-9.]+).*/\1/')
+          }
+          shot() { grim -t ppm $OUT/$1.ppm && grim -t png $OUT/$1.png; }
+          window() { # stats of the 1 s lines since gkmark
+            tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "uploads") u += a[2]; if (a[1] == "capture_frames") f += a[2]; if (a[1] == "upload_px") p += a[2]; if (a[1] == "latency_ms_avg") { la += a[2]; ln++ } if (a[1] == "latency_ms_max" && a[2] + 0 > lm) lm = a[2] + 0 } n++ }
+              END { if (n == 0) { print "no_stat_lines"; exit } printf "seconds=%d uploads_per_s=%.1f capture_frames_per_s=%.1f upload_mpx_per_s=%.2f latency_ms_avg=%.1f latency_ms_max=%.1f\n", n, u / n, f / n, p / n / 1e6, (ln ? la / ln : 0), lm }'
+          }
+          startiris() {
+            : > $GKLOG
+            IRIS_GECKO_BIN=$BROWSER_BIN IRIS_GECKO_LOG=$GKLOG IRIS_GECKO_STATS=1 IRIS_GECKO_SOFTWARE=1 IRIS_GECKO_NOSANDBOX=1 LIBGL_ALWAYS_SOFTWARE=1 \
+              linux/iris-gecko "$@" > $OUT/iris.log 2>&1 &
+            IRIS=$!
+          }
+          iris_up() { grep -q 'ready:' $GKLOG; }
+          page_loaded() { grep -q -- "loaded=$1" $EV; }
+          tabs_line() { grep 'tabs:' $GKLOG | tail -1; }
+          tabs_count() { tabs_line | sed 's/.*tabs: //' | awk -F' [|] ' '{ print NF }'; }
+          num_ge() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 >= b + 0) }'; }
+          num_le() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 <= b + 0) }'; }
+          field() { echo "$1" | tr ' ' '\n' | sed -n "s/^$2=//p" | head -1; }
+
+          # ---- 1. start Iris, the page appears
+          startiris http://127.0.0.1:8099/index.html
+          say "browser: $BROWSER_USED ($BROWSER_BIN)"
+          check "engine ready (compositor, browser, Marionette session)" waitfor 120 iris_up
+          check "the page loaded in Zen/Firefox (the server saw it)" waitfor 60 page_loaded index
+          sleep 4
+          rect
+          say "page rect: x=$PX y=$PY w=$PW h=$PH scale=$PSCALE"
+          NESTED=$XDG_RUNTIME_DIR/iris-gecko-$IRIS
+          ls -la $NESTED
+          shot window-index
+          NSOCK=$(ls $NESTED/wayland-* 2>/dev/null | grep -v lock | head -1)
+          WAYLAND_DISPLAY=$NSOCK XDG_RUNTIME_DIR=$NESTED grim -t ppm $OUT/nested-index.ppm
+          WAYLAND_DISPLAY=$NSOCK XDG_RUNTIME_DIR=$NESTED grim -t png $OUT/nested-index.png
+          check "page rect has a size" test "$PW" -gt 200 -a "$PH" -gt 200
+          r=$($BIN/geckocheck color $OUT/window-index.ppm $((PX + 8)) $((PY + 2)) $((PW - 16)) 8 232 89 12 14 0.95); say "  orange bar in the page rect: $r"
+          check "1. the page shows in the page rect (the orange bar of the test page)" $BIN/geckocheck color $OUT/window-index.ppm $((PX + 8)) $((PY + 2)) $((PW - 16)) 8 232 89 12 14 0.95 >/dev/null
+
+          # ---- 2. sharpness: pixel tests
+          e=$($BIN/geckocheck edges $OUT/window-index.ppm $((PX + 40)) $((PY + 128)) 128 48); say "  1px stripes in Iris's window: $e"
+          hs=$(field "$e" hard_share)
+          metric "stripes_hard_share=$hs"
+          check "2a. 1px black/white stripes stay hard (hard_share >= 0.95)" num_ge "${hs:-0}" 0.95
+          e=$($BIN/geckocheck edges $OUT/window-index.ppm $((PX + 196)) $((PY + 124)) 72 72); say "  square edges: $e"
+          so=$(field "$e" soft)
+          check "2b. a black square on white has no grey edge pixels (soft <= 4)" num_le "${so:-999}" 4
+          c=$($BIN/geckocheck compare $OUT/window-index.ppm $((PX + 20)) $((PY + 20)) $OUT/nested-index.ppm 20 20 $((PW - 40)) $((PH - 40)) 2>&1); say "  Iris window against the nested compositor's own screenshot: $c"
+          md=$(field "$c" mean_abs_diff); ee=$(field "$c" exactly_equal)
+          metric "iris_vs_nested_mean_abs_diff=$md exactly_equal=$ee"
+          check "2c. Iris's page rect equals the browser's own pixels (mean diff <= 1.5, 97% identical)" bash -c "awk -v a='${md:-99}' -v b='${ee:-0}' 'BEGIN { exit !(a + 0 <= 1.5 && b + 0 >= 0.97) }'"
+
+          # ---- 3. a click on a link, typing into a field
+          X() { echo $((PX + $1)); }
+          Y() { echo $((PY + $1)); }
+          shot before-type
+          mark; T0=$(date +%s.%N)
+          V click $(X 240) $(Y 342)
+          check "3a. a click into the field reaches the page (focus event)" waitfor 10 ev_since 'focus=1'
+          t=$(ev_time 'focus=1'); [ -n "$t" ] && metric "click_to_page_event_s=$(awk -v a=$t -v b=$T0 'BEGIN { printf "%.3f", a - b }')"
+          mark
+          V type "hello iris"
+          check "3b. typing reaches the field (the page saw: hello iris)" waitfor 10 ev_since 'typed=hello iris$'
+          sleep 1
+          shot after-type
+          ch=$($BIN/geckocheck changed $OUT/before-type.ppm $OUT/after-type.ppm $(X 40) $(Y 320) 400 44); say "  the field's pixels in Iris's window before and after typing: $ch"
+          chv=$(field "$ch" changed)
+          check "3c. the typed text is drawn in Iris's window (the field's pixels changed)" num_ge "${chv:-0}" 0.01
+          mark; T0=$(date +%s.%N)
+          V click $(X 150) $(Y 268)
+          check "3d. a click on the link navigates (the next page loaded)" waitfor 30 ev_since 'loaded=next'
+          t=$(ev_time 'loaded=next'); [ -n "$t" ] && metric "click_to_next_page_loaded_s=$(awk -v a=$t -v b=$T0 'BEGIN { printf "%.3f", a - b }')"
+          sleep 2
+          shot window-next
+          check "3e. the new page is drawn (green)" $BIN/geckocheck color $OUT/window-next.ppm $((PX + 8)) $((PY + 100)) $((PW - 16)) $((PH - 200)) 47 158 68 14 0.8 >/dev/null
+
+          # ---- 4. tabs through Marionette: list, new, switch, close
+          say "tabs now: $(tabs_line)"
+          check "4a. the tab list has the open tab (title and url)" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q 'iris-next'"
+          n0=$(tabs_count)
+          V key ctrl+t
+          check "4b. a new tab is listed" waitfor 20 bash -c "[ \$($(declare -f tabs_line tabs_count 2>/dev/null; echo) true; grep 'tabs:' $GKLOG | tail -1 | sed 's/.*tabs: //' | awk -F' [|] ' '{ print NF }') -gt $n0 ]"
+          mark
+          V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/scroll.html , key enter
+          check "4c. the new tab navigated (scroll.html loaded)" waitfor 30 ev_since 'loaded=scroll'
+          sleep 2
+          say "tabs now: $(tabs_line)"
+          check "4d. both tabs are listed with their titles" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep 'iris-next' | grep -q 'iris-scroll'"
+          V key ctrl+1
+          sleep 3
+          check "4e. switching to the first tab selects it (it is the current one in the list)" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q '[*]\[[0-9]*\] \"iris-next\"'"
+          shot window-switched
+          check "4f. and the green page is what the window shows" $BIN/geckocheck color $OUT/window-switched.ppm $((PX + 8)) $((PY + 100)) $((PW - 16)) $((PH - 200)) 47 158 68 14 0.8 >/dev/null
+          V key ctrl+2
+          sleep 3
+          shot window-tab2
+          check "4g. switching back shows the second tab's page (red band of scroll.html)" $BIN/geckocheck color $OUT/window-tab2.ppm $((PX + 8)) $((PY + 20)) $((PW - 16)) 100 224 49 49 14 0.8 >/dev/null
+
+          # ---- 5. the wheel
+          mark
+          V move $((PX + PW / 2)) $((PY + PH / 2)) , scroll 5
+          check "5a. the wheel scrolls the page (the page reports scrollY > 0)" waitfor 15 bash -c "tail -n +$((MARK + 1)) $EV | grep -q 'scrollY=[1-9]'"
+          sleep 1.5
+          shot window-scrolled
+          ch=$($BIN/geckocheck changed $OUT/window-tab2.ppm $OUT/window-scrolled.ppm $((PX + 8)) $((PY + 8)) $((PW - 16)) $((PH - 16))); say "  page pixels before and after the wheel: $ch"
+          chv=$(field "$ch" changed)
+          check "5b. and the new position is drawn (the page's pixels changed)" num_ge "${chv:-0}" 0.2
+          say "scrollY events: $(grep scrollY $EV | tail -1)"
+
+          # ---- 6. frame rate and latency (software GL: these are not a GPU's numbers)
+          V key ctrl+w
+          sleep 2
+          say "tabs now: $(tabs_line)"
+          check "4h. closing a tab removes it from the list" bash -c "[ \$(grep 'tabs:' $GKLOG | tail -1 | sed 's/.*tabs: //' | awk -F' [|] ' '{ print NF }') -le $n0 ]"
+          mark
+          V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/scroll.html , key enter
+          waitfor 30 ev_since 'loaded=scroll'
+          sleep 3
+          gkmark
+          cmd=(move $((PX + PW / 2)) $((PY + PH / 2)))
+          for i in $(seq 1 150); do cmd+=(, scroll 1 , sleep 12); done
+          T0=$SECONDS
+          V "${cmd[@]}"
+          say "scrolling test lasted $((SECONDS - T0)) s"
+          w=$(window); say "6a. scrolling page (150 wheel steps): $w"; metric "scroll $w"
+          check "6a. frames reached Iris while scrolling (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
+          mark
+          V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/anim.html , key enter
+          waitfor 30 ev_since 'loaded=anim'
+          sleep 3
+          gkmark; mark
+          sleep 8
+          w=$(window); say "6b. canvas animation (requestAnimationFrame): $w"; metric "anim $w"
+          raf=$(tail -n +$((MARK + 1)) $EV | grep 'raf=' | sed 's/.*raf=//' | awk '{ s += $1; n++ } END { if (n) printf "%.1f", s / n }')
+          say "  the page itself drew $raf frames/s (software WebRender in the nested compositor)"; metric "anim_page_raf_fps=$raf"
+          check "6b. the animation reaches Iris (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
+          mark
+          V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/video.html , key enter
+          waitfor 30 ev_since 'loaded=video'
+          waitfor 20 ev_since 'video=playing'
+          sleep 3
+          gkmark; mark
+          sleep 8
+          w=$(window); say "6c. video (VP9 webm, 30 fps, 640x360): $w"; metric "video $w"
+          say "  video events: $(tail -n +$((MARK + 1)) $EV | grep videoframes | tail -1)"
+          check "6c. the video plays and reaches Iris (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
+          shot window-video
+
+          # ---- 7. latency of input to pixels, Iris's own measure (input sent to the nested compositor -> frame uploaded)
+          V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/index.html , key enter
+          waitfor 30 ev_since 'loaded=index'
+          sleep 3
+          V click $(X 240) $(Y 342)
+          sleep 1
+          gkmark
+          for i in $(seq 1 12); do V type "x" ; sleep 0.4; done
+          sleep 2
+          w=$(window); say "7. typing 12 characters, input to frame: $w"; metric "typing $w"
+          lat=$(grep -o 'latency_ms_avg=[0-9.]*' $GKLOG | tail -n +1 | awk -F= '{ if ($2 + 0 > 0) { s += $2; n++ } } END { if (n) printf "%.1f", s / n }')
+          metric "latency_ms_avg_over_all_stat_lines=$lat"
+
+          # ---- 8. idle CPU on a static page
+          V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/next.html , key enter
+          mark
+          waitfor 30 ev_since 'loaded=next'
+          V move 5 5
+          sleep 8
+          gkmark
+          cpu=$($BIN/geckocheck cpu $IRIS 10 $OUTER); echo "$cpu" | tee -a $RESULTS
+          w=$(window); say "8. a static page for 10 s: $w"; metric "idle $w"
+          tot=$(echo "$cpu" | sed -n 's/.*total_cpu_percent=\([0-9.]*\).*/\1/p')
+          metric "idle_total_cpu_percent=$tot (Iris, the outer sway, the nested sway, the browser's processes)"
+          IRISCPU=$($BIN/geckocheck cpu $IRIS 5 2>&1 | sed -n 's/^  \([0-9.]*\)% iris-gecko.*/\1/p' | head -1)
+          metric "idle_iris_process_cpu_percent=$IRISCPU"
+          check "8a. no frames are captured while the page is still (uploads_per_s <= 0.5)" num_le "$(field "$w" uploads_per_s)" 0.5
+          check "8b. Iris itself uses almost no CPU while the page is still (< 3%)" num_le "${IRISCPU:-0}" 3
+          check "8c. the whole stack (Iris, both swaybs, the browser) under 15% of one core while still" num_le "${tot:-99}" 15
+
+          # ---- copy the nested compositor's and the browser's logs while they exist
+          cp $NESTED/sway.log $OUT/nested-sway.log 2>/dev/null
+          cp $NESTED/browser.log $OUT/browser.log 2>/dev/null
+          shot window-final
+          say "peak memory of the stack:"; ps -eo rss,comm --sort=-rss | head -8 | tee -a $RESULTS
+
+          # ---- 9. no zombies: a quit, and a kill -9
+          V key ctrl+q
+          check "9a. Iris exits on ctrl+q" waitfor 20 bash -c "! kill -0 $IRIS 2>/dev/null"
+          sleep 2
+          say "after a quit:"; ps -eo pid,ppid,stat,args | grep -E 'iris-gecko|sway|browser|zen|firefox' | grep -v -E 'grep|outer.conf' | tee -a $RESULTS
+          check "9b. nothing of Iris's stack is left after the quit (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|iris-gecko|/opt/browser' | grep -v grep"
+          check "9c. the private folder is gone" bash -c "! ls -d $XDG_RUNTIME_DIR/iris-gecko-* 2>/dev/null"
+          : > $EV
+          startiris http://127.0.0.1:8099/index.html
+          waitfor 120 iris_up
+          waitfor 60 page_loaded index
+          sleep 3
+          say "before kill -9: $(pgrep -fc 'iris-gecko|/opt/browser') processes of the stack"
+          kill -9 $IRIS
+          sleep 4
+          say "after kill -9:"; ps -eo pid,ppid,stat,args | grep -E 'iris-gecko|browser|zen|firefox|sway' | grep -v -E 'grep|outer.conf' | tee -a $RESULTS
+          check "9d. nothing of Iris's stack is left after kill -9 (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|iris-gecko|/opt/browser' | grep -v grep"
+          check "9e. the private folder is gone after kill -9" bash -c "! ls -d $XDG_RUNTIME_DIR/iris-gecko-* 2>/dev/null"
+
+          kill $OUTER 2>/dev/null
+          cp $GKLOG $OUT/iris-gecko.final.log 2>/dev/null
+          {
+            echo "#### Results ($BROWSER_USED)"
+            echo '```'
+            cat $RESULTS
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY
+          echo "failures: $FAILS"
+          [ "$FAILS" = 0 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gecko-view-${{ matrix.browser }}
+          path: |
+            /tmp/gk/*.png
+            /tmp/gk/*.log
+            /tmp/gk/results.txt
+          if-no-files-found: ignore

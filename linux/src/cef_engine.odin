@@ -24,6 +24,8 @@ import "core:strings"
 import "core:sys/linux"
 import "core:unicode/utf16"
 
+when !ENGINE_GECKO {
+
 // (not indented: the whole file is this engine's)
 
 /// CEF 156's frozen C API (cef_api_versions.h); the bindings are generated
@@ -170,6 +172,11 @@ PID_MESSAGE :: "iris.pid"
 
 /// first thing in main: the API version (in every process, before any
 /// other CEF call), then CEF's own subprocesses stop here
+/// what the page engine is called (the start-up messages)
+engine_name :: proc() -> string {
+	return "Chromium"
+}
+
 engine_subprocess :: proc() -> (code: int, is_sub: bool) {
 	cef_api_hash(CEF_API_VERSION, 0)
 	app_init()
@@ -1009,3 +1016,4 @@ cef_download_update :: proc(item: ^cef_download_item_t, cb: ^cef_download_item_c
 	if d.done do download_release(d)
 }
 
+} // when !ENGINE_GECKO

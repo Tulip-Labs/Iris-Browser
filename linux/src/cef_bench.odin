@@ -14,6 +14,8 @@ import "core:fmt"
 import "core:strconv"
 import "core:strings"
 
+when !ENGINE_GECKO {
+
 // (not indented: the whole file is this engine's)
 
 @(private="file") BENCH_JS_DEFAULT :: `(() => { const s = document.getElementById('summary'), r = document.getElementById('result-number'); if (!s || !r) return ''; const v = (r.textContent || '').trim(); return v && getComputedStyle(s).display !== 'none' && s.offsetParent !== null ? v : ''; })()`
@@ -99,3 +101,4 @@ cef_bench_start :: proc() {
 	browser_quit()
 }
 
+} // when !ENGINE_GECKO

@@ -6,6 +6,9 @@
 ##   nim r linux/build.nim check        the hand-written C bindings against the real headers
 ##                                      (and, with CEF_DIR, the CEF bindings)
 ##   nim r linux/build.nim check-types  type-check (odin check, no libraries)
+##   nim r linux/build.nim gecko        the Gecko (Zen/Firefox) page engine instead of CEF: ./iris-gecko
+##                                      (no CEF_DIR; IRIS_ENGINE=gecko does the same for dev|release|test)
+##   nim r linux/build.nim gecko-tools  the test drivers (linux/tools/vinput.odin): ./vinput
 ##   nim r linux/build.nim install DIR  release build into DIR/libexec/iris
 ##   nim r linux/build.nim gen          wl/protocols.odin from the system's protocol XML
 ##   nim r linux/build.nim bind         the CEF and libsoup bindings (CEF_DIR for CEF's)
@@ -36,17 +39,21 @@ proc cefDir(): string =
 
 proc cefFlags(): string = "-I" & cefDir() & " " & getEnv("CEF_CFLAGS") & " -DCEF_API_VERSION=15600"
 
+proc geckoOn(): bool = getEnv("IRIS_ENGINE") == "gecko"
+
 proc build(opt, outName: string, test = false) =
   let cef = getEnv("CEF_DIR")
-  if cef.len == 0 or not fileExists(cef / "Release/libcef.so"): quit("CEF_DIR is needed (with Release/libcef.so)", 2)
+  let gecko = geckoOn()
+  if not gecko and (cef.len == 0 or not fileExists(cef / "Release/libcef.so")): quit("CEF_DIR is needed (with Release/libcef.so)", 2)
   let rpath = getEnv("CEF_RPATH", "/app/lib/iris-cef")
   # Iris's Rust core (../core: adblock-rust and the chat store), a static library
   let core = absolutePath(getEnv("CORE_DIR", root / "core"))
   if getEnv("CORE_PREBUILT") != "1": sh("cd " & quoteShell(core) & " && cargo build --release --locked")
   if not fileExists(core / "target/release/libiris_core.a"):
     quit(core & "/target/release/libiris_core.a is missing (cargo build --release in core/)", 2)
-  let extra = "-L" & cef & "/Release -L" & core & "/target/release -Wl,-rpath," & rpath & " -pthread"
-  let flags = "-collection:iris=. -define:IRIS_CEF_DIR=" & rpath & " -extra-linker-flags:" &
+  let extra = (if gecko: "" else: "-L" & cef & "/Release -Wl,-rpath," & rpath & " ") & "-L" & core & "/target/release -pthread"
+  let engine = if gecko: " -define:IRIS_ENGINE_GECKO=true" else: ""
+  let flags = "-collection:iris=. -define:IRIS_CEF_DIR=" & rpath & engine & " -extra-linker-flags:" &
               quoteShell(ldirs(Libs) & " " & extra & " -Wl,--as-needed")
   if test: sh("odin test src " & flags & " " & getEnv("IRIS_TEST_FLAGS", "-o:none"))
   else: sh("odin build src " & flags & " " & opt & " -out:" & outName)
@@ -96,7 +103,10 @@ proc bindCef() =
 setCurrentDir here
 let what = if paramCount() > 0: paramStr(1) else: "dev"
 case what
-of "check-types": sh("odin check src -collection:iris=.")
+of "check-types":
+  sh("odin check src -collection:iris=.")
+  sh("odin check src -collection:iris=. -define:IRIS_ENGINE_GECKO=true")
+  sh("odin check tools/vinput -collection:iris=.")
 of "check":
   useGccIfNoClang()
   checkAbi()
@@ -110,9 +120,15 @@ of "bind":
   bindSoup()
   if getEnv("CEF_DIR").len > 0: bindCef()
 of "shield": nimRun(tools / "shield_domains.nim", "")
+of "gecko-tools":
+  useGccIfNoClang()
+  sh("odin build tools/vinput -collection:iris=. -o:speed -out:vinput -extra-linker-flags:" & quoteShell(ldirs("wayland-client xkbcommon") & " -Wl,--as-needed"))
 else:
   useGccIfNoClang()
   case what
+  of "gecko":
+    putEnv("IRIS_ENGINE", "gecko")
+    build("-o:speed", "iris-gecko")
   of "dev": build("-o:none -debug", "iris")
   of "release": build("-o:speed", "iris")
   of "test": build("", "", test = true)
@@ -120,4 +136,4 @@ else:
     if paramCount() < 2: quit("usage: nim r linux/build.nim install DIR", 2)
     build("-o:speed", "iris")
     sh("install -Dm755 iris " & quoteShell(paramStr(2) / "libexec/iris"))
-  else: quit("usage: [CEF_DIR=...] nim r linux/build.nim [dev|release|test|check|check-types|install DIR|gen|bind|shield]", 2)
+  else: quit("usage: [CEF_DIR=...] nim r linux/build.nim [dev|release|test|check|check-types|gecko|gecko-tools|install DIR|gen|bind|shield]", 2)

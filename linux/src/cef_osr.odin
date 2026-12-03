@@ -20,6 +20,8 @@ import "core:log"
 import "vendor:egl"
 import gl "vendor:OpenGL"
 
+when !ENGINE_GECKO {
+
 // (not indented: the whole file is this engine's)
 
 // CEF 156's include/internal/cef_types_linux.h and cef_types_osr.h (plain C
@@ -269,3 +271,4 @@ page_free_gpu :: proc(p: ^Page) {
 	if p.popup_tex.owned do texture_free(&p.popup_tex)
 }
 
+} // when !ENGINE_GECKO

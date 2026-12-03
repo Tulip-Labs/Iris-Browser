@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-video</title>
+<style>html, body { margin: 0; background: #000; } video { display: block; width: 640px; height: 360px; }</style></head>
+<body><video id="v" src="clip.webm" autoplay muted loop playsinline></video>
+<script>
+var v = document.getElementById('v'), last = 0;
+v.addEventListener('playing', function () { fetch('/ev?video=playing').catch(function () {}); });
+v.addEventListener('error', function () { fetch('/ev?video=error').catch(function () {}); });
+setInterval(function () {
+  var q = v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality() : { totalVideoFrames: 0, droppedVideoFrames: 0 };
+  fetch('/ev?videoframes=' + q.totalVideoFrames + '&dropped=' + q.droppedVideoFrames + '&t=' + v.currentTime.toFixed(2)).catch(function () {});
+}, 1000);
+fetch('/ev?loaded=video').catch(function () {});
+</script></body></html>

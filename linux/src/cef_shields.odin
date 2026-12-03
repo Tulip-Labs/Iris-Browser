@@ -8,6 +8,8 @@ package iris
 
 import "base:intrinsics"
 
+when !ENGINE_GECKO {
+
 // (not indented: the whole file is this engine's)
 
 @(private="file") the_matcher: ^Matcher
@@ -75,3 +77,4 @@ req_type_of :: proc "contextless" (rt: i32) -> Req_Type {
 	return .other
 }
 
+} // when !ENGINE_GECKO

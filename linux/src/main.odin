@@ -93,7 +93,7 @@ main :: proc() {
 	clear_on_start()
 	containers_ensure()
 	if !engine_start() {
-		fmt.eprintln("Iris could not start its page engine (Chromium)")
+		fmt.eprintln("Iris could not start its page engine (", engine_name(), ")", sep = "")
 		cef_diag_exit("the page engine did not start")
 		os.exit(1)
 	}
