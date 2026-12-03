@@ -3,14 +3,14 @@ import std/strutils
 
 type GwHandle = distinct pointer
 
-proc gw_open(addr: cstring, connectTimeoutMs: uint32, maxFrame: uint64): GwHandle {.importc, cdecl.}
-proc gw_connect(h: GwHandle, totalMs: uint32): cint {.importc, cdecl.}
-proc gw_next_frame(h: GwHandle, timeoutMs: uint32, outPtr: ptr pointer, outLen, outPayload: ptr csize_t): cint {.importc, cdecl.}
-proc gw_send(h: GwHandle, p: pointer, n: csize_t, timeoutMs: uint32): cint {.importc, cdecl.}
-proc gw_close(h: GwHandle): cint {.importc, cdecl.}
-proc gw_stats(h: GwHandle, outv: ptr uint64): cint {.importc, cdecl.}
-proc gw_free(h: GwHandle) {.importc, cdecl.}
-proc gw_strerror(code: cint): cstring {.importc, cdecl.}
+proc x_gw_open(target: cstring, connectTimeoutMs: uint32, maxFrame: uint64): GwHandle {.importc: "gw_open", cdecl.}
+proc x_gw_connect(h: GwHandle, totalMs: uint32): cint {.importc: "gw_connect", cdecl.}
+proc x_gw_next_frame(h: GwHandle, timeoutMs: uint32, outPtr: ptr pointer, outLen, outPayload: ptr csize_t): cint {.importc: "gw_next_frame", cdecl.}
+proc x_gw_send(h: GwHandle, p: pointer, n: csize_t, timeoutMs: uint32): cint {.importc: "gw_send", cdecl.}
+proc x_gw_close(h: GwHandle): cint {.importc: "gw_close", cdecl.}
+proc x_gw_stats(h: GwHandle, outv: ptr uint64): cint {.importc: "gw_stats", cdecl.}
+proc x_gw_free(h: GwHandle) {.importc: "gw_free", cdecl.}
+proc x_gw_strerror(code: cint): cstring {.importc: "gw_strerror", cdecl.}
 
 const
   GwTimeout* = -3
@@ -33,32 +33,32 @@ type
 
 proc isNil*(g: Gateway): bool = pointer(g.h) == nil
 
-proc open*(addr: string, connectTimeoutMs = 500, maxFrame = 0'u64): Gateway =
-  Gateway(h: gw_open(addr.cstring, uint32(connectTimeoutMs), maxFrame))
+proc open*(hostPort: string, connectTimeoutMs = 500, maxFrame = 0'u64): Gateway =
+  Gateway(h: x_gw_open(hostPort.cstring, uint32(connectTimeoutMs), maxFrame))
 
-proc errText*(code: int): string = $gw_strerror(cint(code))
+proc errText*(code: int): string = $x_gw_strerror(cint(code))
 
-proc connect*(g: Gateway, totalMs: int): int = int(gw_connect(g.h, uint32(totalMs)))
+proc connect*(g: Gateway, totalMs: int): int = int(x_gw_connect(g.h, uint32(totalMs)))
 
 proc nextFrame*(g: Gateway, timeoutMs: int, f: var Frame): int =
   ## 0 and a frame, or a negative code (GwTimeout, GwClosed, ...)
   var p: pointer
   var n, off: csize_t
-  result = int(gw_next_frame(g.h, uint32(timeoutMs), addr p, addr n, addr off))
+  result = int(x_gw_next_frame(g.h, uint32(timeoutMs), addr p, addr n, addr off))
   if result == 0:
     f = Frame(data: p, len: int(n), payload: int(off))
 
 proc send*(g: Gateway, payload: string, timeoutMs: int): int =
-  int(gw_send(g.h, if payload.len > 0: unsafeAddr payload[0] else: nil, csize_t(payload.len), uint32(timeoutMs)))
+  int(x_gw_send(g.h, if payload.len > 0: unsafeAddr payload[0] else: nil, csize_t(payload.len), uint32(timeoutMs)))
 
-proc close*(g: Gateway) = discard gw_close(g.h)
+proc close*(g: Gateway) = discard x_gw_close(g.h)
 proc free*(g: var Gateway) =
-  if not g.isNil: gw_free(g.h)
+  if not g.isNil: x_gw_free(g.h)
   g.h = GwHandle(nil)
 
 proc stats*(g: Gateway): GatewayStats =
   var v: array[6, uint64]
-  discard gw_stats(g.h, addr v[0])
+  discard x_gw_stats(g.h, addr v[0])
   GatewayStats(frames: v[0], bytes: v[1], growths: v[2], compactions: v[3], capacity: v[4], connects: v[5])
 
 proc toString*(f: Frame): string =

@@ -89,9 +89,9 @@ proc isTabFailure(e: ref MarioError): bool =
   of ekTransport, ekTimeout, ekProtocol: true
   of ekCommand:
     let msg = e.msg.toLowerAscii
-    if e.name == "unknown error" and ("reached error page" in msg or "neterror" in msg or "certerror" in msg): false
-    elif e.name in ["insecure certificate", "invalid argument", "unsupported operation"]: false
-    elif e.name == "javascript error": false
+    if e.errName == "unknown error" and ("reached error page" in msg or "neterror" in msg or "certerror" in msg): false
+    elif e.errName in ["insecure certificate", "invalid argument", "unsupported operation"]: false
+    elif e.errName == "javascript error": false
     else: true
 
 proc opOpen(ctx: pointer): string {.nimcall.} =

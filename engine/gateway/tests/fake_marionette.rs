@@ -284,11 +284,11 @@ fn the_c_abi() {
     assert!(ffi::gw_connect(h, 5000) >= 1);
     let (mut p, mut len, mut off): (*const u8, usize, usize) = (std::ptr::null(), 0, 0);
     assert_eq!(ffi::gw_next_frame(h, 5000, &mut p, &mut len, &mut off), 0);
-    let got = unsafe { std::slice::from_raw_parts(p, len) };
+    let got = std::slice::from_raw_parts(p, len);
     assert_eq!(&got[off..], HELLO);
     assert_eq!(ffi::gw_send(h, b"[]".as_ptr(), 2, 5000), 0);
     assert_eq!(ffi::gw_next_frame(h, 5000, &mut p, &mut len, &mut off), 0);
-    let got = unsafe { std::slice::from_raw_parts(p, len) };
+    let got = std::slice::from_raw_parts(p, len);
     assert_eq!(got, &response(5)[..]);
     // nothing more is coming: a timeout, not a hang
     assert_eq!(ffi::gw_next_frame(h, 100, &mut p, &mut len, &mut off), Error::Timeout.code());

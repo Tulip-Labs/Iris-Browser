@@ -15,7 +15,7 @@ type
 
   MarioError* = object of CatchableError
     kind*: ErrKind
-    name*: string        ## Marionette's error name ("no such window", "timeout", ...)
+    errName*: string        ## Marionette's error name ("no such window", "timeout", ...)
 
   Mario* = object
     gw: Gateway
@@ -51,7 +51,7 @@ proc shutdown*(m: ref Mario) =
 proc raiseErr(kind: ErrKind, msg: string, name = "") {.noreturn.} =
   var e = newException(MarioError, msg)
   e.kind = kind
-  e.name = name
+  e.errName = name
   raise e
 
 proc disconnect*(m: ref Mario) =

@@ -2,17 +2,17 @@
 ## The library is linked at build time (see build.nim); rpath is $ORIGIN.
 import std/[os, strutils, tables, algorithm]
 
-proc pm_install(): cint {.importc, cdecl.}
-proc pm_spawn(slot: cint, argv: cstringArray, logPath: cstring): cint {.importc, cdecl.}
-proc pm_pid(slot: cint): cint {.importc, cdecl.}
-proc pm_alive(slot: cint): cint {.importc, cdecl.}
-proc pm_kill(slot: cint): cint {.importc, cdecl.}
-proc pm_kill_all(): cint {.importc, cdecl.}
-proc pm_group_stats(slot: cint, live, zombies: ptr cint, rssKb, cpuTicks: ptr clong): cint {.importc, cdecl.}
-proc pm_selftest_crash(kind: cint) {.importc, cdecl.}
-proc pm_set_graceful(on: cint) {.importc, cdecl.}
-proc pm_drain_requested(): cint {.importc, cdecl.}
-proc pm_version(): cstring {.importc, cdecl.}
+proc x_pm_install(): cint {.importc: "pm_install", cdecl.}
+proc x_pm_spawn(slot: cint, argv: cstringArray, logPath: cstring): cint {.importc: "pm_spawn", cdecl.}
+proc x_pm_pid(slot: cint): cint {.importc: "pm_pid", cdecl.}
+proc x_pm_alive(slot: cint): cint {.importc: "pm_alive", cdecl.}
+proc x_pm_kill(slot: cint): cint {.importc: "pm_kill", cdecl.}
+proc x_pm_kill_all(): cint {.importc: "pm_kill_all", cdecl.}
+proc x_pm_group_stats(slot: cint, live, zombies: ptr cint, rssKb, cpuTicks: ptr clong): cint {.importc: "pm_group_stats", cdecl.}
+proc x_pm_selftest_crash(kind: cint) {.importc: "pm_selftest_crash", cdecl.}
+proc x_pm_set_graceful(on: cint) {.importc: "pm_set_graceful", cdecl.}
+proc x_pm_drain_requested(): cint {.importc: "pm_drain_requested", cdecl.}
+proc x_pm_version(): cstring {.importc: "pm_version", cdecl.}
 
 type
   GroupStats* = object
@@ -22,40 +22,40 @@ type
 
 var installed = false
 
-proc pmVersion*(): string = $pm_version()
+proc pmVersion*(): string = $x_pm_version()
 
 proc pmInstall*() =
   ## the fail-safe handlers (panic, fatal signals, atexit); call once, from the main thread
   if not installed:
     installed = true
-    if pm_install() != 0: stderr.writeLine "procman: some handlers were not installed"
+    if x_pm_install() != 0: stderr.writeLine "procman: some handlers were not installed"
 
-proc pmGraceful*(on: bool) = pm_set_graceful(cint(on))
-proc pmDrainRequested*(): bool = pm_drain_requested() != 0
+proc pmGraceful*(on: bool) = x_pm_set_graceful(cint(on))
+proc pmDrainRequested*(): bool = x_pm_drain_requested() != 0
 
 proc pmSpawn*(slot: int, argv: seq[string], logPath = ""): int =
   ## starts argv[0]; returns the pid, or a negative errno. Call it from a thread that lives
   ## as long as the engine (PR_SET_PDEATHSIG is tied to the thread that forked).
   var arr = allocCStringArray(argv)
-  result = int(pm_spawn(cint(slot), arr, if logPath.len > 0: logPath.cstring else: nil))
+  result = int(x_pm_spawn(cint(slot), arr, if logPath.len > 0: logPath.cstring else: nil))
   deallocCStringArray(arr)
 
-proc pmPid*(slot: int): int = int(pm_pid(cint(slot)))
-proc pmAlive*(slot: int): bool = pm_alive(cint(slot)) != 0
+proc pmPid*(slot: int): int = int(x_pm_pid(cint(slot)))
+proc pmAlive*(slot: int): bool = x_pm_alive(cint(slot)) != 0
 
 proc pmKill*(slot: int): int =
   ## SIGKILL the whole group; returns how many live processes of it remain (0 is clean)
-  int(pm_kill(cint(slot)))
+  int(x_pm_kill(cint(slot)))
 
-proc pmKillAll*(): int = int(pm_kill_all())
+proc pmKillAll*(): int = int(x_pm_kill_all())
 
 proc pmStats*(slot: int): GroupStats =
   var l, z: cint
   var kb, cpu: clong
-  discard pm_group_stats(cint(slot), addr l, addr z, addr kb, addr cpu)
+  discard x_pm_group_stats(cint(slot), addr l, addr z, addr kb, addr cpu)
   GroupStats(live: int(l), zombies: int(z), rssKb: int(kb), cpuTicks: int(cpu))
 
-proc pmSelftestCrash*(kind: int) = pm_selftest_crash(cint(kind))
+proc pmSelftestCrash*(kind: int) = x_pm_selftest_crash(cint(kind))
 
 # ---- measuring a process group from /proc (the engine's own view, also for tests)
 
