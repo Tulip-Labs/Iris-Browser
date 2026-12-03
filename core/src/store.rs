@@ -53,7 +53,8 @@ DELETE FROM find WHERE kind IN ('history', 'bookmark');
 
 /// The chats are yours alone: the file is made readable by you only (0600)
 /// before SQLite opens it, and an older one made with the default mode is
-/// narrowed. SQLite gives its -wal and -shm files the database's mode.
+/// narrowed, and so are its -wal and -shm files. SQLite gives the -wal and
+/// -shm files it makes the database's mode.
 fn private_file(path: &str) {
     if path.is_empty() || path == ":memory:" || path.starts_with("file:") {
         return;
@@ -62,9 +63,13 @@ fn private_file(path: &str) {
     {
         use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
         let _ = std::fs::OpenOptions::new().create(true).append(true).mode(0o600).open(path);
-        if let Ok(m) = std::fs::metadata(path) {
-            if m.is_file() && m.permissions().mode() & 0o077 != 0 {
-                let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+        // the database, and the -wal and -shm files an older Iris left behind
+        // (SQLite opens an existing one as it is: it never narrows its mode)
+        for f in [path.to_string(), format!("{path}-wal"), format!("{path}-shm")] {
+            if let Ok(m) = std::fs::symlink_metadata(&f) {
+                if m.is_file() && m.permissions().mode() & 0o077 != 0 {
+                    let _ = std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o600));
+                }
             }
         }
     }
@@ -107,7 +112,9 @@ impl Store {
     }
 
     /// replaces a chat's messages (a JSON array, one object per message) and
-    /// its title in one transaction, and re-indexes its words
+    /// its title in one transaction, and re-indexes its words. Only the
+    /// messages that changed are written: a long chat saved after each new
+    /// message costs one row, not the whole chat again.
     pub fn chat_save(&self, id: i64, title: &str, msgs: &str, now: i64) -> bool {
         let Ok(Value::Array(list)) = serde_json::from_str::<Value>(msgs) else { return false };
         let Ok(mut g) = self.db.lock() else { return false };
@@ -116,16 +123,34 @@ impl Store {
             if tx.execute("UPDATE chats SET title = ?2, updated = ?3 WHERE id = ?1", params![id, title, now])? == 0 {
                 return Ok(()); // no such chat
             }
-            tx.execute("DELETE FROM msgs WHERE chat = ?1", [id])?;
-            let ref_ = format!("chat:{id}");
-            tx.execute("DELETE FROM find WHERE kind = 'chat' AND ref = ?1", [&ref_])?;
+            let kept: std::collections::HashMap<i64, String> = {
+                let mut s = tx.prepare("SELECT seq, body FROM msgs WHERE chat = ?1")?;
+                let rows = s.query_map([id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;
+                let kept = rows.collect::<rusqlite::Result<_>>()?;
+                kept
+            };
             let mut words = String::new();
-            for (i, m) in list.iter().enumerate() {
-                tx.execute("INSERT INTO msgs(chat, seq, body) VALUES(?1, ?2, ?3)", params![id, i as i64, m.to_string()])?;
-                collect_words(m, &mut words);
+            {
+                let mut put = tx.prepare("INSERT OR REPLACE INTO msgs(chat, seq, body) VALUES(?1, ?2, ?3)")?;
+                for (i, m) in list.iter().enumerate() {
+                    let body = m.to_string();
+                    if kept.get(&(i as i64)) != Some(&body) {
+                        put.execute(params![id, i as i64, body])?;
+                    }
+                    collect_words(m, &mut words);
+                }
             }
-            if !words.trim().is_empty() {
-                tx.execute("INSERT INTO find(kind, ref, title, body) VALUES('chat', ?1, ?2, ?3)", params![ref_, title, words])?;
+            tx.execute("DELETE FROM msgs WHERE chat = ?1 AND seq >= ?2", params![id, list.len() as i64])?;
+            let ref_ = format!("chat:{id}");
+            let indexed: Option<(String, String)> = tx
+                .query_row("SELECT title, body FROM find WHERE kind = 'chat' AND ref = ?1", [&ref_], |r| Ok((r.get(0)?, r.get(1)?)))
+                .optional()?;
+            let want = if words.trim().is_empty() { None } else { Some((title.to_string(), words)) };
+            if indexed != want {
+                tx.execute("DELETE FROM find WHERE kind = 'chat' AND ref = ?1", [&ref_])?;
+                if let Some((t, w)) = want {
+                    tx.execute("INSERT INTO find(kind, ref, title, body) VALUES('chat', ?1, ?2, ?3)", params![ref_, t, w])?;
+                }
             }
             tx.commit()
         };
@@ -225,6 +250,9 @@ impl Store {
         let q: Vec<String> = query
             .split(|c: char| !c.is_alphanumeric())
             .filter(|w| !w.is_empty())
+            // a pasted page is not a question: the first 32 words are enough,
+            // and a query of thousands of terms would hold the store's lock
+            .take(32)
             .map(|w| format!("\"{w}\"*"))
             .collect();
         if q.is_empty() {
@@ -293,6 +321,12 @@ mod tests {
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
         drop(Store::open(p).expect("open again"));
         assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
+        // and so is a -wal file it left behind
+        let wal = dir.join("iris.db-wal");
+        std::fs::write(&wal, b"").unwrap();
+        std::fs::set_permissions(&wal, std::fs::Permissions::from_mode(0o644)).unwrap();
+        private_file(p);
+        assert_eq!(std::fs::metadata(&wal).unwrap().permissions().mode() & 0o777, 0o600);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -315,6 +349,38 @@ mod tests {
         assert_eq!(back.as_array().unwrap().len(), 3);
         assert_eq!(back[0]["text"], "how does the rust borrow checker work");
         assert_eq!(back[2]["nodes"][0]["detail"], "rust borrow checker");
+    }
+
+    #[test]
+    fn saving_a_longer_chat_writes_only_what_changed() {
+        let s = st();
+        let id = s.chat_new(1).unwrap();
+        assert!(s.chat_save(id, "t", msgs(), 2));
+        let rowids = |s: &Store| -> Vec<i64> {
+            let g = s.db.lock().unwrap();
+            let mut q = g.prepare("SELECT rowid FROM msgs WHERE chat = ?1 ORDER BY seq").unwrap();
+            let v: Vec<i64> = q.query_map([id], |r| r.get(0)).unwrap().flatten().collect();
+            v
+        };
+        let before = rowids(&s);
+        let mut list: Vec<Value> = serde_json::from_str(msgs()).unwrap();
+        list.push(json!({"kind": "User", "text": "and lifetimes"}));
+        assert!(s.chat_save(id, "t", &Value::Array(list.clone()).to_string(), 3));
+        let after = rowids(&s);
+        assert_eq!(after.len(), 4);
+        assert_eq!(&after[..3], &before[..], "unchanged messages are not written again");
+        let back: Value = serde_json::from_str(&s.chat_load(id)).unwrap();
+        assert_eq!(back[3]["text"], "and lifetimes");
+        assert_eq!(serde_json::from_str::<Value>(&s.search("lifetimes", 10)).unwrap().as_array().unwrap().len(), 1);
+        // a changed message is written, a shorter chat loses its tail
+        list[0] = json!({"kind": "User", "text": "changed"});
+        list.truncate(2);
+        assert!(s.chat_save(id, "t", &Value::Array(list).to_string(), 4));
+        let back: Value = serde_json::from_str(&s.chat_load(id)).unwrap();
+        assert_eq!(back.as_array().unwrap().len(), 2);
+        assert_eq!(back[0]["text"], "changed");
+        assert_eq!(serde_json::from_str::<Value>(&s.search("lifetimes", 10)).unwrap().as_array().unwrap().len(), 0);
+        assert_eq!(serde_json::from_str::<Value>(&s.search("changed", 10)).unwrap().as_array().unwrap().len(), 1);
     }
 
     #[test]

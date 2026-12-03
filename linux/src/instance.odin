@@ -18,6 +18,8 @@ import "core:sys/linux"
 import "core:time"
 
 @(private="file") instance_fd: linux.Fd = -1
+/// the most tabs one later launch opens
+INSTANCE_MAX_TABS :: 20
 @(private="file") instance_path: string
 
 @(private="file") socket_path :: proc() -> string {
@@ -117,6 +119,9 @@ instance_listen :: proc() {
 		strings.write_bytes(&b, buf[:n])
 	}
 	cwd, args := instance_parse(strings.to_string(b))
+	// a launch is a person's few links, not a flood of tabs from a program
+	// that writes thousands of lines to the socket
+	if len(args) > INSTANCE_MAX_TABS do args = args[:INSTANCE_MAX_TABS]
 	opened := false
 	for a in args {
 		u := resolve_arg(a, cwd, context.temp_allocator)

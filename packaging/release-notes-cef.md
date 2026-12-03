@@ -1,3 +1,16 @@
+Iris (Chromium) 3.7.2: lighter saves for long chats, and Chromium updates can arrive again.
+
+- **Long chats save lighter.** Each new message used to write the whole chat to your library again. Now only what changed is written, so a long conversation stays quick and spares your disk.
+- **Chromium updates can reach Iris again.** The automatic check that proposes newer Chromium builds had been stopping before it could open its update since the end of November. It runs through again, and its own tests now run with every build so this cannot go unnoticed again. A newer Chromium (158) is out; its update will be opened for review, since a new major version is checked by a person before it ships.
+- **Update notices only point to Iris.** The notice that a new version is out now only links to Iris's own release downloads, never to another project, even one on GitHub.
+- **Your chats file stays private.** The temporary files next to your library (iris.db-wal and iris.db-shm) left by an earlier version are now readable only by your account too.
+- **Steadier.** A program that sends Iris hundreds of links at once opens at most 20 tabs, and a search of a very long pasted text no longer holds up the library.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.7.1: your whole chat is kept, and clearer permission prompts.
 
 - **Long chats keep every message.** Once a chat passed 200 messages, its oldest ones were removed from your library and from search each time you wrote. Every message is kept now; the window still draws the newest 200.
