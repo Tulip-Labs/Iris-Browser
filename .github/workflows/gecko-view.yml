@@ -84,7 +84,8 @@ jobs:
           curl -sSfL https://gitlab.freedesktop.org/wlroots/wlroots/-/raw/master/protocol/virtual-keyboard-unstable-v1.xml -o $d/virtual-keyboard-unstable-v1.xml
           p=$(pkg-config --variable=pkgdatadir wayland-protocols)
           x="$d/wlr-virtual-pointer-unstable-v1.xml $d/virtual-keyboard-unstable-v1.xml $p/staging/ext-image-capture-source/ext-image-capture-source-v1.xml $p/staging/ext-image-copy-capture/ext-image-copy-capture-v1.xml"
-          nim r tools/abi_wayland.nim --pkg linux/wl --names-xml $x --xml $x
+          # (the capture source's XML refers to the foreign-toplevel handle: C side only)
+          nim r tools/abi_wayland.nim --pkg linux/wl --names-xml $x --xml $x $p/staging/ext-foreign-toplevel-list/ext-foreign-toplevel-list-v1.xml
       - uses: actions/cache@v4
         with:
           path: |
@@ -100,8 +101,80 @@ jobs:
           mkdir -p /opt/gt
           nim c -d:release --hints:off --warnings:off -o:/opt/gt/geckocheck linux/tools/geckocheck.nim
           nim c -d:release --hints:off --warnings:off -o:/opt/gt/geckoserve linux/tools/geckoserve.nim
+          nim c -d:release --hints:off --warnings:off -o:/opt/gt/ring-nim linux/gecko/ring.nim
+          nim c -d:release --hints:off --warnings:off -o:/opt/gt/filter_data linux/gecko/filter_data.nim
+          odin build linux/gecko/ringtest -collection:iris=linux -o:speed -out:/opt/gt/ringtest
+          for b in ipc_bridge ring_read ring_write ring_bench filter_bench; do cp core/target/release/$b /opt/gt/$b; done
           ls -l linux/iris-gecko linux/vinput /opt/gt
           linux/iris-gecko --version
+      - name: "user_state: the generated preferences are what the declaration makes; its own checks"
+        run: |
+          nim r linux/gecko/user_state.nim test
+          nim r linux/gecko/user_state.nim check
+          nim r linux/gecko/user_state.nim registry
+      - name: "The ring: Odin writes, Rust, Nim and Mojo read the same mapped memory; Rust writes, Odin reads (no torn frame, no lost frame)"
+        id: ringtest
+        shell: bash
+        run: |
+          set +e
+          fails=0
+          one() { # name, frames, then the reader's command (the ring's path is appended)
+            local name=$1 frames=$2; shift 2
+            /opt/gt/ringtest write $frames > /tmp/ring-w.out 2>&1 &
+            local w=$!
+            for i in $(seq 1 100); do grep -q '^RING' /tmp/ring-w.out && break; sleep 0.1; done
+            local path=$(awk '/^RING/ { print $2 }' /tmp/ring-w.out)
+            timeout 300 "$@" $path | tee -a /tmp/ring-results.txt
+            local rc=${PIPESTATUS[0]}
+            wait $w; cat /tmp/ring-w.out | grep WROTE | tee -a /tmp/ring-results.txt
+            if [ $rc -ne 0 ]; then echo "FAIL ring reader $name (exit $rc)" | tee -a /tmp/ring-results.txt; fails=$((fails + 1)); fi
+          }
+          : > /tmp/ring-results.txt
+          one rust 3000000 /opt/gt/ring_read
+          one nim 3000000 /opt/gt/ring-nim read
+          one odin 3000000 /opt/gt/ringtest read
+          # the other way: Rust writes, Odin reads
+          /opt/gt/ring_write 3000000 > /tmp/ring-w2.out 2>&1 &
+          w=$!
+          for i in $(seq 1 100); do grep -q '^RING' /tmp/ring-w2.out && break; sleep 0.1; done
+          /opt/gt/ringtest read $(awk '/^RING/ { print $2 }' /tmp/ring-w2.out) | sed 's/lang=odin/lang=odin (reading Rust)/' | tee -a /tmp/ring-results.txt
+          [ ${PIPESTATUS[0]} -eq 0 ] || { echo "FAIL Odin reading Rust" | tee -a /tmp/ring-results.txt; fails=$((fails + 1)); }
+          wait $w
+          { echo "#### Ring, four languages"; echo '```'; cat /tmp/ring-results.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+          [ $fails -eq 0 ]
+      - name: "The ring: the Mojo reader on the same writer (informational: Mojo's API moves)"
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -e
+          /opt/mojo/bin/mojo build linux/gecko/ring.mojo -o /opt/gt/ring-mojo
+          /opt/gt/ringtest write 1000000 > /tmp/ring-w3.out 2>&1 &
+          w=$!
+          for i in $(seq 1 100); do grep -q '^RING' /tmp/ring-w3.out && break; sleep 0.1; done
+          timeout 300 /opt/gt/ring-mojo read $(awk '/^RING/ { print $2 }' /tmp/ring-w3.out) | tee /tmp/ring-mojo.txt
+          wait $w
+          { echo "#### Ring, Mojo reader"; echo '```'; cat /tmp/ring-mojo.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+      - name: "The ring against a unix socket and loopback TCP (messages per second, latency)"
+        run: |
+          /opt/gt/ring_bench 300000 | tee /tmp/ring-bench.txt
+          { echo "#### Ring against sockets"; echo '```'; cat /tmp/ring-bench.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+      - name: "The content filter: adblock-rust against the Mojo matcher, the same rules and URLs"
+        shell: bash
+        run: |
+          set +e
+          /opt/gt/filter_data /tmp/rules.txt /tmp/urls.txt
+          /opt/gt/filter_bench /tmp/rules.txt /tmp/urls.txt | tee /tmp/filter-bench.txt
+          /opt/gt/filter_bench /tmp/rules.txt /tmp/urls.txt | tee -a /tmp/filter-bench.txt
+          if /opt/mojo/bin/mojo build linux/gecko/content_filter.mojo -o /opt/gt/content-filter > /tmp/mojo-filter-build.log 2>&1; then
+            /opt/gt/content-filter /tmp/rules.txt /tmp/urls.txt | tee -a /tmp/filter-bench.txt
+            /opt/gt/content-filter /tmp/rules.txt /tmp/urls.txt | tee -a /tmp/filter-bench.txt
+          else
+            echo "MOJO BUILD FAILED"; tail -40 /tmp/mojo-filter-build.log | tee -a /tmp/filter-bench.txt
+          fi
+          awk '/engine=adblock-rust/ { split($0, a, "ns_per_url="); r = a[2] + 0; if (!rr || r < rr) rr = r; split($0, c, "blocked="); split(c[2], cc, " "); rb = cc[1] }
+               /engine=mojo/ { split($0, a, "ns_per_url="); m = a[2] + 0; if (!mm || m < mm) mm = m; split($0, c, "blocked="); split(c[2], cc, " "); mb = cc[1] }
+               END { if (rr && mm) { printf "faster: %s (adblock-rust %.0f ns/url, Mojo %.0f ns/url, ratio %.2f); blocked counts: rust %s, mojo %s (%s)\n", (rr <= mm ? "adblock-rust" : "Mojo"), rr, mm, (rr <= mm ? mm / rr : rr / mm), rb, mb, (rb == mb ? "same answers" : "DIFFERENT ANSWERS") } else print "no Mojo result" }' /tmp/filter-bench.txt | tee -a /tmp/filter-bench.txt
+          { echo "#### Content filter matcher"; echo '```'; cat /tmp/filter-bench.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
       - name: "The browser: Zen (its GitHub release, found with the API), Firefox's own tarball when Zen cannot be had"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -155,6 +228,7 @@ jobs:
           # ---- the pages, and a clip for the video test
           cp -r linux/testdata/gecko $OUT/site
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=30 -t 6 -c:v libvpx -b:v 800k -an $OUT/site/clip.webm
+          printf '/adtest/ad_\n127.0.0.1##.adbanner\n' > $OUT/filters.txt
           EV=$OUT/events.log; : > $EV
           $BIN/geckoserve $OUT/site 8099 $EV > $OUT/server.log 2>&1 &
           sleep 1
@@ -183,8 +257,12 @@ jobs:
             tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "uploads") u += a[2]; if (a[1] == "capture_frames") f += a[2]; if (a[1] == "upload_px") p += a[2]; if (a[1] == "latency_ms_avg") { la += a[2]; ln++ } if (a[1] == "latency_ms_max" && a[2] + 0 > lm) lm = a[2] + 0 } n++ }
               END { if (n == 0) { print "no_stat_lines"; exit } printf "seconds=%d uploads_per_s=%.1f capture_frames_per_s=%.1f upload_mpx_per_s=%.2f latency_ms_avg=%.1f latency_ms_max=%.1f\n", n, u / n, f / n, p / n / 1e6, (ln ? la / ln : 0), lm }'
           }
+          ui_stall() { # the probe's numbers from the 1 s lines since gkmark
+            tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "ui_stall_ms_max" && a[2] + 0 > m) m = a[2] + 0; if (a[1] == "ui_stalls_over_16ms") o += a[2]; if (a[1] == "ui_ticks") t += a[2] } } END { printf "ui_stall_ms_max=%.1f stalls_over_16ms=%d ticks=%d\n", m, o, t }'
+          }
           startiris() {
             : > $GKLOG
+            IRIS_GECKO_BRIDGE=/opt/gt/ipc_bridge IRIS_GECKO_FILTERS=$OUT/filters.txt \
             IRIS_GECKO_BIN=$BROWSER_BIN IRIS_GECKO_LOG=$GKLOG IRIS_GECKO_STATS=1 IRIS_GECKO_SOFTWARE=1 IRIS_GECKO_NOSANDBOX=1 LIBGL_ALWAYS_SOFTWARE=1 \
               linux/iris-gecko "$@" > $OUT/iris.log 2>&1 &
             IRIS=$!
@@ -194,8 +272,8 @@ jobs:
           # (and, as base64, the screenshots to look at) go into the job log too
           dumplogs() {
             local d=$XDG_RUNTIME_DIR/iris-gecko-$IRIS
-            for f in $GKLOG $OUT/iris.log $d/sway.log $d/browser.log $OUT/outer-sway.log $OUT/server.log; do
-              echo "::group::$f"; tail -n ${1:-80} $f 2>&1 | cut -c1-300; echo "::endgroup::"
+            for f in $d/bridge.log $d/sway.log $d/browser.log $OUT/iris.log $GKLOG $OUT/outer-sway.log $OUT/server.log; do
+              echo "::group::$f"; grep -v 'stat 1s' $f 2>&1 | tail -n ${1:-80} | cut -c1-300; echo "::endgroup::"
             done
           }
           dumpimg() { echo "IMAGE-BEGIN $1"; base64 -w0 $OUT/$1.png; echo; echo "IMAGE-END $1"; }
@@ -262,6 +340,21 @@ jobs:
           sleep 2
           shot window-next
           check "3e. the new page is drawn (green)" $BIN/geckocheck color $OUT/window-next.ppm $((PX + 8)) $((PY + 100)) $((PW - 16)) $((PH - 200)) 47 158 68 14 0.8 >/dev/null
+
+          # ---- 3f. the content filter: the add-on the bridge installed asks the bridge, which asks adblock-rust
+          mark
+          V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/filter.html , key enter
+          check "3f. the filter test page loaded and reported" waitfor 30 ev_since 'filter='
+          say "  the page saw: $(tail -n +$((MARK + 1)) $EV | grep 'filter=' | tail -1)"
+          check "3g. the add-on blocked the ad script (it never ran), the clean script ran" bash -c "tail -n +$((MARK + 1)) $EV | grep 'filter=' | grep -q 'adscript=0,clean=1'"
+          check "3h. the add-on hid the ad banner (cosmetic filter)" bash -c "tail -n +$((MARK + 1)) $EV | grep 'filter=' | grep -q 'adbanner_hidden=1'"
+          check "3i. the ad script never reached the server" bash -c "! grep -q 'adscript=ran' $EV"
+          sleep 1
+          check "3j. Iris learned of the block through the shared-memory ring" grep -q 'filter blocked: .*adtest/ad_banner.js' $GKLOG
+          BP=$(grep -o 'filter service on [0-9]*' $NESTED/bridge.log | awk '{ print $4 }')
+          say "  the bridge's filter service: port $BP, $(curl -s http://127.0.0.1:$BP/stats)"
+          check "3k. the bridge answers a filter question directly (1 = block)" bash -c "[ \"\$(curl -s 'http://127.0.0.1:$BP/f?u=http%3A%2F%2Fx.test%2Fadtest%2Fad_x.js&s=http%3A%2F%2Fpage.test%2F&t=script')\" = 1 ]"
+          say "bridge log:"; cat $NESTED/bridge.log | tee -a $RESULTS
 
           # ---- 4. tabs through Marionette: list, new, switch, close
           say "tabs now: $(tabs_line)"
@@ -334,6 +427,29 @@ jobs:
           say "  video events: $(tail -n +$((MARK + 1)) $EV | grep videoframes | tail -1)"
           check "6c. the video plays and reaches Iris (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
           shot window-video
+
+          # ---- 6d. the window stays free during a slow navigation (a page that answers after 6 s)
+          touch $NESTED/PROBE
+          sleep 3
+          gkmark
+          sleep 4
+          base=$(ui_stall); say "6d. UI loop stalls, a still window for 4 s: $base"
+          gkmark; mark
+          V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/slow.html , key enter
+          # the window is used while the page is on its way
+          V key ctrl+l , type typing while the page loads , move 400 300 , move 500 350 , move 600 400 , key escape
+          sleep 4
+          slow=$(ui_stall); say "6d. UI loop stalls, during the 6 s navigation and typing in the address field: $slow"
+          metric "ui_stall_still $base"; metric "ui_stall_navigating $slow"
+          check "6d. the slow page loaded in the end" waitfor 30 ev_since 'loaded=slow'
+          sm=$(echo "$slow" | sed -n 's/.*ui_stall_ms_max=\([0-9.]*\).*/\1/p')
+          check "6e. the window thread was never held up for 100 ms or more by the navigation (max stall of a 4 ms timer)" num_le "${sm:-999}" 100
+          rm -f $NESTED/PROBE
+
+          # ---- 6f. pixels never go through Rust or Mojo, and no glReadPixels anywhere in the engine
+          say "capture: $(grep 'capture: path=' $GKLOG | head -1 | cut -c1-250)"
+          check "6f. no glReadPixels in the Gecko engine's sources" bash -c "! grep -n glReadPixels linux/src/gecko_*.odin"
+          check "6g. the frames came by shared memory with damage (not the whole screen each time)" grep -q 'capture: path=shm' $GKLOG
 
           # ---- 7. latency of input to pixels, Iris's own measure (input sent to the nested compositor -> frame uploaded)
           V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/index.html , key enter

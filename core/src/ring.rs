@@ -97,6 +97,11 @@ impl Ring {
         unsafe { (&*(self.base.add(READY_AT) as *const AtomicU32)).store(1, Ordering::Release) }
     }
 
+    /// a reader has said it is here
+    pub fn is_ready(&self) -> bool {
+        unsafe { (&*(self.base.add(READY_AT) as *const AtomicU32)).load(Ordering::Acquire) != 0 }
+    }
+
     fn head(&self) -> &AtomicU64 {
         unsafe { &*(self.base.add(HEAD_AT) as *const AtomicU64) }
     }

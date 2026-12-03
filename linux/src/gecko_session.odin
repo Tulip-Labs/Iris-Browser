@@ -48,7 +48,7 @@ Spawn_Setup :: struct {
 	} else if s.group > 0 {
 		linux.setpgid(0, linux.Pid(s.group))
 	}
-	if s.die_with_parent do linux.prctl(1, 9) // PR_SET_PDEATHSIG, SIGKILL
+	if s.die_with_parent do linux.prctl(1, 9, 0, 0, 0) // PR_SET_PDEATHSIG, SIGKILL
 }
 
 /// starts a program: its pid (reaped by gecko_wait, not by GLib)
@@ -108,7 +108,7 @@ gecko_env :: proc(add: []string) -> []string {
 /// (g PGID) and process (p PID) it was told of and removes the folders
 /// (d PATH). A line "x" says Iris ended them itself: nothing is killed.
 gecko_guard_main :: proc() {
-	linux.prctl(1, 0) // (PR_SET_PDEATHSIG off: this one outlives Iris on purpose)
+	linux.prctl(1, 0, 0, 0, 0) // (PR_SET_PDEATHSIG off: this one outlives Iris on purpose)
 	groups: [dynamic]i32
 	pids: [dynamic]i32
 	dirs: [dynamic]string

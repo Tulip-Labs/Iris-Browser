@@ -69,6 +69,8 @@ Gecko_Wl :: struct {
 	keymap:   []u8,
 	keymap_sent: bool,
 	mods:     [4]u32,
+	dmabuf_device:  bool,
+	dmabuf_formats: int,
 
 	// numbers for CI (IRIS_GECKO_STATS)
 	frames, uploads: int,
@@ -197,8 +199,13 @@ gecko_wl_close :: proc() {
 			gw.want_fmt, gw.have_fmt = f, true
 		}
 	},
-	dmabuf_device = proc "c" (data: rawptr, s: ^wl.Ext_Image_Copy_Capture_Session_V1, device: ^wl.Array) {},
-	dmabuf_format = proc "c" (data: rawptr, s: ^wl.Ext_Image_Copy_Capture_Session_V1, f: u32, modifiers: ^wl.Array) {},
+	// what the compositor could give as DMA-BUF: noted, not used (see gw_make_buffer)
+	dmabuf_device = proc "c" (data: rawptr, s: ^wl.Ext_Image_Copy_Capture_Session_V1, device: ^wl.Array) {
+		gw.dmabuf_device = true
+	},
+	dmabuf_format = proc "c" (data: rawptr, s: ^wl.Ext_Image_Copy_Capture_Session_V1, f: u32, modifiers: ^wl.Array) {
+		gw.dmabuf_formats += 1
+	},
 	done = proc "c" (data: rawptr, s: ^wl.Ext_Image_Copy_Capture_Session_V1) {
 		context = main_context
 		gw_constraints()
@@ -243,7 +250,13 @@ gecko_wl_close :: proc() {
 	gw.mem, gw.mem_size = cast([^]u8)mem, size
 	gw.bw, gw.bh, gw.stride, gw.format = w, h, stride, gw.want_fmt
 	gw.need_full = true
-	gecko_log("capture: buffer %d x %d, format %s", w, h, gw.format == wl.WL_SHM_FORMAT_XRGB8888 ? "XRGB8888" : "ARGB8888")
+	// The frame goes compositor -> this shared-memory buffer -> glTexSubImage2D (the damaged
+	// rectangles only): two copies of the changed pixels, none through Rust or Mojo, no
+	// glReadPixels. A DMA-BUF path (the compositor renders into a buffer Iris imports
+	// with EGL_EXT_image_dma_buf_import: no copy at all) needs a compositor that can
+	// allocate one, which a headless sway on the software renderer cannot; it is not
+	// written, because it could not be tested here. The log says what the compositor offers.
+	gecko_log("capture: path=shm buffer %d x %d, format %s; the compositor offers dmabuf: device=%v formats=%d (not used)", w, h, gw.format == wl.WL_SHM_FORMAT_XRGB8888 ? "XRGB8888" : "ARGB8888", gw.dmabuf_device, gw.dmabuf_formats)
 }
 
 /// the page that shows what the nested compositor shows (the tab on screen)

@@ -1,6 +1,7 @@
 ## The Gecko CI's test server: serves a folder on 127.0.0.1 and writes what the
 ## pages report. A page calls /ev?name=value; the server appends one line
 ## "SECONDS.MILLIS name=value" (the wall clock) to the log file and answers 204.
+## /slow.html answers after 6 seconds (a slow navigation).
 ##   geckoserve DIR PORT LOGFILE
 import std/[asyncdispatch, asynchttpserver, os, strutils, times, uri]
 
@@ -22,6 +23,9 @@ proc main() =
       await req.respond(Http204, "")
       return
     var rel = req.url.path
+    if rel == "/slow.html":
+      await sleepAsync(6000)
+      rel = "/slow_page.html"
     if rel.endsWith("/"): rel.add "index.html"
     let p = normalizedPath(root / rel)
     if not p.startsWith(root) or not fileExists(p):

@@ -27,6 +27,7 @@ import "core:strconv"
 import "core:strings"
 import "core:sys/linux"
 import plat "../plat"
+import ring "../gecko/ring"
 
 when ENGINE_GECKO {
 
@@ -98,7 +99,15 @@ Gecko :: struct {
 	sway_pid, ff_pid: i32,
 	socket:      string, // the nested compositor's, absolute
 	ipc:         string, // sway's control socket
-	port:        int,
+	port:        int, // Marionette, in the browser
+	// the bridge (core/src/bin/ipc_bridge.rs): Marionette relay, content filter
+	bridge_pid:  i32,
+	bridge_port: int, // what Iris connects to (0: no bridge, Marionette directly)
+	events:      ring.Ring, // the bridge's blocked-request events, a shared-memory ring
+	events_on:   bool,
+	events_timer: u32,
+	filter_blocked: int,
+	filter_urls: [dynamic]string,
 	tick:        u32,
 
 	/// the tab on screen (its page gets the frames)
@@ -306,12 +315,13 @@ engine_start :: proc() -> bool {
 		}
 		if !mn.connected {
 			// the port opens when the browser has started: asked every 40 ms until then
-			if !mn_connect(gk.port) do return true
+			if !mn_connect(gk.bridge_port != 0 ? gk.bridge_port : gk.port) do return true
 			mn.on_close = gecko_marionette_closed
 			gecko_state(.Session)
 		}
 	case .Session:
-		if elapsed > 30 {
+		// through the bridge the greeting waits for the browser's own start
+		if elapsed > (gk.bridge_port != 0 ? 90 : 30) {
 			gecko_fail("Marionette did not start a session in 30 seconds")
 			return false
 		}
@@ -364,6 +374,7 @@ gecko_nested_gone :: proc(why: string) {
 	append(&env_add, fmt.tprintf("WAYLAND_DISPLAY=%s", gk.socket), "MOZ_ENABLE_WAYLAND=1", "GDK_BACKEND=wayland", "MOZ_CRASHREPORTER_DISABLE=1", "MOZ_CRASHREPORTER_NO_REPORT=1", "MOZ_DBUS_REMOTE=0", "MOZ_NO_REMOTE=1")
 	if env("IRIS_GECKO_SOFTWARE") == "1" do append(&env_add, "LIBGL_ALWAYS_SOFTWARE=1", "MOZ_WEBRENDER=0")
 	if env("IRIS_GECKO_NOSANDBOX") == "1" do append(&env_add, "MOZ_DISABLE_CONTENT_SANDBOX=1", "MOZ_DISABLE_GMP_SANDBOX=1", "MOZ_DISABLE_RDD_SANDBOX=1", "MOZ_DISABLE_SOCKET_PROCESS_SANDBOX=1", "MOZ_DISABLE_UTILITY_SANDBOX=1")
+	gecko_start_bridge()
 	argv := []string{gk.bin, "--no-remote", "--profile", gk.profile, "--marionette", "--remote-allow-system-access", "--kiosk", "about:blank"}
 	pid, ok := spawn_process(argv, gecko_env(env_add[:]), fmt.tprintf("%s/browser.log", gk.dir), {guard_fd = -1, group = gk.sway_pid, die_with_parent = true})
 	if !ok {
@@ -375,62 +386,91 @@ gecko_nested_gone :: proc(why: string) {
 	gecko_state(.Browser)
 }
 
+/// the bridge: a process that holds the connection to Marionette (Iris talks to it
+/// as if it were Marionette), serves the content filter to the add-on it installs,
+/// and reports blocked requests through a shared-memory ring. Without the binary
+/// Iris talks to Marionette itself and there is no filter.
+@(private="file") gecko_start_bridge :: proc() {
+	bin := env("IRIS_GECKO_BRIDGE")
+	if len(bin) == 0 {
+		if exe, err := os.get_executable_path(context.temp_allocator); err == nil {
+			c := join({filepath.dir(exe), "ipc_bridge"}, context.temp_allocator)
+			if os.exists(c) do bin = c
+		}
+	}
+	if len(bin) == 0 {
+		if p := which("ipc_bridge"); len(p) > 0 do bin = p
+	}
+	if len(bin) == 0 || env("IRIS_GECKO_NOBRIDGE") == "1" {
+		gecko_log("bridge: none (Iris talks to Marionette itself, no content filter)")
+		return
+	}
+	gk.bridge_port = free_port()
+	argv := make([dynamic]string, context.temp_allocator)
+	append(&argv, bin, "--listen", fmt.tprintf("%d", gk.bridge_port), "--marionette", fmt.tprintf("%d", gk.port), "--exit-on-close")
+	append(&argv, "--ext-dir", fmt.tprintf("%s/filter-addon", gk.dir))
+	// the ring: Iris owns the memory, the bridge maps it by /proc/PID/fd/N
+	if r, ok := ring.create(1 << 18); ok {
+		gk.events, gk.events_on = r, true
+		append(&argv, "--ring", fmt.tprintf("/proc/%d/fd/%d", os.get_pid(), int(r.fd)))
+	}
+	lists := make([dynamic]string, context.temp_allocator)
+	for l in strings.split(env("IRIS_GECKO_FILTERS"), ":", context.temp_allocator) {
+		if len(l) > 0 && os.exists(l) do append(&lists, l)
+	}
+	if p := data_path("gecko/filters/list.txt"); os.exists(p) do append(&lists, p)
+	if len(lists) > 0 {
+		append(&argv, "--filters")
+		for l in lists do append(&argv, l)
+	}
+	pid, ok := spawn_process(argv[:], gecko_env({}), fmt.tprintf("%s/bridge.log", gk.dir), {guard_fd = -1, group = gk.sway_pid, die_with_parent = true})
+	if !ok {
+		gecko_log("bridge: could not be started: Iris talks to Marionette itself")
+		gk.bridge_port = 0
+		return
+	}
+	gk.bridge_pid = pid
+	gecko_log("bridge: %s (port %d, %d filter lists, ring %v)", bin, gk.bridge_port, len(lists), gk.events_on)
+	if gk.events_on {
+		gk.events_timer = g_timeout_add_full(G_PRIORITY_DEFAULT, 250, proc "c" (d: rawptr) -> gboolean {
+			context = main_context
+			gecko_events_drain()
+			return 1
+		}, nil, nil)
+	}
+}
+
+/// the bridge's events, from the ring (a timer: 4 times a second, not a busy loop)
+@(private="file") gecko_events_drain :: proc() {
+	buf: [2048]u8
+	for {
+		n, _, ok, _ := ring.pop(&gk.events, buf[:])
+		if !ok do break
+		if n > 2 && buf[0] == 'B' {
+			gk.filter_blocked += 1
+			if gk.filter_blocked <= 20 do gecko_log("filter blocked: %s", string(buf[2:n]))
+		}
+	}
+}
+
 /// the preferences: Marionette, no first-run pages or prompts, the chrome's
 /// own style sheets, containers, and the nested compositor's scale
+@(private="file") GECKO_USER_JS :: #load("../gecko/user.js", string)
+@(private="file") GECKO_USER_SOFTWARE_JS :: #load("../gecko/user_software.js", string)
+
 @(private="file") gecko_prefs :: proc() -> string {
 	b := strings.builder_make(context.temp_allocator)
 	pref :: proc(b: ^strings.Builder, name: string, value: string) {
 		fmt.sbprintf(b, "user_pref(\"%s\", %s);\n", name, value)
 	}
+	// what is the same at every start: linux/gecko/user_state.nim declares it
+	strings.write_string(&b, GECKO_USER_JS)
+	// what is only known now
 	pref(&b, "marionette.port", fmt.tprintf("%d", gk.port))
-	pref(&b, "marionette.enabled", "true")
-	pref(&b, "toolkit.legacyUserProfileCustomizations.stylesheets", "true")
-	pref(&b, "browser.shell.checkDefaultBrowser", "false")
-	pref(&b, "browser.startup.page", "0")
-	pref(&b, "browser.startup.homepage", "\"about:blank\"")
-	pref(&b, "browser.startup.homepage_override.mstone", "\"ignore\"")
-	pref(&b, "startup.homepage_welcome_url", "\"\"")
-	pref(&b, "startup.homepage_welcome_url.additional", "\"\"")
-	pref(&b, "browser.aboutwelcome.enabled", "false")
-	pref(&b, "browser.newtabpage.enabled", "false")
-	pref(&b, "browser.tabs.closeWindowWithLastTab", "false")
-	pref(&b, "browser.tabs.warnOnClose", "false")
-	pref(&b, "browser.warnOnQuit", "false")
-	pref(&b, "browser.sessionstore.resume_from_crash", "false")
-	pref(&b, "browser.link.open_newwindow", "3")
-	pref(&b, "browser.link.open_newwindow.restriction", "0")
-	pref(&b, "browser.fullscreen.autohide", "false")
-	pref(&b, "browser.fullscreen.animate", "false")
-	pref(&b, "full-screen-api.warning.timeout", "0")
-	pref(&b, "datareporting.policy.dataSubmissionEnabled", "false")
-	pref(&b, "datareporting.healthreport.uploadEnabled", "false")
-	pref(&b, "toolkit.telemetry.enabled", "false")
-	pref(&b, "toolkit.telemetry.reportingpolicy.firstRun", "false")
-	pref(&b, "app.update.auto", "false")
-	pref(&b, "app.update.enabled", "false")
-	pref(&b, "app.update.checkInstallTime", "false")
-	pref(&b, "extensions.update.enabled", "false")
-	pref(&b, "browser.discovery.enabled", "false")
-	pref(&b, "privacy.userContext.enabled", "true")
-	pref(&b, "privacy.userContext.ui.enabled", "false")
-	pref(&b, "privacy.trackingprotection.enabled", "true")
-	pref(&b, "widget.wayland.fractional-scale.enabled", "true")
 	pref(&b, "layout.css.prefers-color-scheme.content-override", theme.dark ? "0" : "1")
-	pref(&b, "browser.download.useDownloadDir", "true")
-	pref(&b, "browser.download.folderList", "2")
 	pref(&b, "browser.download.dir", json_str(downloads_dir(), context.temp_allocator))
-	pref(&b, "browser.download.alwaysOpenPanel", "false")
-	pref(&b, "browser.download.manager.addToRecentDocs", "false")
-	pref(&b, "media.autoplay.default", "1")
-	pref(&b, "media.autoplay.blocking_policy", "0")
-	pref(&b, "network.captive-portal-service.enabled", "false")
-	pref(&b, "network.connectivity-service.enabled", "false")
-	pref(&b, "zen.welcome-screen.seen", "true")
-	pref(&b, "zen.updates.enabled", "false")
-	if env("IRIS_GECKO_SOFTWARE") == "1" {
-		pref(&b, "gfx.webrender.software", "true")
-		pref(&b, "layers.acceleration.disabled", "true")
-	}
+	// no GPU: after the rest, so these win
+	if env("IRIS_GECKO_SOFTWARE") == "1" do strings.write_string(&b, GECKO_USER_SOFTWARE_JS)
 	return strings.to_string(b)
 }
 
@@ -1429,7 +1469,9 @@ img.src = arguments[0];`
 		lat = fmt.tprintf(" latency_ms_avg=%.1f latency_ms_max=%.1f latency_n=%d", sum / f64(len(l)), mx, len(l))
 		clear(&gw.latencies) // each line is its own second
 	}
-	gecko_log("stat %s: capture_frames=%d uploads=%d upload_px=%d marionette_cmds=%d full_uploads=%d polls=%d%s", what, d[0], d[1], d[2], d[3], gw.full_uploads, gk.polls, lat)
+	ui_probe_follow()
+	lat = strings.concatenate({lat, ui_probe_take()}, context.temp_allocator)
+	gecko_log("stat %s: capture_frames=%d uploads=%d upload_px=%d marionette_cmds=%d full_uploads=%d polls=%d filter_blocked=%d%s", what, d[0], d[1], d[2], d[3], gw.full_uploads, gk.polls, gk.filter_blocked, lat)
 }
 
 // ---------------------------------------------------------------- scripts for containers
