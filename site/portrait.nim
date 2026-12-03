@@ -17,7 +17,8 @@
 ## It sleeps while it is off screen, and holds still for people who ask for less motion.
 ##
 ## For the CI check, the box carries data-cols, data-rows, data-frame (p5's frame count, which
-## stops while the picture sleeps) and data-ink (how many of the sampled pixels of the canvas
+## stops while the picture sleeps), data-gold and data-ring (how many cells the pointer and the
+## click's ring are acting on) and data-ink (how many of the sampled pixels of the canvas
 ## are not the background, per thousand).
 import std/[dom, jsffi, math, strutils]
 
@@ -134,6 +135,7 @@ var
   cu: seq[float]              # how far along the diagonal, 0..1
   rings: seq[Ring]
   stars: seq[Star]
+  nGold, nRing: int           # cells under the pointer and under rings, in the last frame (for the CI check)
 
 proc theme(): Theme = Themes[if dark: 1 else: 0]
 proc red(c: int): int = (c shr 16) and 255
@@ -229,6 +231,8 @@ proc put(i: int, col: int, g: cstring, dx = 0.0, dy = 0.0) =
   P.pText(g, cx[i].float * cw + dx, cy[i].float * ch + dy)
 
 proc overlay(t: float) =
+  nGold = 0
+  nRing = 0
   let th = theme()
   let w = P.pWidth()
   let h = P.pHeight()
@@ -262,6 +266,7 @@ proc overlay(t: float) =
       if d > r: continue
       let f = 1.0 - d / r
       let push = f * f * r * 0.5
+      inc nGold
       P.pText(Glyphs[cd[i]], cx[i].float * cw + dx / (d + 1.0) * push, cy[i].float * ch + dy / (d + 1.0) * push)
 
   # a click: a ring that scrambles what it crosses
@@ -277,6 +282,7 @@ proc overlay(t: float) =
       let dy = (cy[i].float + 0.5) * ch - r.y
       let d = abs(sqrt(dx * dx + dy * dy) - rad)
       if d < band:
+        inc nRing
         put(i, if d < band / 3.0: th.gold else: th.ink, Scramble[(cx[i] * 7 + cy[i] * 13 + int(floor(t * 18.0))) mod Scramble.len])
 
   # the stars: a few cells flash and fade
@@ -295,7 +301,10 @@ proc draw() =
   P.pFont(fs)
   P.pNoStroke()
   P.pImage(base, 0.0, 0.0, P.pWidth(), P.pHeight())
-  if not calm: overlay(P.pMillis() / 1000.0)
+  if not calm:
+    overlay(P.pMillis() / 1000.0)
+    box.setAttribute(cstring"data-gold", cstring($nGold))
+    box.setAttribute(cstring"data-ring", cstring($nRing))
   if probe:
     probe = false
     box.setAttribute(cstring"data-ink", cstring($P.pInk(theme().bg)))

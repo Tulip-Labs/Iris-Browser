@@ -172,10 +172,9 @@ const InfoJs = """(() => {
     theme: document.documentElement.getAttribute('data-theme'), live: b ? b.classList.contains('is-live') : false};
 })()"""
 
-const ReadyJs = "(() => { const b = document.getElementById('portrait'); return !!b && b.getAttribute('data-ink') !== null; })()"
+const StateJs = """(() => { const b = document.getElementById('portrait'); return {gold: parseInt(b.getAttribute('data-gold') || '-1'), ring: parseInt(b.getAttribute('data-ring') || '-1')}; })()"""
 
-proc pixelsNear(r, g, b, tol: int): string =
-  &"(() => {{ const c = document.querySelector('#portrait canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - {r}) + Math.abs(d[i + 1] - {g}) + Math.abs(d[i + 2] - {b}) <= {tol}) n++; return n; }})()"
+const ReadyJs = "(() => { const b = document.getElementById('portrait'); return !!b && b.getAttribute('data-ink') !== null; })()"
 
 proc info(d: var DevTools): JsonNode = d.js(InfoJs)
 
@@ -319,31 +318,33 @@ proc render(outDir, shots: string) =
     if f1 - f0 < 30: fail &"the portrait is not running ({f1 - f0} frames in three seconds)"
     if not moved: fail "the portrait does not move"
 
-    # the pointer: characters near it turn gold (the site's gold by day is 169 118 31)
-    let gold0 = d.js(pixelsNear(169, 118, 31, 40)).getInt
+    # the pointer: the cells near it are pushed away and turn gold (the page counts them)
     d.mouse("mouseMoved", x + w / 2 - 30, y + h / 2)
     sleep 150
     d.mouse("mouseMoved", x + w / 2, y + h / 2)
-    sleep 500
-    let gold1 = d.js(pixelsNear(169, 118, 31, 40)).getInt
+    sleep 400
+    let gold = d.js(StateJs){"gold"}.getInt
     d.screenshot(shots / "iris-site-pointer.png", clip)
-    note &"pointer: {gold0} gold pixels before, {gold1} with the pointer over the picture"
-    if gold1 < gold0 + 40: fail "the pointer does not turn characters gold"
     d.mouse("mouseMoved", 2, 2)
-    sleep 300
+    sleep 400
+    let gone = d.js(StateJs){"gold"}.getInt
+    note &"pointer: {gold} cells gold with the pointer over the picture, {gone} after it left"
+    if gold < 20: fail &"the pointer does not turn characters gold ({gold} cells)"
+    if gone != 0: fail &"the cells stay gold after the pointer leaves ({gone})"
 
-    # a click: a ring runs out and scrambles characters in the site's ink (59 4 9), which the art does not use
-    let ink0 = d.js(pixelsNear(59, 4, 9, 14)).getInt
+    # a click: a ring runs out and scrambles the cells it crosses, then is gone
     d.mouse("mouseMoved", x + w * 0.3, y + h * 0.3)
     d.mouse("mousePressed", x + w * 0.3, y + h * 0.3)
     d.mouse("mouseReleased", x + w * 0.3, y + h * 0.3)
     d.mouse("mouseMoved", 2, 2)
-    sleep 700
-    let ink1 = d.js(pixelsNear(59, 4, 9, 14)).getInt
+    sleep 600
+    let ring = d.js(StateJs){"ring"}.getInt
     d.screenshot(shots / "iris-site-click.png", clip)
-    note &"click: {ink0} ink pixels before, {ink1} 0.7 seconds after"
-    if ink1 < ink0 + 30: fail "a click does not scramble characters"
     sleep 2500
+    let ringLater = d.js(StateJs){"ring"}.getInt
+    note &"click: {ring} cells scrambled by the ring after 0.6 seconds, {ringLater} after 3"
+    if ring < 20: fail &"a click does not scramble characters ({ring} cells)"
+    if ringLater != 0: fail &"the ring does not end ({ringLater} cells after 3 seconds)"
 
     # it sleeps while it is off screen
     discard d.js("window.scrollTo(0, document.body.scrollHeight)")
