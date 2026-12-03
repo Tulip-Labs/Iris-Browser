@@ -30,7 +30,7 @@ proc fakeScrub(ctx: pointer, handle, domain: string): bool =
     inc scrubs
     if scrubFailEvery > 0 and scrubs mod scrubFailEvery == 0: return false
     dirty[handle] = false
-    true
+    result = true
 
 proc fakeClose(ctx: pointer, handle: string) = discard
 
