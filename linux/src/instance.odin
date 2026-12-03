@@ -15,8 +15,11 @@ package iris
 import "core:os"
 import "core:strings"
 import "core:sys/linux"
+import "core:time"
 
 @(private="file") instance_fd: linux.Fd = -1
+/// the most tabs one later launch opens
+INSTANCE_MAX_TABS :: 20
 @(private="file") instance_path: string
 
 @(private="file") socket_path :: proc() -> string {
@@ -90,7 +93,7 @@ instance_listen :: proc() {
 		context = main_context
 		for {
 			peer: linux.Sock_Addr_Un
-			c, err := linux.accept(linux.Fd(fd), &peer, {.CLOEXEC})
+			c, err := linux.accept(linux.Fd(fd), &peer, {.CLOEXEC, .NONBLOCK})
 			if err != nil do break
 			instance_take(c)
 			linux.close(c)
@@ -102,12 +105,23 @@ instance_listen :: proc() {
 @(private="file") instance_take :: proc(c: linux.Fd) {
 	b := strings.builder_make(context.temp_allocator)
 	buf: [4096]u8
+	// a launch writes its message at once and closes: a client that connects
+	// and then says nothing is given half a second, not the window's thread
+	start := time.tick_now()
 	for strings.builder_len(b) < 1 << 16 {
 		n, err := linux.read(c, buf[:])
+		if err == .EAGAIN {
+			if time.tick_since(start) > 500 * time.Millisecond do break
+			time.sleep(2 * time.Millisecond)
+			continue
+		}
 		if err != nil || n <= 0 do break
 		strings.write_bytes(&b, buf[:n])
 	}
 	cwd, args := instance_parse(strings.to_string(b))
+	// a launch is a person's few links, not a flood of tabs from a program
+	// that writes thousands of lines to the socket
+	if len(args) > INSTANCE_MAX_TABS do args = args[:INSTANCE_MAX_TABS]
 	opened := false
 	for a in args {
 		u := resolve_arg(a, cwd, context.temp_allocator)

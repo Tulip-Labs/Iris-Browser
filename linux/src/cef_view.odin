@@ -69,6 +69,8 @@ View :: struct {
 	/// the reader's page, written into the fresh blank document the tab is
 	/// navigating to (cef_extra.odin's tab_show_html)
 	reader_html: string,
+	/// the main frame has shown a real address (not about:blank) at least once
+	had_real:    bool,
 	/// the tokens of the watchers in its frames (media, copy)
 	watch_tokens: [dynamic]string,
 	/// when Iris last saw a copy or cut asked for in it (a key, the menu)
@@ -1152,14 +1154,64 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 	chrome_permission(b.asks, strings.concatenate({len(site) > 0 ? site : "This page", " wants to ", what}, context.temp_allocator))
 }
 
-@(private="file") permission_words :: proc(p: u32) -> string {
-	switch {
-	case p & (CEF_PERMISSION_TYPE_CAMERA_STREAM | CEF_PERMISSION_TYPE_MIC_STREAM) != 0: return "use your camera or microphone"
-	case p & CEF_PERMISSION_TYPE_GEOLOCATION != 0: return "know your location"
-	case p & CEF_PERMISSION_TYPE_NOTIFICATIONS != 0: return "show notifications"
-	case p & CEF_PERMISSION_TYPE_CLIPBOARD != 0: return "read your clipboard"
+/// A blank page keeps the address shown before it only while the tab has
+/// not shown a real one yet (a new tab, a pop-up before it arrives) or when
+/// the blank page is the reader's. Once a real page has been shown, a page
+/// that sends the tab to about:blank and writes into it must not keep the
+/// old site's name in the bar and in permission prompts.
+about_blank_keeps_address :: proc(u, shown: string, had_real, reader: bool) -> bool {
+	if u != "about:blank" || len(shown) == 0 do return false
+	return !had_real || reader
+}
+
+/// what a page asks of your computer through the permission prompt, in
+/// words: every kind asked for is named, so Allow never grants something
+/// the prompt did not say
+permission_words :: proc(p: u32, allocator := context.temp_allocator) -> string {
+	Word :: struct { bits: u32, text: string }
+	words := [?]Word{
+		{CEF_PERMISSION_TYPE_CAMERA_STREAM | CEF_PERMISSION_TYPE_MIC_STREAM | CEF_PERMISSION_TYPE_CAMERA_PAN_TILT_ZOOM, "use your camera or microphone"},
+		{CEF_PERMISSION_TYPE_GEOLOCATION, "know your location"},
+		{CEF_PERMISSION_TYPE_NOTIFICATIONS, "show notifications"},
+		{CEF_PERMISSION_TYPE_CLIPBOARD, "read your clipboard"},
+		{CEF_PERMISSION_TYPE_MIDI_SYSEX, "control your MIDI devices"},
+		{CEF_PERMISSION_TYPE_WINDOW_MANAGEMENT, "place windows on your screens"},
+		{CEF_PERMISSION_TYPE_LOCAL_FONTS, "list the fonts on your computer"},
+		{CEF_PERMISSION_TYPE_IDLE_DETECTION, "know when you are away"},
+		{CEF_PERMISSION_TYPE_MULTIPLE_DOWNLOADS, "download several files"},
+		{CEF_PERMISSION_TYPE_FILE_SYSTEM_ACCESS, "open files on your computer"},
+		{CEF_PERMISSION_TYPE_STORAGE_ACCESS | CEF_PERMISSION_TYPE_TOP_LEVEL_STORAGE_ACCESS, "use its cookies on other sites"},
+		{CEF_PERMISSION_TYPE_LOCAL_NETWORK | CEF_PERMISSION_TYPE_LOCAL_NETWORK_ACCESS_DEPRECATED | CEF_PERMISSION_TYPE_LOOPBACK_NETWORK, "reach devices on your network"},
 	}
-	return "use a feature of your computer"
+	parts := make([dynamic]string, 0, 4, context.temp_allocator)
+	rest := p
+	for w in words do if p & w.bits != 0 {
+		append(&parts, w.text)
+		rest &~= w.bits
+	}
+	if rest != 0 do append(&parts, len(parts) > 0 ? "use other features of your computer" : "use a feature of your computer")
+	return words_join(parts[:], allocator)
+}
+
+/// what a page asks through getUserMedia or getDisplayMedia, in words: a
+/// request to capture the screen says so, never "camera or microphone"
+media_words :: proc(p: u32, allocator := context.temp_allocator) -> string {
+	parts := make([dynamic]string, 0, 2, context.temp_allocator)
+	if p & (CEF_MEDIA_PERMISSION_DEVICE_AUDIO_CAPTURE | CEF_MEDIA_PERMISSION_DEVICE_VIDEO_CAPTURE) != 0 do append(&parts, "use your camera or microphone")
+	if p & CEF_MEDIA_PERMISSION_DESKTOP_VIDEO_CAPTURE != 0 do append(&parts, "see and record your screen")
+	if p & CEF_MEDIA_PERMISSION_DESKTOP_AUDIO_CAPTURE != 0 do append(&parts, "record the sound your computer plays")
+	if len(parts) == 0 do append(&parts, "use your camera or microphone")
+	return words_join(parts[:], allocator)
+}
+
+/// "a", "a and b", "a, b and c"
+@(private="file") words_join :: proc(parts: []string, allocator := context.temp_allocator) -> string {
+	b := strings.builder_make(0, 64, allocator)
+	for s, i in parts {
+		if i > 0 do strings.write_string(&b, i == len(parts) - 1 ? " and " : ", ")
+		strings.write_string(&b, s)
+	}
+	return strings.to_string(b)
 }
 
 // ---------------------------------------------------------------- the handlers
@@ -1389,7 +1441,9 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 		t := vw(self).tab
 		if t == nil || frame.is_main(frame) == 0 do return
 		u := from_cef(url)
-		if u == "about:blank" && len(t.url) > 0 do return
+		v := vw(self)
+		if about_blank_keeps_address(u, t.url, v.had_real, t.reader || t.reader_pending || len(v.reader_html) > 0) do return
+		if len(u) > 0 && u != "about:blank" do v.had_real = true
 		set_str(&t.url, u)
 		// a pop-up's first real address: shown now, or closed
 		if t.held && u != "about:blank" && len(u) > 0 && !popup_arrived(t, vw(self), u) do return
@@ -1771,7 +1825,7 @@ engine_answer_dialog :: proc(id: int, yes: bool, text: string) {
 			rel(cb)
 			return 1
 		}
-		ask_permission(t, {tab = t, media = cb, perms = perms}, "use your camera or microphone")
+		ask_permission(t, {tab = t, media = cb, perms = perms}, media_words(perms))
 		return 1
 	}
 	pm.on_show_permission_prompt = proc "c" (self: ^cef_permission_handler_t, browser: ^cef_browser_t, id: u64, origin: ^cef_string_t, perms: u32, cb: ^cef_permission_prompt_callback_t) -> i32 {

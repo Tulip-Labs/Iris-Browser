@@ -123,7 +123,7 @@ ST_Tensor :: struct {
 @(private="file") jint :: proc(v: json.Value) -> (int, bool) {
 	#partial switch x in v {
 	case json.Integer: return int(x), true
-	case json.Float: return int(x), true
+	case json.Float: return jint_exact(f64(x))
 	}
 	return 0, false
 }
@@ -140,6 +140,23 @@ ST_Tensor :: struct {
 	if !ok do return fallback
 	b, is_b := x.(json.Boolean)
 	return is_b ? bool(b) : fallback
+}
+
+/// rows * cols elements of `size` bytes are exactly `bytes` bytes, with no
+/// overflow on the way
+st_shape_fits :: proc(rows, cols, size, bytes: int) -> bool {
+	if rows < 0 || cols < 0 || size <= 0 || bytes < 0 do return false
+	if rows == 0 || cols == 0 do return bytes == 0
+	if bytes % size != 0 do return false
+	n := bytes / size
+	return n % rows == 0 && n / rows == cols
+}
+
+/// a JSON number as an int, when it is a whole number an int holds
+@(private="file") jint_exact :: proc(f: f64) -> (int, bool) {
+	if !(f >= -9.0e15 && f <= 9.0e15) do return 0, false // NaN too
+	i := int(f)
+	return i, f64(i) == f
 }
 
 /// the tensors of a .safetensors file (views of `file`, not copies); tensors
@@ -178,7 +195,9 @@ safetensors_parse :: proc(file: []u8, allocator := context.allocator) -> (tensor
 		c_ok := true
 		if len(shape) == 2 do c, c_ok = jint(shape[1])
 		if !a_ok || !b_ok || !r_ok || !c_ok || a < 0 || b < a || b > len(body) || r < 0 || c < 0 do return nil, fmt.tprintf("safetensors: tensor %s points outside the file", name)
-		if r * c * st_size(dt) != b - a do return nil, fmt.tprintf("safetensors: tensor %s: shape and size disagree", name)
+		// checked without multiplying first: rows * cols could wrap around to
+		// the byte count of a small tensor, and the matrix is read unchecked
+		if !st_shape_fits(r, c, st_size(dt), b - a) do return nil, fmt.tprintf("safetensors: tensor %s: shape and size disagree", name)
 		tensors[strings.clone(name, allocator)] = ST_Tensor{dtype = dt, rows = r, cols = c, data = body[a:b]}
 	}
 	return tensors, ""
@@ -757,6 +776,9 @@ embed_model :: proc() -> ^Static_Model {
 		embedder = nil // the words alone, from now on
 		return false
 	}
+	// the file was replaced by one of another width since start: its vectors
+	// would not fit the ones kept, so the words alone until the next start
+	if len(out) != m.dim do return false
 	return model_embed(m, text, out)
 }
 
@@ -986,6 +1008,30 @@ embed_install :: proc() {
 	testing.expect_value(t, ids_str(m, "a a a a a a"), "15 15 15 15") // six tokens, cut at four
 	testing.expect_value(t, ids_str(m, "hello hello hello hello hello"), "4 4") // cut at 16 characters (4 x the median piece, 4): the third "hello" is "hell"
 	testing.expect_value(t, ids_str(m, "zz zz zz zz hello"), "") // four unknown first, then cut
+}
+
+@(test) test_embed_shape_overflow :: proc(t: ^testing.T) {
+	testing.expect(t, st_shape_fits(5, 4, 4, 80))
+	testing.expect(t, !st_shape_fits(5, 4, 4, 76))
+	testing.expect(t, st_shape_fits(0, 4, 4, 0))
+	// shapes whose product wraps around past the largest int: refused
+	testing.expect(t, !st_shape_fits(1 << 62, 4, 4, 0))
+	testing.expect(t, !st_shape_fits(1 << 61, 8, 4, 64))
+	// a header whose shape wraps around to the size of its data is refused
+	head := `{"embeddings":{"dtype":"F32","shape":[4611686018427387905,4],"data_offsets":[0,16]}}`
+	file := make([dynamic]u8, context.temp_allocator)
+	put_u64(&file, u64(len(head)))
+	append(&file, ..transmute([]u8)string(head))
+	for _ in 0 ..< 16 do append(&file, 0)
+	_, err := safetensors_parse(file[:], context.temp_allocator)
+	testing.expect(t, len(err) > 0)
+	// a fractional or huge float is not an int
+	_, ok := jint_exact(2.5)
+	testing.expect(t, !ok)
+	_, ok = jint_exact(1e300)
+	testing.expect(t, !ok)
+	n, ok2 := jint_exact(768)
+	testing.expect(t, ok2 && n == 768)
 }
 
 @(test) test_embed_refuses :: proc(t: ^testing.T) {

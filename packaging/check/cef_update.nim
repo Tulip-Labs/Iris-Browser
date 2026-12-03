@@ -11,7 +11,7 @@
 ## .github/workflows: a workflow run with GITHUB_TOKEN may not change those
 ## files, so the pin lives in packaging/cef_version.lock and the workflows
 ## read it. Tests: cef_update_test.nim.
-import std/[algorithm, httpclient, json, os, strutils, tables]
+import std/[algorithm, httpclient, json, os, strutils, tables, times]
 import ../../tools/miniregex
 
 const IndexUrl* = "https://cef-builds.spotifycdn.com/index.json"
@@ -167,6 +167,13 @@ proc apply*(root, cefVersion, sha1, sha256: string): string =
       "- Chromium updated from " & oldP.chromium & " to " & new.chromium & " (CEF " & new.cef & "), with the fixes Chromium shipped in it: see the Chrome Releases blog (chromereleases.googleblog.com). Checked and published automatically.\n\n" &
       "**Install**\n- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`\n\n---\n\n"
     writeFile(np, entry & readFile(np))
+    # the release in the app's metadata (software centres list it)
+    let mi = root / "packaging/linux/io.github.tulip_labs.Iris.metainfo.xml"
+    if fileExists(mi):
+      let m = readFile(mi)
+      if ("<release version=\"" & nv & "\"") notin m:
+        writeFile(mi, m.replace("<releases>\n", "<releases>\n    <release version=\"" & nv & "\" date=\"" &
+          now().utc.format("yyyy-MM-dd") & "\"/>\n"))
     return nv
 
 when isMainModule:
