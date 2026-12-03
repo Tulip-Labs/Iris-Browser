@@ -1,0 +1,18 @@
+# The engine's nightly benchmark: the whole Engine workflow with the benchmark job on, which
+# compares with the previous night and fails on a regression of more than 30 percent.
+# Runs only against local test pages.
+name: Engine nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  engine:
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/engine.yml
+    with:
+      nightly: true

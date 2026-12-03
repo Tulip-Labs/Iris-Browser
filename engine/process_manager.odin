@@ -299,6 +299,8 @@ pm_pid :: proc "c" (slot: c.int) -> c.int {
 @(export, link_name = "pm_alive")
 pm_alive :: proc "c" (slot: c.int) -> c.int {
 	if slot < 0 || slot >= MAX_SLOTS {return 0}
+	lock_spawn()
+	defer unlock_spawn()
 	pid := slots[slot].pid
 	if pid <= 0 {return 0}
 	st: c.int

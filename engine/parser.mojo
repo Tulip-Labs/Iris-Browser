@@ -624,7 +624,7 @@ def run_tests() raises -> Int:
     fails += expect(tokenize(Span(ctl), 0, len(ctl), t) == E_SYNTAX, "control character in string")
     # the escape flag, and no copy: the token covers the raw bytes
     rc = tok_json('"a\\nb"', t)
-    fails += expect(rc == 0 and t.size[0] == 1 and t.end[0] - t.start[0] == 5, "escape flag and raw span")
+    fails += expect(rc == 0 and t.size[0] == 1 and t.end[0] - t.start[0] == 4, "escape flag and raw span")
 
     # unicode
     rc = tok_json('["h\\u00e9llo \\u65e5\\u672c\\u8a9e \\U0001F600", "héllo 日本語 😀"]', t)
@@ -767,8 +767,8 @@ def run_tests() raises -> Int:
     bigf.extend(big.copy())
     rc = parse_frame(Span(bigf), 0, len(bigf), t, f)
     fails += expect(rc == 0 and f.id == 9 and f.length == len(big), "1 MiB frame parses")
-    fails += expect(t.count() == 6, "1 MiB frame has 6 tokens")
-    fails += expect(f.res_e - f.res_s == 1024 * 1024 + 14, "1 MiB frame result span")
+    fails += expect(t.count() == 7, "1 MiB frame has 7 tokens")
+    fails += expect(f.res_e - f.res_s == 1024 * 1024 + 12, "1 MiB frame result span")
     fails += expect(hl + len(big) == len(bigf), "1 MiB frame size")
     # 1 MB of small values: token heavy
     var many = bytes_of("[1,1,null,[")

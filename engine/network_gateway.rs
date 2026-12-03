@@ -482,7 +482,7 @@ impl Gateway {
 /// on failure. A handle is used by one thread at a time (calls are serialised
 /// with a lock, but the pointer next_frame returns is only good until the next
 /// call on that handle).
-#[allow(unsafe_code)]
+#[allow(unsafe_code, clippy::missing_safety_doc)]
 pub mod ffi {
     use super::*;
     use std::ffi::{c_char, CStr};

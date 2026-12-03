@@ -1,6 +1,6 @@
 ## procman.nim: the Nim side of libprocman.so (process_manager.odin).
 ## The library is linked at build time (see build.nim); rpath is $ORIGIN.
-import std/[os, strutils]
+import std/[os, strutils, tables, algorithm]
 
 proc pm_install(): cint {.importc, cdecl.}
 proc pm_spawn(slot: cint, argv: cstringArray, logPath: cstring): cint {.importc, cdecl.}
@@ -92,3 +92,66 @@ proc groupPssKb*(pgid: int): tuple[pss: int, procs: int] =
     if v >= 0:
       result.pss += v
       inc result.procs
+
+proc ownZombies*(): int =
+  ## defunct children of this process (the browsers and watchdogs it did not reap)
+  let me = getCurrentProcessId()
+  for kind, p in walkDir("/proc", relative = true):
+    if kind != pcDir or p.len == 0 or not p[0].isDigit: continue
+    var ok = true
+    for ch in p:
+      if not ch.isDigit: ok = false
+    if not ok: continue
+    let st = procField(parseInt(p), "stat")
+    let rp = st.rfind(')')
+    if rp < 0: continue
+    let f = st[rp + 2 .. ^1].splitWhitespace
+    if f.len > 3 and f[0] == "Z" and f[1] == $me: inc result
+
+proc logTail*(path: string, lines = 20): string =
+  try:
+    let ls = readFile(path).splitLines
+    ls[max(0, ls.len - lines) .. ^1].join("\n")
+  except CatchableError: ""
+
+type GroupMem* = object
+  pssKb*, rssKb*, procs*, cpuTicks*: int
+  kinds*: Table[string, int]       ## process type -> count (parent, tab, gpu, rdd, socket, utility, ...)
+
+proc procKind(pid: int): string =
+  ## Firefox's helper processes are started with `-contentproc ... <type>`; the type is the last argument
+  let raw = procField(pid, "cmdline")
+  if raw.len == 0: return "?"
+  let parts = raw.split('\0')
+  if "-contentproc" in parts:
+    var last = ""
+    for p in parts:
+      if p.len > 0: last = p
+    return last
+  "parent"
+
+proc groupMem*(pgid: int): GroupMem =
+  ## memory and CPU of every live process in the group; PSS divides shared pages among the processes
+  ## that share them, so the sum is the memory the group really takes
+  result.kinds = initTable[string, int]()
+  for pid in groupMembers(pgid):
+    let st = procField(pid, "stat")
+    let rp = st.rfind(')')
+    if rp < 0 or st[rp + 2] == 'Z': continue
+    let f = st[rp + 2 .. ^1].splitWhitespace
+    var pss, rss = 0
+    for line in procField(pid, "smaps_rollup").splitLines:
+      if line.startsWith("Pss:"): pss = parseInt(line.splitWhitespace[1])
+      elif line.startsWith("Rss:"): rss = parseInt(line.splitWhitespace[1])
+    result.pssKb += pss
+    result.rssKb += rss
+    inc result.procs
+    if f.len > 12: result.cpuTicks += parseInt(f[11]) + parseInt(f[12])
+    let k = procKind(pid)
+    result.kinds[k] = result.kinds.getOrDefault(k, 0) + 1
+
+proc kindsText*(g: GroupMem): string =
+  var ks: seq[string]
+  for k, v in g.kinds: ks.add k & " " & $v
+  ks.sort
+  ks.join(", ")
