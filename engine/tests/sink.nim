@@ -8,7 +8,7 @@
 ## Every line of the log is JSON: {"t":seconds,"kind":"dns"|"tcp","name"|"dst"...}.
 ##
 ##   sink LOGFILE
-import std/[net, nativesockets, os, strutils, times, monotimes, locks, json, threadpool, posix]
+import std/[net, nativesockets, os, strutils, times, monotimes, locks, json]
 
 var
   logLock: Lock
@@ -34,7 +34,7 @@ proc dnsName(buf: string, start: int): tuple[name: string, next: int] =
 
 proc dnsThread() {.thread.} =
   {.cast(gcsafe).}:
-    let s = newSocket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
+    let s = newSocket(Domain.AF_INET, SockType.SOCK_DGRAM, Protocol.IPPROTO_UDP)
     s.bindAddr(Port(53), "0.0.0.0")
     var buf = newString(1500)
     var fromAddr = ""
@@ -88,7 +88,7 @@ proc tcpThread(port: int) {.thread.} =
       try: s.acceptAddr(c, peer)
       except CatchableError: continue
       var dst = ""
-      try: dst = getLocalAddr(c.getFd, AF_INET)[0] & ":" & $port except CatchableError: discard
+      try: dst = getLocalAddr(c.getFd, Domain.AF_INET)[0] & ":" & $port except CatchableError: discard
       var data = ""
       try: data = c.recv(2048, 400) except CatchableError: discard
       var info = %*{"kind": "tcp", "dst": dst, "port": port, "bytes": data.len}
