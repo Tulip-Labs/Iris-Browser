@@ -54,6 +54,8 @@ Handler :: struct {
 	focus:     proc(w: ^Window, on: bool),
 	/// the compositor's keymap (fd stays open until this returns)
 	keymap:    proc(w: ^Window, format: u32, fd: i32, size: u32),
+	/// the compositor's modifier state as it sent it (xkb masks and group)
+	modifiers: proc(w: ^Window, depressed, latched, locked, group: u32),
 	close:     proc(w: ^Window),
 	/// the last frame drawn is on screen
 	presented: proc(w: ^Window),
@@ -679,6 +681,10 @@ set_title :: proc(w: ^Window, title: string) {
 		if xkb_state_mod_name_is_active(w.xkb_state, XKB_MOD_NAME_CTRL, XKB_STATE_MODS_EFFECTIVE) > 0 do w.mods += {.Ctrl}
 		if xkb_state_mod_name_is_active(w.xkb_state, XKB_MOD_NAME_ALT, XKB_STATE_MODS_EFFECTIVE) > 0 do w.mods += {.Alt}
 		if xkb_state_mod_name_is_active(w.xkb_state, XKB_MOD_NAME_LOGO, XKB_STATE_MODS_EFFECTIVE) > 0 do w.mods += {.Logo}
+		if w.modifiers != nil {
+			context = w.ctx
+			w.modifiers(w, depressed, latched, locked, group)
+		}
 	},
 	repeat_info = proc "c" (data: rawptr, k: ^wl.Wl_Keyboard, rate, delay: i32) {
 		w := cast(^Window)data
