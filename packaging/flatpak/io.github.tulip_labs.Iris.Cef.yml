@@ -147,7 +147,6 @@ modules:
       - PATH="$PWD/odin:$PWD/nim/bin:$PATH" CEF_DIR="$PWD/cefdist" nim r linux/build.nim install /app
       - install -Dm755 iris.sh /app/bin/iris
       - install -Dm644 linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg /app/share/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg
-      - install -Dm644 linux/resources/icons/hicolor/256x256/apps/io.github.tulip_labs.Iris.png /app/share/icons/hicolor/256x256/apps/io.github.tulip_labs.Iris.png
       # the same desktop entry and metainfo, named for this app (the
       # rename-* keys above move them to io.github.tulip_labs.Iris.Cef)
       - sed -e 's/^Name=Iris$/Name=Iris (Chromium)/' -e 's/^StartupWMClass=.*/StartupWMClass=io.github.tulip_labs.Iris.Cef/' desktop/io.github.tulip_labs.Iris.desktop > iris.desktop

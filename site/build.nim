@@ -1,5 +1,5 @@
-## The website: Nim writes every page, the stylesheet and the theme script
-## (nim js). Nothing it makes is committed; CI builds it and publishes it.
+## The website: Nim writes every page and the stylesheet, and compiles the theme script
+## and the portrait (nim js). Nothing it makes is committed; CI builds it and publishes it.
 ##   nim r site/build.nim [OUT]        (default: site/_site)
 import std/[os, osproc, strutils]
 import style
@@ -17,7 +17,7 @@ const Head = """<!DOCTYPE html>
 <meta name="theme-color" content="#F8F3E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#110607" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://tulip-labs.github.io/Iris-Browser/@PATH@">
-<link rel="icon" type="image/png" href="@UP@assets/iris.png">
+<link rel="icon" type="image/svg+xml" href="@UP@assets/iris.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="@TITLE@">
 <meta property="og:description" content="@DESC@">
@@ -32,7 +32,7 @@ proc header(up, current: string): string =
   proc item(href, name, key: string): string =
     "<li><a href=\"" & href & "\"" & (if key == current: " aria-current=\"page\"" else: "") & ">" & name & "</a></li>\n"
   "<header class=\"top\">\n<div class=\"wrap\">\n" &
-  "<a class=\"brand\" href=\"" & up & "index.html\" aria-label=\"Iris, home\"><img src=\"" & up & "assets/iris.png\" alt=\"\">IRIS <small>ΑΓΓΕΛΟΣ</small></a>\n<ul class=\"nav\">\n" &
+  "<a class=\"brand\" href=\"" & up & "index.html\" aria-label=\"Iris, home\"><img src=\"" & up & "assets/iris.svg\" alt=\"\">IRIS <small>ΑΓΓΕΛΟΣ</small></a>\n<ul class=\"nav\">\n" &
   (if current == "home": item("#window", "Window", "") & item("#say", "Say it", "") & item("#rest", "Rest", "") & item("#install", "Install", "") else: "") &
   item(up & "docs/index.html", "Docs", "docs") & item(Repo, "GitHub", "") &
   "</ul>\n<button class=\"theme\" type=\"button\" aria-label=\"Switch between day and night\">[ Night ]</button>\n</div>\n</header>\n"
@@ -59,6 +59,11 @@ const Sample = """<pre class="sample" aria-label="A conversation: the question, 
 <i>&gt;</i> Say where to go, or what you want to find   <b>[ SEND ↵ ]</b> [■] [↓]</pre>
 """
 
+## p5.js from a CDN, pinned by its hash (a changed file does not run), then the portrait
+const P5Scripts = """<script src="https://cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js" integrity="sha384-fN6ZTti0XTr3VpiB6wpl+XOK8SAd8oa3WaMuDrOIQh7x1KuAXYjsp8nQag3IQ5xR" crossorigin="anonymous"></script>
+<script src="assets/portrait.js"></script>
+"""
+
 proc home(): string =
   var b = header("", "home")
   b.add """
@@ -73,9 +78,15 @@ proc home(): string =
 <a class="btn" href="""" & Repo & """">Source</a>
 </div>
 </div>
-<div>
+<div class="art">
+<figure class="portrait">
+<div id="portrait" role="img" aria-label="Iris, the messenger of the gods, drawn in characters"></div>
+<p class="cap"><span>move the pointer, click</span><span>Iris, in characters</span></p>
+</figure>
+<figure class="window">
 """ & Sample & """
 <p class="cap"><span>what the window looks like</span><span>drawn in characters</span></p>
+</figure>
 </div>
 </section>
 
@@ -157,7 +168,7 @@ flatpak run io.github.tulip_labs.Iris</code></pre>
 </div>
 </section>
 
-""" & footer("") & "</main>\n"
+""" & footer("", "<span>Portrait animation: p5.js, LGPL-2.1.</span>\n") & "</main>\n" & P5Scripts
   page("Iris: a browser you talk to",
        "Iris is a chat-style browser for Linux. Say where to go or what to find; Iris plans it, checks it, and does it. Odin, Wayland and Chromium, drawn in characters.",
        "", "", b)
@@ -296,10 +307,14 @@ proc main() =
   writeFile(outDir / "docs/index.html", docs())
   writeFile(outDir / "404.html", notFound())
   writeFile(outDir / "style.css", Css)
-  copyFile(here.parentDir / "linux/resources/icons/hicolor/128x128/apps/io.github.tulip_labs.Iris.png", outDir / "assets/iris.png")
-  let code = execCmd("nim js --hints:off --warnings:off -d:release --nimcache:" & quoteShell(getTempDir() / "iris-site-js") &
-                     " -o:" & quoteShell(outDir / "assets/site.js") & " " & quoteShell(here / "theme.nim"))
-  if code != 0: quit("the theme script did not compile", code)
+  # the one icon: the vector eye in characters that the Flatpak installs
+  copyFile(here.parentDir / "linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg", outDir / "assets/iris.svg")
+  for (src, dst) in [("theme.nim", "site.js"), ("portrait.nim", "portrait.js")]:
+    let code = execCmd("nim js --hints:off --warnings:off -d:release --nimcache:" & quoteShell(getTempDir() / ("iris-site-" & dst)) &
+                       " -o:" & quoteShell(outDir / "assets" / dst) & " " & quoteShell(here / src))
+    if code != 0: quit(src & " did not compile", code)
+    if not fileExists(outDir / "assets" / dst) or getFileSize(outDir / "assets" / dst) == 0:
+      quit(dst & " is missing or empty")
   echo "site written to ", outDir
 
 main()

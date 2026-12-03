@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="linux/resources/icons/hicolor/256x256/apps/io.github.tulip_labs.Iris.png" width="128" alt="Iris: her eye, in characters">
+  <img src="linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg" width="128" alt="Iris: her eye, in characters">
 </p>
 
 <h1 align="center">Iris</h1>
