@@ -37,23 +37,23 @@ proc dnsThread() {.thread.} =
     let s = newSocket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
     s.bindAddr(Port(53), "0.0.0.0")
     var buf = newString(1500)
-    var from_ = ""
+    var fromAddr = ""
     var port: Port
     while true:
-      let n = s.recvFrom(buf, 1500, from_, port)
+      let n = s.recvFrom(buf, 1500, fromAddr, port)
       if n < 12: continue
       let q = buf[0 ..< n]
       let (name, next) = dnsName(q, 12)
       if next + 4 > q.len: continue
       let qtype = ord(q[next]) * 256 + ord(q[next + 1])
-      logJson(%*{"kind": "dns", "name": name, "qtype": qtype, "from": from_})
+      logJson(%*{"kind": "dns", "name": name, "qtype": qtype, "from": fromAddr})
       var resp = q[0 ..< 2] & "\x81\x80" & q[4 ..< 6]            # id, flags (response, recursion available), qdcount
       let answer = qtype == 1
       resp.add (if answer: "\x00\x01" else: "\x00\x00") & "\x00\x00\x00\x00"
       resp.add q[12 ..< next + 4]
       if answer:
         resp.add "\xC0\x0C\x00\x01\x00\x01\x00\x00\x00\x3C\x00\x04\xC0\x00\x02\x01"
-      s.sendTo(from_, port, resp)
+      s.sendTo(fromAddr, port, resp)
 
 proc sniOf(data: string): string =
   ## the server name of a TLS ClientHello, or ""
