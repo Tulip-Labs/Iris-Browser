@@ -112,14 +112,14 @@ tabs = 3
 retries = 1
 extract = "title,text"
 
-[domain:Site1.test]
+[domain.Site1.test]
 delayMs = 250
 
 [urls]
 home = "http://site1.test:9101/fast"
 two = "http://site2.test:9102/slow?ms=10"
 
-[gen:fast]
+[gen.fast]
 template = "http://site{d}.test:{p}/fast?i={n}"
 domains = 3
 ports = "9101,9102"

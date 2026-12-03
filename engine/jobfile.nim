@@ -12,14 +12,14 @@
 ##   queueCap = 256
 ##   extract = "title,status,bytes"
 ##
-##   [domain:site1.test]           # a rule for one domain
+##   [domain.site1.test]           # a rule for one domain
 ##   delayMs = 100
 ##
 ##   [urls]                        # one URL per key (the key is a label)
 ##   home = "http://site1.test:9101/fast"
 ##   file = "more-urls.txt"        # a text file with one URL per line (relative to this file)
 ##
-##   [gen:fast]                    # a generated family (for load tests against local servers)
+##   [gen.fast]                    # a generated family (for load tests against local servers)
 ##   template = "http://site{d}.test:{p}/fast?i={n}"
 ##   domains = 20                  # {d} runs 1..domains
 ##   ports = "9101,9102,9103"      # {p} cycles through these
@@ -67,7 +67,7 @@ proc parseJobFile*(text, path: string): JobFile =
   var inGen = false
   proc flushGen(jf: var JobFile, g: var GenSpec, inGen: var bool) =
     if inGen:
-      if g.tmpl.len == 0: raise newException(ValueError, path & ": [gen:" & g.name & "] has no template")
+      if g.tmpl.len == 0: raise newException(ValueError, path & ": [gen." & g.name & "] has no template")
       jf.gens.add g
       g = GenSpec(domains: 1, count: 0, repeat: 1)
       inGen = false
@@ -80,11 +80,11 @@ proc parseJobFile*(text, path: string): JobFile =
       flushGen(result, gen, inGen)
       section = e.section
       curRule = -1
-      if section.startsWith("domain:"):
+      if section.startsWith("domain."):
         ruleDomain = section[7 .. ^1].toLowerAscii
         result.rules.add (ruleDomain, 0)
         curRule = result.rules.len - 1
-      elif section.startsWith("gen:"):
+      elif section.startsWith("gen."):
         gen.name = section[4 .. ^1]
         inGen = true
       elif section notin ["batch", "urls"]:
