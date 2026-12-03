@@ -12,6 +12,7 @@
 //! freed with `iris_string_free` / `iris_bytes_free`.
 
 pub mod adblock_ffi;
+pub mod ring;
 pub mod store;
 
 use std::ffi::{c_char, CStr, CString};

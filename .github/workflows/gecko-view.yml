@@ -136,6 +136,7 @@ jobs:
         run: CORE_PREBUILT=1 IRIS_ENGINE=gecko nim r linux/build.nim test
       - name: "Iris on a headless sway: the page, sharpness, input, tabs, CPU, frames, no zombies"
         id: scenario
+        timeout-minutes: 25
         continue-on-error: ${{ matrix.browser == 'zen' }}
         shell: bash
         run: |
@@ -189,6 +190,15 @@ jobs:
             IRIS=$!
           }
           iris_up() { grep -q 'ready:' $GKLOG; }
+          # the artifact store is not reachable from the agent that reads these runs: the logs
+          # (and, as base64, the screenshots to look at) go into the job log too
+          dumplogs() {
+            local d=$XDG_RUNTIME_DIR/iris-gecko-$IRIS
+            for f in $GKLOG $OUT/iris.log $d/sway.log $d/browser.log $OUT/outer-sway.log $OUT/server.log; do
+              echo "::group::$f"; tail -n ${1:-80} $f 2>&1 | cut -c1-300; echo "::endgroup::"
+            done
+          }
+          dumpimg() { echo "IMAGE-BEGIN $1"; base64 -w0 $OUT/$1.png; echo; echo "IMAGE-END $1"; }
           page_loaded() { grep -q -- "loaded=$1" $EV; }
           tabs_line() { grep 'tabs:' $GKLOG | tail -1; }
           tabs_count() { tabs_line | sed 's/.*tabs: //' | awk -F' [|] ' '{ print NF }'; }
@@ -200,6 +210,7 @@ jobs:
           startiris http://127.0.0.1:8099/index.html
           say "browser: $BROWSER_USED ($BROWSER_BIN)"
           check "engine ready (compositor, browser, Marionette session)" waitfor 120 iris_up
+          if ! iris_up; then dumplogs 200; ps -eo pid,ppid,stat,args | cut -c1-200; shot early && dumpimg early; exit 1; fi
           check "the page loaded in Zen/Firefox (the server saw it)" waitfor 60 page_loaded index
           sleep 4
           rect
@@ -207,6 +218,7 @@ jobs:
           NESTED=$XDG_RUNTIME_DIR/iris-gecko-$IRIS
           ls -la $NESTED
           shot window-index
+          dumpimg window-index
           NSOCK=$(ls $NESTED/wayland-* 2>/dev/null | grep -v lock | head -1)
           WAYLAND_DISPLAY=$NSOCK XDG_RUNTIME_DIR=$NESTED grim -t ppm $OUT/nested-index.ppm
           WAYLAND_DISPLAY=$NSOCK XDG_RUNTIME_DIR=$NESTED grim -t png $OUT/nested-index.png
@@ -378,6 +390,7 @@ jobs:
           check "9d. nothing of Iris's stack is left after kill -9 (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|iris-gecko|/opt/browser' | grep -v grep"
           check "9e. the private folder is gone after kill -9" bash -c "! ls -d $XDG_RUNTIME_DIR/iris-gecko-* 2>/dev/null"
 
+          dumpimg window-next; dumpimg window-video; dumpimg window-final
           kill $OUTER 2>/dev/null
           cp $GKLOG $OUT/iris-gecko.final.log 2>/dev/null
           {
