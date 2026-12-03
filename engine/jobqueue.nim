@@ -10,7 +10,7 @@
 ## * a failed job comes back after an exponential backoff, up to `maxRetries` times, then it
 ##   goes to the dead-letter list
 ## * drain: no new job starts; the ones running finish; what is left is handed back
-import std/[locks, tables, hashes, monotimes, times, os, deques, sets, strutils]
+import std/[locks, tables, hashes, monotimes, times, os, sets, strutils]
 
 type
   Job* = object
@@ -35,7 +35,7 @@ type
 
   JobQueue* = object
     lock: Lock
-    shards: seq[Deque[Job]]
+    shards: seq[seq[Job]]
     cap: int
     pending: int
     inflight: int
@@ -71,7 +71,7 @@ proc shardOf*(domain: string, shards: int): int = abs(hash(domain)) mod max(1, s
 proc initQueue*(q: var JobQueue, shards, cap, maxRetries, backoffMs, defaultDelayMs: int) =
   initLock q.lock
   q.shards = newSeq[Deque[Job]](max(1, shards))
-  for i in 0 ..< q.shards.len: q.shards[i] = initDeque[Job]()
+  for i in 0 ..< q.shards.len: q.shards[i] = @[]
   q.cap = max(1, cap)
   q.maxRetries = maxRetries
   q.backoffMs = backoffMs
@@ -94,7 +94,7 @@ proc submit*(q: var JobQueue, j: Job): bool =
       return false
     if q.pending < q.cap:
       job.enqueuedMs = nowMs()
-      q.shards[shardOf(job.domain, q.shards.len)].addLast job
+      q.shards[shardOf(job.domain, q.shards.len)].add job
       inc q.pending
       inc q.stats.submitted
       if blocked: inc q.stats.blocked
@@ -152,7 +152,7 @@ proc take*(q: var JobQueue, inst: int, warm: seq[string], job: var Job): TakeRes
   if pick >= 0 or firstOk >= 0:
     let idx = if pick >= 0: pick else: firstOk
     job = q.shards[own][idx]
-    q.shards[own].del(idx)
+    q.shards[own].delete(idx)
     q.startJob(job, now)
     if pick >= 0: inc q.stats.affinityHits
     inc q.stats.ownTakes
@@ -172,7 +172,7 @@ proc take*(q: var JobQueue, inst: int, warm: seq[string], job: var Job): TakeRes
       let j = q.shards[best][i]
       if q.eligible(j, now):
         job = j
-        q.shards[best].del(i)
+        q.shards[best].delete(i)
         q.startJob(job, now)
         inc q.stats.steals
         return trJob
@@ -198,7 +198,7 @@ proc complete*(q: var JobQueue, j: Job, ok: bool, error = "") =
       inc q.stats.retried
       let backoff = q.backoffMs * (1 shl min(r.tries - 1, 10))
       r.notBeforeMs = nowMs() + backoff
-      q.shards[shardOf(r.domain, q.shards.len)].addLast r
+      q.shards[shardOf(r.domain, q.shards.len)].add r
       inc q.pending                       # a retry may exceed the cap: it was in flight already
 
 proc stats*(q: var JobQueue): QueueStats = withLock q.lock: result = q.stats

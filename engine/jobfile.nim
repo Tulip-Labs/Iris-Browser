@@ -29,7 +29,7 @@ import std/[parsecfg, streams, strutils, os, tables]
 
 type
   GenSpec* = object
-    name*, template*: string
+    name*, tmpl*: string
     domains*, count*, repeat*: int
     ports*: seq[int]
 
@@ -52,7 +52,7 @@ proc expand*(g: GenSpec, n: int): string =
   ## the nth URL (0-based) of a generated family
   let d = 1 + (n div max(1, g.repeat)) mod max(1, g.domains)
   let p = if g.ports.len > 0: g.ports[(n div max(1, g.repeat)) mod g.ports.len] else: 80
-  g.template.replace("{d}", $d).replace("{p}", $p).replace("{n}", $n)
+  g.tmpl.replace("{d}", $d).replace("{p}", $p).replace("{n}", $n)
 
 proc parseJobFile*(text, path: string): JobFile =
   result.path = path
@@ -67,7 +67,7 @@ proc parseJobFile*(text, path: string): JobFile =
   var inGen = false
   proc flushGen(jf: var JobFile, g: var GenSpec, inGen: var bool) =
     if inGen:
-      if g.template.len == 0: raise newException(ValueError, path & ": [gen:" & g.name & "] has no template")
+      if g.tmpl.len == 0: raise newException(ValueError, path & ": [gen:" & g.name & "] has no template")
       jf.gens.add g
       g = GenSpec(domains: 1, count: 0, repeat: 1)
       inGen = false
@@ -98,7 +98,7 @@ proc parseJobFile*(text, path: string): JobFile =
         else: raise newException(ValueError, path & ": unknown key " & e.key & " in [" & section & "]")
       elif inGen:
         case e.key
-        of "template": gen.template = e.value
+        of "template": gen.tmpl = e.value
         of "domains": gen.domains = parseInt(e.value)
         of "count": gen.count = parseInt(e.value)
         of "repeat": gen.repeat = parseInt(e.value)
