@@ -1,0 +1,81 @@
+# Engine (engine/): a scraping/automation engine that drives Zen Browser (or
+# Firefox) over Marionette. Odin runs the browser processes, Rust holds the
+# socket, Mojo parses the frames, Nim runs the pool and the CLI.
+# Everything here runs against pages served by this workflow on 127.0.0.1.
+# Nothing here fetches or scrapes a third party's site.
+name: Engine
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "engine/**"
+      - ".github/workflows/engine*.yml"
+  pull_request:
+    paths:
+      - "engine/**"
+      - ".github/workflows/engine*.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: engine-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Odin dev-2026-11a, pinned by checksum (as linux.yml)
+  ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
+  ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+
+jobs:
+  odin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Odin
+        run: |
+          sudo apt-get install -y -qq clang > /dev/null
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - name: Check (with vet) and build the shared library
+        run: |
+          odin check engine -vet -no-entry-point
+          odin build engine -build-mode:shared -out:/tmp/libprocman.so -vet
+          nm -D /tmp/libprocman.so | grep ' T pm_'
+
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: cargo build --release --manifest-path engine/gateway/Cargo.toml
+      - name: Clippy
+        run: cargo clippy --release --all-targets --manifest-path engine/gateway/Cargo.toml -- -D warnings
+      - name: Tests (a fake Marionette server: partial and split frames, 64 MiB, a burst of 10k) and fuzzing
+        env:
+          FUZZ_SECONDS: "20"
+        run: cargo test --release --manifest-path engine/gateway/Cargo.toml -- --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gateway-lock
+          path: engine/gateway/Cargo.lock
+
+  mojo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mojo (Python only installs it)
+        run: python3 -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo && /opt/mojo/bin/mojo --version
+      - name: Build the parser
+        run: /opt/mojo/bin/mojo build engine/parser.mojo -o /tmp/engine-parser
+      - name: Tests (golden frames, escapes, nesting, unicode, truncation, deep nesting, 1 MB)
+        run: /tmp/engine-parser test
+      - name: Throughput
+        run: /tmp/engine-parser bench 32
+      - name: Fuzz (20 s)
+        run: /tmp/engine-parser fuzz 20

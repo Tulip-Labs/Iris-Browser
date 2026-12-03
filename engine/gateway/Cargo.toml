@@ -1,0 +1,31 @@
+[package]
+name = "gateway"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "The engine's network gateway: a non-blocking Marionette TCP client behind a small C ABI"
+
+[lib]
+name = "gateway"
+path = "../network_gateway.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tokio = { version = "1", features = ["rt", "net", "time", "io-util"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "net", "time", "io-util", "macros", "sync"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = false
+
+[[test]]
+name = "fake_marionette"
+path = "tests/fake_marionette.rs"
+
+[[test]]
+name = "fuzz"
+path = "tests/fuzz.rs"
