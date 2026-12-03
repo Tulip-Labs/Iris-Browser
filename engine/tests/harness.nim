@@ -158,7 +158,7 @@ proc main() =
     let out2 = p.outputStream.readAll()
     let w = waitClean(bdir, engine)
     record("e. SIGTERM drains", "exit " & $code & ", drained " & $("\"drained\":true" in out2),
-           "browser procs " & $before & " -> " & $w.c.live & ", zombies: " & $w.c.zombies & ", cleaned in " & $w.ms & " ms", before > 0 and "\"drained\":true" in out2 and w.c.live == 0 and w.eng == 0)
+           "browser procs " & $before & " -> " & $w.c.live & ", zombies: " & $w.c.zombies & ", cleaned in " & $w.ms & " ms; output: " & out2[max(0, out2.len - 400) .. ^1].replace("|", "/").replace("\n", " "), before > 0 and "\"drained\":true" in out2 and w.c.live == 0 and w.eng == 0)
     p.close()
 
   writeFile(work / "harness-table.md", "| scenario | result | what | detail |\n|---|---|---|---|\n" & rows.join("\n") & "\n")
