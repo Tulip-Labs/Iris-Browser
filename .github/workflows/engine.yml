@@ -55,7 +55,7 @@ jobs:
         run: cargo build --release --manifest-path engine/gateway/Cargo.toml
       - name: Clippy
         run: cargo clippy --release --all-targets --manifest-path engine/gateway/Cargo.toml -- -D warnings
-      - name: Tests (a fake Marionette server: partial and split frames, 64 MiB, a burst of 10k) and fuzzing
+      - name: Tests with a fake Marionette server (partial and split frames, 64 MiB, a burst of 10k), and fuzzing
         env:
           FUZZ_SECONDS: "20"
         run: cargo test --release --manifest-path engine/gateway/Cargo.toml -- --nocapture

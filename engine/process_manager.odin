@@ -62,6 +62,8 @@ slots: [MAX_SLOTS]Slot
 spawn_lock: i32
 cleaned: i32
 installed: i32
+graceful: i32 // 1: the first TERM or INT only asks the engine to drain (pm_drain_requested)
+drain_flag: i32
 
 // ---------------------------------------------------------------------------
 // the hard kill. Used from signal handlers, so: system calls only.
@@ -87,6 +89,12 @@ cleanup_once :: proc "contextless" () {
 }
 
 fatal_handler :: proc "c" (sig: posix.Signal) {
+	if (sig == .SIGTERM || sig == .SIGINT) && intrinsics.atomic_load(&graceful) == 1 {
+		// the first one: ask for a drain; the second one is the hard kill
+		if intrinsics.atomic_exchange(&drain_flag, 1) == 0 {
+			return
+		}
+	}
 	kill_groups_raw()
 	// run the default action (core dump, or the exit status 128+sig for TERM/INT/HUP)
 	dfl: posix.sigaction_t
@@ -133,6 +141,18 @@ pm_install :: proc "c" () -> c.int {
 		fails += 1
 	}
 	return fails
+}
+
+// With on = 1 the first SIGTERM/SIGINT sets a flag instead of killing: the engine
+// finishes what it is doing and exits. The second one kills as before.
+@(export, link_name = "pm_set_graceful")
+pm_set_graceful :: proc "c" (on: c.int) {
+	intrinsics.atomic_store(&graceful, i32(on))
+}
+
+@(export, link_name = "pm_drain_requested")
+pm_drain_requested :: proc "c" () -> c.int {
+	return c.int(intrinsics.atomic_load(&drain_flag))
 }
 
 foreign libc {
@@ -318,7 +338,7 @@ disarm :: proc "contextless" (slot: int) {
 }
 
 // Parse /proc/<pid>/stat: state, ppid, pgrp, rss (pages). false if unreadable.
-read_stat :: proc "contextless" (pid: int, state: ^u8, pgrp: ^int, rss_pages: ^int) -> bool {
+read_stat :: proc "contextless" (pid: int, state: ^u8, pgrp: ^int, rss_pages: ^int, cpu_ticks: ^int) -> bool {
 	path: [64]u8
 	n := 0
 	for ch in transmute([]u8)string("/proc/") {path[n] = ch; n += 1}
@@ -361,6 +381,8 @@ read_stat :: proc "contextless" (pid: int, state: ^u8, pgrp: ^int, rss_pages: ^i
 			if have {
 				// field 0 = ppid, 1 = pgrp, 20 = rss
 				if field == 1 {pgrp^ = cur}
+				if field == 10 {cpu_ticks^ = cur} // utime
+				if field == 11 {cpu_ticks^ += cur} // stime
 				if field == 20 {rss_pages^ = cur; return true}
 				field += 1
 				cur = 0
@@ -371,17 +393,18 @@ read_stat :: proc "contextless" (pid: int, state: ^u8, pgrp: ^int, rss_pages: ^i
 	return false
 }
 
-// Count the processes of the slot's group: live ones, zombies, and their
-// resident memory (kB, summed). Walks /proc; returns the live count, or -1.
+// Count the processes of the slot's group: live ones, zombies, their
+// resident memory (kB, summed; shared pages are counted once per process, the
+// engine measures PSS itself) and their CPU time so far. Walks /proc; returns the live count, or -1.
 @(export, link_name = "pm_group_stats")
-pm_group_stats :: proc "c" (slot: c.int, live: ^c.int, zombies: ^c.int, rss_kb: ^c.long) -> c.int {
+pm_group_stats :: proc "c" (slot: c.int, live: ^c.int, zombies: ^c.int, rss_kb: ^c.long, cpu_ticks: ^c.long) -> c.int {
 	if slot < 0 || slot >= MAX_SLOTS {return -1}
-	return group_census(slots[slot].pgid, live, zombies, rss_kb)
+	return group_census(slots[slot].pgid, live, zombies, rss_kb, cpu_ticks)
 }
 
-group_census :: proc "contextless" (pgid: i32, live: ^c.int, zombies: ^c.int, rss_kb: ^c.long) -> c.int {
+group_census :: proc "contextless" (pgid: i32, live: ^c.int, zombies: ^c.int, rss_kb: ^c.long, cpu_ticks: ^c.long) -> c.int {
 	l, z: c.int
-	kb: c.long
+	kb, cpu: c.long
 	if pgid > 1 {
 		dir := posix.opendir("/proc")
 		if dir == nil {return -1}
@@ -399,9 +422,10 @@ group_census :: proc "contextless" (pgid: i32, live: ^c.int, zombies: ^c.int, rs
 			}
 			if !ok || k == 0 {continue}
 			st: u8
-			pg, rss: int
-			if !read_stat(pid, &st, &pg, &rss) {continue}
+			pg, rss, cp: int
+			if !read_stat(pid, &st, &pg, &rss, &cp) {continue}
 			if pg != int(pgid) {continue}
+			cpu += c.long(cp)
 			if st == 'Z' {z += 1} else {l += 1; kb += c.long(rss) * 4}
 		}
 		posix.closedir(dir)
@@ -409,6 +433,7 @@ group_census :: proc "contextless" (pgid: i32, live: ^c.int, zombies: ^c.int, rs
 	if live != nil {live^ = l}
 	if zombies != nil {zombies^ = z}
 	if rss_kb != nil {rss_kb^ = kb}
+	if cpu_ticks != nil {cpu_ticks^ = cpu} // clock ticks (usually 100/s) of the live and zombie members
 	return l
 }
 
@@ -440,7 +465,7 @@ kill_slot :: proc "contextless" (slot: int) -> c.int {
 	}
 	left: c.int
 	for _ in 0 ..< 4000 {
-		left = group_census(pg, nil, nil, nil)
+		left = group_census(pg, nil, nil, nil, nil)
 		if left <= 0 {break}
 		posix.kill(posix.pid_t(-pg), .SIGKILL)
 		sleep_us(500)
