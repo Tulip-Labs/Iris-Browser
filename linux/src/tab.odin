@@ -115,15 +115,16 @@ browser_all_tabs :: proc() -> []^Tab {
 /// callback, where the view cannot be remade)
 Later :: struct {
 	t:   ^Tab,
+	id:  int, // the tab's id: a tab closed meanwhile may leave its address to a new one
 	url: string,
 }
 
 tab_load_later :: proc(t: ^Tab, u: string) {
 	l := new(Later)
-	l^ = {t, u}
+	l^ = {t, t.id, u}
 	idle(proc(d: rawptr) {
 		l := cast(^Later)d
-		if browser_tab_alive(l.t) do tab_load(l.t, l.url)
+		if browser_tab_alive(l.t) && l.t.id == l.id do tab_load(l.t, l.url)
 		delete(l.url)
 		free(l)
 	}, l)

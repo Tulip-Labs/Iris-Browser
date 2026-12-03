@@ -219,7 +219,10 @@ download_name :: proc(name: string, allocator := context.temp_allocator) -> stri
 	for r in name {
 		switch {
 		case r == '/' || r == '\\': strings.write_byte(&b, '_')
-		case r < 0x20 || r == 0x7f || r == 0xfffd: strings.write_byte(&b, '_')
+		case r < 0x20 || (r >= 0x7f && r <= 0x9f) || r == 0xfffd: strings.write_byte(&b, '_')
+		// a character with no width or a line break: two names that look the
+		// same, or a name shown on two lines
+		case invisible_in_name(r): strings.write_byte(&b, '_')
 		// a direction mark turns the name around where it is shown:
 		// "invoice<U+202E>fdp.exe" reads "invoiceexe.pdf" in a file manager
 		case bidi_control(r): strings.write_byte(&b, '_')
@@ -250,6 +253,14 @@ bidi_control :: proc(r: rune) -> bool {
 	return false
 }
 
+/// a character a file name shows as nothing, or as a line break
+invisible_in_name :: proc(r: rune) -> bool {
+	switch r {
+	case 0x00ad, 0x034f, 0x115f, 0x1160, 0x180e, 0x200b ..= 0x200d, 0x2028, 0x2029, 0x2060 ..= 0x2064, 0x3164, 0xfeff, 0xffa0: return true
+	}
+	return false
+}
+
 /// a free name in the Downloads folder ("a.pdf", "a (2).pdf", ...)
 unique_download :: proc(name: string) -> string {
 	dir := downloads_dir()
@@ -276,6 +287,7 @@ downloads_clear_finished :: proc() {
 		if d.done || d.failed {
 			ordered_remove(&downloads, i)
 			download_release(d)
+			delete(d.path) // d.name is a part of it
 			free(d)
 		} else {
 			i += 1
@@ -329,6 +341,11 @@ spawn :: proc(argv: []string) {
 	testing.expect_value(t, download_name("a\u2067b\u2069\u200f.txt"), "a_b__.txt")
 	testing.expect_value(t, download_name("\u202e"), "_")
 	testing.expect_value(t, download_name("résumé.pdf"), "résumé.pdf")
+	// C1 controls, line separators and characters with no width are not kept
+	testing.expect_value(t, download_name("a\u0085b.pdf"), "a_b.pdf")
+	testing.expect_value(t, download_name("invoice\u2028.pdf.sh"), "invoice_.pdf.sh")
+	testing.expect_value(t, download_name("re\u200bport.pdf"), "re_port.pdf")
+	testing.expect_value(t, download_name("\ufeffnotes.txt"), "_notes.txt")
 	long := strings.repeat("ñ", 150, context.temp_allocator) // 300 bytes
 	n := download_name(strings.concatenate({long, ".tar.gz"}, context.temp_allocator))
 	testing.expect(t, len(n) <= 200)

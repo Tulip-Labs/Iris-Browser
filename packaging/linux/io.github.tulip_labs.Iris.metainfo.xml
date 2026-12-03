@@ -29,6 +29,8 @@
     <category>WebBrowser</category>
   </categories>
   <releases>
+    <release version="3.7.2" date="2026-12-03"/>
+    <release version="3.7.1" date="2026-12-02"/>
     <release version="3.7.0" date="2026-12-01"/>
     <release version="3.6.0" date="2026-11-29"/>
   </releases>

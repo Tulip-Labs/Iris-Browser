@@ -356,7 +356,10 @@ Lay :: struct { lx, cx, w: int, stack: bool } // the label's column, the content
 @(private="file") conversation :: proc(c: ^Chat, l: Lay, y0: int, draw: bool, t: f32, live: bool) -> int {
 	y := y0
 	prev := i64(0)
-	for m, i in c.msgs {
+	// a long chat draws its newest messages; i stays the message's own index
+	first := max(0, len(c.msgs) - CHAT_VIEW_MSGS)
+	for m, j in c.msgs[first:] {
+		i := first + j
 		h: int
 		if day_changed(prev, m.at) do y += block_day(day_label(m.at, now_seconds()), l, y, draw)
 		if m.at > 0 do prev = m.at

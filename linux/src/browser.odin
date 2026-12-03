@@ -371,12 +371,18 @@ browser_close :: proc(t: ^Tab) {
 }
 
 browser_close_later :: proc(t: ^Tab) {
+	// by address and id: a tab freed before this runs may leave its address
+	// to a new tab, which must not be the one closed
+	Close_Later :: struct { t: ^Tab, id: int }
+	c := new(Close_Later)
+	c^ = {t, t.id}
 	idle(proc(d: rawptr) {
-		t := cast(^Tab)d
-		if browser_has_tab(t) {
-			browser_close(t)
+		c := cast(^Close_Later)d
+		defer free(c)
+		if browser_has_tab(c.t) && c.t.id == c.id {
+			browser_close(c.t)
 		}
-	}, t)
+	}, c)
 }
 
 /// the last closed tab again, where it was (its workspace, pinned or not)

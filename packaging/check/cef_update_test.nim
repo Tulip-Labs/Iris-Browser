@@ -19,7 +19,8 @@ proc setup() =
   d = getTempDir() / ("cef-update-test-" & $getCurrentProcessId())
   removeDir d
   for rel in ["packaging/cef_version.lock", "packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml", "packaging/flatpak/README.md",
-              "linux/src/version_cef.odin", "packaging/release-notes-cef.md"]:
+              "linux/src/version_cef.odin", "packaging/release-notes-cef.md",
+              "packaging/linux/io.github.tulip_labs.Iris.metainfo.xml"]:
     createDir (d / rel).parentDir
     copyFile(root / rel, d / rel)
   # the lock is the fixture these tests reason about, so it is written here and not
@@ -90,6 +91,8 @@ suite "cef_update":
     check readFile(root / "linux/src/version_cef.odin") != readFile(d / "linux/src/version_cef.odin")
     let notes = readFile(d / "packaging/release-notes-cef.md")
     check notes.startsWith("Iris (Chromium) " & ver & ": Chromium 156.0.8078.200")
+    let meta = readFile(d / "packaging/linux/io.github.tulip_labs.Iris.metainfo.xml")
+    check ("<releases>\n    <release version=\"" & ver & "\" date=\"") in meta
     # the repo's own consistency check agrees
     let (ok, o) = versions(d, "cef", "cef-v" & ver)
     check ok
