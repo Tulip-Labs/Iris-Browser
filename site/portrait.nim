@@ -16,8 +16,9 @@
 ## art, and drawn again when the window changes. The aspect never changes.
 ## It sleeps while it is off screen, and holds still for people who ask for less motion.
 ##
-## For the CI check, the box carries data-cols, data-rows and data-ink (how many of the
-## sampled pixels of the canvas are not the background, per thousand).
+## For the CI check, the box carries data-cols, data-rows, data-frame (p5's frame count, which
+## stops while the picture sleeps) and data-ink (how many of the sampled pixels of the canvas
+## are not the background, per thousand).
 import std/[dom, jsffi, math, strutils]
 
 const
@@ -289,6 +290,7 @@ proc overlay(t: float) =
     put(s.i, th.gold, if 1.0 - (t - s.t0) / s.life > 0.5: cstring"*" else: cstring"+")
 
 proc draw() =
+  box.setAttribute(cstring"data-frame", cstring($P.pFrames()))
   if dirty: layout()
   P.pFont(fs)
   P.pNoStroke()
