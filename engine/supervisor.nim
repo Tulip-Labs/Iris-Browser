@@ -47,6 +47,7 @@ var
   gHaveMetricsFile: bool
   gQuiet*: bool
   gResultsCount: Atomic[int]
+  gStarted: Atomic[int]      ## instance threads that finished their first start (well or not)
 
 proc logLine(s: string) =
   withLock gOutLock:
@@ -270,10 +271,12 @@ proc instanceMain(idx: int) {.thread.} =
     let ins = addr gInst[idx]
     try:
       startInstance(ins)
+      discard gStarted.fetchAdd(1)
     except CatchableError as e:
       logLine "instance " & $idx & " could not start: " & e.msg
       event(idx, "start-failed", e.msg)
       ins.alive.store(false)
+      discard gStarted.fetchAdd(1)
       return
     var idleSince = nowMs()
     while not gStop.load:
@@ -327,6 +330,7 @@ proc runJobs*(jobs: seq[Job], rules: seq[tuple[domain: string, delayMs: int]], r
   ## submitted from here, one by one, while the instances work (backpressure).
   initLock gOutLock
   gStop.store(false)
+  gStarted.store(0)
   let n = min(gCfg.instances, MaxInst)
   initQueue(gQueue, n, gCfg.queueCap, gCfg.maxRetries, gCfg.backoffMs, gCfg.defaultDelayMs)
   for r in rules: gQueue.setRule(r.domain, r.delayMs)
@@ -395,7 +399,7 @@ proc runJobs*(jobs: seq[Job], rules: seq[tuple[domain: string, delayMs: int]], r
     for i in 0 ..< n:
       if gThreads[i].running: allDone = false
     if allDone: break
-    if running == 0 and next < jobs.len:
+    if running == 0 and gStarted.load >= n and next < jobs.len:
       # every instance is dead: nothing will take the rest
       gStop.store(true)
       event(-1, "all-dead", "no instance left; " & $(jobs.len - next) & " jobs not run")
