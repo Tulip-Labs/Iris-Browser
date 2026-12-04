@@ -75,9 +75,11 @@ proc start*(path: string): ParserClient =
   let probe = result.parse(addr frame[0], frame.len)
   if not probe.ok or probe.kind != 1 or probe.id != 1:
     var rest = ""
+    # an exit code of 128 + N means the worker died of signal N (132: SIGILL, 139: SIGSEGV)
+    let code = result.p.waitForExit(500)
     if result.p.running: result.p.kill()
     try: rest = result.outp.readAll() except CatchableError: discard
-    raise newException(IOError, "the parser worker " & path & " does not answer correctly (code " & $probe.code & "): " & rest[0 ..< min(rest.len, 3000)])
+    raise newException(IOError, "the parser worker " & path & " does not answer correctly (code " & $probe.code & ", exit " & $code & "): " & rest[0 ..< min(rest.len, 3000)])
 
 proc sliceOf*(frame: string, a, b: int): string =
   if a < 0 or b > frame.len or a > b: "" else: frame[a ..< b]

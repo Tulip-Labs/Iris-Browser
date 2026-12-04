@@ -10,6 +10,7 @@ runs:
     - name: Libraries
       shell: bash
       run: |
+        echo "CPU of this runner: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2) avx2=$(grep -c -m1 avx2 /proc/cpuinfo) avx512=$(grep -c -m1 avx512f /proc/cpuinfo)"
         pacman -Syu --noconfirm --needed gtk3 dbus-glib alsa-lib libxt libxcb libx11 nss curl jq xz bzip2 tar procps-ng iproute2 util-linux tcpdump unzip > /dev/null
     - name: Download the browser and check that Marionette answers
       shell: bash

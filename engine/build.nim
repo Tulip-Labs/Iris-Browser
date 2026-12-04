@@ -25,7 +25,7 @@ proc libs() =
   copyFile(outDir / "cargo" / "release" / "libgateway.so", outDir / "libgateway.so")
   copyFile(outDir / "cargo" / "release" / "ringbench", outDir / "ringbench")
   let mojo = if have("mojo"): "mojo" elif fileExists("/opt/mojo/bin/mojo"): "/opt/mojo/bin/mojo" else: ""
-  if mojo.len > 0: sh(mojo & " build " & quoteShell(root / "parser.mojo") & " -o " & quoteShell(outDir / "engine-parser"))
+  if mojo.len > 0: sh(mojo & " build --target-cpu x86-64-v2 " & quoteShell(root / "parser.mojo") & " -o " & quoteShell(outDir / "engine-parser"))
   else: echo "mojo not found: the engine runs with std/json (no engine-parser)"
 
 proc engine() =

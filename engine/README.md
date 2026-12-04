@@ -248,7 +248,10 @@ OCSP, 1 MB `localStorage`, ...).
 faster; the engine's bench measures 2.3 s from spawn to a new session (it also starts the parser and a session). Per-job latency: see the 50-fetch table above
 (cold 81 ms, reused 17 ms, new tab each time 32 ms).
 
-**The prefs the browser really has**: @@APPLIED@@
+**The prefs the browser really has**: `engine measure applied` reads every pref of the table from the running browser (chrome context) and
+compares. **158 of 160 have the value of the table.** The two that do not: `toolkit.telemetry.server` is
+locked by Zen to `data:,` (no server either way), and `media.utility-process.enabled` is locked to `true`
+(so the utility process stays; it is the 4th process of the 4). Nothing else was ignored or overridden.
 
 ### Does it phone home? (extension 2b)
 
@@ -300,15 +303,63 @@ loopback TCP with `TCP_NODELAY`; the consumer checks every frame's ends and sequ
 payload byte" counts user-space copies on the ring (1: the one `memcpy` into the ring), and kernel copies
 on pipe and TCP (2: into the kernel, out of it), plus bytes the consumer moved down its buffer.
 
-@@RING@@
+Producer to consumer, local, one run (a second run on another runner gave the same shape; the ring
+was 8 to 10 M frames/s at 256 B, the pipe 1.1 to 1.3 M, TCP 0.2 to 0.35 M). The last three rows of the first table
+have the consumer read every byte, like a tokenizer; the earlier rows only look at the ends of each frame:
+
+| transport | frame | mode | frames/s | MB/s | p50 us | p99 us | copies per payload byte | CPU ms (producer + consumer) | ok |
+|---|---|---|---|---|---|---|---|---|---|
+| ring | 256 B | saturated | 8160593 | 2089 | 0.4 | 15.4 | 1.00 | 123 + 131 | yes |
+| pipe | 256 B | saturated | 1320548 | 338 | 1.3 | 5.1 | 2.03 | 758 + 748 | yes |
+| tcp | 256 B | saturated | 348562 | 89 | 6.4 | 23.9 | 2.03 | 2870 + 2504 | yes |
+| ring | 4 KiB | saturated | 3393686 | 13900 | 0.6 | 2.5 | 1.00 | 60 + 68 | yes |
+| pipe | 4 KiB | saturated | 710116 | 2909 | 2.5 | 4.1 | 2.00 | 283 + 281 | yes |
+| tcp | 4 KiB | saturated | 309374 | 1267 | 6.1 | 23.5 | 2.00 | 647 + 535 | yes |
+| ring | 64 KiB | saturated | 340952 | 22345 | 3.3 | 5.9 | 1.00 | 60 + 67 | yes |
+| pipe | 64 KiB | saturated | 66310 | 4346 | 20.6 | 75.7 | 2.00 | 303 + 302 | yes |
+| tcp | 64 KiB | saturated | 102781 | 6736 | 14.7 | 28.1 | 2.00 | 195 + 138 | yes |
+| ring | 1 MiB | saturated | 23264 | 24395 | 41.5 | 62.7 | 1.00 | 67 + 72 | yes |
+| pipe | 1 MiB | saturated | 3603 | 3778 | 288.7 | 720.5 | 2.03 | 245 + 350 | yes |
+| tcp | 1 MiB | saturated | 8068 | 8460 | 123.1 | 346.6 | 2.00 | 187 + 148 | yes |
+| ring | 256 B | paced | 10205 | 3 | 0.4 | 4.3 | 1.00 | 3921 + 3928 | yes |
+| pipe | 256 B | paced | 10205 | 3 | 9.4 | 29.4 | 2.03 | 3920 + 161 | yes |
+| tcp | 256 B | paced | 10206 | 3 | 12.5 | 193.0 | 2.03 | 3920 + 271 | yes |
+| ring | 4 KiB | paced | 10205 | 42 | 0.7 | 1.8 | 1.00 | 3921 + 3928 | yes |
+| pipe | 4 KiB | paced | 10205 | 42 | 10.6 | 225.1 | 2.00 | 3920 + 192 | yes |
+| tcp | 4 KiB | paced | 10206 | 42 | 17.5 | 33.7 | 2.00 | 3920 + 300 | yes |
+| ring | 64 KiB | paced | 2041 | 134 | 5.7 | 9.3 | 1.00 | 386 + 3927 | yes |
+| pipe | 64 KiB | paced | 2041 | 134 | 47.3 | 238.2 | 2.00 | 419 + 211 | yes |
+| tcp | 64 KiB | paced | 2041 | 134 | 49.4 | 337.8 | 2.00 | 462 + 184 | yes |
+| ring | 1 MiB | paced | 204 | 214 | 108.1 | 193.6 | 1.00 | 85 + 2983 | yes |
+| pipe | 1 MiB | paced | 204 | 214 | 544.7 | 913.7 | 2.00 | 177 + 178 | yes |
+| tcp | 1 MiB | paced | 204 | 214 | 234.3 | 624.9 | 2.00 | 173 + 112 | yes |
+| ring | 4 KiB | saturated | 252105 | 1033 | 2928.4 | 4125.0 | 1.00 | 130 + 405 | yes |
+| pipe | 4 KiB | saturated | 225865 | 925 | 1017.2 | 1294.2 | 2.00 | 106 + 443 | yes |
+| tcp | 4 KiB | saturated | 254078 | 1041 | 3615.8 | 4414.1 | 2.00 | 84 + 394 | yes |
+| ring | 64 KiB | saturated | 15849 | 1039 | 2908.6 | 4097.5 | 1.00 | 164 + 513 | yes |
+| pipe | 64 KiB | saturated | 14325 | 939 | 1427.8 | 2201.8 | 2.07 | 67 + 559 | yes |
+| tcp | 64 KiB | saturated | 15996 | 1048 | 3689.4 | 4413.3 | 2.06 | 68 + 500 | yes |
+
+The same frames into the Mojo parser, which tokenizes them completely (from the ring in place, or from a pipe
+into one big buffer, the best case for a pipe reader):
+
+| into the Mojo parser | frame | frames/s | MB/s | copies per payload byte |
+|---|---|---|---|---|---|
+| ring | 256 B | 1970454 | 504 | 1.00 |
+| pipe | 256 B | 1657387 | 424 | 2.03 |
+| ring | 4 KiB | 235236 | 964 | 1.00 |
+| pipe | 4 KiB | 209819 | 859 | 2.00 |
+| ring | 64 KiB | 11273 | 739 | 1.00 |
+| pipe | 64 KiB | 9940 | 651 | 2.07 |
+|
 
 What this shows, and what it does not:
 
-* **The hand-off itself is much cheaper through the ring**: 10 M frames/s against 1.1 M (pipe) and
-  0.2 M (TCP) for 256-byte frames, 1 copy against 2, p50 latency at a paced 10k frames/s of 0.6 us
-  against 7 us (pipe) and 15 us (TCP). Large frames: 37 to 45 GB/s through the ring (it stays in cache),
-  3 to 6 GB/s through the kernel.
-* **End to end into the Mojo parser the win is small**: 9 to 21 percent more frames/s, because
+* **The hand-off itself is much cheaper through the ring**: 8 to 10 M frames/s against 1.1 to 1.3 M (pipe) and
+  0.2 to 0.35 M (TCP) for 256-byte frames, 1 copy against 2, p50 latency at a paced 10k frames/s of 0.4 to 0.6 us
+  against 7 to 9 us (pipe) and 12 to 15 us (TCP). Large frames: 22 to 45 GB/s through the ring (it stays in
+  cache), 3 to 8 GB/s through the kernel.
+* **End to end into the Mojo parser the win is small**: 9 to 21 percent more frames/s over two runs, because
   tokenizing, not moving bytes, is the cost (125 to 600 MB/s against GB/s for the hand-off).
 * **It costs a CPU while waiting.** The consumer spins, yields, then sleeps in 50 us steps, and in the
   paced runs it used a full core (about 3.9 s of CPU in a 4 s run) where the pipe reader used 0.09 to
@@ -343,7 +394,6 @@ What this shows, and what it does not:
   when the repository variable `ENGINE_SELFHOSTED` is `enabled`. It takes a job file from `engine/jobs/`.
   Set up a runner on your own machine, build once, commit a job file, start it by hand. Respect the sites'
   terms and set `delayMs` for the domains.
-* `probe-mojo.yml` is scratch and not part of this.
 
 ## Deviations from the brief, and what was not verified
 
