@@ -94,7 +94,17 @@ flatpak run io.github.tulip_labs.Iris</code></pre>
 <li>Iris runs llama.cpp's <code>llama-completion</code> (an older build has only <code>llama-cli</code>, which Iris tries next) from your path, or the program in <code>IRIS_LLAMA</code>, with the temperature at 0. It keeps what the model worked out for the tool list in a cache file of about 12 MB in its cache folder, so a plan takes about a second.</li>
 <li>Without the file, the rules planner runs and the chat says so in the PLAN step.</li>
 </ul>
-<p>Whatever the model plans is checked like any other plan. Embeddings for recall (potion-base) and voice (Moonshine in, Kokoro out) are not built yet.</p>
+<p>Whatever the model plans is checked like any other plan. Embeddings for recall (potion-base) are not built yet.</p>
+
+<h3 id="voice">Voice</h3>
+<p>Optional, local, off until you use it. Beside the input are a mic and a speaker.</p>
+<ul>
+<li>Hold the mic and speak; let go, and what Moonshine (tiny, streaming) heard goes into the input. You read it and send it: it never runs by itself. A tap keeps it listening until the next tap.</li>
+<li>The speaker reads each reply of Iris aloud, with Kokoro (82M). Esc stops it.</li>
+<li>Without the models the buttons say how to install them: <code>nim r tools/voice_models.nim</code> fetches about 180 MB into <code>models/voice</code> in the data folder. Iris itself downloads nothing.</li>
+<li>Both models run on your computer. Nothing is sent anywhere.</li>
+</ul>
+<p>CI checks it with the real models: a recorded voice is heard, Kokoro's speech is sound and the right length, and it works with the network cut off. Nobody has yet tried it with a real microphone and speakers. English only.</p>
 
 <h2 id="spaces"><span class="l">Ζ</span>Spaces</h2>
 <p>A space is a world apart: its tabs, cookies, storage, cache and sign-ins are its own. The strip above the input lists them; <code>+ SPACE</code> makes one, and there is no limit. Opening a space's dropdown shows its tabs (A) and its chats (B). The space of the conversation decides where a page opens. <strong>Private</strong> keeps nothing once its last tab is finished. There is no close button on a tab or a chat: a tab ends when you say so, and a chat stays.</p>
