@@ -278,19 +278,33 @@ fg_run :: proc(prompt: string, tokens := 96, extra: []string = nil) -> (string, 
 /// working it out again: 2.3 s to 1.0 s on a slow CI runner. The file is named
 /// for the model and the text it holds, so a changed tool table or model makes
 /// a new one; it is made by the first plan and only read after that.
-@(private="file") fg_cache_args :: proc(prompt: string) -> []string {
+@(private="file") fg_cache_file :: proc(prompt: string) -> (file: string, have: bool) {
 	cut := strings.index(prompt, "<start_of_turn>user\n")
-	if cut < 0 do return nil
+	if cut < 0 do return
 	size := i64(0)
 	if fi, err := os.stat(fg_model_path(), context.temp_allocator); err == nil do size = fi.size
 	key := hash.fnv64a(transmute([]byte)fmt.tprintf("%s|%d|c%d|%s", fg_model_path(), size, FG_CONTEXT, prompt[:cut]))
 	dir := join({cache_dir(), "fgemma"}, context.temp_allocator)
 	_ = os.make_directory_all(dir)
-	file := join({dir, fmt.tprintf("%016x.cache", key)}, context.temp_allocator)
-	out := make([dynamic]string, context.temp_allocator)
-	append(&out, "--prompt-cache", file)
-	if os.exists(file) do append(&out, "--prompt-cache-ro")
-	return out[:]
+	file = join({dir, fmt.tprintf("%016x.cache", key)}, context.temp_allocator)
+	have = os.exists(file)
+	// a new one is about to be made: the ones for an older tool table or
+	// model (several MB each) are not read again
+	if !have do fg_cache_prune(dir, file)
+	return
+}
+
+/// removes the cache files in dir other than keep
+@(private="file") fg_cache_prune :: proc(dir, keep: string) {
+	d, err := os.open(dir)
+	if err != nil do return
+	defer os.close(d)
+	fis, _ := os.read_dir(d, -1, context.temp_allocator)
+	for fi in fis {
+		if fi.type != .Regular || !strings.has_suffix(fi.name, ".cache") do continue
+		p := join({dir, fi.name}, context.temp_allocator)
+		if p != keep do os.remove(p)
+	}
 }
 
 /// how many things the sentence asks for: its parts joined by "and" or "then"
@@ -314,9 +328,18 @@ fg_plan_raw :: proc(req: ^Plan_Request) -> (reply: Plan_Reply, raw: string, ok: 
 	prompt := fg_prompt(req.text, nil, req.world.now, req.feedback)
 	extra := make([dynamic]string, context.temp_allocator)
 	if wanted == 1 do append(&extra, "-r", "<end_function_call>")
-	append(&extra, ..fg_cache_args(prompt))
+	cache, have := fg_cache_file(prompt)
+	if len(cache) > 0 {
+		append(&extra, "--prompt-cache", cache)
+		if have do append(&extra, "--prompt-cache-ro")
+	}
 	out, ran := fg_run(prompt, 96, extra[:])
-	if !ran do return
+	if !ran {
+		// a run that failed or was ended may have left the file half written,
+		// and a bad one would fail every run after it: the next run makes it again
+		if len(cache) > 0 do os.remove(cache)
+		return
+	}
 	reply, ok = fg_read(req.text, out)
 	return reply, out, ok
 }
@@ -588,6 +611,21 @@ fg_tidy :: proc(calls: []Call) -> []Call {
 	testing.expect(t, FG_MAX_SAY < FG_CONTEXT, "the longest sentence fits the context")
 	argv := strings.join(fg_command("llama-completion", "m.gguf", "p"), " ", context.temp_allocator)
 	testing.expect(t, strings.contains(argv, fmt.tprintf("-c %d", FG_CONTEXT)), argv)
+}
+
+@(test) test_fg_cache_prune :: proc(t: ^testing.T) {
+	tmp := os.get_env("TMPDIR", context.temp_allocator)
+	dir := join({len(tmp) > 0 ? tmp : "/tmp", fmt.tprintf("iris-fg-cache-%d", os.get_pid())}, context.temp_allocator)
+	_ = os.make_directory_all(dir)
+	defer os.remove_all(dir)
+	for name in ([?]string{"0000000000000001.cache", "0000000000000002.cache", "keep.cache", "notes.txt"}) {
+		_ = os.write_entire_file(join({dir, name}, context.temp_allocator), transmute([]byte)string("x"))
+	}
+	keep := join({dir, "keep.cache"}, context.temp_allocator)
+	fg_cache_prune(dir, keep)
+	testing.expect(t, os.exists(keep), "the cache in use is kept")
+	testing.expect(t, os.exists(join({dir, "notes.txt"}, context.temp_allocator)), "only cache files are removed")
+	testing.expect(t, !os.exists(join({dir, "0000000000000001.cache"}, context.temp_allocator)) && !os.exists(join({dir, "0000000000000002.cache"}, context.temp_allocator)), "old caches are removed")
 }
 
 @(test) test_grounded :: proc(t: ^testing.T) {
