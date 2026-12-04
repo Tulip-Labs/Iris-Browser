@@ -1,0 +1,2 @@
+browser: zen (/opt/browser/zen/zen)
+FAIL  engine ready (compositor, browser, Marionette session)
