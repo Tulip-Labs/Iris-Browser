@@ -1,0 +1,15 @@
+JavaScript warning: moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs, line 443: unreachable code after return statement
+1796350306607	Marionette	INFO	Listening on port 51951
+[Parent 2184, Main Thread] WARNING: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+: 'glib warning', file toolkit/xre/nsSigHandlers.cpp:244
+
+** (zen:2184): WARNING **: 02:11:46.612: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+
+JavaScript warning: chrome://browser/content/tabbrowser/drag-and-drop.js, line 1488: unreachable code after return statement
+JavaScript warning: moz-src:///browser/components/tabbrowser/Tabbrowser.sys.mjs, line 551: unreachable code after return statement
+JavaScript warning: chrome://browser/content/tabbrowser/tabs.mjs, line 1077: unreachable code after return statement
+JavaScript warning: moz-src:///browser/components/urlbar/UrlbarMuxerStandard.sys.mjs, line 966: unreachable code after return statement
+JavaScript error: chrome://browser/content/urlbar/UrlbarInputBase.mjs, line 3298: TypeError: WeakMap key null must be an object or an unregistered symbol
+JavaScript error: chrome://browser/content/urlbar/UrlbarInputBase.mjs, line 3298: TypeError: WeakMap key null must be an object or an unregistered symbol
+Missing chrome or resource URL: resource://gre/modules/ContextualIdentityService.sys.mjs
+Missing chrome or resource URL: resource://gre/modules/ContextualIdentityService.sys.mjs

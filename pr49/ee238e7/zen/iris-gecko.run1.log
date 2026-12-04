@@ -1,0 +1,107 @@
+[   0.000] engine: /opt/browser/zen/zen, compositor /usr/sbin/sway
+[   0.001] state: Compositor
+[   0.055] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.092] keymap from Iris's window: 35758 bytes
+[   0.304] page rect: x=18.6 y=90.0 w=1237 h=594 scale=1.000
+[   0.304] compositor socket: /tmp/xdg/iris-gecko-2160/wayland-1
+[   0.307] bridge: /opt/gt/ipc_bridge (port 36993, 1 filter lists, ring true)
+[   0.309] state: Browser
+[   0.310] output: 1237x594 scale 1
+[   0.329] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[   0.329] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.329] capture: path=shm buffer 1237 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.348] state: Session
+[   0.401] output: 1237x576 scale 1
+[   0.401] capture: path=shm buffer 1237 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.694] marionette: greeting {"applicationType":"gecko","marionetteProtocol":3}
+[   2.143] state: Ready
+[   2.143] ready: /opt/browser/zen/zen
+[   2.146] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[   2.192] tabs: *[1] "" "http://127.0.0.1:8099/index.html"
+[  76.253] key to the nested keyboard: code=43 pressed=true (vkbd=true keymap_sent=true)
+[  76.265] key to the nested keyboard: code=43 pressed=false (vkbd=true keymap_sent=true)
+[  76.277] key to the nested keyboard: code=26 pressed=true (vkbd=true keymap_sent=true)
+[  76.289] key to the nested keyboard: code=26 pressed=false (vkbd=true keymap_sent=true)
+[  76.302] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[  76.314] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[  76.326] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[  76.338] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[  76.350] key to the nested keyboard: code=32 pressed=true (vkbd=true keymap_sent=true)
+[  76.362] key to the nested keyboard: code=32 pressed=false (vkbd=true keymap_sent=true)
+[  76.374] key to the nested keyboard: code=65 pressed=true (vkbd=true keymap_sent=true)
+[  76.387] key to the nested keyboard: code=65 pressed=false (vkbd=true keymap_sent=true)
+[  76.399] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[  76.411] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[  76.423] key to the nested keyboard: code=27 pressed=true (vkbd=true keymap_sent=true)
+[  76.436] key to the nested keyboard: code=27 pressed=false (vkbd=true keymap_sent=true)
+[  76.448] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[  76.460] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[  76.473] key to the nested keyboard: code=39 pressed=true (vkbd=true keymap_sent=true)
+[  76.485] key to the nested keyboard: code=39 pressed=false (vkbd=true keymap_sent=true)
+[ 120.501] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 120.501] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 120.501] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 120.511] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[ 120.515] tabs: [1] "" "http://127.0.0.1:8099/index.html" | *[2] "" "http://127.0.0.1:8099/filter.html"
+[ 151.309] filter blocked: http://x.test/adtest/ad_x.js
+[ 152.311] tabs: [1] "" "http://127.0.0.1:8099/index.html" | [2] "" "http://127.0.0.1:8099/filter.html" | *[3] "" ""
+[ 153.661] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 153.661] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 153.671] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[ 153.671] marionette: WebDriver:ExecuteScript failed: javascript error: Error: Failed to load resource://gre/modules/ContextualIdentityService.sys.mjs
+[ 153.671] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 153.674] tabs: [1] "" "http://127.0.0.1:8099/index.html" | [2] "" "http://127.0.0.1:8099/filter.html" | *[4] "" "http://127.0.0.1:8099/scroll.html"
+[ 185.235] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 185.250] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[ 185.359] tabs: *[1] "" "http://127.0.0.1:8099/index.html" | [2] "" "http://127.0.0.1:8099/filter.html" | [4] "" "http://127.0.0.1:8099/scroll.html"
+[ 188.353] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 188.375] key to the nested keyboard: code=11 pressed=false (vkbd=true keymap_sent=true)
+[ 188.476] tabs: [1] "" "http://127.0.0.1:8099/index.html" | *[2] "" "http://127.0.0.1:8099/filter.html" | [4] "" "http://127.0.0.1:8099/scroll.html"
+[ 207.668] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 207.679] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[ 207.679] marionette: WebDriver:ExecuteScript failed: javascript error: Error: Failed to load resource://gre/modules/ContextualIdentityService.sys.mjs
+[ 207.790] tabs: [1] "" "http://127.0.0.1:8099/index.html" | *[4] "" "http://127.0.0.1:8099/scroll.html"
+[ 210.943] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 210.943] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 210.953] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[ 210.953] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 210.955] tabs: [1] "" "http://127.0.0.1:8099/index.html" | [4] "" "http://127.0.0.1:8099/scroll.html" | *[5] "" "http://127.0.0.1:8099/scroll.html"
+[ 249.154] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 249.154] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 249.164] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[ 249.164] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 249.165] tabs: [1] "" "http://127.0.0.1:8099/index.html" | [4] "" "http://127.0.0.1:8099/scroll.html" | [5] "" "http://127.0.0.1:8099/scroll.html" | *[6] "" "http://127.0.0.1:8099/anim.html"
+[ 291.383] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 291.383] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 291.393] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[ 291.393] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 291.395] tabs: [1] "" "http://127.0.0.1:8099/index.html" | [4] "" "http://127.0.0.1:8099/scroll.html" | [5] "" "http://127.0.0.1:8099/scroll.html" | [6] "" "http://127.0.0.1:8099/anim.html" | *[7] "" "http://127.0.0.1:8099/video.html"
+[ 360.424] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 360.424] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 360.435] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[ 360.435] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 360.438] tabs: [1] "" "http://127.0.0.1:8099/index.html" | [4] "" "http://127.0.0.1:8099/scroll.html" | [5] "" "http://127.0.0.1:8099/scroll.html" | [6] "" "http://127.0.0.1:8099/anim.html" | [7] "" "http://127.0.0.1:8099/video.html" | *[8] "" "http://127.0.0.1:8099/slow.html"
+[ 396.431] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 396.431] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 396.442] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[ 396.442] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 396.444] tabs: [1] "" "http://127.0.0.1:8099/index.html" | [4] "" "http://127.0.0.1:8099/scroll.html" | [5] "" "http://127.0.0.1:8099/scroll.html" | [6] "" "http://127.0.0.1:8099/anim.html" | [7] "" "http://127.0.0.1:8099/video.html" | [8] "" "http://127.0.0.1:8099/slow.html" | *[9] "" "http://127.0.0.1:8099/index.html"
+[ 430.281] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 430.293] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 430.707] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 430.719] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 431.134] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 431.146] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 431.560] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 431.572] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 431.986] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 431.999] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 438.599] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 438.599] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 438.609] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[ 438.611] tabs: [1] "" "http://127.0.0.1:8099/index.html" | [4] "" "http://127.0.0.1:8099/scroll.html" | [5] "" "http://127.0.0.1:8099/scroll.html" | [6] "" "http://127.0.0.1:8099/anim.html" | [7] "" "http://127.0.0.1:8099/video.html" | [8] "" "http://127.0.0.1:8099/slow.html" | [9] "" "http://127.0.0.1:8099/index.html" | *[10] "" "http://127.0.0.1:8099/next.html"
+[ 491.272] Iris ends: Iris quits (the window was closed, or the quit command)
+[ 491.272] Iris ends: the main loop ended
+[ 491.272] engine: stopping
+[ 491.272] stat final: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=3 polls=481 filter_blocked=1
+[ 493.312] state: Stopped
