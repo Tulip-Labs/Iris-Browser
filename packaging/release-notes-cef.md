@@ -1,3 +1,12 @@
+Iris (Chromium) 3.8.2: Chromium 158.0.8127.108 (a new Chromium major, 158).
+
+- Chromium updated from 156.0.8078.109 to 158.0.8127.108 (CEF 158.0.7), with the fixes Chromium shipped in it: see the Chrome Releases blog (chromereleases.googleblog.com). Checked and published automatically.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.8.1: the planner can no longer freeze the window, uses less memory, and copy and paste is steadier.
 
 - **The window cannot be held by the planner.** When FunctionGemma is installed, Iris waits for its plan. A run that takes longer than 15 seconds, or writes on without end, is now stopped, and the rules plan your sentence instead. Before, a stuck run froze the window until Iris was closed.

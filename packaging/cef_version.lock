@@ -6,6 +6,6 @@
 #   sha1:        what Spotify's index.json says the minimal tarball's SHA-1 is
 #   sha256:      what the updater measured after checking the SHA-1 (the Flatpak pins it)
 # An empty sha1/sha256 means "not measured yet": the next run fills them in.
-cef_version=156.0.32+g3d1f4ab+chromium-156.0.8078.109
-sha1=
-sha256=
+cef_version=158.0.7+g8900448+chromium-158.0.8127.108
+sha1=8254a68ce46a6eff19c76ad964dcab5f5d50b02d
+sha256=c3000d1c405d083ecc8607908a1c211a1ea069c208a129de32d1fdf462381085

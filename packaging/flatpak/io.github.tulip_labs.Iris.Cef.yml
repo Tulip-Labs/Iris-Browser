@@ -1,6 +1,6 @@
 # Iris (Chromium) for Linux, as a Flatpak (io.github.tulip_labs.Iris.Cef):
 # the Odin app from linux/ with Chromium (CEF) as its page engine, on
-# CEF 156.0.32 (Chromium 156.0.8078.109) from its minimal binary
+# CEF 158.0.7 (Chromium 158.0.8127.108) from its minimal binary
 # distribution, nothing built from source.
 #
 # Worth knowing, plainly:
@@ -76,11 +76,11 @@ modules:
       no-debuginfo: true
     sources:
       - type: archive
-        url: https://cef-builds.spotifycdn.com/cef_binary_156.0.32+g3d1f4ab+chromium-156.0.8078.109_linux64_minimal.tar.bz2
+        url: https://cef-builds.spotifycdn.com/cef_binary_158.0.7+g8900448+chromium-158.0.8127.108_linux64_minimal.tar.bz2
         # PLACEHOLDER: the CEF CDN could not be reached where this was
         # written. CI (linux.yml, job flatpak-cef) puts the real checksum in
         # and prints it; pin that value here.
-        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        sha256: c3000d1c405d083ecc8607908a1c211a1ea069c208a129de32d1fdf462381085
         dest: cef
     build-commands:
       - install -d /app/lib/iris-cef/locales
