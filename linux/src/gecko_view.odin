@@ -70,6 +70,7 @@ Gecko_Wl :: struct {
 	keymap_sent: bool,
 	mods:     [4]u32,
 	dmabuf_device:  bool,
+	keys_seen:      int,
 	dmabuf_formats: int,
 
 	// numbers for CI (IRIS_GECKO_STATS)
@@ -480,6 +481,8 @@ gecko_set_modifiers :: proc(dep, lat, lock, group: u32) {
 
 /// a key by its xkb keycode (evdev's + 8)
 gw_key :: proc(code: u32, pressed: bool) {
+	gw.keys_seen += 1
+	if gw.keys_seen <= 40 do gecko_log("key to the nested keyboard: code=%d pressed=%v (vkbd=%v keymap_sent=%v)", code, pressed, gw.vkbd != nil, gw.keymap_sent)
 	if gw.vkbd == nil || !gw.keymap_sent || code < 8 do return
 	wl.zwp_virtual_keyboard_v1_key(gw.vkbd, now_ms(), code - 8, pressed ? 1 : 0)
 	wl.display_flush(gw.display)

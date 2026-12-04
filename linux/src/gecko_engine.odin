@@ -1076,7 +1076,10 @@ return c + '|' + href;`
 }
 
 page_key :: proc(p: ^Page, e: plat.Key_Event) {
-	if gk.state != .Ready || p != gecko_shown_page() do return
+	if gk.state != .Ready || p != gecko_shown_page() {
+		gecko_log("page_key dropped: state=%v shown=%v", gk.state, p == gecko_shown_page())
+		return
+	}
 	gecko_activity()
 	// the compositor repeats a held key itself: Iris's repeats are not sent
 	if e.repeat do return

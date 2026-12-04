@@ -81,6 +81,8 @@ release_pick :: proc(data: []u8) -> (version, link: string, ok: bool) {
 @(private="file") release_page: string
 
 updates_check :: proc() {
+	// the releases it looks for are the Chromium build's: the Gecko prototype has none
+	if ENGINE_GECKO do return
 	s := settings()
 	now := now_s()
 	// a check dated in the future (the clock was wrong once) would stop
