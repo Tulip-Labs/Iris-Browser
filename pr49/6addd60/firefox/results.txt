@@ -1,0 +1,2 @@
+browser: firefox (/opt/browser/firefox/firefox)
+FAIL  engine ready (compositor, browser, Marionette session)
