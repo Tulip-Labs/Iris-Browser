@@ -1,0 +1,110 @@
+browser: zen (/opt/browser/zen/zen)
+PASS  engine ready (compositor, browser, Marionette session)
+PASS  the page loaded in Zen/Firefox (the server saw it)
+page rect: x=19 y=90 w=1237 h=576 scale=1.000
+PASS  page rect has a size
+  orange bar in the page rect: fraction=0.2500
+FAIL  1. the page shows in the page rect (the orange bar of the test page)
+  1px stripes in Iris's window: hard=6096 soft=0 hard_share=1.0000
+METRIC stripes_hard_share=1.0000
+PASS  2a. 1px black/white stripes stay hard (hard_share >= 0.95)
+  square edges: hard=128 soft=0 hard_share=1.0000
+PASS  2b. a black square on white has no grey edge pixels (soft <= 4)
+  Iris window against the nested compositor's own screenshot: mean_abs_diff=0.000 exactly_equal=1.0000 strongly_different=0.0000
+METRIC iris_vs_nested_mean_abs_diff=0.000 exactly_equal=1.0000
+PASS  2c. Iris's page rect equals the browser's own pixels (mean diff <= 1.5, 97% identical)
+PASS  3a. a click into the field reaches the page (focus event)
+METRIC click_to_page_event_s=0.053
+PASS  3b. typing reaches the field (the page saw: hello iris)
+  the field's pixels in Iris's window before and after typing: changed=0.0891
+PASS  3c. the typed text is drawn in Iris's window (the field's pixels changed)
+PASS  3d. a click on the link navigates (the next page loaded)
+METRIC click_to_next_page_loaded_s=0.104
+PASS  3e. the new page is drawn (green)
+PASS  3f. the filter test page loaded and reported
+  the page saw: 1796351384.949 filter=adscript=0,clean=1,adbanner_hidden=1
+PASS  3g. the add-on blocked the ad script (it never ran), the clean script ran
+PASS  3h. the add-on hid the ad banner (cosmetic filter)
+PASS  3i. the ad script never reached the server
+PASS  3j. Iris learned of the block through the shared-memory ring
+  the bridge's filter service: port 40403, {"asked":21,"blocked":1}
+PASS  3k. the bridge answers a filter question directly (1 = block)
+bridge log:
+[bridge] filter engine: built
+[bridge] listening for Iris on 60267, filter service on 40403, browser on 53863
+[bridge] Marionette is up
+[bridge] Addon:Install ok
+tabs now: [  11.791] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+PASS  4a. the tab list has the open tab (title and url)
+PASS  4b. a new tab is listed
+PASS  4c. the new tab navigated (scroll.html loaded)
+tabs now: [  14.975] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+PASS  4d. both tabs are listed with their titles
+PASS  4e. switching to the first tab selects it (it is the current one in the list)
+PASS  4f. and the green page is what the window shows
+  the scroll page is tab 3 in the list
+PASS  4g. switching back shows the second tab's page (red band of scroll.html)
+PASS  5a. the wheel scrolls the page (the page reports scrollY > 0)
+  page pixels before and after the wheel: changed=0.7500
+PASS  5b. and the new position is drawn (the page's pixels changed)
+scrollY events: 1796351396.650 scrollY=660
+tabs now: [  25.191] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+PASS  4h. closing a tab removes it from the list
+scrolling test lasted 5 s
+6a. scrolling page (150 wheel steps): seconds=5 uploads_per_s=13.2 capture_frames_per_s=13.2 upload_mpx_per_s=9.41 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC scroll seconds=5 uploads_per_s=13.2 capture_frames_per_s=13.2 upload_mpx_per_s=9.41 latency_ms_avg=0.0 latency_ms_max=0.0
+PASS  6a. frames reached Iris while scrolling (uploads_per_s >= 3)
+6b. canvas animation (requestAnimationFrame): seconds=8 uploads_per_s=15.0 capture_frames_per_s=15.0 upload_mpx_per_s=3.46 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC anim seconds=8 uploads_per_s=15.0 capture_frames_per_s=15.0 upload_mpx_per_s=3.46 latency_ms_avg=0.0 latency_ms_max=0.0
+  the page itself drew 61.9 frames/s (software WebRender in the nested compositor)
+METRIC anim_page_raf_fps=61.9
+PASS  6b. the animation reaches Iris (uploads_per_s >= 3)
+6c. video (VP9 webm, 30 fps, 640x360): seconds=8 uploads_per_s=15.0 capture_frames_per_s=15.0 upload_mpx_per_s=3.46 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC video seconds=8 uploads_per_s=15.0 capture_frames_per_s=15.0 upload_mpx_per_s=3.46 latency_ms_avg=0.0 latency_ms_max=0.0
+  video events: 1796351434.099 videoframes=329&dropped=1&t=4.93
+PASS  6c. the video plays and reaches Iris (uploads_per_s >= 3)
+6d. UI loop stalls, a still window for 4 s: ui_stall_ms_max=12.7 stalls_over_16ms=0 ticks=830
+6d. UI loop stalls, during the 6 s navigation and typing in the address field: ui_stall_ms_max=17.6 stalls_over_16ms=2 ticks=1064
+METRIC ui_stall_still ui_stall_ms_max=12.7 stalls_over_16ms=0 ticks=830
+METRIC ui_stall_navigating ui_stall_ms_max=17.6 stalls_over_16ms=2 ticks=1064
+PASS  6d. the slow page loaded in the end
+PASS  6e. the window thread was never held up for 100 ms or more by the navigation (max stall of a 4 ms timer)
+capture: [   0.337] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+PASS  6f. no glReadPixels call in the Gecko engine's sources
+PASS  6g. the frames came by shared memory with damage (not the whole screen each time)
+7. typing 12 characters, input to frame: seconds=7 uploads_per_s=1.9 capture_frames_per_s=1.9 upload_mpx_per_s=0.97 latency_ms_avg=17.8 latency_ms_max=18.1
+METRIC typing seconds=7 uploads_per_s=1.9 capture_frames_per_s=1.9 upload_mpx_per_s=0.97 latency_ms_avg=17.8 latency_ms_max=18.1
+METRIC latency_ms_avg_over_all_stat_lines=16.1
+  1.6% zen(2183)
+  1.0% Isolated Web Co(2451)
+  0.1% Isolated Web Co(2535)
+  0.1% WebExtensions(2291)
+  0.0% iris-gecko(2158)
+  0.0% forkserver(2265)
+  0.0% Web Content(3036)
+  0.0% Web Content(2976)
+total_cpu_percent=2.80 over 10.0s, 18 processes
+8. a static page for 10 s: seconds=10 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC idle seconds=10 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC idle_total_cpu_percent=2.80 (Iris, the outer sway, the nested sway, the browser's processes)
+METRIC idle_iris_process_cpu_percent=0.2
+PASS  8a. no frames are captured while the page is still (uploads_per_s <= 0.5)
+PASS  8b. Iris itself uses almost no CPU while the page is still (< 3%)
+PASS  8c. the whole stack (Iris, both swaybs, the browser) under 15% of one core while still
+peak memory of the stack:
+  RSS COMMAND
+454140 zen
+199780 iris-gecko
+166156 Isolated Web Co
+158304 WebExtensions
+148788 Isolated Web Co
+148032 Isolated Web Co
+128684 Privileged Cont
+PASS  9a. Iris exits on ctrl+q
+after a quit:
+PASS  9b. nothing of Iris's stack is left after the quit (no browser, no nested sway, no guardian, no zombie)
+PASS  9c. the private folder is gone
+before kill -9: 14 processes of the stack
+after kill -9:
+PASS  9d. nothing of Iris's stack is left after kill -9 (no browser, no nested sway, no guardian, no zombie)
+PASS  9e. the private folder is gone after kill -9
