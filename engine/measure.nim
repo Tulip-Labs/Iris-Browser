@@ -174,7 +174,11 @@ proc cmdMeasure*(args: seq[string], kv: Table[string, string], flags: seq[string
         case g{"type"}.getInt
         of 32:
           eff = "\"" & v.getStr & "\""
-          ok = (eff == w)
+          # the table writes the value as user.js does (quotes and backslashes escaped)
+          var wantText = w
+          if w.len >= 2 and w[0] == '"' and w[^1] == '"':
+            wantText = w[1 ..< w.len - 1].replace("\\\"", "\"").replace("\\\\", "\\")
+          ok = (v.getStr == wantText)
         of 64:
           eff = $v.getInt
           ok = (eff == w)
