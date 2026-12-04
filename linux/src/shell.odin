@@ -10,8 +10,8 @@
 // Layout is in cells (col, row); a hit is the pixel rectangle of its cells.
 // The window is the conversation, or a page in a frame of its own, full width.
 // At the bottom, from the top: the spaces (each one a list of its tabs and its
-// chats, opened above the strip), then the one input with the palette and the
-// downloads beside it. There is no side bar: what you type is run by the
+// chats, opened above the strip), then the one input with the mic, the speaker
+// (voice.odin), the palette and the downloads beside it. There is no side bar: what you type is run by the
 // harness (harness.odin).
 package iris
 
@@ -482,6 +482,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	if live && chat_ui.open do chit(.Scrim, 77, cr(0, 0, nc, nr), act_of(.Space, 0, chat_ui.open_id))
 	if front do fillc(m - 1, nr - 5, nc - 2 * m + 2, 4, tk.paper) // the hero does not run under the input
 	draw_strip(nc, nr, spaces, live)
+	draw_voice_line(m, nc - 2 * m, nr - 6, front)
 	draw_composer(m, nr - 4, nc - 2 * m, front ? "Say where to go, or what you want to find" : "Say where to go next, or what to look up", live, dt)
 	if chat_ui.open do draw_list(nc, nr, spaces, live)
 }
@@ -596,11 +597,12 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 }
 
 /// the one input: a box with a prompt, the field, the red SEND, and beside it
-/// two small boxes: the palette, and the downloads
+/// small boxes: the mic (hold it to speak), the speaker (on reads the replies
+/// aloud), the palette, and the downloads. Where each goes: composer_cols.
 @(private="file") draw_composer :: proc(col, row, w: int, placeholder: string, live: bool, dt: f32) {
 	focused := live && ui.focus == .Start
-	extras := w >= 54 ? 12 : 0
-	bw := w - 8 - extras
+	cols := composer_cols(col, w)
+	bw := cols.field
 	box(col, row, bw, 3, focused ? tk.gold : tk.edge, focused)
 	put(col + 2, row + 1, ">", tk.a700)
 	draft := live ? line_string(&ui.start) : ""
@@ -611,22 +613,53 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		draw_field(&ui.start, cr(col + 4, row + 1, fw, 1), SIZE, "", dt)
 	}
 	hv := live && hot(.Chat_Send)
-	fillc(col + bw, row, 8, 3, hv ? tk.a700 : tk.a500)
-	putb(col + bw + 1, row + 1, "SEND ↵", ON_RED)
-	if live do chit(.Chat_Send, 0, cr(col + bw, row, 8, 3), act_of(.Send))
-	if extras > 0 {
-		px := col + bw + 8 + 1
-		pv := live && hot(.Chat_Palette)
-		box(px, row, 5, 3, pv ? tk.a700 : tk.edge)
-		put(px + 2, row + 1, "■", tk.a500)
-		if live do chit(.Chat_Palette, 0, cr(px, row, 5, 3), act_of(.Palette))
-		dx := px + 6
-		dv := live && hot(.Chat_Downloads)
-		box(dx, row, 5, 3, dv ? tk.a700 : tk.edge)
-		busy := downloads_active() > 0 || b.unseen_downloads > 0
-		put(dx + 2, row + 1, "↓", busy ? tk.a700 : tk.ink2)
-		if live do chit(.Chat_Downloads, 0, cr(dx, row, 5, 3), act_of(.Downloads))
+	fillc(cols.send, row, SEND_W, 3, hv ? tk.a700 : tk.a500)
+	putb(cols.send + 1, row + 1, "SEND ↵", ON_RED)
+	if live do chit(.Chat_Send, 0, cr(cols.send, row, SEND_W, 3), act_of(.Send))
+	if cols.mic >= 0 {
+		// the mic: a dot, red while it listens (and the box filled)
+		listening := voice.mic == .Held || voice.mic == .Latched
+		mv := live && hot(.Chat_Mic)
+		if listening {
+			fillc(cols.mic, row, BUTTON_W, 3, mv ? tk.a700 : tk.a500)
+			putb(cols.mic + 2, row + 1, "●", ON_RED)
+		} else {
+			box(cols.mic, row, BUTTON_W, 3, mv ? tk.a700 : tk.edge)
+			put(cols.mic + 2, row + 1, voice.mic == .Finishing ? "…" : "●", voice_hearing_ready() ? tk.ink2 : tk.line)
+		}
+		if live do chit(.Chat_Mic, 0, cr(cols.mic, row, BUTTON_W, 3), act_of(.Mic))
+		// the speaker: a note, in the accent while the replies are read aloud
+		on := voice_speaker_on()
+		sv := live && hot(.Chat_Speaker)
+		box(cols.speaker, row, BUTTON_W, 3, sv ? tk.a700 : (on ? tk.a500 : tk.edge), on)
+		put(cols.speaker + 2, row + 1, "♪", on ? tk.a700 : tk.ink3)
+		if live do chit(.Chat_Speaker, 0, cr(cols.speaker, row, BUTTON_W, 3), act_of(.Speaker))
 	}
+	if cols.palette >= 0 {
+		pv := live && hot(.Chat_Palette)
+		box(cols.palette, row, BUTTON_W, 3, pv ? tk.a700 : tk.edge)
+		put(cols.palette + 2, row + 1, "■", tk.a500)
+		if live do chit(.Chat_Palette, 0, cr(cols.palette, row, BUTTON_W, 3), act_of(.Palette))
+		dv := live && hot(.Chat_Downloads)
+		box(cols.downloads, row, BUTTON_W, 3, dv ? tk.a700 : tk.edge)
+		busy := downloads_active() > 0 || b.unseen_downloads > 0
+		put(cols.downloads + 2, row + 1, "↓", busy ? tk.a700 : tk.ink2)
+		if live do chit(.Chat_Downloads, 0, cr(cols.downloads, row, BUTTON_W, 3), act_of(.Downloads))
+	}
+}
+
+/// What voice says, in the row above the strip (the one between it and the
+/// conversation): LISTENING and what is heard so far, READING, SPEAKING, or a note
+/// (how to install, what was heard). One or two lines.
+@(private="file") draw_voice_line :: proc(col, w, row: int, front: bool) {
+	label, text := voice_line()
+	if len(label) == 0 || w < 24 do return
+	lines := wrap(text, w - cells(label) - 3)
+	if len(lines) > (front ? 2 : 1) do lines = lines[:front ? 2 : 1]
+	n := len(lines)
+	if front do fillc(col - 1, row - n + 1, w + 2, n, tk.paper) // over the end of the conversation
+	putb(col, row - n + 1, label, label == "LISTENING" ? tk.a700 : tk.gold)
+	for ln, i in lines do put(col + cells(label) + 2, row - n + 1 + i, ln, tk.ink2)
 }
 
 /// things to say, as bracketed sentences to start from
