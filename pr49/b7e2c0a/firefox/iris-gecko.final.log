@@ -1,0 +1,11 @@
+[ 465.666] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 465.711] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[2] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/index.html" loading
+[ 465.930] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[2] "iris-index" "http://127.0.0.1:8099/index.html"
+[ 465.947] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 13
+[ 465.947] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 465.947] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 13
+[ 465.947] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 592.628] Iris ends: the Wayland connection ended (the compositor closed it or went away)
+[ 592.628] Iris ends: the main loop ended
+[ 592.630] engine: stopping
+[ 592.630] stat final: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=3 polls=413 filter_blocked=1
