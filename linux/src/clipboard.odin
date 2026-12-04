@@ -16,6 +16,7 @@ import plat "../plat"
 	text:     string, // what Iris offers
 	reading:  [dynamic]u8,
 	read_fd:  linux.Fd,
+	read_src: u32, // the main loop's watch on read_fd (0 for none)
 	ctx:      runtime.Context,
 	has_text: map[rawptr]bool, // offers with text
 }
@@ -25,6 +26,9 @@ import plat "../plat"
 /// the text on the clipboard (the desktop's, or what Iris copied), for the
 /// chrome's fields (and, in the CEF engine, what a page pastes)
 clipboard_text: string
+
+/// the most text taken from the desktop's clipboard (16 MiB)
+CLIP_MAX :: 1 << 24
 
 TEXT_TYPES :: [?]cstring{"text/plain;charset=utf-8", "text/plain", "UTF8_STRING", "TEXT", "STRING"}
 
@@ -78,20 +82,27 @@ clipboard_init :: proc(w: ^plat.Window) {
 	linux.close(fds[1])
 	wl.display_flush(clip.win.display)
 	wl.wl_data_offer_destroy(o)
+	// a read still going (the desktop's selection changed again before it
+	// ended): its watch goes with its descriptor, or the watch would read
+	// the next pipe, which gets the same number, and close it
+	if clip.read_src != 0 do g_source_remove(clip.read_src)
+	clip.read_src = 0
 	if clip.read_fd >= 0 do linux.close(clip.read_fd)
 	clip.read_fd = fds[0]
 	clear(&clip.reading)
-	g_unix_fd_add_full(G_PRIORITY_DEFAULT, i32(fds[0]), G_IO_IN, proc "c" (fd: i32, cond: u32, data: rawptr) -> gboolean {
+	clip.read_src = g_unix_fd_add_full(G_PRIORITY_DEFAULT, i32(fds[0]), G_IO_IN, proc "c" (fd: i32, cond: u32, data: rawptr) -> gboolean {
 		context = clip.ctx
+		if linux.Fd(fd) != clip.read_fd do return 0 // not the read Iris is waiting for
 		buf: [4096]u8
 		n, err := linux.read(linux.Fd(fd), buf[:])
-		if n > 0 && len(clip.reading) < 1 << 24 {
+		if n > 0 && len(clip.reading) < CLIP_MAX {
 			append(&clip.reading, ..buf[:n])
 			return 1
 		}
 		linux.close(linux.Fd(fd))
-		if linux.Fd(fd) == clip.read_fd do clip.read_fd = -1
-		if err == .NONE && len(clip.reading) > 0 do clipboard_from_desktop(string(clip.reading[:]))
+		clip.read_fd, clip.read_src = -1, 0
+		// more than Iris takes: nothing, rather than text cut in the middle of a character
+		if err == .NONE && n == 0 && len(clip.reading) > 0 do clipboard_from_desktop(string(clip.reading[:]))
 		return 0
 	}, nil, nil)
 }

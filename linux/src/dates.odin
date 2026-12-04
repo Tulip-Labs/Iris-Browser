@@ -19,8 +19,10 @@ Civil :: struct {
 	ordinal:          int, // days since 1970-01-01 in this zone, to compare days
 }
 
-/// the zone offset in minutes east of UTC, for tests (set to nil to use the machine's zone)
-date_zone_override: Maybe(int)
+/// the zone offset in minutes east of UTC, for tests (set to nil to use the machine's zone).
+/// One per thread: the tests run side by side, and one test's zone must not
+/// move the days of another's.
+@(thread_local) date_zone_override: Maybe(int)
 
 civil_of :: proc(at: i64) -> Civil {
 	if off, ok := date_zone_override.?; ok do return civil_from_utc(at + i64(off) * 60)

@@ -26,7 +26,11 @@ import "core:fmt"
 import "core:hash"
 import "core:os"
 import "core:strings"
+import "core:sync"
+import "core:sys/linux"
 import "core:testing"
+import "core:thread"
+import "core:time"
 
 @(private="file") ESC :: "<escape>"
 
@@ -177,31 +181,83 @@ fg_available :: proc() -> bool {
 fg_command :: proc(program, model, prompt: string, tokens := 96, extra: []string = nil) -> []string {
 	argv := make([dynamic]string, context.temp_allocator)
 	append(&argv, program, "-m", model, "-p", prompt, "-n", fmt.tprintf("%d", tokens), "--temp", "0", "--no-display-prompt", "-no-cnv", "--no-escape", "--no-warmup")
+	// a context the prompt fits in: llama.cpp otherwise sizes it from the
+	// model (32k tokens for this one) and sets aside memory for all of it
+	append(&argv, "-c", fmt.tprintf("%d", FG_CONTEXT))
 	append(&argv, "--special", "-r", "<start_function_response>")
 	append(&argv, ..extra)
 	return argv[:]
 }
 
+/// The context the model runs in, in tokens: the functions are about 600, a
+/// sentence (at most FG_MAX_SAY bytes) and a reason for a retry a few hundred,
+/// the answer at most 96.
+FG_CONTEXT :: 2048
+
+/// a sentence longer than this is not a command for a 270M model: the rules plan it
+FG_MAX_SAY :: 1000
+
+/// How long one run of the model may take, and how much it may write, before
+/// it is ended. Iris waits for the plan, so a program that hangs or runs on
+/// must not hold the window: the rules plan instead.
+FG_TIME_LIMIT_MS :: 15_000
+FG_MAX_OUT :: 64 * 1024
+
+@(private="file") Fg_Watch :: struct {
+	pid:      int,
+	limit_ms: int,
+	done:     bool, // the output was read to its end (or cut): the watch ends
+	killed:   bool, // the time ran out and the program was ended
+}
+
+/// ends the program when its time is up, unless it is done first
+@(private="file") fg_watch_main :: proc(wt: ^Fg_Watch) {
+	t0 := time.tick_now()
+	for !sync.atomic_load(&wt.done) {
+		if time.duration_milliseconds(time.tick_since(t0)) >= f64(wt.limit_ms) {
+			sync.atomic_store(&wt.killed, true)
+			linux.kill(linux.Pid(wt.pid), .SIGKILL)
+			return
+		}
+		time.sleep(10 * time.Millisecond)
+	}
+}
+
 /// the program's output, read as it comes. (os.process_exec polls the pipes in
 /// a loop that never sleeps: it kept one core busy and made the model's own
-/// threads wait, a second or more on a CI runner.)
-@(private="file") fg_exec :: proc(argv: []string) -> (out: []byte, ok: bool) {
+/// threads wait, a second or more on a CI runner.) A program that takes longer
+/// than limit_ms, or writes more than FG_MAX_OUT, is ended and its run fails.
+@(private="file") fg_exec :: proc(argv: []string, limit_ms := FG_TIME_LIMIT_MS) -> (out: []byte, ok, cut: bool) {
 	r, w, perr := os.pipe()
 	if perr != nil do return
 	defer os.close(r)
 	proc_, serr := os.process_start(os.Process_Desc{command = argv, stdout = w})
 	os.close(w)
 	if serr != nil do return
+	// the watch is joined before the program is waited for, so its pid cannot
+	// belong to another process when the watch sends the kill
+	wt := new(Fg_Watch, context.temp_allocator)
+	wt.pid, wt.limit_ms = proc_.pid, limit_ms
+	watcher := thread.create_and_start_with_poly_data(wt, fg_watch_main)
 	buf := make([dynamic]byte, context.temp_allocator)
 	chunk: [4096]u8
+	too_much := false
 	for {
 		n, rerr := os.read(r, chunk[:])
 		if n > 0 do append(&buf, ..chunk[:n])
+		if len(buf) > FG_MAX_OUT {
+			too_much = true
+			linux.kill(linux.Pid(proc_.pid), .SIGKILL)
+			break
+		}
 		if rerr != nil || n <= 0 do break
 	}
+	sync.atomic_store(&wt.done, true)
+	thread.destroy(watcher) // joins it
 	state, werr := os.process_wait(proc_)
-	if werr != nil || !state.exited || state.exit_code != 0 do return nil, false
-	return buf[:], true
+	if too_much || sync.atomic_load(&wt.killed) do return nil, false, true
+	if werr != nil || !state.exited || state.exit_code != 0 do return nil, false, false
+	return buf[:], true, false
 }
 
 /// the model's text for a prompt; false if it could not run
@@ -209,7 +265,10 @@ fg_run :: proc(prompt: string, tokens := 96, extra: []string = nil) -> (string, 
 	// the program that is not there, or does not know these options (an
 	// llama-cli that chats), fails: the next one
 	for program in fg_programs() {
-		if out, ok := fg_exec(fg_command(program, fg_model_path(), prompt, tokens, extra)); ok do return string(out), true
+		out, ok, cut := fg_exec(fg_command(program, fg_model_path(), prompt, tokens, extra))
+		if ok do return string(out), true
+		// it ran and was ended (too slow, or writing on): another program would wait as long
+		if cut do break
 	}
 	return "", false
 }
@@ -224,7 +283,7 @@ fg_run :: proc(prompt: string, tokens := 96, extra: []string = nil) -> (string, 
 	if cut < 0 do return nil
 	size := i64(0)
 	if fi, err := os.stat(fg_model_path(), context.temp_allocator); err == nil do size = fi.size
-	key := hash.fnv64a(transmute([]byte)fmt.tprintf("%s|%d|%s", fg_model_path(), size, prompt[:cut]))
+	key := hash.fnv64a(transmute([]byte)fmt.tprintf("%s|%d|c%d|%s", fg_model_path(), size, FG_CONTEXT, prompt[:cut]))
 	dir := join({cache_dir(), "fgemma"}, context.temp_allocator)
 	_ = os.make_directory_all(dir)
 	file := join({dir, fmt.tprintf("%016x.cache", key)}, context.temp_allocator)
@@ -245,6 +304,8 @@ fg_clauses :: proc(text: string) -> int {
 /// raw is its text, for the test that shows it.
 fg_plan_raw :: proc(req: ^Plan_Request) -> (reply: Plan_Reply, raw: string, ok: bool) {
 	if !fg_available() do return
+	// a pasted page is not a command, and would not fit the model's context
+	if len(req.text) > FG_MAX_SAY do return
 	// "what Iris remembers" is left out of the prompt: with it a 270M model
 	// answers with the tabs it was shown (open_tab "Odin Programming Language")
 	// where the request was to search or open something else
@@ -506,6 +567,27 @@ fg_tidy :: proc(calls: []Call) -> []Call {
 	joined := strings.join(argv, " ", context.temp_allocator)
 	testing.expect(t, strings.contains(joined, "-no-cnv") && strings.contains(joined, "--special -r <start_function_response>") && strings.has_suffix(joined, "-r <end_function_call>"), joined)
 	testing.expect(t, !strings.contains(joined, "--log-disable"), "with the log off llama.cpp prints no answer either")
+}
+
+@(test) test_fg_exec_limits :: proc(t: ^testing.T) {
+	// a run that ends by itself: its output
+	out, ok, cut := fg_exec({"/bin/sh", "-c", "printf 'call:x{}'"})
+	testing.expect(t, ok && !cut && string(out) == "call:x{}", string(out))
+	// a run that fails: no output, not cut (the next program may be tried)
+	_, ok, cut = fg_exec({"/bin/sh", "-c", "exit 3"})
+	testing.expect(t, !ok && !cut)
+	// a program that hangs is ended when its time is up, and the window is not held
+	t0 := time.tick_now()
+	_, ok, cut = fg_exec({"/bin/sh", "-c", "exec sleep 30"}, 300)
+	ms := time.duration_milliseconds(time.tick_since(t0))
+	testing.expectf(t, !ok && cut && ms < 5000, "a hung run: ok %v cut %v after %.0f ms", ok, cut, ms)
+	// a program that writes on and on is ended at FG_MAX_OUT
+	_, ok, cut = fg_exec({"/bin/sh", "-c", "exec yes call"}, 10_000)
+	testing.expect(t, !ok && cut, "endless output is cut")
+	// a sentence too long for the model is not given to it
+	testing.expect(t, FG_MAX_SAY < FG_CONTEXT, "the longest sentence fits the context")
+	argv := strings.join(fg_command("llama-completion", "m.gguf", "p"), " ", context.temp_allocator)
+	testing.expect(t, strings.contains(argv, fmt.tprintf("-c %d", FG_CONTEXT)), argv)
 }
 
 @(test) test_grounded :: proc(t: ^testing.T) {
