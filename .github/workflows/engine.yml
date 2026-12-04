@@ -79,7 +79,7 @@ jobs:
         env:
           FUZZ_SECONDS: "20"
         run: cargo test --release --manifest-path engine/gateway/Cargo.toml -- --nocapture
-      - name: The lock file (printed too: artifacts cannot always be downloaded)
+      - name: The lock file, printed too (artifacts cannot always be downloaded)
         run: |
           echo '-----BEGIN CARGO LOCK-----'
           cat engine/gateway/Cargo.lock
