@@ -1,0 +1,156 @@
+[   1.001] stat 1s: capture_frames=2 uploads=2 upload_px=1447290 marionette_cmds=1 full_uploads=2 polls=0 filter_blocked=0
+[   2.022] stat 1s: capture_frames=12 uploads=12 upload_px=8550144 marionette_cmds=8 full_uploads=2 polls=1 filter_blocked=0
+[   3.023] stat 1s: capture_frames=12 uploads=12 upload_px=4989300 marionette_cmds=11 full_uploads=2 polls=4 filter_blocked=0
+[   4.023] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=4 full_uploads=2 polls=7 filter_blocked=0
+[   5.024] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=2 polls=9 filter_blocked=0
+[   6.025] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=2 polls=10 filter_blocked=0
+[   7.026] stat 1s: capture_frames=4 uploads=4 upload_px=2473600 marionette_cmds=8 full_uploads=2 polls=13 filter_blocked=0 latency_ms_avg=17.5 latency_ms_max=17.5 latency_n=1
+[   8.027] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=2 full_uploads=2 polls=15 filter_blocked=0
+[   9.027] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=4 full_uploads=2 polls=18 filter_blocked=0
+[  10.028] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=2 full_uploads=2 polls=20 filter_blocked=0
+[  11.029] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=2 full_uploads=2 polls=21 filter_blocked=0
+[  12.029] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=1 full_uploads=2 polls=22 filter_blocked=0
+[  13.031] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=2 polls=22 filter_blocked=0
+[  14.031] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=1 full_uploads=2 polls=23 filter_blocked=0
+[  15.032] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=1 full_uploads=2 polls=24 filter_blocked=0
+[  16.033] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=0 full_uploads=2 polls=24 filter_blocked=0
+[  17.033] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=2 polls=25 filter_blocked=0
+[  18.034] stat 1s: capture_frames=4 uploads=4 upload_px=2661824 marionette_cmds=6 full_uploads=2 polls=26 filter_blocked=0 latency_ms_avg=24.7 latency_ms_max=24.7 latency_n=1
+[  19.035] stat 1s: capture_frames=10 uploads=10 upload_px=4571730 marionette_cmds=3 full_uploads=2 polls=29 filter_blocked=0
+[  20.036] stat 1s: capture_frames=8 uploads=8 upload_px=1434294 marionette_cmds=3 full_uploads=2 polls=31 filter_blocked=0
+[  21.038] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=3 full_uploads=2 polls=34 filter_blocked=0
+[  22.038] stat 1s: capture_frames=9 uploads=9 upload_px=4276170 marionette_cmds=15 full_uploads=3 polls=37 filter_blocked=1
+[  23.039] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=3 full_uploads=3 polls=40 filter_blocked=1
+[  24.039] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=3 full_uploads=3 polls=42 filter_blocked=2
+[  25.040] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=3 polls=44 filter_blocked=2
+[  26.040] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=3 polls=44 filter_blocked=2
+[  27.041] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=3 polls=45 filter_blocked=2
+[  28.042] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=3 polls=46 filter_blocked=2
+[  29.043] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=3 polls=46 filter_blocked=2
+[  30.044] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=3 polls=47 filter_blocked=2
+[  31.045] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=3 polls=48 filter_blocked=2
+[  32.045] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=3 polls=48 filter_blocked=2
+[  33.046] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=3 polls=49 filter_blocked=2
+[  34.047] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=3 polls=50 filter_blocked=2
+[  35.048] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=3 polls=50 filter_blocked=2
+[  36.049] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=3 polls=51 filter_blocked=2
+[  37.049] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=3 polls=52 filter_blocked=2
+[  38.051] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=3 polls=52 filter_blocked=2
+[  39.051] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=3 polls=53 filter_blocked=2
+[  40.052] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=3 polls=54 filter_blocked=2
+[  41.052] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=3 polls=54 filter_blocked=2
+[  42.052] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=3 polls=55 filter_blocked=2
+[  43.053] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=3 polls=56 filter_blocked=2
+[  44.057] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=3 polls=56 filter_blocked=2
+[  45.057] stat 1s: capture_frames=10 uploads=10 upload_px=5075858 marionette_cmds=15 full_uploads=4 polls=59 filter_blocked=2
+[  46.058] stat 1s: capture_frames=9 uploads=9 upload_px=1425801 marionette_cmds=4 full_uploads=4 polls=62 filter_blocked=2
+[  47.059] stat 1s: capture_frames=3 uploads=3 upload_px=2137536 marionette_cmds=3 full_uploads=5 polls=64 filter_blocked=2
+[  48.060] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=4 full_uploads=5 polls=67 filter_blocked=2
+[  49.060] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=5 polls=69 filter_blocked=2
+[  50.061] stat 1s: capture_frames=3 uploads=3 upload_px=2137536 marionette_cmds=5 full_uploads=6 polls=72 filter_blocked=2
+[  51.062] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=6 polls=74 filter_blocked=2
+[  52.062] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=4 full_uploads=6 polls=77 filter_blocked=2
+[  53.063] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=10 full_uploads=6 polls=79 filter_blocked=2
+[  54.063] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=4 full_uploads=6 polls=82 filter_blocked=2
+[  55.064] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=6 polls=84 filter_blocked=2
+[  56.064] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=4 full_uploads=6 polls=87 filter_blocked=2
+[  57.065] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=6 polls=87 filter_blocked=2
+[  58.065] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=6 polls=88 filter_blocked=2
+[  59.066] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=6 polls=89 filter_blocked=2
+[  60.066] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=6 polls=89 filter_blocked=2
+[  61.067] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=6 polls=90 filter_blocked=2
+[  62.068] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=6 polls=91 filter_blocked=2
+[  63.068] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=6 polls=91 filter_blocked=2
+[  64.069] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=6 polls=92 filter_blocked=2
+[  65.070] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=6 polls=93 filter_blocked=2
+[  66.071] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=6 polls=93 filter_blocked=2
+[  67.071] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=6 polls=94 filter_blocked=2
+[  68.072] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=6 polls=95 filter_blocked=2
+[  69.072] stat 1s: capture_frames=3 uploads=3 upload_px=2137536 marionette_cmds=6 full_uploads=7 polls=97 filter_blocked=2
+[  70.072] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=7 polls=99 filter_blocked=2
+[  71.083] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=4 full_uploads=7 polls=102 filter_blocked=2
+[  72.084] stat 1s: capture_frames=12 uploads=12 upload_px=4422478 marionette_cmds=14 full_uploads=8 polls=105 filter_blocked=2
+[  73.084] stat 1s: capture_frames=9 uploads=9 upload_px=1425801 marionette_cmds=3 full_uploads=8 polls=107 filter_blocked=2
+[  74.085] stat 1s: capture_frames=3 uploads=3 upload_px=1425135 marionette_cmds=3 full_uploads=8 polls=110 filter_blocked=2
+[  75.086] stat 1s: capture_frames=3 uploads=3 upload_px=2137536 marionette_cmds=8 full_uploads=8 polls=113 filter_blocked=2
+[  76.087] stat 1s: capture_frames=15 uploads=15 upload_px=10687680 marionette_cmds=10 full_uploads=8 polls=121 filter_blocked=2
+[  77.088] stat 1s: capture_frames=15 uploads=15 upload_px=10687680 marionette_cmds=8 full_uploads=8 polls=128 filter_blocked=2
+[  78.089] stat 1s: capture_frames=14 uploads=14 upload_px=9975168 marionette_cmds=10 full_uploads=8 polls=136 filter_blocked=2
+[  79.090] stat 1s: capture_frames=15 uploads=15 upload_px=10687680 marionette_cmds=8 full_uploads=8 polls=143 filter_blocked=2
+[  80.098] stat 1s: capture_frames=16 uploads=16 upload_px=11400192 marionette_cmds=8 full_uploads=8 polls=150 filter_blocked=2
+[  81.104] stat 1s: capture_frames=16 uploads=16 upload_px=11400192 marionette_cmds=7 full_uploads=9 polls=153 filter_blocked=2
+[  82.105] stat 1s: capture_frames=18 uploads=18 upload_px=6588892 marionette_cmds=12 full_uploads=9 polls=156 filter_blocked=2
+[  83.105] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=2 full_uploads=9 polls=158 filter_blocked=2
+[  84.106] stat 1s: capture_frames=14 uploads=14 upload_px=3225600 marionette_cmds=2 full_uploads=9 polls=160 filter_blocked=2
+[  85.109] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=2 full_uploads=9 polls=161 filter_blocked=2
+[  86.110] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=1 full_uploads=9 polls=162 filter_blocked=2
+[  87.110] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=0 full_uploads=9 polls=162 filter_blocked=2
+[  88.111] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=1 full_uploads=9 polls=163 filter_blocked=2
+[  89.112] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=1 full_uploads=9 polls=164 filter_blocked=2
+[  90.113] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=0 full_uploads=9 polls=164 filter_blocked=2
+[  91.116] stat 1s: capture_frames=14 uploads=14 upload_px=3225600 marionette_cmds=1 full_uploads=9 polls=165 filter_blocked=2
+[  92.117] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=2 full_uploads=9 polls=166 filter_blocked=2
+[  93.117] stat 1s: capture_frames=34 uploads=34 upload_px=7833600 marionette_cmds=0 full_uploads=9 polls=166 filter_blocked=2
+[  94.118] stat 1s: capture_frames=34 uploads=34 upload_px=11231733 marionette_cmds=14 full_uploads=10 polls=169 filter_blocked=2
+[  95.119] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=4 full_uploads=10 polls=172 filter_blocked=2
+[  96.120] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=2 full_uploads=10 polls=174 filter_blocked=2
+[  97.121] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=3 full_uploads=10 polls=176 filter_blocked=2
+[  98.122] stat 1s: capture_frames=14 uploads=14 upload_px=3225600 marionette_cmds=1 full_uploads=10 polls=177 filter_blocked=2
+[  99.122] stat 1s: capture_frames=16 uploads=16 upload_px=3686400 marionette_cmds=0 full_uploads=10 polls=177 filter_blocked=2
+[ 100.129] stat 1s: capture_frames=14 uploads=14 upload_px=3225600 marionette_cmds=1 full_uploads=10 polls=178 filter_blocked=2
+[ 101.129] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=1 full_uploads=10 polls=179 filter_blocked=2
+[ 102.130] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=0 full_uploads=10 polls=179 filter_blocked=2
+[ 103.131] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=1 full_uploads=10 polls=180 filter_blocked=2
+[ 104.132] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=2 full_uploads=10 polls=181 filter_blocked=2
+[ 105.132] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=0 full_uploads=10 polls=181 filter_blocked=2 ui_stall_ms_max=0.0 ui_stalls_over_16ms=0 ui_ticks=0
+[ 106.133] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=1 full_uploads=10 polls=182 filter_blocked=2 ui_stall_ms_max=10.0 ui_stalls_over_16ms=0 ui_ticks=214
+[ 107.134] stat 1s: capture_frames=14 uploads=14 upload_px=3225600 marionette_cmds=1 full_uploads=10 polls=183 filter_blocked=2 ui_stall_ms_max=10.6 ui_stalls_over_16ms=0 ui_ticks=213
+[ 108.135] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=0 full_uploads=10 polls=183 filter_blocked=2 ui_stall_ms_max=11.1 ui_stalls_over_16ms=0 ui_ticks=211
+[ 109.136] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=1 full_uploads=10 polls=184 filter_blocked=2 ui_stall_ms_max=10.4 ui_stalls_over_16ms=0 ui_ticks=214
+[ 110.136] stat 1s: capture_frames=14 uploads=14 upload_px=3225600 marionette_cmds=1 full_uploads=10 polls=185 filter_blocked=2 ui_stall_ms_max=10.9 ui_stalls_over_16ms=0 ui_ticks=213
+[ 111.143] stat 1s: capture_frames=15 uploads=15 upload_px=3456000 marionette_cmds=0 full_uploads=10 polls=185 filter_blocked=2 ui_stall_ms_max=10.0 ui_stalls_over_16ms=0 ui_ticks=216
+[ 112.144] stat 1s: capture_frames=17 uploads=17 upload_px=3916800 marionette_cmds=2 full_uploads=10 polls=186 filter_blocked=2 ui_stall_ms_max=11.2 ui_stalls_over_16ms=0 ui_ticks=211
+[ 113.151] stat 1s: capture_frames=31 uploads=31 upload_px=8128440 marionette_cmds=4 full_uploads=11 polls=187 filter_blocked=2 ui_stall_ms_max=23.0 ui_stalls_over_16ms=3 ui_ticks=125
+[ 114.159] stat 1s: capture_frames=42 uploads=42 upload_px=2864760 marionette_cmds=18 full_uploads=11 polls=192 filter_blocked=2 ui_stall_ms_max=12.4 ui_stalls_over_16ms=0 ui_ticks=156
+[ 115.160] stat 1s: capture_frames=17 uploads=17 upload_px=2854800 marionette_cmds=6 full_uploads=11 polls=197 filter_blocked=2 ui_stall_ms_max=12.0 ui_stalls_over_16ms=0 ui_ticks=212
+[ 116.160] stat 1s: capture_frames=17 uploads=17 upload_px=4279458 marionette_cmds=6 full_uploads=11 polls=202 filter_blocked=2 ui_stall_ms_max=10.6 ui_stalls_over_16ms=0 ui_ticks=207
+[ 117.161] stat 1s: capture_frames=16 uploads=16 upload_px=7961856 marionette_cmds=6 full_uploads=11 polls=207 filter_blocked=2 ui_stall_ms_max=10.9 ui_stalls_over_16ms=0 ui_ticks=205
+[ 118.162] stat 1s: capture_frames=16 uploads=16 upload_px=3497792 marionette_cmds=6 full_uploads=11 polls=212 filter_blocked=2 ui_stall_ms_max=11.0 ui_stalls_over_16ms=0 ui_ticks=210
+[ 119.171] stat 1s: capture_frames=18 uploads=18 upload_px=5233728 marionette_cmds=14 full_uploads=11 polls=217 filter_blocked=2
+[ 120.171] stat 1s: capture_frames=15 uploads=15 upload_px=5710911 marionette_cmds=0 full_uploads=11 polls=217 filter_blocked=2
+[ 121.171] stat 1s: capture_frames=19 uploads=19 upload_px=3578295 marionette_cmds=14 full_uploads=12 polls=220 filter_blocked=2
+[ 122.172] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=4 full_uploads=12 polls=223 filter_blocked=2
+[ 123.173] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=12 polls=225 filter_blocked=2
+[ 124.173] stat 1s: capture_frames=4 uploads=4 upload_px=2473600 marionette_cmds=12 full_uploads=12 polls=228 filter_blocked=2 latency_ms_avg=8.7 latency_ms_max=8.7 latency_n=1
+[ 125.174] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=4 full_uploads=12 polls=231 filter_blocked=2
+[ 126.175] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=12 polls=233 filter_blocked=2
+[ 127.175] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=4 full_uploads=12 polls=236 filter_blocked=2
+[ 128.175] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=3 full_uploads=12 polls=239 filter_blocked=2
+[ 129.176] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=3 full_uploads=12 polls=241 filter_blocked=2
+[ 130.177] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=3 full_uploads=12 polls=244 filter_blocked=2
+[ 131.178] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=4 full_uploads=12 polls=247 filter_blocked=2
+[ 132.178] stat 1s: capture_frames=1 uploads=1 upload_px=524288 marionette_cmds=2 full_uploads=12 polls=249 filter_blocked=2
+[ 133.179] stat 1s: capture_frames=5 uploads=5 upload_px=2997184 marionette_cmds=7 full_uploads=13 polls=252 filter_blocked=2
+[ 134.180] stat 1s: capture_frames=11 uploads=11 upload_px=3151341 marionette_cmds=11 full_uploads=13 polls=255 filter_blocked=2
+[ 135.181] stat 1s: capture_frames=5 uploads=5 upload_px=1429659 marionette_cmds=3 full_uploads=13 polls=257 filter_blocked=2
+[ 136.181] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=3 full_uploads=13 polls=260 filter_blocked=2
+[ 137.182] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=13 polls=260 filter_blocked=2
+[ 138.182] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=13 polls=261 filter_blocked=2
+[ 139.182] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=13 polls=262 filter_blocked=2
+[ 140.182] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=13 polls=262 filter_blocked=2
+[ 141.183] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=13 polls=263 filter_blocked=2
+[ 142.184] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=13 polls=264 filter_blocked=2
+[ 143.184] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=13 polls=264 filter_blocked=2
+[ 144.185] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=13 polls=265 filter_blocked=2
+[ 145.186] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=13 polls=266 filter_blocked=2
+[ 146.186] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=13 polls=266 filter_blocked=2
+[ 147.187] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=13 polls=267 filter_blocked=2
+[ 148.188] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=13 polls=268 filter_blocked=2
+[ 149.188] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=13 polls=268 filter_blocked=2
+[ 150.189] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=13 polls=269 filter_blocked=2
+[ 151.189] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=13 polls=270 filter_blocked=2
+[ 152.190] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=13 polls=270 filter_blocked=2
+[ 153.190] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=2 full_uploads=13 polls=271 filter_blocked=2
+[ 154.191] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=13 polls=272 filter_blocked=2
+[ 155.192] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=13 polls=272 filter_blocked=2
+[ 156.193] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=1 full_uploads=13 polls=273 filter_blocked=2

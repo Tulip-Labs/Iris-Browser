@@ -1,0 +1,4 @@
+[   1.002] stat 1s: capture_frames=10 uploads=10 upload_px=7147386 marionette_cmds=3 full_uploads=2 polls=0 filter_blocked=0
+[   2.002] stat 1s: capture_frames=10 uploads=10 upload_px=4988658 marionette_cmds=27 full_uploads=2 polls=4 filter_blocked=0
+[   3.003] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=3 full_uploads=2 polls=6 filter_blocked=0
+[   4.003] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=3 full_uploads=2 polls=9 filter_blocked=0
