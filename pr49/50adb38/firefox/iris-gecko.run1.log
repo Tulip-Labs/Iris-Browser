@@ -1,0 +1,114 @@
+[   0.000] engine: /opt/browser/firefox/firefox, compositor /usr/sbin/sway
+[   0.003] state: Compositor
+[   0.064] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.368] page rect: x=18.6 y=90.0 w=1237 h=594 scale=1.000
+[   0.368] compositor socket: /tmp/xdg/iris-gecko-2153/wayland-1
+[   0.373] bridge: /opt/gt/ipc_bridge (port 59055, 1 filter lists, ring true)
+[   0.375] state: Browser
+[   0.378] output: 1237x594 scale 1
+[   0.399] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[   0.399] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.399] capture: path=shm buffer 1237 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.423] state: Session
+[   0.487] output: 1237x576 scale 1
+[   0.487] capture: path=shm buffer 1237 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.836] marionette: greeting {"applicationType":"gecko","marionetteProtocol":3}
+[   2.018] state: Ready
+[   2.090] ready: /opt/browser/firefox/firefox
+[   2.298] tabs: *[1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/index.html" loading
+[   2.328] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+[   2.358] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 11
+[   2.358] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[   2.358] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 11
+[   2.358] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[   6.605] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 11
+[   6.605] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  17.876] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 11
+[  17.876] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  18.010] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
+[  21.516] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  21.516] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  21.567] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "127.0.0.1:8099/filter.html" "http://127.0.0.1:8099/filter.html" loading
+[  21.767] filter blocked: http://127.0.0.1:8099/adtest/ad_banner.js
+[  21.784] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+[  21.784] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 13
+[  21.784] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  21.784] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 13
+[  21.784] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  23.271] filter blocked: http://x.test/adtest/ad_x.js
+[  23.394] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[3] "" ""
+[  44.033] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  44.033] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  44.090] marionette: WebDriver:ExecuteScript failed: javascript error: Error: Failed to load resource://gre/modules/ContextualIdentityService.sys.mjs
+[  44.090] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" loading
+[  44.306] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  44.322] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 14
+[  44.322] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  44.322] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 14
+[  44.322] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  46.286] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  46.337] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  49.413] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  49.536] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  52.518] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 13
+[  52.518] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  52.519] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 13
+[  52.519] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  68.269] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  68.305] marionette: WebDriver:ExecuteScript failed: javascript error: Error: Failed to load resource://gre/modules/ContextualIdentityService.sys.mjs
+[  68.392] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  71.574] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  71.574] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  71.622] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | *[5] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" loading
+[  71.838] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | *[5] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  71.851] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 15
+[  71.851] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  71.851] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 15
+[  71.851] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  74.826] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 15
+[  74.826] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  80.923] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  80.923] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  80.983] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [5] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | *[6] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" loading
+[  81.199] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [5] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | *[6] "iris-anim" "http://127.0.0.1:8099/anim.html"
+[  81.215] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 16
+[  81.215] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  81.215] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 16
+[  81.215] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  93.419] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  93.419] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[  93.484] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [5] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [6] "iris-anim" "http://127.0.0.1:8099/anim.html" | *[7] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" loading
+[  93.700] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [5] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [6] "iris-anim" "http://127.0.0.1:8099/anim.html" | *[7] "iris-video" "http://127.0.0.1:8099/video.html"
+[  93.715] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 17
+[  93.715] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  93.715] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 17
+[  93.715] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 112.972] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 112.972] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 113.021] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [5] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [6] "iris-anim" "http://127.0.0.1:8099/anim.html" | [7] "iris-video" "http://127.0.0.1:8099/video.html" | *[8] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" loading
+[ 113.711] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 18
+[ 113.711] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 113.712] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 18
+[ 113.712] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 113.784] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 18
+[ 113.784] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 119.139] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [5] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [6] "iris-anim" "http://127.0.0.1:8099/anim.html" | [7] "iris-video" "http://127.0.0.1:8099/video.html" | *[8] "iris-slow" "http://127.0.0.1:8099/slow.html"
+[ 119.153] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 18
+[ 119.153] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 119.153] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 18
+[ 119.153] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 120.305] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 120.306] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 120.365] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [5] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [6] "iris-anim" "http://127.0.0.1:8099/anim.html" | [7] "iris-video" "http://127.0.0.1:8099/video.html" | [8] "iris-slow" "http://127.0.0.1:8099/slow.html" | *[9] "iris-index" "http://127.0.0.1:8099/index.html"
+[ 123.532] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 19
+[ 123.532] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 123.533] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 19
+[ 123.533] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 132.978] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 132.978] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[ 133.047] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [5] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [6] "iris-anim" "http://127.0.0.1:8099/anim.html" | [7] "iris-video" "http://127.0.0.1:8099/video.html" | [8] "iris-slow" "http://127.0.0.1:8099/slow.html" | [9] "iris-index" "http://127.0.0.1:8099/index.html" | *[10] "iris-next" "http://127.0.0.1:8099/next.html"
+[ 156.346] Iris ends: Iris quits (the window was closed, or the quit command)
+[ 156.346] Iris ends: the main loop ended
+[ 156.348] engine: stopping
+[ 156.348] stat final: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=13 polls=272 filter_blocked=2
+[ 156.622] state: Stopped
