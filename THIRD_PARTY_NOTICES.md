@@ -18,4 +18,5 @@ The browser itself and the Iris icon are Iris's own.
 
 - Inter, copyright The Inter Project Authors (https://github.com/rsms/inter), SIL Open Font License 1.1 (`linux/resources/fonts/OFL-Inter.txt`).
 - DejaVu Sans Mono, Bitstream Vera and DejaVu fonts licence, free to use and embed (`linux/resources/fonts/LICENSE-DejaVu.txt`); it draws the interface.
-- The app icon (her eye) and the ASCII portraits (`linux/resources/ascii-*.txt`, made from it) are from artwork supplied by the project owner for Iris.
+- The app icon (`linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg`, her eye drawn in characters) and the ASCII portraits (`linux/resources/ascii-*.txt`) are made from artwork supplied by the project owner for Iris. The icon's characters are outlines of DejaVu Sans Mono, in the file as vector paths.
+- The website's portrait animation uses p5.js 1.11.2 (LGPL-2.1, https://p5js.org), loaded from jsDelivr and pinned by its hash; the site does not host a copy.

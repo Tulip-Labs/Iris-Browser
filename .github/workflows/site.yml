@@ -1,0 +1,51 @@
+# Builds the website on every change to it and looks at it: the compiled scripts are there, the
+# page uses them, and a headless Chrome draws the page at 390, 1024 and 1920 pixels wide. The
+# screenshots are kept as a workflow artifact. Nothing is published here (pages.yml does that
+# from main).
+name: Site
+
+on:
+  pull_request:
+    paths:
+      - "site/**"
+      - "linux/resources/icons/**"
+      - "linux/resources/ascii-hero-*"
+      - ".github/workflows/site.yml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: stable
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the site
+        run: nim r site/build.nim "$PWD/built"
+
+      - name: Check the build, then draw the page in headless Chrome
+        run: |
+          google-chrome --version
+          nim r site/check.nim "$PWD/built" --render "$PWD/shots"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-screenshots
+          path: |
+            shots
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-built
+          path: built
+          if-no-files-found: warn
