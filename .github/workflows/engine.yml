@@ -44,6 +44,7 @@ env:
   ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
   ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
   PREFER_BROWSER: ${{ inputs.browser || 'zen' }}
+  LD_LIBRARY_PATH: /opt/engine
 
 jobs:
   odin:
@@ -214,7 +215,10 @@ jobs:
           { echo '### Zombie and dangling-process tests'; echo; sed -n '1,/^no browser/p' /tmp/harness.out | grep '^|'; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Keep the binaries for the load jobs
         run: |
-          mkdir -p /tmp/pack && cp engine/out/engine engine/out/engine-parser engine/out/libprocman.so engine/out/libgateway.so engine/out/pagesrv engine/out/sink engine/out/report engine/out/harness /tmp/pack/ 2>/dev/null || true
+          mkdir -p /tmp/pack && cp engine/out/engine engine/out/engine-parser engine/out/libprocman.so engine/out/libgateway.so engine/out/pagesrv engine/out/sink engine/out/report engine/out/harness /tmp/pack/
+          # the Mojo binary needs the Mojo runtime libraries: take them along (the jobs set LD_LIBRARY_PATH=/opt/engine)
+          ldd engine/out/engine-parser | tee /tmp/ldd.txt
+          for l in $(awk '/\/opt\/mojo/ {print $3}' /tmp/ldd.txt); do cp -L "$l" /tmp/pack/; done
           ls -la /tmp/pack
       - uses: actions/upload-artifact@v4
         with:

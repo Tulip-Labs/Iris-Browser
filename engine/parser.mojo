@@ -860,7 +860,7 @@ def run_bench(mb: Int) raises -> Int:
     # 3: many tokens (a result that is a big array of objects)
     var arr = bytes_of('[1,1,null,{"value":[')
     var item = bytes_of('{"id":12345,"name":"element","visible":true,"x":1.5e2,"tags":["a","b",null]},')
-    var n_items = (mb * 1024 * 1024) // len(item)
+    var n_items = (min(mb, 8) * 1024 * 1024) // len(item)  # 8 MB is about 1.4 M tokens; the limit is 4 M
     for _ in range(n_items):
         arr.extend(item.copy())
     arr.extend(bytes_of('null]}]'))

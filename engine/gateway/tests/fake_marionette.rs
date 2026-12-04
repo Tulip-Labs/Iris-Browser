@@ -49,7 +49,7 @@ async fn hello_and_a_round_trip() {
         let n = s.read(&mut buf).await.unwrap();
         let text = String::from_utf8_lossy(&buf[..n]).to_string();
         assert!(text.ends_with("[0,1,\"WebDriver:NewSession\",{}]"), "{text}");
-        assert!(text.starts_with("30:"), "{text}");
+        assert!(text.starts_with("31:"), "{text}");
         s.write_all(&response(1)).await.unwrap();
     }));
     let mut c = Client::new(&addr, Config::default());

@@ -24,12 +24,6 @@ type
 
 proc running*(c: ParserClient): bool = c.p != nil and c.p.running
 
-proc start*(path: string): ParserClient =
-  result.path = path
-  result.p = startProcess(path, args = ["worker"], options = {poStdErrToStdOut})
-  result.inp = result.p.inputStream
-  result.outp = result.p.outputStream
-
 proc stop*(c: var ParserClient) =
   if c.p != nil:
     try: c.inp.close() except CatchableError: discard
@@ -68,6 +62,22 @@ proc parse*(c: var ParserClient, frame: pointer, len: int): Parsed =
   if not c.outp.readLine(line): return Parsed(ok: false, code: -102)
   inc c.records
   parseLine(line)
+
+proc start*(path: string): ParserClient =
+  result.path = path
+  result.p = startProcess(path, args = ["worker"], options = {poStdErrToStdOut})
+  result.inp = result.p.inputStream
+  result.outp = result.p.outputStream
+  # does it work? (a Mojo binary needs the Mojo runtime libraries; if they are missing the
+  # worker prints a loader error instead of an answer)
+  let payload = "[1,1,null,{\"value\":null}]"
+  var frame = $payload.len & ":" & payload
+  let probe = result.parse(addr frame[0], frame.len)
+  if not probe.ok or probe.kind != 1 or probe.id != 1:
+    var rest = ""
+    if result.p.running: result.p.kill()
+    try: rest = result.outp.readAll() except CatchableError: discard
+    raise newException(IOError, "the parser worker " & path & " does not answer correctly (code " & $probe.code & "): " & rest[0 ..< min(rest.len, 300)])
 
 proc sliceOf*(frame: string, a, b: int): string =
   if a < 0 or b > frame.len or a > b: "" else: frame[a ..< b]
