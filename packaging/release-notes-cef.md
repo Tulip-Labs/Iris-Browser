@@ -1,3 +1,15 @@
+Iris (Chromium) 3.8.1: the planner can no longer freeze the window, uses less memory, and copy and paste is steadier.
+
+- **The window cannot be held by the planner.** When FunctionGemma is installed, Iris waits for its plan. A run that takes longer than 15 seconds, or writes on without end, is now stopped, and the rules plan your sentence instead. Before, a stuck run froze the window until Iris was closed.
+- **Less memory for the planner.** The model now runs with room for 2048 tokens, enough for any command, instead of the 32,000 it would otherwise set aside memory for. Plans are as accurate as before (21 of 36 test sentences right on the first call) and a little quicker (about 0.8 s on a CI machine). A very long pasted text is planned by the rules, not given to the model.
+- **The planner's cache stays small and sound.** Its cache file in `~/.cache/iris/fgemma` (several MB) used to be left behind every time the model or Iris's tools changed; old ones are now removed. A cache left half written by a run that failed is made again, so it cannot stop the planner from working.
+- **Copy and paste.** Copying twice in quick succession in another app could make Iris drop the second copy. Text larger than 16 MB on the clipboard is no longer pasted cut off in the middle of a character.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.8.0: a planner that has met its model, voice you can switch on, and her eye is back.
 
 - **The planner was run against the real model.** FunctionGemma had never been loaded before. It now runs through `llama-completion` (the old command no longer worked with current llama.cpp), the prompt and the reply reader were fixed where the model disagreed, and a plan is also checked against your own words: an argument the sentence never said is refused. About 0.9 s per plan on a CI machine; the rules planner answers when the model is wrong or absent. First-try accuracy on 36 test sentences: the model 21, the rules 27.
