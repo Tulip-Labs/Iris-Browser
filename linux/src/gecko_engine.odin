@@ -380,7 +380,7 @@ gecko_nested_gone :: proc(why: string) {
 	write_file(join({gk.profile, "user.js"}, context.temp_allocator), transmute([]u8)gecko_prefs())
 	write_file(join({gk.profile, "chrome", "userChrome.css"}, context.temp_allocator), transmute([]u8)string(GECKO_USER_CHROME))
 	env_add := make([dynamic]string, context.temp_allocator)
-	append(&env_add, fmt.tprintf("WAYLAND_DISPLAY=%s", gk.socket), "MOZ_ENABLE_WAYLAND=1", "GDK_BACKEND=wayland", "MOZ_CRASHREPORTER_DISABLE=1", "MOZ_CRASHREPORTER_NO_REPORT=1", "MOZ_DBUS_REMOTE=0", "MOZ_NO_REMOTE=1")
+	append(&env_add, fmt.tprintf("WAYLAND_DISPLAY=%s", gk.socket), "MOZ_ENABLE_WAYLAND=1", "GDK_BACKEND=wayland", "MOZ_CRASHREPORTER_DISABLE=1", "MOZ_CRASHREPORTER_NO_REPORT=1", "MOZ_DBUS_REMOTE=0", "MOZ_NO_REMOTE=1", "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1")
 	if env("IRIS_GECKO_SOFTWARE") == "1" do append(&env_add, "LIBGL_ALWAYS_SOFTWARE=1", "MOZ_WEBRENDER=0")
 	if env("IRIS_GECKO_NOSANDBOX") == "1" do append(&env_add, "MOZ_DISABLE_CONTENT_SANDBOX=1", "MOZ_DISABLE_GMP_SANDBOX=1", "MOZ_DISABLE_RDD_SANDBOX=1", "MOZ_DISABLE_SOCKET_PROCESS_SANDBOX=1", "MOZ_DISABLE_UTILITY_SANDBOX=1")
 	gecko_start_bridge()

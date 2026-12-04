@@ -216,6 +216,7 @@ jobs:
         shell: bash
         run: |
           set +e
+          pkill ringtest
           export OUT=/tmp/gk BIN=/opt/gt
           mkdir -p $OUT
           # ---- the outer compositor: what a person's niri is, for this test
