@@ -10,6 +10,19 @@
 import std/[os, json, strutils, tables, algorithm, math, sequtils]
 import config, procman, marionette, supervisor, clock
 
+const readPrefsJs = """
+const out = {};
+for (const n of arguments[0]) {
+  const t = Services.prefs.getPrefType(n);
+  let v = null;
+  if (t == 32) v = Services.prefs.getStringPref(n);
+  else if (t == 64) v = Services.prefs.getIntPref(n);
+  else if (t == 128) v = Services.prefs.getBoolPref(n);
+  out[n] = {type: t, value: v, user: Services.prefs.prefHasUserValue(n), locked: Services.prefs.prefIsLocked(n)};
+}
+return out;
+"""
+
 const featureWait = """
 const done = arguments[arguments.length - 1];
 const t = () => window.__done ? done(window.__features) : setTimeout(t, 50);
@@ -134,5 +147,49 @@ proc cmdMeasure*(args: seq[string], kv: Table[string, string], flags: seq[string
     echo "idle done"
     discard pmKill(0)
     0
+  of "applied":
+    # does the browser have the values of the table? (a pref the browser ignores, a policy that
+    # overrides it, or a line that does not parse shows up here)
+    let ins = startOne(0)
+    let m = marioOf(ins)
+    var names: seq[string]
+    var want = initTable[string, string]()
+    for pr in prefTable:
+      if pr.group in gCfg.groups and not want.hasKey(pr.name):
+        want[pr.name] = pr.value.replace("{port}", $gCfg.basePort)
+        names.add pr.name
+    m.setContext(true)
+    var got: JsonNode
+    try: got = m.execute(readPrefsJs, %*[names])
+    finally: m.setContext(false)
+    var same = 0
+    var rows: seq[string]
+    for n in names:
+      let g = got{n}
+      let w = want[n]
+      var eff = "(not set)"
+      var ok = false
+      if g != nil and g{"type"}.getInt != 0:
+        let v = g{"value"}
+        case g{"type"}.getInt
+        of 32:
+          eff = "\"" & v.getStr & "\""
+          ok = (eff == w)
+        of 64:
+          eff = $v.getInt
+          ok = (eff == w)
+        else:
+          eff = $v.getBool
+          ok = (eff == w)
+        if g{"locked"}.getBool: eff.add " (locked)"
+      if ok: inc same
+      else: rows.add "| `" & n & "` | `" & w & "` | `" & eff & "` | " & (if g != nil and g{"user"}.getBool: "yes" else: "no") & " |"
+    echo "### Prefs the browser really has\n"
+    echo $same & " of " & $names.len & " prefs of the table have the value of the table in the running browser; " & $rows.len & " differ.\n"
+    if rows.len > 0:
+      echo "| pref | table | in the browser | set by user.js |\n|---|---|---|---|"
+      for r in rows: echo r
+    discard pmKill(0)
+    0
   else:
-    quit("measure memory|idle", 2)
+    quit("measure memory|idle|applied", 2)

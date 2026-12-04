@@ -451,6 +451,12 @@ jobs:
         uses: ./.github/actions/engine-browser
         with:
           prefer: ${{ env.PREFER_BROWSER }}
+      - name: The prefs of the table, as the running browser has them
+        run: |
+          chmod +x /opt/engine/*
+          nohup /opt/engine/pagesrv 9101 > /tmp/pagesrv0.log 2>&1 &
+          sleep 1
+          /opt/engine/engine measure applied --zen "$BROWSER_BIN" --profile-root /tmp/prof-applied --log-dir /tmp --port 2960 | tee /tmp/applied.md | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Memory by pref group (PSS summed over every process of the browser)
         run: |
           chmod +x /opt/engine/*

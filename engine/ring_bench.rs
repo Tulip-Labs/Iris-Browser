@@ -501,15 +501,20 @@ fn mojo(kind: &str, parser: &str, frames: u64, size: usize) -> i32 {
     let t1 = now_ns();
     let secs = (t1 - t0) as f64 / 1e9;
     let line = out.lines().last().unwrap_or("").replace('"', "'");
+    // the ring: one copy in user space. the pipe: written by the kernel and read back (2 copies of the
+    // length and the frame), plus what the parser moved down in its buffer
+    let moved = line.find("moved=").map(|i| json_field(&format!("\"moved\":{}", &line[i + 6..]), "moved")).unwrap_or(0.0);
+    let payload = frames as f64 * flen as f64;
+    let copies = if kind == "ring" { copied as f64 / payload } else { (2.0 * (payload + 4.0 * frames as f64) + moved) / payload };
     println!(
-        "{{\"mojo\":\"{}\",\"frame_bytes\":{},\"frames\":{},\"secs\":{:.3},\"frames_per_s\":{:.0},\"mb_per_s\":{:.1},\"user_copy_bytes\":{},\"parser_said\":\"{}\"}}",
+        "{{\"mojo\":\"{}\",\"frame_bytes\":{},\"frames\":{},\"secs\":{:.3},\"frames_per_s\":{:.0},\"mb_per_s\":{:.1},\"copies_per_byte\":{:.2},\"parser_said\":\"{}\"}}",
         kind,
         flen,
         frames,
         secs,
         frames as f64 / secs,
-        frames as f64 * flen as f64 / secs / 1e6,
-        copied,
+        payload / secs / 1e6,
+        copies,
         line
     );
     if line.contains(&format!("frames={} ", frames)) && line.contains("errors=0 ") {
@@ -562,16 +567,16 @@ fn table(path: &str) -> i32 {
         );
     }
     println!();
-    println!("| into the Mojo parser | frame | frames/s | MB/s | user-space copy bytes | the parser said |");
+    println!("| into the Mojo parser | frame | frames/s | MB/s | copies per payload byte | the parser said |");
     println!("|---|---|---|---|---|---|");
     for l in text.lines().filter(|l| l.starts_with("{\"mojo\"")) {
         println!(
-            "| {} | {} | {:.0} | {:.0} | {:.0} | {} |",
+            "| {} | {} | {:.0} | {:.0} | {:.2} | {} |",
             text_field(l, "mojo"),
             size_name(json_field(l, "frame_bytes")),
             json_field(l, "frames_per_s"),
             json_field(l, "mb_per_s"),
-            json_field(l, "user_copy_bytes"),
+            json_field(l, "copies_per_byte"),
             text_field(l, "parser_said").replace('\'', "")
         );
     }
