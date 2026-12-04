@@ -8,7 +8,5 @@ def mapit() raises -> UnsafePointer[UInt8, MutAnyOrigin]:
 
 def main() raises:
     var p = mapit()
-    var q = (p + 64).bitcast[UInt64]()
-    q.store[volatile=True](UInt64(77))
-    var v = q.load[volatile=True]()
-    print("vol", v)
+    var s = Span[UInt8, MutAnyOrigin](ptr=p, len=100)
+    print("span", len(s), s[5])

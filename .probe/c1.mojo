@@ -8,5 +8,5 @@ def mapit() raises -> UnsafePointer[UInt8, MutAnyOrigin]:
 
 def main() raises:
     var p = mapit()
-    p[0] = 42
-    print("read", p[0])
+    var s = Span[UInt8, MutAnyOrigin](unsafe_ptr=p, length=100)
+    print("span", len(s), s[5])

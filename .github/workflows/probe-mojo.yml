@@ -22,6 +22,6 @@ jobs:
             if /opt/mojo/bin/mojo build $f -o /tmp/$n 2> /tmp/$n.err; then
               echo "compiles; run:"; /tmp/$n 2>&1 | head -5 || true
             else
-              echo "FAILS:"; head -c 1500 /tmp/$n.err
+              echo "FAILS:"; head -c 3500 /tmp/$n.err
             fi
           done

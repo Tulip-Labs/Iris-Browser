@@ -1,4 +1,3 @@
-from std.atomic import Atomic, fence, Consistency
 from std.ffi import external_call
 from std.memory import UnsafePointer
 def mapit() raises -> UnsafePointer[UInt8, MutAnyOrigin]:
@@ -9,8 +8,5 @@ def mapit() raises -> UnsafePointer[UInt8, MutAnyOrigin]:
 
 def main() raises:
     var p = mapit()
-    var q = (p + 64).bitcast[UInt64]()
-    Atomic[DType.uint64].store(q, UInt64(77))
-    var v = Atomic[DType.uint64].load(q)
-    fence[Consistency.ACQUIRE]()
-    print("atomic", v)
+    var s = Span[UInt8, MutAnyOrigin](pointer=p, length=100)
+    print("span", len(s), s[5])
