@@ -49,16 +49,16 @@ Tool_Def :: struct {
 }
 
 TOOLS := [?]Tool_Def{
-	{"open_url", "Open a web page in a tab of the current space.", {{"url", .Url, "The address, like odin-lang.org", true}}, .Navigate, .Globe, "Open the page"},
-	{"search_web", "Search the web.", {{"query", .Text, "What to search for", true}}, .Navigate, .Search, "Search the web"},
-	{"search_youtube", "Search YouTube for videos.", {{"query", .Text, "What to search for", true}}, .Navigate, .Play, "Search YouTube"},
-	{"open_tab", "Go back to a tab that is already open, and resume it where it was.", {{"tab", .Tab, "Which tab: its title, site or number", true}}, .Navigate, .Globe, "Resume the tab"},
-	{"finish_tab", "Finish a tab: it is closed for good.", {{"tab", .Tab, "Which tab: its title, site or number; this tab if none", false}}, .Destroy, .Close, "Finish the tab"},
-	{"new_space", "Make a new space, a named group of tabs and chats.", {{"name", .Name, "The space's name", true}}, .Create, .Plus, "Make the space"},
-	{"switch_space", "Go to a space.", {{"space", .Space, "The space's name", true}}, .Navigate, .Globe, "Go to the space"},
-	{"recall", "Find what the user did or saw before: earlier chats and open tabs, by topic and by when.", {{"query", .Text, "What to look for, with when if said (yesterday, last week)", true}}, .Read, .Search, "Look it up"},
-	{"show_downloads", "Show the downloads.", {}, .Read, .Download, "Show downloads"},
-	{"change_palette", "Change the colours of Iris to the next palette.", {}, .Setting, .Eye, "Change the colours"},
+	{"open_url", "Open a website. Use when the user gives an address like odin-lang.org, or says open, go to or visit.", {{"url", .Url, "The address, like odin-lang.org", true}}, .Navigate, .Globe, "Open the page"},
+	{"search_web", "Search the web. Use when the user wants to search for or look up a topic.", {{"query", .Text, "What to search for", true}}, .Navigate, .Search, "Search the web"},
+	{"search_youtube", "Search YouTube. Use when the user wants videos or music, or says play or watch.", {{"query", .Text, "What to search for", true}}, .Navigate, .Play, "Search YouTube"},
+	{"open_tab", "Switch back to a tab that is already open. Use for go back to, resume or switch to a tab.", {{"tab", .Tab, "Which tab: its title, site or number", true}}, .Navigate, .Globe, "Resume the tab"},
+	{"finish_tab", "Close a tab for good. Use when the user says finish, close or done with a tab.", {{"tab", .Tab, "Which tab: its title, site or number; this tab if none", false}}, .Destroy, .Close, "Finish the tab"},
+	{"new_space", "Make a new space, a named group of tabs. Use when the user says new space or make a space.", {{"name", .Name, "The space's name", true}}, .Create, .Plus, "Make the space"},
+	{"switch_space", "Go to a space that exists. Use when the user says go to or switch to a space.", {{"space", .Space, "The space's name", true}}, .Navigate, .Globe, "Go to the space"},
+	{"recall", "Find what the user did or saw before, by topic and by when. Use for questions like what did I read, where did I see.", {{"query", .Text, "What to look for, with when if said (yesterday, last week)", true}}, .Read, .Search, "Look it up"},
+	{"show_downloads", "Show the downloaded files. Use for downloads.", {}, .Read, .Download, "Show downloads"},
+	{"change_palette", "Change the colour theme of Iris. Use for colors, theme or palette.", {}, .Setting, .Eye, "Change the colours"},
 }
 
 tool_by_name :: proc(name: string) -> (^Tool_Def, bool) {
@@ -70,7 +70,7 @@ tool_by_name :: proc(name: string) -> (^Tool_Def, bool) {
 
 Verdict :: struct {
 	ok:   bool,
-	rule: string, // which rule said no: "schema", "exists", "url", "unique", "clear", "order"
+	rule: string, // which rule said no: "schema", "exists", "url", "unique", "clear", "grounded"
 	why:  string, // in words the user and the planner can use
 }
 
@@ -85,8 +85,46 @@ url_openable :: proc(u: string) -> bool {
 	return strings.has_prefix(u, "http://") || strings.has_prefix(u, "https://")
 }
 
-/// one call against the schema, then against the world as it is
-check_call :: proc(w: ^World, c: Call) -> Verdict {
+/// is what the call carries what the person said? A small model fills in
+/// what was not asked (the example from the tool's own description, a word of
+/// its own) and an argument left out where the person named a tab: the plan
+/// that results is well formed and wrong. Each word of an argument must be in
+/// the request, and a call that finishes a tab with none named needs the
+/// request to mean the one in front (this, current, it).
+grounded :: proc(c: Call, said0: string) -> Verdict {
+	said := strings.to_lower(said0, context.temp_allocator)
+	def, known := tool_by_name(c.tool)
+	if !known do return pass
+	for p in def.params {
+		val := strings.to_lower(strings.trim_space(call_arg(c, p.name)), context.temp_allocator)
+		if len(val) == 0 do continue
+		if p.kind == .Url {
+			u := strings.trim_prefix(strings.trim_prefix(val, "https://"), "http://")
+			u = strings.trim_suffix(strings.trim_prefix(u, "www."), "/")
+			if !strings.contains(said, u) do return no("grounded", fmt.tprintf("The request does not say %q.", val))
+			continue
+		}
+		words := strings.fields_proc(val, proc(r: rune) -> bool { return !((r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r > 127) }, context.temp_allocator)
+		for word in words do if len(word) >= 2 && !strings.contains(said, word) {
+			return no("grounded", fmt.tprintf("The request does not say %q.", word))
+		}
+	}
+	if c.tool == "finish_tab" && len(strings.trim_space(call_arg(c, "tab"))) == 0 {
+		words := strings.fields(said, context.temp_allocator)
+		this := false
+		for w in words {
+			switch strings.trim(w, ".,!?") {
+			case "this", "current", "it", "here", "that": this = true
+			}
+		}
+		if !this do return no("clear", "Which tab? The request names one, and the call finishes the one in front.")
+	}
+	return pass
+}
+
+/// one call against the schema, then against the world as it is, then (when
+/// the request is given) against what was said
+check_call :: proc(w: ^World, c: Call, said := "") -> Verdict {
 	def, known := tool_by_name(c.tool)
 	if !known do return no("schema", fmt.tprintf("There is no tool called %s.", c.tool))
 	// the schema: every argument is a parameter of the tool, every required one is there, none empty
@@ -136,16 +174,17 @@ check_call :: proc(w: ^World, c: Call) -> Verdict {
 		case .Found:
 		}
 	}
+	if len(said) > 0 do return grounded(c, said)
 	return pass
 }
 
 /// a whole plan: each call is checked against the world as the calls before
 /// it leave it (a space made first can be switched to; a tab finished cannot
 /// be resumed). Returns the first failure and the number of the call.
-check_plan :: proc(w: ^World, calls: []Call) -> (v: Verdict, at: int) {
+check_plan :: proc(w: ^World, calls: []Call, said := "") -> (v: Verdict, at: int) {
 	sim := w^ // the plan runs on a copy; slices are replaced, never written through
 	for c, i in calls {
-		if v := check_call(&sim, c); !v.ok do return v, i
+		if v := check_call(&sim, c, said); !v.ok do return v, i
 		world_apply(&sim, c)
 	}
 	return pass, -1

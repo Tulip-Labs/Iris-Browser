@@ -229,7 +229,7 @@ flatpak run io.github.tulip_labs.Iris</code></pre>
 <p>The planner can use FunctionGemma 270M through llama.cpp. Iris does not ship the weights.</p>
 <ul>
 <li>Put <code>functiongemma-270m-it-Q8_0.gguf</code> in the <code>models</code> folder of Iris's data folder, or set <code>IRIS_MODEL</code> to its path.</li>
-<li>Iris runs <code>llama-cli</code> from your path, or the one in <code>IRIS_LLAMA</code>, with the temperature at 0.</li>
+<li>Iris runs llama.cpp's <code>llama-completion</code> (an older build has only <code>llama-cli</code>, which Iris tries next) from your path, or the program in <code>IRIS_LLAMA</code>, with the temperature at 0. It keeps what the model worked out for the tool list in a cache file of about 12 MB in its cache folder, so a plan takes about a second.</li>
 <li>Without the file, the rules planner runs and the chat says so in the PLAN step.</li>
 </ul>
 <p>Whatever the model plans is checked like any other plan. Embeddings for recall (potion-base) are not built yet.</p>
