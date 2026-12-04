@@ -21,6 +21,9 @@ type
     gw: Gateway
     parser: ParserClient
     useParser: bool
+    parserPath: string
+    parserRestarts*: int   ## the Mojo worker died or did not start and was started again
+    parserFallbacks*: int  ## it could not be started: std/json parsed instead
     verify*: bool
     nextId: int
     hello*: string
@@ -38,8 +41,20 @@ proc newMario*(port: int, parserPath = "", verify = false, cmdTimeoutMs = 15000)
   result.cmdTimeoutMs = cmdTimeoutMs
   result.verify = verify
   if parserPath.len > 0:
-    result.parser = parserclient.start(parserPath)
-    result.useParser = true
+    result.parserPath = parserPath
+    # a worker that dies at its first frame was seen once in CI (the stack dump is logged);
+    # one more try, then std/json: a scraper should not stop for its parser
+    for attempt in 1 .. 2:
+      try:
+        result.parser = parserclient.start(parserPath)
+        result.useParser = true
+        break
+      except CatchableError as e:
+        stderr.writeLine "parser worker did not start (try " & $attempt & "): " & e.msg
+        inc result.parserRestarts
+    if not result.useParser:
+      stderr.writeLine "parser worker unusable: parsing with std/json"
+      inc result.parserFallbacks
 
 proc usesParser*(m: ref Mario): bool = m.useParser
 
@@ -109,26 +124,41 @@ proc call*(m: ref Mario, cmd: string, params: JsonNode = newJObject(), timeoutMs
     let rc = m.gw.nextFrame(left, f)
     if rc == GwTimeout: raiseErr(ekTimeout, cmd & ": no answer in " & $tmo & " ms")
     if rc < 0: raiseErr(ekTransport, cmd & ": " & errText(rc))
+    var usedParser = false
     if m.useParser:
       let t0 = getMonoTime()
-      let p = m.parser.parse(f.data, f.len)
+      var p = m.parser.parse(f.data, f.len)
+      if not p.ok and p.code == -102:
+        # the worker is gone: start another and ask again, else std/json from here on
+        stderr.writeLine "parser worker died; starting it again"
+        inc m.parserRestarts
+        m.parser.stop()
+        try:
+          m.parser = parserclient.start(m.parserPath)
+          p = m.parser.parse(f.data, f.len)
+        except CatchableError as e:
+          stderr.writeLine "parser worker could not be restarted (" & e.msg & "): parsing with std/json"
+          m.useParser = false
+          inc m.parserFallbacks
       m.parserMicros += (getMonoTime() - t0).inMicroseconds
-      if not p.ok: raiseErr(ekProtocol, cmd & ": parser rejected a frame (code " & $p.code & ")")
-      if p.kind != 1 or p.id != id: continue          # not our answer (a late one for an earlier command)
-      let frame = f.toString
-      if m.verify: m.crossCheck(frame, f.payload, p)
-      if p.isError:
-        var name, message: string
-        let i = p.errKeys.find(frame, "error")
-        if i >= 0: name = unescapeStr(frame[p.errKeys[i].vs ..< p.errKeys[i].ve])
-        let j = p.errKeys.find(frame, "message")
-        if j >= 0: message = unescapeStr(frame[p.errKeys[j].vs ..< p.errKeys[j].ve])
-        raiseErr(ekCommand, cmd & ": " & name & ": " & message, name)
-      try:
-        return parseJson(frame[p.resS ..< p.resE])
-      except CatchableError as e:
-        raiseErr(ekProtocol, cmd & ": result is not JSON: " & e.msg)
-    else:
+      if m.useParser:
+        usedParser = true
+        if not p.ok: raiseErr(ekProtocol, cmd & ": parser rejected a frame (code " & $p.code & ")")
+        if p.kind != 1 or p.id != id: continue          # not our answer (a late one for an earlier command)
+        let frame = f.toString
+        if m.verify: m.crossCheck(frame, f.payload, p)
+        if p.isError:
+          var name, message: string
+          let i = p.errKeys.find(frame, "error")
+          if i >= 0: name = unescapeStr(frame[p.errKeys[i].vs ..< p.errKeys[i].ve])
+          let j = p.errKeys.find(frame, "message")
+          if j >= 0: message = unescapeStr(frame[p.errKeys[j].vs ..< p.errKeys[j].ve])
+          raiseErr(ekCommand, cmd & ": " & name & ": " & message, name)
+        try:
+          return parseJson(frame[p.resS ..< p.resE])
+        except CatchableError as e:
+          raiseErr(ekProtocol, cmd & ": result is not JSON: " & e.msg)
+    if not usedParser:
       let payload = f.payloadString
       var n: JsonNode
       try: n = parseJson(payload)

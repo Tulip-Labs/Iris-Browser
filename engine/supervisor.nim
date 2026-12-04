@@ -437,10 +437,15 @@ proc runJobs*(jobs: seq[Job], rules: seq[tuple[domain: string, delayMs: int]], r
   var deadJ = newJArray()
   for d in dead: deadJ.add %*{"url": d.job.url, "tries": d.job.tries, "error": d.error}
   let remaining = gQueue.remaining()
+  var pRestarts, pFallbacks = 0
+  for i in 0 ..< n:
+    if gInst[i].mario != nil:
+      pRestarts += gInst[i].mario.parserRestarts
+      pFallbacks += gInst[i].mario.parserFallbacks
   result = gMetrics.summary(%*{"wall_s": ((nowMs() - startMs).float / 1000.0).round(2), "instances_n": n, "tabs": gCfg.maxTabs,
     "submitted": st.submitted, "retried": st.retried, "dead": st.dead, "steals": st.steals, "affinity_hits": st.affinityHits,
     "own_takes": st.ownTakes, "backpressure_waits": st.blocked, "left_after_kill": left, "own_zombies_end": z,
-    "dead_letter": deadJ, "not_started": remaining.len, "drained": drained,
+    "dead_letter": deadJ, "not_started": remaining.len, "drained": drained, "parser_restarts": pRestarts, "parser_fallbacks": pFallbacks,
     "parser": (if gCfg.parserPath.len > 0: "mojo worker" else: "std/json")})
   emitMetric(result)
   if gCfg.deadFile.len > 0 and dead.len > 0:

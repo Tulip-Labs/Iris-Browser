@@ -77,7 +77,7 @@ proc start*(path: string): ParserClient =
     var rest = ""
     if result.p.running: result.p.kill()
     try: rest = result.outp.readAll() except CatchableError: discard
-    raise newException(IOError, "the parser worker " & path & " does not answer correctly (code " & $probe.code & "): " & rest[0 ..< min(rest.len, 300)])
+    raise newException(IOError, "the parser worker " & path & " does not answer correctly (code " & $probe.code & "): " & rest[0 ..< min(rest.len, 3000)])
 
 proc sliceOf*(frame: string, a, b: int): string =
   if a < 0 or b > frame.len or a > b: "" else: frame[a ..< b]
