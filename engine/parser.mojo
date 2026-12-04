@@ -24,6 +24,9 @@
 #   engine-parser worker | test | bench [MB] | fuzz [SECONDS]
 from std.sys import argv, exit
 from std.time import perf_counter_ns
+from std.ffi import external_call
+from std.memory import UnsafePointer
+from std.atomic import Atomic
 
 comptime MAX_DEPTH = 256
 comptime MAX_TOKENS = 4_000_000
@@ -1023,13 +1026,160 @@ def run_worker() raises -> Int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# frames from a shared-memory ring, tokenized in place (layout: engine/RING.md)
+#   ring PATH    the Rust gateway is the producer; nothing is copied here: the Span points into the mapping
+#   pipe         the same frames as `u32 length` + frame on stdin (the best case of a pipe reader:
+#                one big buffer, no allocation per frame), for the comparison
+# Both print one summary line: "RING frames=N bytes=B tokens=T errors=E ns=NS".
+
+comptime RING_HEADER = 4096
+comptime RING_MAGIC = 0x474E495253495249  # "IRISRING", little endian
+
+
+def addr_ptr(addr: Int) -> UnsafePointer[UInt8, MutAnyOrigin]:
+    return UnsafePointer[UInt8, MutAnyOrigin](unsafe_from_address=addr)
+
+
+def usleep(us: Int):
+    _ = external_call["usleep", Int32](Int32(us))
+
+
+def run_ring(path: String) raises -> Int:
+    var fd = Int32(-1)
+    var size = 0
+    for _ in range(10000):
+        fd = external_call["open", Int32](path.unsafe_ptr(), Int32(2))
+        if fd >= 0:
+            size = Int(external_call["lseek", Int](fd, Int(0), Int32(2)))
+            if size > RING_HEADER:
+                break
+            _ = external_call["close", Int32](fd)
+            fd = Int32(-1)
+        usleep(1000)
+    if fd < 0:
+        print("RING error: no ring file at", path)
+        return 1
+    var cap = size - RING_HEADER
+    var addr = external_call["mmap", Int](Int(0), size, Int32(3), Int32(1), fd, Int(0))
+    if addr == -1:
+        print("RING error: mmap failed")
+        return 1
+    var base = addr_ptr(addr)
+    var magic_p = base.bitcast[UInt64]()
+    var head_p = (base + 64).bitcast[UInt64]()
+    var tail_p = (base + 128).bitcast[UInt64]()
+    var closed_p = (base + 192).bitcast[UInt32]()
+    var waited = 0
+    while Atomic.load(magic_p) != UInt64(RING_MAGIC) and waited < 10000:
+        usleep(1000)
+        waited += 1
+    if Atomic.load(magic_p) != UInt64(RING_MAGIC):
+        print("RING error: no magic")
+        return 1
+    var mask = cap - 1
+    var data = addr + RING_HEADER
+    var tail = 0
+    var frames = 0
+    var bytes = 0
+    var tokens = 0
+    var errors = 0
+    var expect = -1
+    var idle = 0
+    var t = Tokens()
+    var t0 = now_ns()
+    while True:
+        var head = Int(Atomic.load(head_p))
+        if tail == head:
+            if Int(Atomic.load(closed_p)) != 0:
+                # the producer closed: one more look at head, frames written before the close
+                head = Int(Atomic.load(head_p))
+                if tail == head:
+                    break
+            else:
+                idle += 1
+                if idle > 20000:
+                    usleep(50)
+                elif idle > 2000:
+                    _ = external_call["sched_yield", Int32]()
+                continue
+        idle = 0
+        while tail < head:
+            var p = addr_ptr(data + (tail & mask))
+            var length = Int(p.bitcast[UInt32]().load())
+            var tag = Int((p + 4).bitcast[UInt32]().load())
+            if tag == 1:
+                tail += 8 + length
+                continue
+            var span = Span[UInt8, MutAnyOrigin](unsafe_ptr=p + 8, length=length)
+            var f = Frame()
+            var rc = parse_frame(span, 0, length, t, f)
+            if rc != 0 or (expect >= 0 and f.id != expect):
+                errors += 1
+            expect = f.id + 1
+            frames += 1
+            bytes += length
+            tokens += t.count()
+            tail += 8 + ((length + 7) // 8) * 8
+        Atomic.store(tail_p, UInt64(tail))
+    var ns = now_ns() - t0
+    print("RING frames=" + String(frames) + " bytes=" + String(bytes) + " tokens=" + String(tokens) + " errors=" + String(errors) + " ns=" + String(ns))
+    return 0
+
+
+def run_pipe() raises -> Int:
+    var capb = 1 << 20
+    var addr = external_call["malloc", Int](capb)
+    var have = 0
+    var frames = 0
+    var bytes = 0
+    var tokens = 0
+    var errors = 0
+    var expect = -1
+    var moved = 0
+    var t = Tokens()
+    var t0 = now_ns()
+    while True:
+        var n = Int(external_call["read", Int](Int32(0), addr_ptr(addr + have), capb - have))
+        if n <= 0:
+            break
+        have += n
+        var at = 0
+        while have - at >= 4:
+            var q = addr_ptr(addr + at)
+            var flen = Int(q[0]) | (Int(q[1]) << 8) | (Int(q[2]) << 16) | (Int(q[3]) << 24)
+            if flen + 4 > capb:
+                capb = flen + 4 + 65536
+                addr = external_call["realloc", Int](addr, capb)
+                break
+            if have - at < 4 + flen:
+                break
+            var span = Span[UInt8, MutAnyOrigin](unsafe_ptr=addr_ptr(addr + at + 4), length=flen)
+            var f = Frame()
+            var rc = parse_frame(span, 0, flen, t, f)
+            if rc != 0 or (expect >= 0 and f.id != expect):
+                errors += 1
+            expect = f.id + 1
+            frames += 1
+            bytes += flen
+            tokens += t.count()
+            at += 4 + flen
+        if at > 0 and at < have:
+            _ = external_call["memmove", Int](addr, addr + at, have - at)
+            moved += have - at
+        have -= at
+    var ns = now_ns() - t0
+    print("PIPE frames=" + String(frames) + " bytes=" + String(bytes) + " tokens=" + String(tokens) + " errors=" + String(errors) + " moved=" + String(moved) + " ns=" + String(ns))
+    return 0
+
+
 def main() raises:
     var args = argv()
     var mode = String("test")
     if len(args) > 1:
         mode = String(args[1])
     var arg2 = 0
-    if len(args) > 2:
+    if len(args) > 2 and (mode == "bench" or mode == "fuzz"):
         arg2 = Int(String(args[2]))
     var fails = 0
     if mode == "worker":
@@ -1044,8 +1194,12 @@ def main() raises:
         fails = run_bench(arg2 if arg2 > 0 else 32)
     elif mode == "fuzz":
         fails = run_fuzz(arg2 if arg2 > 0 else 5)
+    elif mode == "ring" and len(args) > 2:
+        fails = run_ring(String(args[2]))
+    elif mode == "pipe":
+        fails = run_pipe()
     else:
-        print("usage: engine-parser worker | test | bench [MB] | fuzz [SECONDS]")
+        print("usage: engine-parser worker | test | bench [MB] | fuzz [SECONDS] | ring PATH | pipe")
         fails = 2
     if fails > 0:
         exit(1)

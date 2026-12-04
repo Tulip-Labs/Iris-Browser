@@ -105,7 +105,7 @@ jobs:
           MIRIFLAGS: "-Zmiri-disable-isolation"
         run: |
           cd engine/gateway
-          cargo +nightly miri test --lib tests::
+          cargo +nightly miri test --lib -- --skip ring::
           cargo +nightly miri test --test fuzz huge_lengths
       - name: AddressSanitizer on the whole suite
         env:
@@ -220,7 +220,7 @@ jobs:
           { echo '### Zombie and dangling-process tests'; echo; sed -n '1,/^no browser/p' /tmp/harness.out | grep '^|'; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Keep the binaries for the load jobs
         run: |
-          mkdir -p /tmp/pack && cp engine/out/engine engine/out/engine-parser engine/out/libprocman.so engine/out/libgateway.so engine/out/pagesrv engine/out/sink engine/out/report engine/out/harness /tmp/pack/
+          mkdir -p /tmp/pack && cp engine/out/engine engine/out/engine-parser engine/out/libprocman.so engine/out/libgateway.so engine/out/pagesrv engine/out/sink engine/out/report engine/out/harness engine/out/ringbench engine/out/ring_writer engine/out/ring_reader /tmp/pack/
           # the Mojo binary needs the Mojo runtime libraries: take them along (the jobs set LD_LIBRARY_PATH=/opt/engine)
           ldd engine/out/engine-parser | tee /tmp/ldd.txt
           for l in $(awk '/\/opt\/mojo/ {print $3}' /tmp/ldd.txt); do cp -L "$l" /tmp/pack/; done
@@ -354,6 +354,82 @@ jobs:
         with:
           name: soak-${{ matrix.policy }}
           path: /tmp/out
+          if-no-files-found: ignore
+
+  # The shared-memory ring against a pipe and loopback TCP (no browser needed).
+  ring:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container:
+      image: archlinux:latest
+      options: --init --privileged --shm-size=2g
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine-out
+          path: /opt/engine
+      - name: Ring, pipe and TCP, one frame size after the other
+        run: |
+          chmod +x /opt/engine/*
+          nproc || true; grep MemTotal /proc/meminfo || true
+          cd /tmp
+          R=/opt/engine/ringbench
+          : > /tmp/ring.jsonl
+          run() { echo "+ $*"; "$@" | tee -a /tmp/ring.jsonl; }
+          # throughput: as fast as the transport takes frames; the consumer checks the ends of each frame
+          for spec in "256 1000000" "4096 200000" "65536 20000" "1048576 1500"; do
+            set -- $spec
+            for t in ring pipe tcp; do RINGBENCH_SCAN=light run $R run $t $2 $1 0; done
+          done
+          # latency: a fixed rate, so no queue builds up
+          for spec in "256 10000 40000" "4096 10000 40000" "65536 2000 8000" "1048576 200 800"; do
+            set -- $spec
+            for t in ring pipe tcp; do RINGBENCH_SCAN=light run $R run $t $3 $1 $2; done
+          done
+          # the consumer reads every byte (as a tokenizer does): the transport is no longer the only cost
+          for spec in "4096 100000" "65536 8000"; do
+            set -- $spec
+            for t in ring pipe tcp; do RINGBENCH_SCAN=full run $R run $t $2 $1 0 | sed 's/"mode":"saturated"/"mode":"saturated, full scan"/'; done
+          done
+      - name: The same frames into the Mojo parser (tokenized in place from the ring, or read from a pipe)
+        run: |
+          R=/opt/engine/ringbench
+          for spec in "256 300000" "4096 100000" "65536 8000"; do
+            set -- $spec
+            for k in ring pipe; do echo "+ mojo $k $1"; $R mojo $k /opt/engine/engine-parser $2 $1 | tee -a /tmp/ring.jsonl; done
+          done
+      - name: Four languages on one ring (an Odin writer; Rust, Nim and Mojo readers; wraps and full waits, no torn frame)
+        run: |
+          : > /tmp/four.txt
+          for reader in rust nim mojo; do
+            rm -f /dev/shm/four
+            /opt/engine/ring_writer /dev/shm/four 600000 65536 > /tmp/writer.out &
+            W=$!
+            sleep 0.3
+            case $reader in
+              rust) out=$(/opt/engine/ringbench consume ring /dev/shm/four) ;;
+              nim) out=$(/opt/engine/ring_reader /dev/shm/four) ;;
+              mojo) out=$(/opt/engine/engine-parser ring /dev/shm/four) ;;
+            esac
+            wait $W
+            echo "odin writer: $(cat /tmp/writer.out) -> $reader reader: $out" | tee -a /tmp/four.txt
+          done
+          { echo '### One Odin writer, three readers (600000 frames of 60 to 1460 bytes through a 64 KiB ring)'; echo; echo '```'; cat /tmp/four.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          # every reader saw every frame and none was torn
+          test "$(grep -c '"bad":0' /tmp/four.txt)" = 2
+          grep -q 'errors=0 ' /tmp/four.txt
+          test "$(grep -o '600000' /tmp/four.txt | wc -l)" -ge 6
+      - name: Tables
+        if: always()
+        run: |
+          { echo '### Ring vs pipe vs loopback TCP'; echo; echo "$(nproc) CPUs on the runner. Frames are Marionette-shaped (\`<len>:[1,id,null,{...}]\`)."; echo; /opt/engine/ringbench table /tmp/ring.jsonl; } | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -c '"ok":false' /tmp/ring.jsonl || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ring
+          path: /tmp/ring.jsonl
           if-no-files-found: ignore
 
   # The claims about the profile, each as a measurement: memory and process count by pref group,

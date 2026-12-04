@@ -23,6 +23,10 @@
 use std::io::Write;
 use std::time::{Duration, Instant};
 
+/// The shared-memory ring (engine/RING.md): a frame is written once, read in place.
+#[path = "ring.rs"]
+pub mod ring;
+
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
@@ -221,6 +225,7 @@ pub enum Error {
     BadHeader,
     NotConnected,
     Panic,
+    RingFull,
 }
 
 impl Error {
@@ -235,6 +240,7 @@ impl Error {
             Error::BadHeader => -7,
             Error::NotConnected => -8,
             Error::Panic => -9,
+            Error::RingFull => -10,
         }
     }
 
@@ -250,6 +256,7 @@ impl Error {
             -7 => "bad frame header\0",
             -8 => "not connected\0",
             -9 => "internal panic\0",
+            -10 => "ring full or ring error\0",
             _ => "unknown\0",
         }
     }
@@ -631,6 +638,126 @@ pub mod ffi {
             let _ = catch_unwind(AssertUnwindSafe(|| {
                 // SAFETY: h came from gw_open; the caller does not use it again
                 drop(unsafe { Box::from_raw(h) });
+            }));
+        }
+    }
+
+    /// A ring producer for the C side.
+    pub struct RingHandle {
+        inner: Mutex<ring::Producer>,
+    }
+
+    fn with_ring<F: FnOnce(&mut ring::Producer) -> i32>(r: *mut RingHandle, f: F) -> i32 {
+        if r.is_null() {
+            return Error::InvalidArg.code();
+        }
+        guard(|| {
+            // SAFETY: r came from gw_ring_create and has not been passed to gw_ring_free
+            let handle = unsafe { &*r };
+            let mut g = match handle.inner.lock() {
+                Ok(g) => g,
+                Err(p) => p.into_inner(),
+            };
+            f(&mut g)
+        })
+    }
+
+    fn ring_code(e: ring::RingError) -> i32 {
+        match e {
+            ring::RingError::TooLarge => Error::TooLarge.code(),
+            ring::RingError::Timeout | ring::RingError::Full => Error::RingFull.code(),
+        }
+    }
+
+    /// Create the ring file (path on a tmpfs such as /dev/shm/NAME, capacity a power of two
+    /// of at least 4096). NULL on an error.
+    #[no_mangle]
+    pub unsafe extern "C" fn gw_ring_create(path: *const c_char, capacity: u64) -> *mut RingHandle {
+        if path.is_null() {
+            return std::ptr::null_mut();
+        }
+        let r = catch_unwind(AssertUnwindSafe(|| {
+            // SAFETY: the caller passes a NUL-terminated string
+            let p = unsafe { CStr::from_ptr(path) }.to_str().ok()?.to_string();
+            let prod = ring::Producer::create(&p, capacity as usize).ok()?;
+            Some(Box::into_raw(Box::new(RingHandle { inner: Mutex::new(prod) })))
+        }));
+        match r {
+            Ok(Some(p)) => p,
+            _ => std::ptr::null_mut(),
+        }
+    }
+
+    /// Write one frame into the ring (one copy), waiting up to timeout_ms for room.
+    #[no_mangle]
+    pub unsafe extern "C" fn gw_ring_push(r: *mut RingHandle, ptr: *const u8, len: usize, timeout_ms: u32) -> i32 {
+        if ptr.is_null() && len > 0 {
+            return Error::InvalidArg.code();
+        }
+        with_ring(r, |p| {
+            let data: &[u8] = if len == 0 {
+                &[]
+            } else {
+                // SAFETY: the caller passes len readable bytes
+                unsafe { std::slice::from_raw_parts(ptr, len) }
+            };
+            match p.push(data, ms(timeout_ms)) {
+                Ok(()) => 0,
+                Err(e) => ring_code(e),
+            }
+        })
+    }
+
+    /// Take the next whole frame from the socket and write it into the ring, `<len>:` prefix
+    /// included: the frame is copied once, from the gateway's read buffer into the ring.
+    /// Returns 0, or an error code (-3 when no frame came in time).
+    #[no_mangle]
+    pub unsafe extern "C" fn gw_next_frame_to_ring(h: *mut Handle, r: *mut RingHandle, timeout_ms: u32, ring_wait_ms: u32) -> i32 {
+        if h.is_null() || r.is_null() {
+            return Error::InvalidArg.code();
+        }
+        with(h, |g| match g.next_frame(ms(timeout_ms)) {
+            Ok(span) => {
+                let b = g.frame(span);
+                with_ring(r, |p| match p.push(b, ms(ring_wait_ms)) {
+                    Ok(()) => 0,
+                    Err(e) => ring_code(e),
+                })
+            }
+            Err(e) => e.code(),
+        })
+    }
+
+    /// The producer is done: the consumer sees `closed` once it has read everything.
+    #[no_mangle]
+    pub extern "C" fn gw_ring_close(r: *mut RingHandle) -> i32 {
+        with_ring(r, |p| {
+            p.close();
+            0
+        })
+    }
+
+    /// Fill out[0..5] with: frames, payload bytes, bytes copied, waits for room, pad frames.
+    #[no_mangle]
+    pub unsafe extern "C" fn gw_ring_stats(r: *mut RingHandle, out: *mut u64) -> i32 {
+        if out.is_null() {
+            return Error::InvalidArg.code();
+        }
+        with_ring(r, |p| {
+            let s = p.stats;
+            let v = [s.frames, s.payload_bytes, s.bytes_copied, s.full_waits, s.pads];
+            // SAFETY: the caller passes room for five u64
+            unsafe { std::ptr::copy_nonoverlapping(v.as_ptr(), out, 5) };
+            0
+        })
+    }
+
+    #[no_mangle]
+    pub unsafe extern "C" fn gw_ring_free(r: *mut RingHandle) {
+        if !r.is_null() {
+            let _ = catch_unwind(AssertUnwindSafe(|| {
+                // SAFETY: r came from gw_ring_create; the caller does not use it again
+                drop(unsafe { Box::from_raw(r) });
             }));
         }
     }

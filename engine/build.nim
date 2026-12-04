@@ -23,6 +23,7 @@ proc libs() =
   sh("odin build " & quoteShell(root) & " -build-mode:shared -out:" & quoteShell(outDir / "libprocman.so") & " -vet")
   sh("cargo build --release --manifest-path " & quoteShell(root / "gateway" / "Cargo.toml") & " --target-dir " & quoteShell(outDir / "cargo"))
   copyFile(outDir / "cargo" / "release" / "libgateway.so", outDir / "libgateway.so")
+  copyFile(outDir / "cargo" / "release" / "ringbench", outDir / "ringbench")
   let mojo = if have("mojo"): "mojo" elif fileExists("/opt/mojo/bin/mojo"): "/opt/mojo/bin/mojo" else: ""
   if mojo.len > 0: sh(mojo & " build " & quoteShell(root / "parser.mojo") & " -o " & quoteShell(outDir / "engine-parser"))
   else: echo "mojo not found: the engine runs with std/json (no engine-parser)"
@@ -34,8 +35,10 @@ proc engine() =
 
 proc tests() =
   createDir(outDir)
-  for t in ["pagesrv", "harness", "sink", "report"]:
+  for t in ["pagesrv", "harness", "sink", "report", "ring_reader"]:
     sh("nim c --hints:off --warnings:off --threads:on --mm:orc -d:release -o:" & quoteShell(outDir / t) & " " & quoteShell(root / "tests" / (t & ".nim")))
+
+  sh("odin build " & quoteShell(root / "ringtest") & " -out:" & quoteShell(outDir / "ring_writer") & " -vet")
 
 proc unit() =
   for t in ["pool_test", "queue_test"]:

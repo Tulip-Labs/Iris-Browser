@@ -11,6 +11,7 @@ path = "../network_gateway.rs"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+libc = "0.2"
 tokio = { version = "1", features = ["rt", "net", "time", "io-util"] }
 
 [dev-dependencies]
@@ -29,3 +30,7 @@ path = "tests/fake_marionette.rs"
 [[test]]
 name = "fuzz"
 path = "tests/fuzz.rs"
+
+[[bin]]
+name = "ringbench"
+path = "../ring_bench.rs"
