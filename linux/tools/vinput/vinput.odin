@@ -14,12 +14,20 @@
 //                     pageup pagedown home end space; ctrl+X and shift+X too
 //   sleep MS          wait
 //
+//   vinput [-W w] [-H h] serve     keep the devices and read command lines from stdin, answering
+//                                  "ok" after each (a compositor drops a seat's keyboard and
+//                                  pointer when a program that made them exits, and a client
+//                                  that took them before does not always take them again: one
+//                                  long-lived device is what a real keyboard is)
+//
 // Commands are separated by a lone "," argument. The output size (-W -H, default
 // 1280x800) is what X and Y are relative to.
 package main
 
 import "base:runtime"
+import "core:bufio"
 import "core:fmt"
+import "core:io"
 import "core:os"
 import "core:strconv"
 import "core:strings"
@@ -251,6 +259,18 @@ run :: proc(c: []string) {
 	}
 }
 
+// one line: commands separated by " , "; "type" takes the rest of its part as the text
+run_line :: proc(line: string) {
+	for part in strings.split(line, " , ", context.temp_allocator) {
+		p := strings.trim_space(part)
+		if strings.has_prefix(p, "type ") {
+			run({"type", p[5:]})
+		} else {
+			run(strings.fields(p, context.temp_allocator))
+		}
+	}
+}
+
 main :: proc() {
 	args := os.args[1:]
 	for len(args) >= 2 && (args[0] == "-W" || args[0] == "-H") {
@@ -299,6 +319,17 @@ main :: proc() {
 	wl.display_roundtrip(display)
 	time.sleep(50 * time.Millisecond)
 
+	if args[0] == "serve" {
+		r: bufio.Reader
+		bufio.reader_init(&r, os.to_stream(os.stdin))
+		for {
+			line, err := bufio.reader_read_string(&r, '\n')
+			if err != nil do break
+			run_line(strings.trim_space(line))
+			fmt.println("ok")
+		}
+		return
+	}
 	cmd := make([dynamic]string)
 	for a in args {
 		if a == "," {

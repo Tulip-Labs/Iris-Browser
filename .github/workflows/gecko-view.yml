@@ -241,7 +241,10 @@ jobs:
           say() { echo "$*" | tee -a $RESULTS; }
           check() { local name=$1; shift; if "$@"; then say "PASS  $name"; else say "FAIL  $name"; FAILS=$((FAILS+1)); fi; }
           metric() { say "METRIC $*"; }
-          V() { linux/vinput -W 1280 -H 800 "$@"; }
+          # one long-lived virtual keyboard and pointer (the outer sway drops a seat's device when the program that made it
+          # exits, and Iris does not take a device again that it had before: a real keyboard stays)
+          coproc VIN { linux/vinput -W 1280 -H 800 serve; }
+          V() { local line="$*"; printf '%s\n' "$line" >&${VIN[1]}; read -r -t 180 -u ${VIN[0]} _ack || echo "vinput gave no answer to: $line"; }
           waitfor() { local t=$1; shift; local end=$((SECONDS + t)); while [ $SECONDS -lt $end ]; do "$@" && return 0; sleep 0.2; done; return 1; }
           mark() { MARK=$(wc -l < $EV); }
           ev_since() { tail -n +$((MARK + 1)) $EV | grep -q -- "$1"; }
@@ -452,7 +455,7 @@ jobs:
 
           # ---- 6f. pixels never go through Rust or Mojo, and no glReadPixels anywhere in the engine
           say "capture: $(grep 'capture: path=' $GKLOG | head -1 | cut -c1-250)"
-          check "6f. no glReadPixels in the Gecko engine's sources" bash -c "! grep -n glReadPixels linux/src/gecko_*.odin"
+          check "6f. no glReadPixels call in the Gecko engine's sources" bash -c "! grep -nE 'ReadPixels *[(]' linux/src/gecko_*.odin"
           check "6g. the frames came by shared memory with damage (not the whole screen each time)" grep -q 'capture: path=shm' $GKLOG
 
           # ---- 7. latency of input to pixels, Iris's own measure (input sent to the nested compositor -> frame uploaded)
@@ -498,6 +501,7 @@ jobs:
           say "after a quit:"; ps -eo pid,ppid,stat,args | grep -E 'iris-gecko|sway|browser|zen|firefox' | grep -v -E 'grep|outer.conf' | tee -a $RESULTS
           check "9b. nothing of Iris's stack is left after the quit (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|iris-gecko|/opt/browser' | grep -v grep"
           check "9c. the private folder is gone" bash -c "! ls -d $XDG_RUNTIME_DIR/iris-gecko-* 2>/dev/null"
+          cp $GKLOG $OUT/iris-gecko.run1.log; cp $EV $OUT/events.run1.log
           : > $EV
           startiris http://127.0.0.1:8099/index.html
           waitfor 120 iris_up
@@ -538,6 +542,8 @@ jobs:
           if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
           mkdir -p $dest
           cp /tmp/gk/*.png /tmp/gk/results.txt /tmp/gk/events.log $dest/ 2>/dev/null
+          cp /tmp/gk/events.run1.log $dest/ 2>/dev/null
+          [ -f /tmp/gk/iris-gecko.run1.log ] && { grep -v 'stat 1s' /tmp/gk/iris-gecko.run1.log | tail -n 500 > $dest/iris-gecko.run1.log; grep 'stat 1s' /tmp/gk/iris-gecko.run1.log > $dest/stats.run1.log; }
           for f in /tmp/gk/iris-gecko.final.log /tmp/gk/nested-sway.log /tmp/gk/browser.log /tmp/gk/iris.log /tmp/gk/outer-sway.log; do
             [ -f $f ] && grep -v 'stat 1s' $f | tail -n 400 > $dest/$(basename $f)
           done

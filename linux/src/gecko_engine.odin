@@ -502,6 +502,22 @@ GECKO_USER_CHROME :: `@namespace url("http://www.mozilla.org/keymaster/gatekeepe
   margin: 0 !important;
   padding: 0 !important;
 }
+/* Zen frames the page (rounded, with a gap and a shadow): the page fills the output here */
+:root {
+  --zen-element-separation: 0px !important;
+  --zen-border-radius: 0px !important;
+}
+#browser, #appcontent, #tabbrowser-tabbox, #tabbrowser-tabpanels, .browserSidebarContainer, .browserContainer, #zen-appcontent-wrapper {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* the browser's own notices (a disabled sandbox in CI, updates) are not part of the page */
+notification-message, .notificationbox-stack, #global-notificationbox, #tab-notification-deck, .zen-toast {
+  display: none !important;
+}
 `
 
 engine_stop :: proc() {
