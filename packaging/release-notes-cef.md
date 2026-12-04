@@ -1,3 +1,16 @@
+Iris (Chromium) 3.8.0: a planner that has met its model, voice you can switch on, and her eye is back.
+
+- **The planner was run against the real model.** FunctionGemma had never been loaded before. It now runs through `llama-completion` (the old command no longer worked with current llama.cpp), the prompt and the reply reader were fixed where the model disagreed, and a plan is also checked against your own words: an argument the sentence never said is refused. About 0.9 s per plan on a CI machine; the rules planner answers when the model is wrong or absent. First-try accuracy on 36 test sentences: the model 21, the rules 27.
+- **Voice, off until you use it.** A mic button (hold to talk; the words go into the input and never run by themselves) and a speaker that reads Iris's reply. Moonshine and Kokoro run on your machine through one library; install the models with `nim r tools/voice_models.nim` (about 180 MB). English only. Tested with recordings and a virtual sound card, not yet with a real microphone.
+- **Recall by meaning.** The embedding model is written, tested against the reference library and caches each chat's vectors. It is still English only, and it needs the potion-base-8M folder in `models/`.
+- **Her eye is back.** The icon is the vector ASCII eye again, and the website draws her portrait in characters, animated, and responsive to the size of the screen.
+- **Terminal.** Iris Terminal 1.0.0 is a separate download (`terminal-v1.0.0`).
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.7.2: lighter saves for long chats, and Chromium updates can arrive again.
 
 - **Long chats save lighter.** Each new message used to write the whole chat to your library again. Now only what changed is written, so a long conversation stays quick and spares your disk.
