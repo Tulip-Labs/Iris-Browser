@@ -1,0 +1,135 @@
+browser: zen (/opt/browser/zen/zen)
+PASS  engine ready (compositor, browser, Marionette session)
+PASS  the page loaded in Zen/Firefox (the server saw it)
+page rect: x=19 y=90 w=1237 h=576 scale=1.000
+PASS  page rect has a size
+  orange bar in the page rect: fraction=0.2496
+FAIL  1. the page shows in the page rect (the orange bar of the test page)
+  1px stripes in Iris's window: hard=6096 soft=0 hard_share=1.0000
+METRIC stripes_hard_share=1.0000
+PASS  2a. 1px black/white stripes stay hard (hard_share >= 0.95)
+  square edges: hard=128 soft=0 hard_share=1.0000
+PASS  2b. a black square on white has no grey edge pixels (soft <= 4)
+  Iris window against the nested compositor's own screenshot: mean_abs_diff=0.000 exactly_equal=1.0000 strongly_different=0.0000
+METRIC iris_vs_nested_mean_abs_diff=0.000 exactly_equal=1.0000
+PASS  2c. Iris's page rect equals the browser's own pixels (mean diff <= 1.5, 97% identical)
+PASS  3a. a click into the field reaches the page (focus event)
+METRIC click_to_page_event_s=0.103
+FAIL  3b. typing reaches the field (the page saw: hello iris)
+  the field's pixels in Iris's window before and after typing: changed=0.0527
+PASS  3c. the typed text is drawn in Iris's window (the field's pixels changed)
+FAIL  3d. a click on the link navigates (the next page loaded)
+FAIL  3e. the new page is drawn (green)
+FAIL  3f. the filter test page loaded and reported
+  the page saw: 
+FAIL  3g. the add-on blocked the ad script (it never ran), the clean script ran
+FAIL  3h. the add-on hid the ad banner (cosmetic filter)
+PASS  3i. the ad script never reached the server
+FAIL  3j. Iris learned of the block through the shared-memory ring
+  the bridge's filter service: port 40491, {"asked":2,"blocked":0}
+PASS  3k. the bridge answers a filter question directly (1 = block)
+bridge log:
+[bridge] filter engine: built
+[bridge] listening for Iris on 53059, filter service on 40491, browser on 56245
+[bridge] Marionette is up
+[bridge] Addon:Install ok
+tabs now: [   2.308] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+FAIL  4a. the tab list has the open tab (title and url)
+FAIL  4b. a new tab is listed
+FAIL  4c. the new tab navigated (scroll.html loaded)
+tabs now: [   2.308] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+FAIL  4d. both tabs are listed with their titles
+FAIL  4e. switching to the first tab selects it (it is the current one in the list)
+FAIL  4f. and the green page is what the window shows
+FAIL  4g. switching back shows the second tab's page (red band of scroll.html)
+FAIL  5a. the wheel scrolls the page (the page reports scrollY > 0)
+  page pixels before and after the wheel: changed=0.0000
+FAIL  5b. and the new position is drawn (the page's pixels changed)
+scrollY events: 
+tabs now: [   2.308] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+PASS  4h. closing a tab removes it from the list
+scrolling test lasted 5 s
+6a. scrolling page (150 wheel steps): seconds=5 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC scroll seconds=5 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+FAIL  6a. frames reached Iris while scrolling (uploads_per_s >= 3)
+6b. canvas animation (requestAnimationFrame): seconds=8 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC anim seconds=8 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+  the page itself drew  frames/s (software WebRender in the nested compositor)
+METRIC anim_page_raf_fps=
+FAIL  6b. the animation reaches Iris (uploads_per_s >= 3)
+6c. video (VP9 webm, 30 fps, 640x360): seconds=8 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC video seconds=8 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+  video events: 
+FAIL  6c. the video plays and reaches Iris (uploads_per_s >= 3)
+6d. UI loop stalls, a still window for 4 s: ui_stall_ms_max=1.0 stalls_over_16ms=0 ticks=983
+6d. UI loop stalls, during the 6 s navigation and typing in the address field: ui_stall_ms_max=1.0 stalls_over_16ms=0 ticks=1475
+METRIC ui_stall_still ui_stall_ms_max=1.0 stalls_over_16ms=0 ticks=983
+METRIC ui_stall_navigating ui_stall_ms_max=1.0 stalls_over_16ms=0 ticks=1475
+FAIL  6d. the slow page loaded in the end
+PASS  6e. the window thread was never held up for 100 ms or more by the navigation (max stall of a 4 ms timer)
+capture: [   0.304] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+FAIL  6f. no glReadPixels in the Gecko engine's sources
+PASS  6g. the frames came by shared memory with damage (not the whole screen each time)
+7. typing 12 characters, input to frame: seconds=8 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC typing seconds=8 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC latency_ms_avg_over_all_stat_lines=40.3
+  0.7% zen(2187)
+  0.1% iris-gecko(2163)
+  0.0% forkserver(2275)
+  0.0% Web Content(2539)
+  0.0% Web Content(2482)
+  0.0% Web Content(2481)
+  0.0% Isolated Web Co(2466)
+  0.0% Utility Process(2423)
+total_cpu_percent=0.80 over 10.0s, 15 processes
+8. a static page for 10 s: seconds=10 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC idle seconds=10 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC idle_total_cpu_percent=0.80 (Iris, the outer sway, the nested sway, the browser's processes)
+METRIC idle_iris_process_cpu_percent=0.0
+PASS  8a. no frames are captured while the page is still (uploads_per_s <= 0.5)
+PASS  8b. Iris itself uses almost no CPU while the page is still (< 3%)
+PASS  8c. the whole stack (Iris, both swaybs, the browser) under 15% of one core while still
+peak memory of the stack:
+  RSS COMMAND
+462280 zen
+202520 iris-gecko
+152668 WebExtensions
+147428 Isolated Web Co
+129076 Privileged Cont
+114996 Web Content
+86188 Web Content
+FAIL  9a. Iris exits on ctrl+q
+after a quit:
+   2163    2120 Sl   linux/iris-gecko http://127.0.0.1:8099/index.html
+   2169    2163 Sl   /usr/sbin/sway -c /tmp/xdg/iris-gecko-2163/sway.conf
+   2186    2163 Sl   /opt/gt/ipc_bridge --listen 53059 --marionette 56245 --exit-on-close --ext-dir /tmp/xdg/iris-gecko-2163/filter-addon --ring /proc/2163/fd/19 --filters /tmp/gk/filters.txt
+   2187    2163 Sl   /opt/browser/zen/zen --no-remote --profile /tmp/home/.local/share/iris/gecko/profile --marionette --remote-allow-system-access --kiosk about:blank
+   2275    2187 S    /opt/browser/zen/zen -contentproc -ipcHandle 0 -signalPipe 1 -initialChannelId {a11c8593-71e3-476d-a116-e4879148eacc} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 1 forkserver
+   2296    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:28000 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {d9df323a-3ac3-49b6-af3a-2c7ebb012218} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 2 tab
+   2303    2275 Sl   /opt/browser/zen/zen -contentproc -parentBuildID 20261129013403 -prefsHandle 0:28045 -prefMapHandle 1:310099 -ipcHandle 2 -initialChannelId {c3e10b43-90a2-46e6-9f6d-10b06c2edea4} -parentPid 2187 -appDir /opt/browser/zen/browser 3 rdd
+   2355    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:28365 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {69b7dcf5-7693-4ede-a077-cd9640adac3d} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 4 tab
+   2423    2275 Sl   /opt/browser/zen/zen -contentproc -parentBuildID 20261129013403 -sandboxingKind 0 -prefsHandle 0:49706 -prefMapHandle 1:310099 -ipcHandle 2 -initialChannelId {234e9915-ec0e-45bf-9c35-16cf09b17bcf} -parentPid 2187 -appDir /opt/browser/zen/browser 6 utility
+   2466    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:47829 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {0b9b85e3-595f-4d5d-af97-50fc3c36ff9a} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 7 tab
+   2481    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:48038 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {7029e504-f335-4cfe-b92e-0cb85f75da8f} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 8 tab
+   2482    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:48038 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {112c92d4-1ded-4f4e-8f97-d1154d4ab1ec} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 9 tab
+   2539    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:48038 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {01b80f17-3393-4760-aab4-5c4b6074032b} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 10 tab
+FAIL  9b. nothing of Iris's stack is left after the quit (no browser, no nested sway, no guardian, no zombie)
+FAIL  9c. the private folder is gone
+before kill -9: 14 processes of the stack
+after kill -9:
+   2163    2120 Sl   linux/iris-gecko http://127.0.0.1:8099/index.html
+   2169    2163 Sl   /usr/sbin/sway -c /tmp/xdg/iris-gecko-2163/sway.conf
+   2186    2163 Sl   /opt/gt/ipc_bridge --listen 53059 --marionette 56245 --exit-on-close --ext-dir /tmp/xdg/iris-gecko-2163/filter-addon --ring /proc/2163/fd/19 --filters /tmp/gk/filters.txt
+   2187    2163 Sl   /opt/browser/zen/zen --no-remote --profile /tmp/home/.local/share/iris/gecko/profile --marionette --remote-allow-system-access --kiosk about:blank
+   2275    2187 S    /opt/browser/zen/zen -contentproc -ipcHandle 0 -signalPipe 1 -initialChannelId {a11c8593-71e3-476d-a116-e4879148eacc} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 1 forkserver
+   2296    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:28000 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {d9df323a-3ac3-49b6-af3a-2c7ebb012218} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 2 tab
+   2303    2275 Sl   /opt/browser/zen/zen -contentproc -parentBuildID 20261129013403 -prefsHandle 0:28045 -prefMapHandle 1:310099 -ipcHandle 2 -initialChannelId {c3e10b43-90a2-46e6-9f6d-10b06c2edea4} -parentPid 2187 -appDir /opt/browser/zen/browser 3 rdd
+   2355    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:28365 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {69b7dcf5-7693-4ede-a077-cd9640adac3d} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 4 tab
+   2423    2275 Sl   /opt/browser/zen/zen -contentproc -parentBuildID 20261129013403 -sandboxingKind 0 -prefsHandle 0:49706 -prefMapHandle 1:310099 -ipcHandle 2 -initialChannelId {234e9915-ec0e-45bf-9c35-16cf09b17bcf} -parentPid 2187 -appDir /opt/browser/zen/browser 6 utility
+   2466    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:47829 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {0b9b85e3-595f-4d5d-af97-50fc3c36ff9a} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 7 tab
+   2481    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:48038 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {7029e504-f335-4cfe-b92e-0cb85f75da8f} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 8 tab
+   2482    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:48038 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {112c92d4-1ded-4f4e-8f97-d1154d4ab1ec} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 9 tab
+   2539    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:48038 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {01b80f17-3393-4760-aab4-5c4b6074032b} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 10 tab
+   8231    2275 Sl   /opt/browser/zen/zen -contentproc -isForBrowser -prefsHandle 0:53228 -prefMapHandle 1:310099 -jsInitHandle 2:161360 -parentBuildID 20261129013403 -ipcHandle 3 -initialChannelId {9582ffa5-ad43-40ac-844b-cca12e0062b3} -parentPid 2187 -greomni /opt/browser/zen/omni.ja -appomni /opt/browser/zen/browser/omni.ja -appDir /opt/browser/zen/browser 11 tab
+FAIL  9d. nothing of Iris's stack is left after kill -9 (no browser, no nested sway, no guardian, no zombie)
+FAIL  9e. the private folder is gone after kill -9
