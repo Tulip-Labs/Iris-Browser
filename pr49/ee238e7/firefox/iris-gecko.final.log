@@ -1,0 +1,23 @@
+[   0.000] engine: /opt/browser/firefox/firefox, compositor /usr/sbin/sway
+[   0.002] state: Compositor
+[   0.047] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.078] keymap from Iris's window: 35758 bytes
+[   0.136] page rect: x=18.6 y=90.0 w=1237 h=594 scale=1.000
+[   0.136] page rect: x=18.6 y=90.0 w=1237 h=594 scale=1.000
+[   0.136] page rect: x=18.6 y=90.0 w=1237 h=594 scale=1.000
+[   0.136] compositor socket: /tmp/xdg/iris-gecko-8483/wayland-1
+[   0.140] bridge: /opt/gt/ipc_bridge (port 32769, 1 filter lists, ring true)
+[   0.141] state: Browser
+[   0.143] output: 1237x594 scale 1
+[   0.170] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[   0.170] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.170] capture: path=shm buffer 1237 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.205] state: Session
+[   0.263] output: 1237x576 scale 1
+[   0.263] capture: path=shm buffer 1237 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.645] marionette: greeting {"applicationType":"gecko","marionetteProtocol":3}
+[   1.409] state: Ready
+[   1.409] ready: /opt/browser/firefox/firefox
+[   1.414] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[   1.414] marionette: WebDriver:ExecuteScript failed: javascript error: SyntaxError: expected expression, got ')'
+[   1.476] tabs: [1] "" "http://127.0.0.1:8099/index.html" | [2] "" "http://127.0.0.1:8099/scroll.html" | [3] "" "http://127.0.0.1:8099/scroll.html" | [4] "" "http://127.0.0.1:8099/anim.html" | [5] "" "http://127.0.0.1:8099/video.html" | [6] "" "http://127.0.0.1:8099/slow.html" | [7] "" "http://127.0.0.1:8099/index.html" | [8] "" "http://127.0.0.1:8099/next.html" | *[9] "" "http://127.0.0.1:8099/index.html"

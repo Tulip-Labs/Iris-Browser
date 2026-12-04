@@ -1,0 +1,1 @@
+iris: Iris's own drawing runs on a SOFTWARE renderer (llvmpipe (LLVM 23.1.5, 256 bits)): the window will use a lot of CPU; the Flatpak needs --device=dri and the GL runtime for your GPU (flatpak info shows the runtime's GL extensions)
