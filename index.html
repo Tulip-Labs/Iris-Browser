@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#F8F3E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#110607" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://tulip-labs.github.io/Iris-Browser/">
-<link rel="icon" type="image/png" href="assets/iris.png">
+<link rel="icon" type="image/svg+xml" href="assets/iris.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Iris: a browser you talk to">
 <meta property="og:description" content="Iris is a chat-style browser for Linux. Say where to go or what to find; Iris plans it, checks it, and does it. Odin, Wayland and Chromium, drawn in characters.">
@@ -19,7 +19,7 @@
 <body>
 <header class="top">
 <div class="wrap">
-<a class="brand" href="index.html" aria-label="Iris, home"><img src="assets/iris.png" alt="">IRIS <small>ΑΓΓΕΛΟΣ</small></a>
+<a class="brand" href="index.html" aria-label="Iris, home"><img src="assets/iris.svg" alt="">IRIS <small>ΑΓΓΕΛΟΣ</small></a>
 <ul class="nav">
 <li><a href="#window">Window</a></li>
 <li><a href="#say">Say it</a></li>
@@ -42,7 +42,12 @@
 <a class="btn" href="https://github.com/Tulip-Labs/Iris-Browser">Source</a>
 </div>
 </div>
-<div>
+<div class="art">
+<figure class="portrait">
+<div id="portrait" role="img" aria-label="Iris, the messenger of the gods, drawn in characters"></div>
+<p class="cap"><span>move the pointer, click</span><span>Iris, in characters</span></p>
+</figure>
+<figure class="window">
 <pre class="sample" aria-label="A conversation: the question, Iris's steps, what it found, then the spaces and the input">
 <b>HOME</b> <i>/</i> what did I watch yesterday
 <i>─────────────────────────────────────────────────────</i>
@@ -58,6 +63,7 @@
 <b>■ HOME 5 ▴</b>  ■ WORK 1 ▴  ◆ PRIVATE ▴  + SPACE
 <i>&gt;</i> Say where to go, or what you want to find   <b>[ SEND ↵ ]</b> [■] [↓]</pre>
 <p class="cap"><span>what the window looks like</span><span>drawn in characters</span></p>
+</figure>
 </div>
 </section>
 
@@ -142,7 +148,10 @@ flatpak run io.github.tulip_labs.Iris</code></pre>
 <footer class="foot">
 <span>Iris, by Tulip Labs. GPL-3.0.</span>
 <span><a href="index.html">Home</a> · <a href="docs/index.html">Docs</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser/issues">Issues</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser/blob/main/THIRD_PARTY_NOTICES.md">Credits</a></span>
+<span>Portrait animation: p5.js, LGPL-2.1.</span>
 </footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js" integrity="sha384-fN6ZTti0XTr3VpiB6wpl+XOK8SAd8oa3WaMuDrOIQh7x1KuAXYjsp8nQag3IQ5xR" crossorigin="anonymous"></script>
+<script src="assets/portrait.js"></script>
 </body>
 </html>
