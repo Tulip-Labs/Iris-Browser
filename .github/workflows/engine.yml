@@ -72,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build
-        run: cargo build --release --manifest-path engine/gateway/Cargo.toml
+        run: cargo build --release --locked --manifest-path engine/gateway/Cargo.toml
       - name: Clippy
         run: cargo clippy --release --all-targets --manifest-path engine/gateway/Cargo.toml -- -D warnings
       - name: Tests with a fake Marionette server (partial and split frames, 64 MiB, a burst of 10k), and fuzzing
@@ -324,7 +324,7 @@ jobs:
           POLICY: ${{ matrix.policy }}
         run: |
           EXTRA=""
-          if [ "$POLICY" = recycle ]; then EXTRA="--minimize-every 25 --recycle-mb 1000 --recycle-jobs 3000"; fi
+          if [ "$POLICY" = recycle ]; then EXTRA="--minimize-every 25 --recycle-mb 1000 --recycle-jobs 700"; fi
           chmod +x /opt/engine/*
           nohup /opt/engine/pagesrv 9101 9102 9103 9104 > /tmp/pagesrv.log 2>&1 &
           sleep 1
@@ -347,7 +347,7 @@ jobs:
           jq -e '.left_after_kill == 0 and .own_zombies_end == 0 and .zombie_peak == 0' /tmp/out/summary.json
           test "$(pgrep -f "$BROWSER_DIR" | wc -l)" = 0
           if [ "${{ matrix.policy }}" = recycle ]; then
-            jq -e '.pss_peak_total_kb < 4900000' /tmp/out/summary.json
+            jq -e '.pss_peak_total_kb < 4900000 and ([.instances[].recycles] | add) > 0' /tmp/out/summary.json
           fi
       - uses: actions/upload-artifact@v4
         if: always()
