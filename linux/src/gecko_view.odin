@@ -448,12 +448,20 @@ gecko_set_keymap :: proc(format: u32, fd: i32, size: u32) {
 	if size == 0 || size > 1 << 22 do return
 	mem, err := linux.mmap(0, uint(size), {.READ}, {.PRIVATE}, linux.Fd(fd), 0)
 	if err != nil do return
-	delete(gw.keymap)
-	gw.keymap = make([]u8, size)
-	copy(gw.keymap, (cast([^]u8)mem)[:size])
+	gecko_set_keymap_bytes((cast([^]u8)mem)[:size])
 	linux.munmap(mem, uint(size))
+}
+
+/// the same, from text plat kept: Iris's window gets its keymap while it
+/// opens, before the engine can ask for it
+gecko_set_keymap_bytes :: proc(text: []u8) {
+	if len(text) == 0 do return
+	delete(gw.keymap)
+	gw.keymap = make([]u8, len(text))
+	copy(gw.keymap, text)
 	gw.have_keymap = true
 	gw.keymap_sent = false
+	gecko_log("keymap from Iris's window: %d bytes", len(text))
 	gw_send_keymap()
 }
 

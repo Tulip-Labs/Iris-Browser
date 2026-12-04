@@ -287,6 +287,8 @@ jobs:
           page_loaded() { grep -q -- "loaded=$1" $EV; }
           tabs_line() { grep 'tabs:' $GKLOG | tail -1; }
           tabs_count() { tabs_line | sed 's/.*tabs: //' | awk -F' [|] ' '{ print NF }'; }
+          tabs_gt() { [ "$(tabs_count)" -gt "$1" ]; }
+          tab_pos() { tabs_line | sed 's/.*tabs: //' | awk -F' [|] ' -v n="$1" '{ for (i = 1; i <= NF; i++) if (index($i, n)) { print i; exit } }'; }
           num_ge() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 >= b + 0) }'; }
           num_le() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 <= b + 0) }'; }
           field() { echo "$1" | tr ' ' '\n' | sed -n "s/^$2=//p" | head -1; }
@@ -368,7 +370,7 @@ jobs:
           check "4a. the tab list has the open tab (title and url)" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q 'iris-next'"
           n0=$(tabs_count)
           V key ctrl+t
-          check "4b. a new tab is listed" waitfor 20 bash -c "[ \$($(declare -f tabs_line tabs_count 2>/dev/null; echo) true; grep 'tabs:' $GKLOG | tail -1 | sed 's/.*tabs: //' | awk -F' [|] ' '{ print NF }') -gt $n0 ]"
+          check "4b. a new tab is listed" waitfor 20 tabs_gt $n0
           mark
           V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/scroll.html , key enter
           check "4c. the new tab navigated (scroll.html loaded)" waitfor 30 ev_since 'loaded=scroll'
@@ -380,7 +382,8 @@ jobs:
           check "4e. switching to the first tab selects it (it is the current one in the list)" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q '[*]\[[0-9]*\] \"iris-next\"'"
           shot window-switched
           check "4f. and the green page is what the window shows" $BIN/geckocheck color $OUT/window-switched.ppm $((PX + 8)) $((PY + 100)) $((PW - 16)) $((PH - 200)) 47 158 68 14 0.8 >/dev/null
-          V key ctrl+2
+          P2=$(tab_pos iris-scroll); say "  the scroll page is tab $P2 in the list"
+          V key ctrl+${P2:-2}
           sleep 3
           shot window-tab2
           check "4g. switching back shows the second tab's page (red band of scroll.html)" $BIN/geckocheck color $OUT/window-tab2.ppm $((PX + 8)) $((PY + 20)) $((PW - 16)) 100 224 49 49 14 0.8 >/dev/null

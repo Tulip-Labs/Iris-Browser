@@ -706,11 +706,15 @@ return 1;`
 @(private="file") GECKO_NEW_TAB_JS :: `const [id, url, cid] = arguments;
 let ctx = 0;
 if (cid) {
-  const S = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService;
-  const nm = 'iris-' + cid;
-  let ident = S.getPublicIdentities().find(i => i.name === nm);
-  if (!ident) ident = S.create(nm, 'circle', 'blue');
-  ctx = ident.userContextId;
+  // a build that cannot load the container service still opens the tab,
+  // just without its own cookie jar
+  try {
+    const S = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService;
+    const nm = 'iris-' + cid;
+    let ident = S.getPublicIdentities().find(i => i.name === nm);
+    if (!ident) ident = S.create(nm, 'circle', 'blue');
+    ctx = ident.userContextId;
+  } catch (e) { ctx = 0; }
 }
 const tab = gBrowser.addTab(url || 'about:blank', { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(), userContextId: ctx, skipAnimation: true });
 tab.setAttribute('iris-id', String(id));

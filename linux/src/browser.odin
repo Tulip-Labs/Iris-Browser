@@ -67,6 +67,7 @@ browser_start :: proc() -> bool {
 	text_init()
 	clipboard_init(w)
 	w.keymap = proc(w: ^plat.Window, format: u32, fd: i32, size: u32) { set_keymap(format, fd, size) }
+	when ENGINE_GECKO do gecko_set_keymap_bytes(w.keymap_raw)
 	w.modifiers = proc(w: ^plat.Window, depressed, latched, locked, group: u32) { set_modifiers(depressed, latched, locked, group) }
 	w.pointer = proc(w: ^plat.Window, e: plat.Pointer_Event) { browser_pointer(e) }
 	w.key = proc(w: ^plat.Window, e: plat.Key_Event) { browser_key(e) }

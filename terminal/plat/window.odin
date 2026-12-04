@@ -128,6 +128,8 @@ Window :: struct {
 	clicks:         int,
 	xkb_ctx:        ^Xkb_Context,
 	xkb_keymap:     ^Xkb_Keymap,
+	/// the compositor's keymap text, kept for a consumer that starts later
+	keymap_raw:     []u8,
 	xkb_state:      ^Xkb_State,
 	mods:           Mods,
 	repeat_rate:    i32,
@@ -639,6 +641,11 @@ set_title :: proc(w: ^Window, title: string) {
 		m, err := linux.mmap(0, uint(size), {.READ}, {.PRIVATE}, linux.Fd(fd), 0)
 		if err != .NONE do return
 		defer linux.munmap(m, uint(size))
+		if size > 0 && size <= 1 << 22 {
+			delete(w.keymap_raw)
+			w.keymap_raw = make([]u8, size)
+			copy(w.keymap_raw, (cast([^]u8)m)[:size])
+		}
 		if w.xkb_ctx == nil do w.xkb_ctx = xkb_context_new(0)
 		km := xkb_keymap_new_from_string(w.xkb_ctx, cstring(m), XKB_KEYMAP_FORMAT_TEXT_V1, 0)
 		if km == nil do return
