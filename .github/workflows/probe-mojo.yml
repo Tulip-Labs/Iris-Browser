@@ -1,0 +1,27 @@
+# A scratch workflow: compiles small Mojo programs to find out which API forms the
+# installed Mojo accepts. Removed once the ring reader is written.
+name: probe-mojo
+on:
+  push:
+    paths:
+      - ".probe/**"
+      - ".github/workflows/probe-mojo.yml"
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mojo
+        run: python3 -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo && /opt/mojo/bin/mojo --version
+      - name: Try each file
+        run: |
+          for f in .probe/*.mojo; do
+            n=$(basename $f .mojo)
+            echo "=== $n"
+            if /opt/mojo/bin/mojo build $f -o /tmp/$n 2> /tmp/$n.err; then
+              echo "compiles; run:"; /tmp/$n 2>&1 | head -5 || true
+            else
+              echo "FAILS:"; head -c 1500 /tmp/$n.err
+            fi
+          done
