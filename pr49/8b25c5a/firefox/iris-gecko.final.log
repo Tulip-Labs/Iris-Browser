@@ -1,0 +1,31 @@
+[   0.000] engine: /opt/browser/firefox/firefox, compositor /usr/sbin/sway
+[   0.001] state: Compositor
+[   0.036] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.059] keymap from Iris's window: 35758 bytes
+[   0.105] page rect: x=18.6 y=90.0 w=1237 h=594 scale=1.000
+[   0.105] page rect: x=18.6 y=90.0 w=1237 h=594 scale=1.000
+[   0.105] page rect: x=18.6 y=90.0 w=1237 h=594 scale=1.000
+[   0.106] compositor socket: /tmp/xdg/iris-gecko-3332/wayland-1
+[   0.109] bridge: /opt/gt/ipc_bridge (port 52973, 1 filter lists, ring true)
+[   0.111] state: Browser
+[   0.113] output: 1237x594 scale 1
+[   0.131] page rect: x=18.6 y=90.0 w=1237 h=576 scale=1.000
+[   0.131] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.131] capture: path=shm buffer 1237 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.153] state: Session
+[   0.192] output: 1237x576 scale 1
+[   0.193] capture: path=shm buffer 1237 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.486] marionette: greeting {"applicationType":"gecko","marionetteProtocol":3}
+[   1.087] state: Ready
+[   1.087] ready: /opt/browser/firefox/firefox
+[   1.229] tabs: [1] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | [3] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [4] "iris-anim" "http://127.0.0.1:8099/anim.html" | [5] "iris-video" "http://127.0.0.1:8099/video.html" | [6] "iris-slow" "http://127.0.0.1:8099/slow.html" | [7] "iris-index" "http://127.0.0.1:8099/index.html" | [8] "iris-next" "http://127.0.0.1:8099/next.html" | *[9] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/index.html"
+[   1.410] tabs: [1] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" loading | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | [3] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [4] "iris-anim" "http://127.0.0.1:8099/anim.html" | [5] "iris-video" "http://127.0.0.1:8099/video.html" | [6] "iris-slow" "http://127.0.0.1:8099/slow.html" | [7] "iris-index" "http://127.0.0.1:8099/index.html" | [8] "iris-next" "http://127.0.0.1:8099/next.html" | *[9] "iris-index" "http://127.0.0.1:8099/index.html" loading
+[   1.662] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | [3] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [4] "iris-anim" "http://127.0.0.1:8099/anim.html" | [5] "iris-video" "http://127.0.0.1:8099/video.html" | [6] "iris-slow" "http://127.0.0.1:8099/slow.html" | [7] "iris-index" "http://127.0.0.1:8099/index.html" | [8] "iris-next" "http://127.0.0.1:8099/next.html" | *[9] "iris-index" "http://127.0.0.1:8099/index.html"
+[   1.682] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 12
+[   1.682] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[   1.682] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 12
+[   1.682] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[   1.682] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 13
+[   1.682] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[   1.682] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 13
+[   1.682] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
