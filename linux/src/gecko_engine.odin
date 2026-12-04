@@ -706,8 +706,6 @@ return 1;`
 @(private="file") GECKO_NEW_TAB_JS :: `const [id, url, cid] = arguments;
 let ctx = 0;
 if (cid) {
-  // a build that cannot load the container service still opens the tab,
-  // just without its own cookie jar
   try {
     const S = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService;
     const nm = 'iris-' + cid;

@@ -59,7 +59,11 @@ def main() raises:
     path.append(0)
     var fd = external_call["open", Int32](Int(path.unsafe_ptr()), Int32(2))
     if fd < 0:
-        print("cannot open", String(args[2]))
+        var ep = external_call["__errno_location", Int]()
+        var eb = List[UInt8](length=4, fill=0)
+        _ = external_call["memcpy", Int](Int(eb.unsafe_ptr()), ep, 4)
+        var en = Int(eb[0]) + 256 * Int(eb[1])
+        print("cannot open", String(args[2]), "errno", en, "path bytes", len(path))
         exit(1)
     var total = external_call["lseek", Int](fd, Int(0), Int32(2))
     var base = external_call["mmap", Int](Int(0), total, Int32(3), Int32(1), fd, Int(0))
