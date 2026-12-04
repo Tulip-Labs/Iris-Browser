@@ -100,7 +100,7 @@ jobs:
           MIRIFLAGS: "-Zmiri-disable-isolation"
         run: |
           cd engine/gateway
-          cargo +nightly miri test --lib framing
+          cargo +nightly miri test --lib tests::
           cargo +nightly miri test --test fuzz huge_lengths
       - name: AddressSanitizer on the whole suite
         env:
@@ -436,13 +436,13 @@ jobs:
           /opt/engine/pagesrv 9101 > /dev/null &
           PS=$!
           sleep 2
-          /opt/engine/engine measure idle --pages http://127.0.0.1:9101 --idle 60 --zen "$BROWSER_BIN" $GROUPS --profile-root /tmp/pp-$NAME --log-dir "$OUT" --port 2940 > "$OUT/idle-$NAME.log" 2>&1 || cat "$OUT/idle-$NAME.log"
+          /opt/engine/engine measure idle --pages http://127.0.0.1:9101 --idle 60 --zen "$BROWSER_BIN" $GRP --profile-root /tmp/pp-$NAME --log-dir "$OUT" --port 2940 > "$OUT/idle-$NAME.log" 2>&1 || cat "$OUT/idle-$NAME.log"
           sleep 1
           kill $TD $SK $PS 2>/dev/null
           EOS
           export OUT=/tmp/out BROWSER_BIN
-          NAME=defaults GROUPS="--groups required" unshare --net --mount --fork bash /tmp/inner.sh
-          NAME=engine GROUPS="" unshare --net --mount --fork bash /tmp/inner.sh
+          NAME=defaults GRP="--groups required" unshare --net --mount --fork bash /tmp/inner.sh
+          NAME=engine GRP="" unshare --net --mount --fork bash /tmp/inner.sh
       - name: What it tried to reach
         run: |
           {
