@@ -44,6 +44,8 @@ jobs:
     name: gecko (${{ matrix.browser }})
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    permissions:
+      contents: write # the screenshots go to the ci-shots branch (the artifact store cannot be read from where these runs are reviewed)
     container:
       image: archlinux:latest
       options: --privileged --shm-size=1g --init
@@ -272,6 +274,7 @@ jobs:
           # (and, as base64, the screenshots to look at) go into the job log too
           dumplogs() {
             local d=$XDG_RUNTIME_DIR/iris-gecko-$IRIS
+            ls -la $d 2>&1 | head -20
             for f in $d/bridge.log $d/sway.log $d/browser.log $OUT/iris.log $GKLOG $OUT/outer-sway.log $OUT/server.log; do
               echo "::group::$f"; grep -v 'stat 1s' $f 2>&1 | tail -n ${1:-80} | cut -c1-300; echo "::endgroup::"
             done
@@ -517,6 +520,34 @@ jobs:
           } >> $GITHUB_STEP_SUMMARY
           echo "failures: $FAILS"
           [ "$FAILS" = 0 ]
+      - name: Screenshots and logs to the ci-shots branch (pr/sha7/browser)
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHOTS_PR: ${{ github.event.pull_request.number || 49 }}
+          SHOTS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set +e
+          dest=pr${SHOTS_PR}/${SHOTS_SHA:0:7}/${{ matrix.browser }}
+          w=$(mktemp -d); cd $w
+          git init -q
+          git config user.name "gecko-view CI"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
+          mkdir -p $dest
+          cp /tmp/gk/*.png /tmp/gk/results.txt /tmp/gk/events.log $dest/ 2>/dev/null
+          for f in /tmp/gk/iris-gecko.final.log /tmp/gk/nested-sway.log /tmp/gk/browser.log /tmp/gk/iris.log /tmp/gk/outer-sway.log; do
+            [ -f $f ] && grep -v 'stat 1s' $f | tail -n 400 > $dest/$(basename $f)
+          done
+          [ -f /tmp/gk/iris-gecko.final.log ] && grep 'stat 1s' /tmp/gk/iris-gecko.final.log | tail -n 300 > $dest/stats.log
+          git add -A
+          git commit -q -m "gecko-view ${{ matrix.browser }} $SHOTS_SHA" || exit 0
+          for i in 1 2 3 4 5 6; do
+            git push -q origin HEAD:refs/heads/ci-shots && { echo "pushed to ci-shots: $dest"; break; }
+            git fetch -q origin ci-shots && git rebase -q FETCH_HEAD
+            sleep $((RANDOM % 5 + 1))
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

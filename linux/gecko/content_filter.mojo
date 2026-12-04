@@ -65,7 +65,7 @@ def has_prefix(s: List[UInt8], a: Int, b: Int, p: String) -> Bool:
     return True
 
 
-def add_path(mut d: Dict[String, List[String]], host: String, path: String):
+def add_path(mut d: Dict[String, List[String]], host: String, path: String) raises:
     if host in d:
         d[host].append(path)
     else:

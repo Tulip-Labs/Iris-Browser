@@ -257,7 +257,7 @@ engine_start :: proc() -> bool {
 	gk.sway_pid = pid
 	gecko_guard_tell('g', fmt.tprintf("%d", pid))
 	gk.ipc = fmt.aprintf("%s/sway-ipc.%d.%d.sock", gk.dir, linux.getuid(), pid)
-	gk.socket = fmt.aprintf("%s/wayland-0", gk.dir)
+	gk.socket = "" // found when sway has made it: it takes the first free name (wayland-0, or wayland-1...)
 	gecko_state(.Compositor)
 	gk.tick = g_timeout_add_full(G_PRIORITY_DEFAULT, 40, proc "c" (d: rawptr) -> gboolean {
 		context = main_context
@@ -298,7 +298,16 @@ engine_start :: proc() -> bool {
 			gecko_fail("the private compositor did not come up in 20 seconds")
 			return false
 		}
-		if !os.exists(gk.socket) || !os.exists(gk.ipc) do return true
+		if len(gk.socket) == 0 {
+			for i in 0 ..< 8 {
+				if p := fmt.tprintf("%s/wayland-%d", gk.dir, i); os.exists(p) {
+					gk.socket = strings.clone(p)
+					gecko_log("compositor socket: %s", p)
+					break
+				}
+			}
+		}
+		if len(gk.socket) == 0 || !os.exists(gk.ipc) do return true
 		if !gecko_wl_connect(gk.socket) {
 			if gw.display != nil do gecko_fail("the private compositor lacks what Iris needs")
 			return true
