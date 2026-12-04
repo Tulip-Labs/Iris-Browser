@@ -21,11 +21,23 @@ type
     group*: PrefGroup
     why*: string
     breaks*: string            ## what stops working with it ("" if nothing known)
-    measured*: string          ## RSS effect measured in CI (see README.md for the table)
+    measured*: string          ## a measured effect of this one pref ("" when only the group was measured)
 
 const memoryGroups* = {pgProcs, pgCaches, pgJs, pgMedia}
 
-func p(name, value: string, group: PrefGroup, why: string, breaks = "", measured = "see README table"): Pref =
+## What the CI measured for a whole group (`measure memory`, Zen 1.25b, a 4-CPU runner, PSS summed
+## over every process of the browser; each group added on top of the ones before it). The prefs
+## of a group were not measured one by one: the effect belongs to the group. The numbers are
+## from one CI run and move by a few percent between runs; README.md has the full table.
+const groupEffect*: array[PrefGroup, string] = [
+  pgRequired: "baseline: 11 processes, 685 MB idle, 917 MB after 5 pages, 1422 MB after 20 rounds, 85 ms CPU per page",
+  pgPrivacy: "idle -48 MB, after pages -25 MB, after 20 rounds +23 MB (noise); no phone-home lookups for update, plugin download and the rest (see the phone-home table)",
+  pgProcs: "11 -> 4 processes; PSS idle +15 MB, after pages -19 MB, after 20 rounds -38 MB: fewer processes, almost the same memory",
+  pgCaches: "idle -25 MB, after pages -14 MB, but +133 MB after 20 rounds (the memory it saves while idle it takes back on repeated heavy pages); CPU per page 85 -> 69 ms",
+  pgJs: "idle -56 MB, after pages -67 MB, after 20 rounds -23 MB; a 20M-iteration JS loop takes 488 ms instead of 68 ms (JIT off)",
+  pgMedia: "idle -17 MB, after pages -16 MB, after 20 rounds -44 MB; CPU per page 67 -> 52 ms; no images, audio, service workers, WebRTC"]
+
+func p(name, value: string, group: PrefGroup, why: string, breaks = "", measured = ""): Pref =
   Pref(name: name, value: value, group: group, why: why, breaks: breaks, measured: measured)
 
 const prefTable*: seq[Pref] = @[
@@ -213,10 +225,11 @@ proc userJs*(port: int, groups: set[PrefGroup], extra: seq[string] = @[]): strin
   for e in extra: result.add e & "\n"
 
 proc prefTableMarkdown*(): string =
-  ## the table for the README: pref, value, why, what it can break
-  result = "| group | pref | value | why | can break |\n|---|---|---|---|---|\n"
+  ## the table: pref, value, why, what it can break, the measured effect
+  result = "| group | pref | value | why | can break | measured effect |\n|---|---|---|---|---|---|\n"
   for pr in prefTable:
-    result.add "| " & $pr.group & " | `" & pr.name & "` | `" & pr.value & "` | " & pr.why & " | " & (if pr.breaks.len > 0: pr.breaks else: "") & " |\n"
+    result.add "| " & $pr.group & " | `" & pr.name & "` | `" & pr.value & "` | " & pr.why & " | " & (if pr.breaks.len > 0: pr.breaks else: "") &
+      " | " & (if pr.measured.len > 0: pr.measured else: "group: " & groupEffect[pr.group]) & " |\n"
 
 type
   LaunchFlags* = object
