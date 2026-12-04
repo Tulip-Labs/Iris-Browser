@@ -23,19 +23,20 @@ proc lastSummary(path: string): JsonNode =
     try: result = parseJson(readFile(path)) except CatchableError: discard
 
 proc load(files: seq[string]) =
-  echo "| run | instances | tabs | jobs ok | failed | dead | jobs/s | p50 ms | p95 ms | p99 ms | reuse hit rate | nav p50 ms | scrub p50 ms | PSS peak (MB) | PSS/instance (MB) | CPU ms/job | restarts | zombies |"
-  echo "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
+  echo "| run | instances | tabs | jobs ok | failed | dead | jobs/s | p50 ms | p95 ms | p99 ms | reuse hit rate | nav p50 ms | scrub p50 ms | PSS peak (MB) | PSS/instance (MB) | CPU ms/job | restarts | recycles | zombie peak |"
+  echo "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
   for p in files:
     let s = lastSummary(p)
     if s == nil: continue
     var restarts = 0
+    var recycles = 0
     var pssMax = 0
-    for i in s["instances"]: restarts += i{"restarts"}.getInt; pssMax = max(pssMax, i{"pss_kb_max"}.getInt)
+    for i in s["instances"]: restarts += i{"restarts"}.getInt; recycles += i{"recycles"}.getInt; pssMax = max(pssMax, i{"pss_kb_max"}.getInt)
     let n = max(1, s{"instances_n"}.getInt)
     echo "| " & p.extractFilename.replace(".json", "") & " | " & $n & " | " & $s{"tabs"}.getInt & " | " & $s{"ok"}.getInt & " | " & $s{"failed"}.getInt & " | " & $s{"dead"}.getInt &
       " | " & f(s["jobs_per_s"], 1) & " | " & f(s{"latency_ms"}{"p50"}) & " | " & f(s{"latency_ms"}{"p95"}) & " | " & f(s{"latency_ms"}{"p99"}) &
       " | " & f(s{"reuse_hit_rate"}, 2) & " | " & f(s{"nav_ms"}{"p50"}) & " | " & f(s{"scrub_ms"}{"p50"}) &
-      " | " & f(%(s{"pss_peak_total_kb"}.getInt.float / 1024.0)) & " | " & f(%(pssMax.float / 1024.0)) & " | " & f(s{"cpu_ms_per_ok_job"}) & " | " & $restarts & " | " & $s{"zombie_peak"}.getInt & " |"
+      " | " & f(%(s{"pss_peak_total_kb"}.getInt.float / 1024.0)) & " | " & f(%(pssMax.float / 1024.0)) & " | " & f(s{"cpu_ms_per_ok_job"}) & " | " & $restarts & " | " & $recycles & " | " & $s{"zombie_peak"}.getInt & " |"
 
 proc bench(path: string) =
   let b = parseJson(readFile(path))

@@ -246,6 +246,8 @@ type
     defaultDelayMs*: int       ## politeness delay per domain between two starts
     wedgeMs*: int              ## a job running longer than this is a wedged instance
     minimizeEvery*: int        ## memory-pressure notification every N jobs (0: never)
+    recycleMb*: int            ## replace a browser whose PSS stays above this after a memory-pressure (0: never)
+    recycleJobs*: int          ## replace a browser after this many jobs (0: never)
     logDir*: string
     metricsFile*: string
     deadFile*: string
@@ -257,7 +259,7 @@ proc defaultConfig*(): EngineConfig =
     flags: LaunchFlags(headless: true, marionette: true, noRemote: true, safeMode: false, privateWindow: false, allowSystemAccess: true),
     groups: {pgRequired, pgPrivacy, pgProcs, pgCaches, pgJs, pgMedia},
     scrub: slContent, parserPath: "", verifyParser: false,
-    maxRetries: 2, backoffMs: 200, queueCap: 512, defaultDelayMs: 0, wedgeMs: 30000, minimizeEvery: 0,
+    maxRetries: 2, backoffMs: 200, queueCap: 512, defaultDelayMs: 0, wedgeMs: 30000, minimizeEvery: 0, recycleMb: 0, recycleJobs: 0,
     logDir: "", metricsFile: "", deadFile: "")
 
 proc launchArgs*(f: LaunchFlags, profile: string): seq[string] =
@@ -318,6 +320,8 @@ proc loadIni*(cfg: var EngineConfig, path: string) =
       of "delayMs": cfg.defaultDelayMs = parseInt(v)
       of "wedgeMs": cfg.wedgeMs = parseInt(v)
       of "minimizeEvery": cfg.minimizeEvery = parseInt(v)
+      of "recycleMb": cfg.recycleMb = parseInt(v)
+      of "recycleJobs": cfg.recycleJobs = parseInt(v)
       of "scrub":
         case v
         of "none": cfg.scrub = slNone

@@ -297,6 +297,10 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        policy: [none, recycle]
     container:
       image: archlinux:latest
       options: --init --privileged --shm-size=2g
@@ -310,13 +314,17 @@ jobs:
         uses: ./.github/actions/engine-browser
         with:
           prefer: ${{ env.PREFER_BROWSER }}
-      - name: Soak, 4 minutes, 4 instances (memory over time, restarts, zombies)
+      - name: Soak, 4 minutes, 4 instances, policy ${{ matrix.policy }} (memory over time, restarts, zombies)
+        env:
+          POLICY: ${{ matrix.policy }}
         run: |
+          EXTRA=""
+          if [ "$POLICY" = recycle ]; then EXTRA="--minimize-every 25 --recycle-mb 1000 --recycle-jobs 3000"; fi
           chmod +x /opt/engine/*
           nohup /opt/engine/pagesrv 9101 9102 9103 9104 > /tmp/pagesrv.log 2>&1 &
           sleep 1
           mkdir -p /tmp/out
-          /opt/engine/engine run engine/jobs/soak.cfg --zen "$BROWSER_BIN" --parser /opt/engine/engine-parser --duration 240 \
+          /opt/engine/engine run engine/jobs/soak.cfg --zen "$BROWSER_BIN" --parser /opt/engine/engine-parser --duration 240 $EXTRA \
             --instances 4 --tabs 4 --profile-root /tmp/prof --log-dir /tmp/out --metrics /tmp/out/metrics.jsonl \
             --results /tmp/out/results.jsonl --quiet --interval 10 > /tmp/out/summary.json || echo "exit $?"
           cat /tmp/out/summary.json
@@ -326,17 +334,20 @@ jobs:
           first=$(jq -s '[.[]|select(.type=="tick" and .t>30)][0].pss_total_kb' /tmp/out/metrics.jsonl)
           last=$(jq -s '[.[]|select(.type=="tick")][-1].pss_total_kb' /tmp/out/metrics.jsonl)
           {
-            echo "### Soak, 240 s, 4 instances x 4 tabs"; echo
+            echo "### Soak, 240 s, 4 instances x 4 tabs, policy: ${{ matrix.policy }}"; echo
             /opt/engine/report load /tmp/out/summary.json; echo
             echo "Total PSS of the browsers after 30 s: $((first/1024)) MB; at the end: $((last/1024)) MB."
             echo; echo '```'; tail -25 /tmp/out/ticks.txt; echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
           jq -e '.left_after_kill == 0 and .own_zombies_end == 0 and .zombie_peak == 0' /tmp/out/summary.json
           test "$(pgrep -f "$BROWSER_DIR" | wc -l)" = 0
+          if [ "${{ matrix.policy }}" = recycle ]; then
+            jq -e '.pss_peak_total_kb < 4900000' /tmp/out/summary.json
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: soak
+          name: soak-${{ matrix.policy }}
           path: /tmp/out
           if-no-files-found: ignore
 

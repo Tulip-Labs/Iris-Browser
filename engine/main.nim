@@ -13,7 +13,7 @@
 ## options: --zen PATH  --config FILE.ini  --instances N  --tabs N  --parser PATH  --port N
 ##          --profile-root DIR  --nav-timeout MS  --retries N  --delay MS  --scrub none|content|full
 ##          --metrics FILE  --results FILE  --dead FILE  --verify  --safe-mode  --private  --no-system-access
-##          --minimize-every N  --wedge MS  --quiet
+##          --minimize-every N  --recycle-mb N  --recycle-jobs N  --wedge MS  --quiet
 import std/[os, strutils, json, tables, times, monotimes, algorithm, math, sequtils, random]
 import config, procman, marionette, tab_pool, jobqueue, jobfile, supervisor, metrics, measure, clock
 
@@ -24,7 +24,7 @@ type Opts = object
   flags: seq[string]
 
 const valueOpts = ["zen", "config", "instances", "tabs", "parser", "port", "profile-root", "nav-timeout", "retries", "delay",
-                   "scrub", "metrics", "results", "dead", "minimize-every", "wedge", "groups", "interval", "out", "pages",
+                   "scrub", "metrics", "results", "dead", "minimize-every", "recycle-mb", "recycle-jobs", "wedge", "groups", "interval", "out", "pages",
                    "log-dir", "idle", "kind", "stage", "start-timeout", "duration"]
 
 proc parseArgs(): Opts =
@@ -66,6 +66,8 @@ proc applyOpts(o: Opts) =
   gCfg.defaultDelayMs = o.geti("delay", gCfg.defaultDelayMs)
   gCfg.minimizeEvery = o.geti("minimize-every", gCfg.minimizeEvery)
   gCfg.wedgeMs = o.geti("wedge", gCfg.wedgeMs)
+  gCfg.recycleMb = o.geti("recycle-mb", gCfg.recycleMb)
+  gCfg.recycleJobs = o.geti("recycle-jobs", gCfg.recycleJobs)
   if o.kv.hasKey("parser"): gCfg.parserPath = o.kv["parser"]
   elif gCfg.parserPath.len == 0 and getEnv("ENGINE_PARSER").len > 0: gCfg.parserPath = getEnv("ENGINE_PARSER")
   if o.kv.hasKey("profile-root"): gCfg.profileRoot = o.kv["profile-root"]

@@ -21,6 +21,8 @@ type
     alive: Atomic[bool]
     logPath: string
     jobsSinceMinimize: int
+    jobsSinceStart: int
+    recyclePending: bool
     lastCmdMs: int64
 
   JobResult* = object
@@ -181,11 +183,14 @@ proc startInstance(ins: ptr Instance) =
   ins.needRestart.store(false)
   gMetrics.addStart(ins.idx, int(nowMs() - t0))
 
-proc restartInstance(ins: ptr Instance) =
-  ## the browser is dead or was killed: start a new one (a few tries)
+proc restartInstance(ins: ptr Instance, recycle = false) =
+  ## the browser is dead or was killed (or is recycled on purpose): start a new one (a few tries)
   discard pmKill(ins.idx)
   ins.mario.disconnect()
-  gMetrics.addRestart(ins.idx)
+  if recycle: gMetrics.addRecycle(ins.idx) else: gMetrics.addRestart(ins.idx)
+  ins.jobsSinceStart = 0
+  ins.jobsSinceMinimize = 0
+  ins.recyclePending = false
   var lastErr = ""
   for attempt in 1 .. 3:
     try:
@@ -281,7 +286,7 @@ proc instanceMain(idx: int) {.thread.} =
     var idleSince = nowMs()
     while not gStop.load:
       if ins.needRestart.load or not pmAlive(idx):
-        try: restartInstance(ins)
+        try: restartInstance(ins, recycle = ins.recyclePending and pmAlive(idx))
         except CatchableError as e:
           logLine e.msg
           event(idx, "dead", e.msg)
@@ -313,6 +318,23 @@ proc instanceMain(idx: int) {.thread.} =
             ins.jobsSinceMinimize = 0
             try: discard ins.mario.minimizeMemory()
             except CatchableError as e: logLine "minimize: " & e.msg
+        # recycle policy: a browser that grows is replaced between two jobs
+        inc ins.jobsSinceStart
+        if not ins.needRestart.load:
+          var why = ""
+          if gCfg.recycleJobs > 0 and ins.jobsSinceStart >= gCfg.recycleJobs:
+            why = "after " & $ins.jobsSinceStart & " jobs"
+          elif gCfg.recycleMb > 0 and ins.jobsSinceStart mod 10 == 0:
+            let pid = pmPid(idx)
+            if pid > 0 and groupPssKb(pid).pss div 1024 > gCfg.recycleMb:
+              try: discard ins.mario.minimizeMemory()      # one memory-pressure first
+              except CatchableError as e: logLine "minimize: " & e.msg
+              let after = groupPssKb(pid).pss div 1024
+              if after > gCfg.recycleMb: why = "PSS " & $after & " MB after a memory-pressure notification"
+          if why.len > 0:
+            event(idx, "recycle", why)
+            ins.recyclePending = true
+            ins.needRestart.store(true)
     # the end: the browser goes with the thread
     snapshot(ins)
     discard pmKill(idx)

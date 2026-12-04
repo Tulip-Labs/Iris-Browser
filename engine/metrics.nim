@@ -10,7 +10,7 @@ type
     cpuTicks*: int
 
   InstMetrics* = object
-    jobs*, failures*, restarts*, wedgeKills*, hardKills*: int
+    jobs*, failures*, restarts*, recycles*, wedgeKills*, hardKills*: int
     busyMs*: int64
     last*: InstSample
     maxPssKb*: int
@@ -71,6 +71,7 @@ proc recordJob*(m: var Metrics, inst: int, ok: bool, totalMs, acquireMs, navMs, 
     m.inst[inst].busyMs += int64(totalMs)
 
 proc addRestart*(m: var Metrics, inst: int) = withLock m.lock: inc m.inst[inst].restarts
+proc addRecycle*(m: var Metrics, inst: int) = withLock m.lock: inc m.inst[inst].recycles
 proc addHardKill*(m: var Metrics, inst: int) = withLock m.lock: inc m.inst[inst].hardKills
 proc addWedgeKill*(m: var Metrics, inst: int) = withLock m.lock: inc m.inst[inst].wedgeKills
 proc addStart*(m: var Metrics, inst, ms: int) = withLock m.lock: m.inst[inst].startMs.add ms
@@ -119,7 +120,7 @@ proc summary*(m: var Metrics, extra: JsonNode): JsonNode =
       cpu += im.cpuMs
       var startAvg = 0.0
       if im.startMs.len > 0: startAvg = im.startMs.sum.float / im.startMs.len.float
-      insts.add %*{"i": i, "jobs": im.jobs, "failures": im.failures, "restarts": im.restarts, "hard_kills": im.hardKills,
+      insts.add %*{"i": i, "jobs": im.jobs, "failures": im.failures, "restarts": im.restarts, "recycles": im.recycles, "hard_kills": im.hardKills,
                    "wedge_kills": im.wedgeKills, "busy_s": (im.busyMs.float / 1000.0).round(1), "pss_kb_last": im.last.pssKb,
                    "pss_kb_max": im.maxPssKb, "start_ms_avg": startAvg.round(0), "cpu_ms": im.cpuMs}
       jobsOk += im.jobs - im.failures
