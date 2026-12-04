@@ -81,7 +81,7 @@ impl Map {
                 libc::close(fd);
                 return Err(e);
             }
-            let m = Map::map(fd, len, capacity)?;
+            let m = Map::map_fd(fd, len, capacity)?;
             let b = m.base;
             ptr::write_bytes(b, 0, HEADER);
             (b.add(OFF_VERSION) as *mut u32).write(VERSION);
@@ -109,7 +109,7 @@ impl Map {
                         let cap = len - HEADER;
                         if cap.is_power_of_two() {
                             owned = true;
-                            let m = Map::map(fd, len, cap)?;
+                            let m = Map::map_fd(fd, len, cap)?;
                             let magic = (&*(m.base.add(OFF_MAGIC) as *const AtomicU64)).load(Ordering::Acquire);
                             if magic == MAGIC {
                                 let ver = (m.base.add(OFF_VERSION) as *const u32).read();
@@ -134,7 +134,7 @@ impl Map {
         }
     }
 
-    unsafe fn map(fd: i32, len: usize, cap: usize) -> io::Result<Map> {
+    unsafe fn map_fd(fd: i32, len: usize, cap: usize) -> io::Result<Map> {
         let p = libc::mmap(ptr::null_mut(), len, libc::PROT_READ | libc::PROT_WRITE, libc::MAP_SHARED, fd, 0);
         if p == libc::MAP_FAILED {
             let e = last_err();
@@ -271,7 +271,7 @@ impl Producer {
                     } else {
                         std::thread::sleep(Duration::from_micros(50));
                     }
-                    if spins % 256 == 0 && t0.elapsed() > timeout {
+                    if spins.is_multiple_of(256) && t0.elapsed() > timeout {
                         return Err(RingError::Timeout);
                     }
                 }
@@ -362,7 +362,7 @@ impl Consumer {
             } else {
                 std::thread::sleep(Duration::from_micros(50));
             }
-            if spins % 256 == 0 && t0.elapsed() > timeout {
+            if spins.is_multiple_of(256) && t0.elapsed() > timeout {
                 return 0;
             }
         }

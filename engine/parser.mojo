@@ -1049,19 +1049,18 @@ def run_ring(path: String) raises -> Int:
     var fd = Int32(-1)
     var size = 0
     for _ in range(10000):
-        fd = external_call["open", Int32](path.unsafe_ptr(), Int32(2))
+        fd = external_call["openat", Int32](Int32(-100), path.unsafe_ptr(), Int32(2))
         if fd >= 0:
-            size = Int(external_call["lseek", Int](fd, Int(0), Int32(2)))
+            size = Int(external_call["lseek64", Int](fd, Int(0), Int32(2)))
             if size > RING_HEADER:
                 break
-            _ = external_call["close", Int32](fd)
             fd = Int32(-1)
         usleep(1000)
     if fd < 0:
         print("RING error: no ring file at", path)
         return 1
     var cap = size - RING_HEADER
-    var addr = external_call["mmap", Int](Int(0), size, Int32(3), Int32(1), fd, Int(0))
+    var addr = external_call["mmap64", Int](Int(0), size, Int32(3), Int32(1), fd, Int(0))
     if addr == -1:
         print("RING error: mmap failed")
         return 1
@@ -1127,9 +1126,22 @@ def run_ring(path: String) raises -> Int:
     return 0
 
 
+def anon_map(size: Int) -> Int:
+    # private anonymous memory (PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS)
+    return external_call["mmap64", Int](Int(0), size, Int32(3), Int32(0x22), Int32(-1), Int(0))
+
+
+def copy_bytes(dst: Int, src: Int, n: Int):
+    # forward copy; dst is below src when the ranges overlap
+    var d = addr_ptr(dst)
+    var s = addr_ptr(src)
+    for i in range(n):
+        d[i] = s[i]
+
+
 def run_pipe() raises -> Int:
     var capb = 1 << 20
-    var addr = external_call["malloc", Int](capb)
+    var addr = anon_map(capb)
     var have = 0
     var frames = 0
     var bytes = 0
@@ -1140,7 +1152,7 @@ def run_pipe() raises -> Int:
     var t = Tokens()
     var t0 = now_ns()
     while True:
-        var n = Int(external_call["read", Int](Int32(0), addr_ptr(addr + have), capb - have))
+        var n = Int(external_call["__read", Int](Int32(0), addr_ptr(addr + have), capb - have))
         if n <= 0:
             break
         have += n
@@ -1149,8 +1161,10 @@ def run_pipe() raises -> Int:
             var q = addr_ptr(addr + at)
             var flen = Int(q[0]) | (Int(q[1]) << 8) | (Int(q[2]) << 16) | (Int(q[3]) << 24)
             if flen + 4 > capb:
+                var bigger = anon_map(flen + 4 + 65536)
+                copy_bytes(bigger, addr, have)
+                addr = bigger
                 capb = flen + 4 + 65536
-                addr = external_call["realloc", Int](addr, capb)
                 break
             if have - at < 4 + flen:
                 break
@@ -1165,7 +1179,7 @@ def run_pipe() raises -> Int:
             tokens += t.count()
             at += 4 + flen
         if at > 0 and at < have:
-            _ = external_call["memmove", Int](addr, addr + at, have - at)
+            copy_bytes(addr, addr + at, have - at)
             moved += have - at
         have -= at
     var ns = now_ns() - t0
