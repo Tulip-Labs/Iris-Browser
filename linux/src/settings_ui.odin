@@ -142,7 +142,7 @@ Opt_Def :: struct {
 	reason:  string, // why it is not wired
 }
 
-ENGINE_WAITS :: "Waits for the engine: engine_apply_options (options.odin) is not in this build."
+ENGINE_WAITS :: "The page engine has no switch for this in this build yet."
 
 @(rodata) OPTS := [Opt]Opt_Def{
 	.Startup = {.General, .Choice, "On start", "What Iris opens when it starts.", "startup restore new tab homepage session", .Wired, ""},
@@ -674,7 +674,7 @@ settings_draw :: proc(W, H, dt: f32) {
 		hint := r.hint
 		if !r.enabled && r.dyn < 0 {
 			// why it cannot be changed, in the quiet ink (a red line would read as a fault)
-			hint = strings.concatenate({"Not available: ", OPTS[r.opt].reason}, context.temp_allocator)
+			hint = strings.concatenate({"Unavailable. ", OPTS[r.opt].reason}, context.temp_allocator)
 		}
 		ck_put(x + 3, ry + 1, ck_fit(hint, w - 6), dim)
 		ck_hit(.Set_Row, i, ck_rect(x + 1, ry, w - 2, 2), {op = .Set, n = int(Set_Op.Row), n2 = i})
