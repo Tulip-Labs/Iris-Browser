@@ -114,6 +114,8 @@ side_toggle :: proc() {
 side_letter :: proc(t: ^Tab) -> string {
 	host, _ := host_of(t.url, context.temp_allocator)
 	h := strings.trim_prefix(host, "www.")
+	// an address of numbers (127.0.0.1) has no letter to give: the title does
+	if len(h) > 0 && strings.trim_left(h, "0123456789.:[]") == "" do h = ""
 	for r in h do if unicode.is_letter(r) || unicode.is_digit(r) do return strings.to_upper(utf8.runes_to_string([]rune{r}, context.temp_allocator), context.temp_allocator)
 	for r in t.title do if unicode.is_letter(r) || unicode.is_digit(r) do return strings.to_upper(utf8.runes_to_string([]rune{r}, context.temp_allocator), context.temp_allocator)
 	return "·"
@@ -231,7 +233,7 @@ draw_sidebar :: proc(nc, nr: int, page: ^Tab, live: bool) {
 			sputb(5, y, letter, active ? tk.a700 : tk.ink2)
 			show_ctl := active || hv || t.pinned
 			title := len(t.title) > 0 ? t.title : display_url(t.url, context.temp_allocator)
-			room := close_col - 2 - 7 - (show_ctl ? 4 : 0)
+			room := (show_ctl ? close_col - 4 : close_col + 2) - 7
 			sput(7, y, sfit(title, max(1, room)), active ? tk.ink : tk.ink2)
 			if live do hit(id(.Side_Tab, t.id), scr(2, y, inner, 1), {op = .Chat, n = int(Chat_Op.Open_Tab), n2 = t.id}, .Pointer)
 			if show_ctl {

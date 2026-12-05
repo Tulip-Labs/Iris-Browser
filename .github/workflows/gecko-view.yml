@@ -535,6 +535,10 @@ jobs:
           check "6d. the slow page loaded in the end" waitfor 30 ev_since 'loaded=slow'
           sm=$(echo "$slow" | sed -n 's/.*ui_stall_ms_max=\([0-9.]*\).*/\1/p')
           check "6e. the window thread was never held up for 100 ms or more by the navigation (max stall of a 4 ms timer)" num_le "${sm:-999}" 100
+          nd=$(timings | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "marionette_work_ms_max" || a[1] == "events_work_ms_max" || a[1] == "tick_work_ms_max") if (a[2] + 0 > m) m = a[2] + 0 } printf "%.1f", m }')
+          say "  longest single piece of non-drawing work on the window thread (browser answers, bridge events, tick): $nd ms"; metric "ui_nondraw_work_ms_max=$nd"
+          check "6e2. the browser's answers, the bridge's events and the tick never take 5 ms on the window thread" num_le "${nd:-99}" 5
+          check "6e3. the window thread's timer is never late by more than two frames (33 ms) during the navigation" num_le "${sm:-999}" 33
           rm -f $NESTED/PROBE
 
           # ---- 6f. pixels never go through Rust or Mojo, and no glReadPixels anywhere in the engine
