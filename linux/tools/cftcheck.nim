@@ -8,7 +8,7 @@
 ## a build that does not run.
 ##
 ##   nim r linux/tools/cftcheck.nim PATH/TO/iris      (needs the `zip` program)
-import std/[asyncdispatch, asynchttpserver, asyncnet, os, osproc, sequtils, strutils, strtabs, tables, algorithm]
+import std/[asyncdispatch, asynchttpserver, asyncnet, os, osproc, sequtils, strutils, strtabs, streams, tables, algorithm]
 
 var
   stable = "1.2.3.4"
