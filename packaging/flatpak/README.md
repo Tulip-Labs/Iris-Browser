@@ -59,7 +59,50 @@ of Chrome for Testing, and `chromium-fetch.yml` against the real one.)
 - **No extra services, no polling:** one thread while it downloads, one timer a day.
 - `IRIS_CHROMIUM_BIN=/path/to/chrome` skips all of it (CI).
 
-SANDBOX_SECTION_PLACEHOLDER
+## The sandbox (decision, with evidence)
+
+**Decision.** Inside this Flatpak, Chromium's own sandbox does not run with an engine that is
+downloaded to the user's data folder. Iris therefore never starts Chromium with `--no-sandbox` on
+its own. The engine (`chromium_sandbox_mode()`, owned by the engine agent) must pick one of three
+modes, and the third must be visible to the person using the browser:
+
+| Mode | When | What the engine does |
+|---|---|---|
+| `Native` | Not in a Flatpak (no `/.flatpak-info`), and a user namespace can be made (probe: `unshare -U true`) | Start `chrome` with no sandbox flag. Chromium's namespace sandbox is on. |
+| `Zypak` | In a Flatpak, and a one-time probe passed: `zypak-wrapper chrome --headless=new --dump-dom about:blank` exits 0 within a few seconds | Start `zypak-wrapper chrome ...` (path in `IRIS_ZYPAK_WRAPPER`). Not selected today, see P3 below. |
+| `Unsandboxed` | Neither works, and the person has said yes (a setting or `IRIS_ALLOW_NO_SANDBOX=1`) | Start `chrome --no-sandbox`, and show a permanent, readable "Unsandboxed engine" mark in the browser window until the mode changes. Say it in the first-run text and in `--chromium-status`. |
+
+With none of the three possible (no namespaces, no zypak, no consent) the engine refuses to start
+and says why. It never falls back on its own. In a Flatpak today that means the first run shows
+the "Unsandboxed engine" question, because `Native` and `Zypak` both fail (below).
+
+**Evidence** (CI job `flatpak`, run 47525139376 on the GitHub-hosted ubuntu-24.04 runner, kernel
+7.0.0-1018-aws, Flatpak 1.14.6, GNOME 50 runtime, Chrome for Testing 158.0.8127.107 downloaded by
+Iris itself into the app's data folder; the full output is the `sandbox-probe` artifact):
+
+| Probe | Result |
+|---|---|
+| P1 `unshare -U` inside the Flatpak | `unshare failed: Operation not permitted`. The Flatpak seccomp filter blocks `unshare` and `clone(CLONE_NEWUSER)`, so Chromium's user-namespace sandbox cannot start. |
+| P2 `chrome --headless=new` directly | `FATAL ... zygote_host_impl_linux.cc:144 No usable sandbox!`, exit 134. |
+| P3 `zypak-wrapper chrome ...` (zypak v2025.09, built in the Flatpak) | zypak starts, picks its spawn strategy, then `zypak-helper: exec failed for .../data/iris/chromium/158.0.8127.107/chrome-linux64/chrome --type=zygote ...`, and Chrome hangs until the 60 s timeout (exit 124). The sub-sandbox that zypak asks the Flatpak portal for does not see the app's data folder, so it cannot exec a Chrome that lives there. zypak is made for a Chromium that sits under `/app`. |
+| P3b same, with `ZYPAK_EXPOSE_WIDEVINE_PATH` set to the engine folder | `Rejecting potentially incorrect Widevine CDM path`, exit 1. That variable only accepts a real CDM path, so it is not a way to expose the engine. |
+| P4 `chrome --no-sandbox` | Works: `--dump-dom about:blank` prints `<html><head></head><body></body></html>`, exit 0. Shown only to prove that the rest of the stack (libraries, display, GPU-less headless) is fine. |
+
+**Why not just bundle Chromium under /app so zypak works.** That is the one thing Iris does not do:
+Chromium is not bundled, not redistributed, and not built here. The user's copy comes from Chrome
+for Testing on first run.
+
+**What is not measured.** A Flatpak on a real desktop (the
+Flatpak seccomp filter is the same one every Flatpak gets, so P1 and P2 are expected to repeat
+there). Distros differ on `kernel.unprivileged_userns_clone` and AppArmor, so `Native` outside the
+Flatpak must be probed at run time, never assumed. P3 was measured on one Chrome version.
+
+**Ways forward (not done here).**
+1. Unpack the engine under `/app` at install time with an extra-data source (needs a pinned
+   checksum, which Chrome for Testing does not publish, so it cannot be done honestly today).
+2. Ask upstream zypak for a way to expose a data folder to its sub-sandbox.
+3. Run Iris outside the Flatpak (built from source, or any future native package), where `Native` works with
+   namespaces. That is the way to have Chromium's sandbox on today; Iris ships no such package yet.
 
 ## Desktops
 

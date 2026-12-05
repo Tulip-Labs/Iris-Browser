@@ -10,7 +10,10 @@ Iris 5.0.0: Chromium again, downloaded fresh and kept apart.
 - **Cookies and sign-ins of Firefox (4.x) are not carried over.** Chromium keeps its own profile.
 
 **The sandbox**
-SANDBOX_STATUS_PLACEHOLDER
+- In the Flatpak, Chromium's own sandbox cannot run with an engine downloaded to your data folder: the Flatpak filter blocks user namespaces, and zypak (which emulates the sandbox through the portal) cannot start a Chrome that lives outside `/app` (measured on Chrome 158.0.8127.107).
+- Iris does not start Chromium with `--no-sandbox` by itself. The engine asks you first, and while it runs unsandboxed the window shows an "Unsandboxed engine" mark.
+- Outside the Flatpak (built from source), the engine uses Chromium's sandbox when the kernel allows user namespaces, and says so when it does not.
+- Details and the CI evidence: `packaging/flatpak/README.md`.
 
 **Install**
 - `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
