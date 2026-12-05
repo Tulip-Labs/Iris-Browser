@@ -460,7 +460,10 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		for s in spaces do if s.active do sname = upper(s.name)
 		putb(m, 1, sname, tk.a700)
 		put(m + cells(sname) + 1, 1, "/", tk.ink3)
-		put(m + cells(sname) + 3, 1, fit(chat_title(c), nc - m - 18 - cells(sname)), tk.ink)
+		put(m + cells(sname) + 3, 1, fit(chat_title(c), nc - m - 30 - cells(sname)), tk.ink)
+		fx := nc - m - 10 - (b.win.server_frame ? 0 : 13)
+		nav(.Set_Button, fx + 5, 1, "[SET]", {op = .Set, n = int(Set_Op.Open)}, true, sx.open ? tk.a700 : tk.ink)
+		nav(.Go_Button, fx, 1, "[GO]", {op = .Focus_Address}, true, go.open ? tk.a700 : tk.ink)
 		hline(0, 2, nc, tk.edge)
 		draw_conversation(nc, nr, c, t, dt, live)
 	} else {
@@ -485,7 +488,12 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	draw_strip(nc, nr, spaces, live)
 	draw_voice_line(m, nc - 2 * m, nr - 6, front)
 	draw_composer(m, nr - 4, nc - 2 * m, front ? "Say where to go, or what you want to find" : "Say where to go next, or what to look up", live, dt)
-	if chat_ui.open do draw_list(nc, nr, spaces, live)
+	if chat_ui.open {
+		draw_list(nc, nr, spaces, live)
+	} else if live || len(go.comp) > 0 {
+		// the names the words in the input mean, above it (go.odin)
+		go_comp_draw(nc, nr, m, nc - 2 * m, nr - 5, live)
+	}
 }
 
 /// the spaces, above the input, one after the other; each opens its list
@@ -535,6 +543,10 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		sp, found = s, true
 	}
 	if !found do return
+	// the tabs are in the sidebar when there is one beside a page; this list shows
+	// them only where there is none (the chat in front, or a window too narrow)
+	tabs_shown := shell_chat_front() || side_mode(nc) == .Off
+	if !tabs_shown do sp.tabs = nil
 	w := min(64, nc - 4)
 	x := clamp(chat_ui.list_x - 1, 1, max(1, nc - w - 1))
 	now := now_seconds()
@@ -542,21 +554,22 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	// rows: a header, TABS and its rows, CHATS and its rows, and the new-chat row
 	nt := min(len(sp.tabs), max(1, (room - 6) / 2))
 	nch := min(len(sp.chats), max(1, room - 6 - nt))
-	h := 1 + 1 + (len(sp.tabs) == 0 ? 1 : nt + (len(sp.tabs) > nt ? 1 : 0)) + 1 + (len(sp.chats) == 0 ? 0 : nch + (len(sp.chats) > nch ? 1 : 0)) + 1 + 1
+	h := 1 + (tabs_shown ? 1 + (len(sp.tabs) == 0 ? 1 : nt + (len(sp.tabs) > nt ? 1 : 0)) : 0) + 1 + (len(sp.chats) == 0 ? 0 : nch + (len(sp.chats) > nch ? 1 : 0)) + 1 + 1
 	y := nr - 6 - h + 1
-	fillc(x, y, w, h, tk.paper)
-	box(x, y, w, h, tk.edge)
+	glass_cells(x, y, w, h, 0x5A_CE00_0001, glass_enter(0x5A_CE00_0001, true))
 	if live do chit(.Chat_Row, -1, cr(x, y, w, h)) // the list itself takes the click
 	title := strings.concatenate({" ", upper(sp.name), " "}, context.temp_allocator)
 	fillc(x + 1, y, cells(title) + 2, 1, tk.paper)
 	putb(x + 2, y, title, tk.ink)
 	yy := y + 1
-	putb(x + 2, yy, "Α", tk.gold)
-	put(x + 5, yy, "TABS", tk.ink3)
-	yy += 1
-	if len(sp.tabs) == 0 {
-		put(x + 5, yy, "None open. Say where to go.", tk.ink3)
+	if tabs_shown {
+		putb(x + 2, yy, "Α", tk.gold)
+		put(x + 5, yy, "TABS", tk.ink3)
 		yy += 1
+		if len(sp.tabs) == 0 {
+			put(x + 5, yy, "None open. Say where to go.", tk.ink3)
+			yy += 1
+		}
 	}
 	for tb, i in sp.tabs {
 		if i >= nt {
@@ -741,13 +754,22 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	nav(.Back, x, 1, "[<]", {op = .Back}, page.can_back)
 	nav(.Forward, x + 4, 1, "[>]", {op = .Forward}, page.can_forward)
 	nav(.Reload, x + 8, 1, page.loading ? "[■]" : "[↻]", {op = page.loading ? .Stop : .Reload})
-	// on the right: shield, reader, chat, done
+	// on the right: go, settings, chat, shield, reader (and done, where no tab list is). The
+	// window's own buttons are at the end when the compositor draws no frame
 	s := settings()
 	host, _ := host_of(page.url, context.temp_allocator)
 	on_here := s.shields && shields_on_for(host)
 	rx := nc - 2
-	rx -= 6
-	nav(.Chat_Util, rx, 1, "[DONE]", act_of(.Finish_Page))
+	if !b.win.server_frame do rx -= 14
+	if side_mode(nc) == .Off {
+		rx -= 6
+		nav(.Chat_Util, rx, 1, "[DONE]", act_of(.Finish_Page))
+		rx -= 1
+	}
+	rx -= 5
+	nav(.Set_Button, rx, 1, "[SET]", {op = .Set, n = int(Set_Op.Open)}, true, sx.open ? tk.a700 : tk.ink)
+	rx -= 5
+	nav(.Go_Button, rx, 1, "[GO]", {op = .Focus_Address}, true, go.open ? tk.a700 : tk.ink)
 	rx -= 7
 	nav(.Chat_Util, rx, 1, "[CHAT]", act_of(.To_Chat))
 	rx -= 9
@@ -767,10 +789,22 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		put(tx, 1, "■", space_color(k.color))
 		tx += 2
 	}
+	// where this tab is: the site's name large, under it the domain small and
+	// the state of the connection, then the page's own title
 	tmax := rx - tx - 2
-	title := len(page.title) > 0 ? page.title : display_url(page.url, context.temp_allocator)
-	putb(tx, 1, fit(title, tmax), tk.ink)
-	put(tx, 2, fit(upper(host), tmax), tk.ink3)
+	sname := site_name_of(page.url, page.title)
+	if len(sname) == 0 do sname = display_url(page.url, context.temp_allocator)
+	ck_putb(tx, 1, fit(sname, int(f32(max(tmax, 1)) / 1.25)), tk.ink, 1.25)
+	domain := site_domain_of(page.url)
+	if len(domain) == 0 do domain = host
+	mark, mc := url_state_mark(page.url)
+	put(tx, 2, fit(domain, tmax), tk.ink3)
+	mx := tx + cells(domain) + 1
+	if len(mark) > 0 && mx + cells(mark) < tmax + tx {
+		put(mx, 2, mark, mc)
+		mx += cells(mark) + 2
+		if len(page.title) > 0 && page.title != sname && mx + 8 < tmax + tx do put(mx, 2, fit(page.title, tmax + tx - mx), tk.ink3)
+	}
 	// a rule; while the page loads, the accent runs along it
 	hline(1, 3, nc - 2, tk.edge)
 	if page.loading {

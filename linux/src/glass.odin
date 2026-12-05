@@ -176,6 +176,21 @@ glass_cells :: proc(col, row, w, h: int, id: u64, a: f32 = 1) {
 	glass_border(col, row, w, h, a)
 }
 
+/// a pane that stands beside the page, not over it (the tab list): the same
+/// tint, light and border, over the plain paper. It asks nothing of the blur, so
+/// a playing video does not make the chrome recompute anything for it.
+glass_beside :: proc(col, row, w, h: int, a: f32 = 1) {
+	if w < 2 || h < 2 || a <= 0 do return
+	r := [4]f32{f32(col) * CW, f32(row) * CH, f32(w) * CW, f32(h) * CH}
+	look := GLASS_LOOK[palette_cur]
+	p := [3]f32{tk.paper.r, tk.paper.g, tk.paper.b}
+	alpha, _ := glass_alpha_for(ink3(), glass_tint_rgb(look), p, p, look.alpha)
+	t := glass_tint_rgb(look)
+	draw_fill(r.x, r.y, r.z, r.w, 0, {t.r, t.g, t.b, alpha * a})
+	draw_fill(r.x, r.y, r.z, CH, 0, {1, 1, 1, look.shine * a}, {1, 1, 1, 0})
+	glass_border(col, row, w, h, a)
+}
+
 /// the one cell border alone
 glass_border :: proc(col, row, w, h: int, a: f32 = 1) {
 	set := BORDERS[GLASS_LOOK[palette_cur].border]

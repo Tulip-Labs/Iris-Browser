@@ -20,7 +20,8 @@ import "core:unicode"
 import "core:unicode/utf8"
 
 
-SIDE_WIDE :: 26
+SIDE_WIDE :: 26 // the width the settings call "normal" (settings_ui.odin: side_wide_cols)
+SIDE_ID :: u64(0x51DE_0001)
 SIDE_STRIP :: 6
 SIDE_AUTO_COLS :: 100
 SIDE_MIN_COLS :: 56 // narrower than this the page needs the room
@@ -45,7 +46,7 @@ side_cols :: proc(nc: int) -> int {
 	switch side_mode(nc) {
 	case .Off: return 0
 	case .Strip: return SIDE_STRIP
-	case .Wide: return SIDE_WIDE
+	case .Wide: return side_wide_cols()
 	}
 	return 0
 }
@@ -68,19 +69,27 @@ side_toggle :: proc() {
 
 // ---------------------------------------------------------------- cells
 
+// how far the list has come in (it fades in when it appears)
+@(private="file") side_k: f32 = 1
+
+@(private="file") fade :: proc(c: [4]f32) -> [4]f32 {
+	d := c
+	d.a *= side_k
+	return d
+}
 @(private="file") sput :: proc(col, row: int, s: string, c: [4]f32) {
-	draw_text(s, f32(col) * CW, f32(row) * CH + BASE, SIZE, c, .Regular, -1, .Mono)
+	draw_text(s, f32(col) * CW, f32(row) * CH + BASE, SIZE, fade(c), .Regular, -1, .Mono)
 }
 @(private="file") sputb :: proc(col, row: int, s: string, c: [4]f32) {
-	draw_text(s, f32(col) * CW, f32(row) * CH + BASE, SIZE, c, .Regular, -1, .Mono)
-	draw_text(s, f32(col) * CW + 0.7, f32(row) * CH + BASE, SIZE, c, .Regular, -1, .Mono)
+	draw_text(s, f32(col) * CW, f32(row) * CH + BASE, SIZE, fade(c), .Regular, -1, .Mono)
+	draw_text(s, f32(col) * CW + 0.7, f32(row) * CH + BASE, SIZE, fade(c), .Regular, -1, .Mono)
 }
 @(private="file") scr :: proc(col, row, w, h: int) -> [4]f32 {
 	return {f32(col) * CW, f32(row) * CH, f32(w) * CW, f32(h) * CH}
 }
 @(private="file") sfill :: proc(col, row, w, h: int, c: [4]f32) {
 	r := scr(col, row, w, h)
-	draw_fill(r.x, r.y, r.z, r.w, 0, c)
+	draw_fill(r.x, r.y, r.z, r.w, 0, fade(c))
 }
 @(private="file") srep :: proc(s: string, n: int) -> string {
 	if n <= 0 do return ""
@@ -97,15 +106,6 @@ side_toggle :: proc() {
 		k += 1
 	}
 	return strings.concatenate({s[:i], "…"}, context.temp_allocator)
-}
-@(private="file") sbox :: proc(col, row, w, h: int, c: [4]f32) {
-	if w < 2 || h < 2 do return
-	sput(col, row, strings.concatenate({"┌", srep("─", w - 2), "┐"}, context.temp_allocator), c)
-	for r in 1 ..< h - 1 {
-		sput(col, row + r, "│", c)
-		sput(col + w - 1, row + r, "│", c)
-	}
-	sput(col, row + h - 1, strings.concatenate({"└", srep("─", w - 2), "┘"}, context.temp_allocator), c)
 }
 @(private="file") over :: proc(k: Wid, i: int) -> bool { return ui.hot == id(k, i) }
 
@@ -152,12 +152,20 @@ side_tabs :: proc(page: ^Tab) -> []^Tab {
 /// the page's frame (which is at rows 4 .. nr - 7)
 draw_sidebar :: proc(nc, nr: int, page: ^Tab, live: bool) {
 	mode := side_mode(nc)
-	if mode == .Off do return
+	if mode == .Off {
+		glass_enter(SIDE_ID + u64(Side_Mode.Wide), false)
+		glass_enter(SIDE_ID + u64(Side_Mode.Strip), false)
+		return
+	}
 	sc := side_cols(nc)
 	wide := mode == .Wide
 	y0, h := 4, nr - 10
 	if h < 6 do return
-	sbox(1, y0, sc, h, tk.edge)
+	// it stands beside the page: glass over the paper, fading in when it appears
+	k := glass_enter(SIDE_ID + u64(mode), true)
+	glass_enter(SIDE_ID + u64(mode == .Wide ? Side_Mode.Strip : Side_Mode.Wide), false)
+	glass_beside(1, y0, sc, h, k)
+	side_k = k
 
 	tabs := side_tabs(page)
 	pinned := 0
@@ -195,6 +203,10 @@ draw_sidebar :: proc(nc, nr: int, page: ^Tab, live: bool) {
 	list_top := hr + 2
 	new_row := y0 + h - 2
 	list_bot := new_row - 2
+	// under the list, what the tab in front is: its domain, small, and whether
+	// the connection is encrypted (the rows hold the names; this holds the rest)
+	detail := wide && h >= 16
+	if detail do list_bot = new_row - 5
 	cap := list_bot - list_top + 1
 	// the active tab stays in view
 	first := 0
@@ -231,9 +243,17 @@ draw_sidebar :: proc(nc, nr: int, page: ^Tab, live: bool) {
 			else do sput(3, y, "●", active ? tk.a500 : tk.ink3)
 			sputb(5, y, letter, active ? tk.a700 : tk.ink2)
 			show_ctl := active || hv || t.pinned
-			title := len(t.title) > 0 ? t.title : display_url(t.url, context.temp_allocator)
+			// the site's name, not the page's title: the domain is below
+			title := site_name_of(t.url, t.title)
+			if len(title) == 0 do title = display_url(t.url, context.temp_allocator)
 			room := (show_ctl ? close_col - 4 : close_col + 2) - 7
-			sput(7, y, sfit(title, max(1, room)), active ? tk.ink : tk.ink2)
+			insecure := strings.has_prefix(t.url, "http://")
+			if insecure {
+				sput(7, y, "!", tk.coral)
+				sput(9, y, sfit(title, max(1, room - 2)), active ? tk.ink : tk.ink2)
+			} else {
+				sput(7, y, sfit(title, max(1, room)), active ? tk.ink : tk.ink2)
+			}
 			if live do hit(id(.Side_Tab, t.id), scr(2, y, inner, 1), {op = .Chat, n = int(Chat_Op.Open_Tab), n2 = t.id}, .Pointer)
 			if show_ctl {
 				ph := live && over(.Side_Pin, t.id)
@@ -254,6 +274,17 @@ draw_sidebar :: proc(nc, nr: int, page: ^Tab, live: bool) {
 	}
 	if cap > 0 && first + cap < len(rows) {
 		sput(wide ? 3 : 3, list_bot, wide ? fmt.tprintf("and %d more", len(rows) - first - cap + 1) : "…", tk.ink3)
+	}
+
+	if detail {
+		sput(2, new_row - 4, srep("─", inner), tk.edge)
+		if t := b.current; t != nil && !shell_chat_front() && !tab_is_start(t) {
+			sput(3, new_row - 3, sfit(site_domain_of(t.url), inner - 3), tk.ink3)
+			mark, mc := url_state_mark(t.url)
+			sput(3, new_row - 2, mark, mc)
+		} else {
+			sput(3, new_row - 3, "no page in front", tk.ink3)
+		}
 	}
 
 	// a new tab

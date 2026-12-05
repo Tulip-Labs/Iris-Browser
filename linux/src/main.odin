@@ -54,6 +54,7 @@ USAGE :: `Iris: a browser you talk to (build %s).
 
   iris [ADDRESS...]                open Iris (with these pages)
   iris --perf                      every 5 s on stderr: frames/s, GPU or CPU path, CPU use
+  iris --ui-shots DIR              draw the chrome without a window into DIR (PPM) and time the glass
   iris --version
 `
 
@@ -70,6 +71,8 @@ main :: proc() {
 		case "--help", "-h":
 			fmt.printf(USAGE, BUILD_VERSION)
 			return
+		case "--ui-shots":
+			os.exit(ui_shots(len(args) > 1 ? args[1] : "iris-ui-shots"))
 		case "--render-check":
 			os.exit(render_check(len(args) > 1 ? args[1] : "iris-render.ppm"))
 		}

@@ -361,7 +361,7 @@ render_check :: proc(out: string) -> int {
 }
 
 /// the frame in fbo, as a picture (PPM); fails when it is nearly flat
-@(private="file") save_frame :: proc(fbo: u32, W, H: i32, out: string, min_colours := 200) -> bool {
+save_frame :: proc(fbo: u32, W, H: i32, out: string, min_colours := 200) -> bool {
 	px := make([]u8, int(W * H * 4))
 	defer delete(px)
 	gl.BindFramebuffer(gl.FRAMEBUFFER, fbo)
@@ -407,7 +407,7 @@ write_all :: proc(path: string, data: []u8) -> bool {
 }
 
 /// where a chrome button was drawn last frame (for the check's panel)
-@(private="file") button_rect_for_check :: proc(k: Wid) -> [4]f32 {
+button_rect_for_check :: proc(k: Wid) -> [4]f32 {
 	for h in ui.hits do if wid_of(h.id) == k do return h.r
 	return {}
 }

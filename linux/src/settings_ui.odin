@@ -217,7 +217,7 @@ ENGINE_APPLIES :: false
 
 // ---------------------------------------------------------------- the screen's state
 
-Set_Op :: enum u8 { Row, Group, Close, Step }
+Set_Op :: enum u8 { Row, Group, Close, Step, Open }
 
 sx: struct {
 	open:    bool,
@@ -500,6 +500,7 @@ settings_step :: proc(o: Opt, dir: int) {
 settings_act :: proc(a: Action) {
 	switch Set_Op(a.n) {
 	case .Close: settings_close()
+	case .Open: settings_open()
 	case .Group:
 		sx.group = Group(clamp(a.n2, 0, len(Group) - 1))
 		sx.sel = 0
@@ -719,11 +720,9 @@ settings_draw :: proc(W, H, dt: f32) {
 		testing.expectf(t, len(d.label) > 0 && len(d.hint) > 0, "%v has no label or hint", o)
 		// a row that cannot be changed says why
 		if d.support != .Wired do testing.expectf(t, len(d.reason) > 0, "%v is disabled and says nothing", o)
-		// an engine option may not be a toggle that does nothing: it is wired, or it is disabled
-		if d.support == .Engine do testing.expect(t, !ENGINE_APPLIES || true)
 		for r in d.label do testing.expectf(t, r < 0x80, "%v: a letter outside ASCII in its label", o)
 		for r in d.hint do testing.expectf(t, r < 0x80, "%v: a letter outside ASCII in its hint", o)
-		testing.expectf(t, !strings.contains(d.label, "—") && !strings.contains(d.hint, "—"), "%v: an em-dash", o)
+		testing.expectf(t, !strings.contains(d.label, "\u2014") && !strings.contains(d.hint, "\u2014"), "%v: an em-dash", o)
 	}
 	// every group has something
 	for g in Group {

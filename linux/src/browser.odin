@@ -744,7 +744,10 @@ key_answer :: proc(result: string, seq: int) -> Key_Answer {
 		case 'k':
 			if shift {
 				if t := b.current; t != nil && !tab_is_start(t) do browser_new_tab({url = t.url, container = t.container, after = t, select = true})
+			} else {
+				chrome_focus_address()
 			}
+		case ',': settings_open()
 		case 's': if !shift do return false; split_toggle()
 		case 'c': if !shift do return false; compact_toggle()
 		case 'm': tab_toggle_mute(b.current)
@@ -881,6 +884,17 @@ browser_save_session :: proc() {
 browser_restore :: proc() {
 	st := settings()
 	set_str(&b.space, space_for_saved(st.space))
+	// the settings' "on start": the last tabs (the default), a new tab, or the homepage
+	switch ui_opt.startup {
+	case "new_tab": return
+	case "homepage":
+		if len(ui_opt.homepage) > 0 {
+			if u, ok := address_of(ui_opt.homepage, context.temp_allocator); ok {
+				browser_new_tab({url = u, select = true})
+				return
+			}
+		}
+	}
 	for s in st.session {
 		k := s.container
 		if _, ok := container_get(k); !ok do k = ""
