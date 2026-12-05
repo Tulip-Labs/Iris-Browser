@@ -130,7 +130,7 @@ ui_shots :: proc(dir: string) -> int {
 	frames :: proc(n: int, W, H: i32, lw, lh: f32, serial_up: bool) {
 		for _ in 0 ..< n {
 			if serial_up do glass_page_frame()
-			frame_begin(W, H, f64(rnd.scale))
+			frame_begin(W, H, SCALE)
 			draw_dawn()
 			if !shell_chat_front() do draw_busy_page(b.card)
 			frame_scene_done()
@@ -223,7 +223,7 @@ ui_shots :: proc(dir: string) -> int {
 		for _ in 0 ..< RUNS {
 			glass_page_frame()
 			glass.blur_at = 0 // (low's ten a second cap does not apply to a timing run)
-			frame_begin(W, H, f64(rnd.scale))
+			frame_begin(W, H, SCALE)
 			draw_dawn()
 			draw_busy_page(b.card)
 			frame_scene_done()
