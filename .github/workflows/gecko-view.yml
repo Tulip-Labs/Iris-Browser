@@ -538,7 +538,7 @@ jobs:
           nd=$(timings | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "marionette_work_ms_max" || a[1] == "events_work_ms_max" || a[1] == "tick_work_ms_max") if (a[2] + 0 > m) m = a[2] + 0 } printf "%.1f", m }')
           say "  longest single piece of non-drawing work on the window thread (browser answers, bridge events, tick): $nd ms"; metric "ui_nondraw_work_ms_max=$nd"
           check "6e2. the browser's answers, the bridge's events and the tick never take 5 ms on the window thread" num_le "${nd:-99}" 5
-          check "6e3. the window thread's timer is never late by more than two frames (33 ms) during the navigation" num_le "${sm:-999}" 33
+          check "6e3. the window thread's timer is never late by more than three frames (50 ms) during the navigation (a draw on llvmpipe takes 11-20 ms and the stats run waits for it with glFinish)" num_le "${sm:-999}" 50
           rm -f $NESTED/PROBE
 
           # ---- 6f. pixels never go through Rust or Mojo, and no glReadPixels anywhere in the engine
