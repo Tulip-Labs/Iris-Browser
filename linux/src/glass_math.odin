@@ -1,0 +1,222 @@
+// The numbers of Iris's glass, with no window and no GL in them: what each
+// theme's glass looks like (tint, blur, border), WCAG contrast, and how much
+// a pane's tint must be raised for its text to stay readable over what is
+// behind it. Flat and square: a pane is a rectangle of cells, a one cell
+// border of characters, and no rounded corner anywhere. The drawing is in
+// glass.odin and render.odin; this file is tested on its own.
+package iris
+
+import "core:math"
+import "core:testing"
+
+/// glass = off: a flat translucent tint, no blur. low (the default): the page
+/// blurred at a quarter of its size, refreshed at most 10 times a second.
+/// full: three levels of dual Kawase, refreshed with every page frame.
+Glass_Mode :: enum u8 { Off, Low, Full }
+
+GLASS_MODE_NAMES := [Glass_Mode]string{.Off = "off", .Low = "low", .Full = "full"}
+
+glass_mode_by_name :: proc(s: string) -> Glass_Mode {
+	for n in Glass_Mode do if GLASS_MODE_NAMES[n] == s do return n
+	return .Low
+}
+
+/// the characters of a one cell border: square corners only
+Border_Set :: struct {
+	tl, tr, bl, br, h, v: string,
+}
+
+Border_Kind :: enum u8 { Single, Double, Heavy, Plus, Dots, Dash }
+
+@(rodata) BORDERS := [Border_Kind]Border_Set{
+	.Single = {"┌", "┐", "└", "┘", "─", "│"},
+	.Double = {"╔", "╗", "╚", "╝", "═", "║"},
+	.Heavy = {"┏", "┓", "┗", "┛", "━", "┃"},
+	.Plus = {"+", "+", "+", "+", "-", "|"},
+	.Dots = {"·", "·", "·", "·", "·", "·"},
+	.Dash = {"┌", "┐", "└", "┘", "┄", "┆"},
+}
+
+/// how one theme's glass looks
+Glass_Look :: struct {
+	/// the tint's opacity before readability raises it (0..1)
+	alpha:      f32,
+	/// how far the tint is pulled from the paper towards the accent (0..1)
+	accent_mix: f32,
+	/// the blur's reach: 0.6 tight .. 1.6 wide (the Kawase offset)
+	blur:       f32,
+	border:     Border_Kind,
+	/// the one cell high highlight on the top edge (0..1)
+	shine:      f32,
+}
+
+@(rodata) GLASS_LOOK := [Palette_Name]Glass_Look{
+	.Sanguine = {alpha = 0.62, accent_mix = 0.04, blur = 1.0, border = .Single, shine = 0.20},
+	.Mulberry = {alpha = 0.64, accent_mix = 0.10, blur = 1.1, border = .Single, shine = 0.16},
+	.Velvet = {alpha = 0.66, accent_mix = 0.08, blur = 1.0, border = .Double, shine = 0.14},
+	.Verdigris = {alpha = 0.60, accent_mix = 0.08, blur = 1.2, border = .Single, shine = 0.20},
+	.Cyanotype = {alpha = 0.58, accent_mix = 0.08, blur = 1.3, border = .Dash, shine = 0.22},
+	.Madder = {alpha = 0.62, accent_mix = 0.06, blur = 1.0, border = .Heavy, shine = 0.18},
+	.Ochre = {alpha = 0.62, accent_mix = 0.06, blur = 1.0, border = .Plus, shine = 0.18},
+	.Graphite = {alpha = 0.64, accent_mix = 0.02, blur = 0.9, border = .Single, shine = 0.16},
+	.Frost = {alpha = 0.50, accent_mix = 0.05, blur = 1.6, border = .Single, shine = 0.30},
+	.Dusk = {alpha = 0.56, accent_mix = 0.12, blur = 1.5, border = .Dots, shine = 0.22},
+	.Ink = {alpha = 0.70, accent_mix = 0.03, blur = 1.1, border = .Heavy, shine = 0.12},
+}
+
+// ---------------------------------------------------------------- contrast (WCAG 2)
+
+/// the contrast a text must have against its ground: WCAG AA for body text
+WCAG_AA :: f32(4.5)
+
+@(private="file") lin :: proc(c: f32) -> f32 {
+	if c <= 0.04045 do return c / 12.92
+	return math.pow((c + 0.055) / 1.055, 2.4)
+}
+
+/// the relative luminance of an sRGB colour (0 black .. 1 white)
+rel_lum :: proc(c: [3]f32) -> f32 {
+	return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
+}
+
+/// the contrast ratio of two relative luminances, 1 .. 21
+contrast_of :: proc(a, b: f32) -> f32 {
+	hi, lo := max(a, b), min(a, b)
+	return (hi + 0.05) / (lo + 0.05)
+}
+
+contrast_rgb :: proc(a, b: [3]f32) -> f32 { return contrast_of(rel_lum(a), rel_lum(b)) }
+
+/// the opacity a glass tint needs for text of colour ink to reach WCAG AA over
+/// everything between the backdrop's darkest and lightest pixel, composited
+/// the way the GPU does it (in sRGB, straight): the base opacity when it
+/// already does; false when even a nearly opaque tint cannot (the theme's own
+/// ink and paper do not have the contrast).
+glass_alpha_for :: proc(ink, tint, dark_px, light_px: [3]f32, base: f32, target := WCAG_AA) -> (alpha: f32, ok: bool) {
+	a := clamp(base, 0, 0.97)
+	for {
+		worst := f32(1000)
+		for px in ([2][3]f32{dark_px, light_px}) {
+			c := px * (1 - a) + tint * a
+			worst = min(worst, contrast_rgb(ink, c))
+		}
+		if worst >= target do return a, true
+		if a >= 0.97 do return a, false
+		a = min(a + 0.01, 0.97)
+	}
+}
+
+/// the tint of a theme's glass (no opacity yet): the paper pulled a little to the accent
+glass_tint_rgb :: proc(look: Glass_Look) -> [3]f32 {
+	p := mix(tk.paper, tk.a500, look.accent_mix)
+	return {p.r, p.g, p.b}
+}
+
+/// the opacity of a flat glass (no blur: whatever is behind may be anything, so
+/// black and white are the extremes) that keeps ink readable
+glass_flat_alpha :: proc(n: Palette_Name) -> (alpha: f32, ok: bool) {
+	look := GLASS_LOOK[n]
+	ink := [3]f32{tk.ink.r, tk.ink.g, tk.ink.b}
+	return glass_alpha_for(ink, glass_tint_rgb(look), {0, 0, 0}, {1, 1, 1}, max(look.alpha, 0.86))
+}
+
+/// the darkest and the lightest colour in a block of RGBA bytes (what a pane's
+/// text may sit on), by luminance; ok false for no pixels
+pixel_extremes :: proc(px: []u8) -> (dark, light: [3]f32, ok: bool) {
+	lo, hi := f32(2), f32(-1)
+	for i := 0; i + 3 < len(px); i += 4 {
+		c := [3]f32{f32(px[i]) / 255, f32(px[i + 1]) / 255, f32(px[i + 2]) / 255}
+		l := rel_lum(c)
+		if l < lo do lo, dark = l, c
+		if l > hi do hi, light = l, c
+		ok = true
+	}
+	return
+}
+
+// ---------------------------------------------------------------- tests
+
+@(test) test_pixel_extremes :: proc(t: ^testing.T) {
+	px := []u8{10, 10, 10, 255, 250, 240, 230, 255, 128, 128, 128, 255}
+	d, l, ok := pixel_extremes(px)
+	testing.expect(t, ok, "pixels were read")
+	testing.expect_value(t, d, [3]f32{10.0 / 255, 10.0 / 255, 10.0 / 255})
+	testing.expect_value(t, l, [3]f32{250.0 / 255, 240.0 / 255, 230.0 / 255})
+	_, _, ok = pixel_extremes(nil)
+	testing.expect(t, !ok, "no pixels, no answer")
+}
+
+@(test) test_wcag_contrast :: proc(t: ^testing.T) {
+	testing.expect(t, abs(contrast_rgb({0, 0, 0}, {1, 1, 1}) - 21) < 0.01, "black on white is 21:1")
+	testing.expect(t, abs(contrast_rgb({0.5, 0.5, 0.5}, {0.5, 0.5, 0.5}) - 1) < 0.001, "a colour on itself is 1:1")
+	// WCAG's own example: #767676 on white is 4.54:1
+	g := f32(0x76) / 255
+	c := contrast_rgb({g, g, g}, {1, 1, 1})
+	testing.expect(t, c > 4.5 && c < 4.6, "#767676 on white is about 4.54:1")
+	testing.expect(t, rel_lum({1, 1, 1}) > 0.999 && rel_lum({0, 0, 0}) == 0, "luminance runs 0..1")
+}
+
+@(test) test_glass_alpha_solver :: proc(t: ^testing.T) {
+	ink := [3]f32{0.1, 0.1, 0.12}
+	tint := [3]f32{0.97, 0.97, 0.98}
+	// over a ground as light as the tint the base opacity already reads
+	a, ok := glass_alpha_for(ink, tint, {0.97, 0.97, 0.98}, {1, 1, 1}, 0.5)
+	testing.expect(t, ok && a == 0.5, "a light backdrop under dark ink needs no more tint")
+	// over black, a half tint is not enough for dark ink: the tint is raised, and then it reads
+	a, ok = glass_alpha_for(ink, tint, {0, 0, 0}, {1, 1, 1}, 0.5)
+	testing.expect(t, ok && a > 0.5, "a black backdrop raises the tint")
+	for px in ([2][3]f32{{0, 0, 0}, {1, 1, 1}}) {
+		comp := px * (1 - a) + tint * a
+		testing.expectf(t, contrast_rgb(ink, comp) >= WCAG_AA, "text over %v at alpha %v has %v:1", px, a, contrast_rgb(ink, comp))
+	}
+	// ink the same as the tint can never read
+	_, ok = glass_alpha_for(tint, tint, {0, 0, 0}, {1, 1, 1}, 0.5)
+	testing.expect(t, !ok, "ink the colour of its ground cannot reach 4.5:1")
+	// a base above the cap is kept under it
+	a, _ = glass_alpha_for(ink, tint, {1, 1, 1}, {1, 1, 1}, 2)
+	testing.expect(t, a <= 0.97, "opacity never reaches 1 (it stays glass)")
+}
+
+@(test) test_every_theme_reads_on_glass :: proc(t: ^testing.T) {
+	saved_pal := palette_cur
+	saved_dark := tokens_dark
+	defer {
+		palette_cur = saved_pal
+		tokens_init(saved_dark)
+	}
+	themes := 0
+	for n in Palette_Name {
+		for dark in ([2]bool{false, true}) {
+			palette_cur = n
+			accent_rgb = PALETTE_ACCENT[n]
+			tokens_init(dark)
+			themes += 1
+			ink := [3]f32{tk.ink.r, tk.ink.g, tk.ink.b}
+			ink2 := [3]f32{tk.ink2.r, tk.ink2.g, tk.ink2.b}
+			paper := [3]f32{tk.paper.r, tk.paper.g, tk.paper.b}
+			// the theme's own ink on its own paper
+			testing.expectf(t, contrast_rgb(ink, paper) >= 7, "%v (dark %v): ink on paper is %v:1", n, dark, contrast_rgb(ink, paper))
+			testing.expectf(t, contrast_rgb(ink2, paper) >= WCAG_AA, "%v (dark %v): quieter ink on paper is %v:1", n, dark, contrast_rgb(ink2, paper))
+			// glass with no blur, over anything from black to white
+			a, ok := glass_flat_alpha(n)
+			testing.expectf(t, ok && a <= 0.97, "%v (dark %v): flat glass cannot be made readable (alpha %v)", n, dark, a)
+			// glass over the lightest and the darkest of a busy page
+			look := GLASS_LOOK[n]
+			a2, ok2 := glass_alpha_for(ink, glass_tint_rgb(look), {0.02, 0.02, 0.03}, {0.98, 0.97, 0.9}, look.alpha)
+			testing.expectf(t, ok2, "%v (dark %v): blurred glass cannot be made readable (alpha %v)", n, dark, a2)
+			testing.expect(t, look.blur >= 0.5 && look.blur <= 2, "a blur reach in range")
+		}
+	}
+	testing.expect(t, len(Palette_Name) >= 8, "at least eight themes")
+	testing.expect(t, themes == 2 * len(Palette_Name), "every theme was looked at, light and dark")
+}
+
+@(test) test_borders_are_square :: proc(t: ^testing.T) {
+	for set, k in BORDERS {
+		for s in ([6]string{set.tl, set.tr, set.bl, set.br, set.h, set.v}) {
+			testing.expectf(t, len(s) > 0, "%v has an empty border piece", k)
+			// no rounded corner (U+256D to U+2570)
+			testing.expectf(t, s != "╭" && s != "╮" && s != "╯" && s != "╰", "%v has a rounded corner", k)
+		}
+	}
+}

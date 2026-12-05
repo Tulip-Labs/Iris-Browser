@@ -1,0 +1,468 @@
+# Iris's built-in directory of well-known sites: name | aliases | domain | category
+# Nothing here is fetched; it is read from the binary. One site a line, no tracking parameters.
+YouTube|yt,you tube,videos,watch|youtube.com|video
+YouTube Music|yt music,ytm|music.youtube.com|music
+Google|search,g|google.com|search
+Gmail|google mail,mail|mail.google.com|mail
+Google Maps|maps,gmaps,directions|google.com/maps|maps
+Google Drive|drive,gdrive|drive.google.com|cloud
+Google Docs|gdocs,docs|docs.google.com|docs
+Google Sheets|gsheets,sheets,spreadsheet|sheets.google.com|docs
+Google Slides|gslides,slides|slides.google.com|docs
+Google Calendar|calendar,gcal|calendar.google.com|work
+Google Photos|photos|photos.google.com|cloud
+Google Translate|translate|translate.google.com|tools
+Google Scholar|scholar,papers|scholar.google.com|learn
+Google News|gnews|news.google.com|news
+Google Meet|meet|meet.google.com|work
+Google Keep|keep,notes|keep.google.com|work
+Google Classroom|classroom|classroom.google.com|learn
+Google Earth|earth|earth.google.com|maps
+Google Play|play store,android apps|play.google.com|shop
+Gemini|google ai,bard|gemini.google.com|ai
+DuckDuckGo|ddg,duck|duckduckgo.com|search
+Bing|microsoft search|bing.com|search
+Brave Search|brave|search.brave.com|search
+Kagi|kagi search|kagi.com|search
+Startpage||startpage.com|search
+Ecosia|trees|ecosia.org|search
+Wikipedia|wiki,encyclopedia|wikipedia.org|reference
+Wikimedia Commons|commons|commons.wikimedia.org|reference
+Wiktionary|dictionary,words|wiktionary.org|reference
+Wikidata||wikidata.org|reference
+Britannica|encyclopaedia|britannica.com|reference
+Merriam-Webster|dictionary|merriam-webster.com|reference
+Wolfram Alpha|wolfram,math|wolframalpha.com|tools
+Internet Archive|archive,wayback|archive.org|reference
+Stack Overflow|so,stackoverflow,questions|stackoverflow.com|dev
+Stack Exchange|stackexchange|stackexchange.com|forum
+Super User|superuser|superuser.com|forum
+Ask Ubuntu|askubuntu|askubuntu.com|forum
+GitHub|gh,git hub,repos,code|github.com|dev
+GitLab|gl|gitlab.com|dev
+Bitbucket|bb|bitbucket.org|dev
+Codeberg||codeberg.org|dev
+Sourcehut|srht|sr.ht|dev
+Hugging Face|hf,huggingface,models|huggingface.co|ai
+Kaggle|datasets|kaggle.com|ai
+arXiv|papers,preprints|arxiv.org|learn
+Papers With Code|pwc|paperswithcode.com|ai
+ChatGPT|openai,gpt|chatgpt.com|ai
+OpenAI||openai.com|ai
+Claude|anthropic|claude.ai|ai
+Anthropic||anthropic.com|ai
+Perplexity|pplx|perplexity.ai|ai
+Mistral|le chat|chat.mistral.ai|ai
+Poe||poe.com|ai
+Midjourney|mj|midjourney.com|ai
+Odin|odin lang,odin-lang|odin-lang.org|dev
+Rust|rust lang,rustlang|rust-lang.org|dev
+crates.io|crates,cargo|crates.io|dev
+docs.rs|rust docs|docs.rs|dev
+Go|golang,go lang|go.dev|dev
+Go Packages|pkg.go.dev,go packages|pkg.go.dev|dev
+Python|py|python.org|dev
+PyPI|pip,python packages|pypi.org|dev
+Nim|nim lang|nim-lang.org|dev
+Zig|ziglang|ziglang.org|dev
+Mojo|modular|modular.com|dev
+Kotlin|kotlinlang|kotlinlang.org|dev
+Node.js|node,nodejs|nodejs.org|dev
+npm|node packages|npmjs.com|dev
+Deno||deno.com|dev
+TypeScript|ts|typescriptlang.org|dev
+MDN Web Docs|mdn,css docs,javascript docs|developer.mozilla.org|dev
+Can I use|caniuse|caniuse.com|dev
+DevDocs|dev docs|devdocs.io|dev
+Docker|containers|docker.com|dev
+Docker Hub|images|hub.docker.com|dev
+Podman|podman containers|podman.io|dev
+Kubernetes|k8s|kubernetes.io|dev
+Red Hat OpenShift|openshift|redhat.com/en/technologies/cloud-computing/openshift|cloud
+Red Hat|redhat|redhat.com|dev
+Fedora|fedora linux|fedoraproject.org|dev
+Arch Linux|arch|archlinux.org|dev
+Arch Wiki|archwiki|wiki.archlinux.org|reference
+Ubuntu||ubuntu.com|dev
+Debian||debian.org|dev
+Linux Kernel|kernel,lkml|kernel.org|dev
+Flathub|flatpak apps|flathub.org|dev
+Homebrew|brew|brew.sh|dev
+Vercel||vercel.com|cloud
+Netlify||netlify.com|cloud
+Cloudflare|cf|cloudflare.com|cloud
+AWS|amazon web services,aws console|aws.amazon.com|cloud
+Microsoft Azure|azure|azure.microsoft.com|cloud
+Google Cloud|gcp,cloud console|cloud.google.com|cloud
+DigitalOcean|do|digitalocean.com|cloud
+Hetzner||hetzner.com|cloud
+Fly.io|fly|fly.io|cloud
+Heroku||heroku.com|cloud
+Render||render.com|cloud
+Supabase||supabase.com|dev
+Firebase||firebase.google.com|dev
+MongoDB|mongo|mongodb.com|dev
+PostgreSQL|postgres,psql|postgresql.org|dev
+SQLite|sqlite3|sqlite.org|dev
+Redis||redis.io|dev
+Grafana||grafana.com|dev
+Prometheus||prometheus.io|dev
+Terraform|tf|terraform.io|dev
+Ansible||ansible.com|dev
+Jenkins||jenkins.io|dev
+Postman||postman.com|dev
+JetBrains|intellij,idea|jetbrains.com|dev
+Visual Studio Code|vscode,vs code,code editor|code.visualstudio.com|dev
+Neovim|nvim,vim|neovim.io|dev
+Zed|zed editor|zed.dev|dev
+Godot|godot engine|godotengine.org|dev
+Unity||unity.com|dev
+Unreal Engine|unreal|unrealengine.com|dev
+Raylib||raylib.com|dev
+LeetCode|leet|leetcode.com|learn
+HackerRank||hackerrank.com|learn
+Codeforces|cf contests|codeforces.com|learn
+Exercism||exercism.org|learn
+freeCodeCamp|fcc|freecodecamp.org|learn
+The Odin Project|top|theodinproject.com|learn
+Codecademy||codecademy.com|learn
+Hacker News|hn,news.ycombinator,ycombinator|news.ycombinator.com|news
+Lobsters|lobste.rs|lobste.rs|news
+Reddit|r/,subreddit|reddit.com|social
+Twitter|x,tweets|x.com|social
+X|twitter,tweets|x.com|social
+Facebook|fb|facebook.com|social
+Instagram|ig,insta|instagram.com|social
+Threads||threads.net|social
+TikTok|tt|tiktok.com|video
+Snapchat|snap|snapchat.com|social
+Pinterest|pins|pinterest.com|social
+LinkedIn|li,jobs network|linkedin.com|work
+Tumblr||tumblr.com|social
+Mastodon|fediverse|mastodon.social|social
+Bluesky|bsky|bsky.app|social
+Discord|dc|discord.com|chat
+Slack||slack.com|work
+Telegram|tg|web.telegram.org|chat
+WhatsApp|wa,whatsapp web|web.whatsapp.com|chat
+Signal||signal.org|chat
+Messenger|fb messenger|messenger.com|chat
+Zoom||zoom.us|work
+Microsoft Teams|teams|teams.microsoft.com|work
+Skype||skype.com|chat
+Twitch|streams,streaming|twitch.tv|video
+Kick||kick.com|video
+Vimeo||vimeo.com|video
+Dailymotion||dailymotion.com|video
+Netflix|nflx,movies,series|netflix.com|video
+Disney+|disney plus,disney|disneyplus.com|video
+Max|hbo,hbo max|max.com|video
+Prime Video|amazon video|primevideo.com|video
+Hulu||hulu.com|video
+Apple TV|apple tv+|tv.apple.com|video
+Crunchyroll|anime|crunchyroll.com|video
+Paramount+|paramount|paramountplus.com|video
+Peacock||peacocktv.com|video
+Plex||plex.tv|video
+Spotify|spot,songs,playlists|open.spotify.com|music
+Apple Music||music.apple.com|music
+SoundCloud|sc|soundcloud.com|music
+Bandcamp||bandcamp.com|music
+Deezer||deezer.com|music
+Tidal||tidal.com|music
+Last.fm|lastfm|last.fm|music
+Genius|lyrics|genius.com|music
+Audible|audiobooks|audible.com|music
+Amazon|amzn,shopping|amazon.com|shop
+eBay||ebay.com|shop
+AliExpress|ali|aliexpress.com|shop
+Temu||temu.com|shop
+Etsy||etsy.com|shop
+Walmart||walmart.com|shop
+Target||target.com|shop
+Best Buy|bestbuy|bestbuy.com|shop
+IKEA||ikea.com|shop
+Shein||shein.com|shop
+MercadoLibre|mercado libre,ml|mercadolibre.com.co|shop
+Rappi|delivery|rappi.com.co|food
+Newegg||newegg.com|shop
+Steam|valve,games store|store.steampowered.com|games
+Epic Games|epic,fortnite|store.epicgames.com|games
+GOG|good old games|gog.com|games
+itch.io|itch|itch.io|games
+Roblox||roblox.com|games
+Minecraft||minecraft.net|games
+IGN|games news|ign.com|games
+Chess.com|chess|chess.com|games
+Lichess||lichess.org|games
+PayPal|pp|paypal.com|finance
+Stripe||stripe.com|finance
+Wise|transferwise|wise.com|finance
+Binance|crypto exchange|binance.com|finance
+Coinbase||coinbase.com|finance
+CoinMarketCap|cmc,crypto prices|coinmarketcap.com|finance
+TradingView|charts,stocks|tradingview.com|finance
+Yahoo Finance|stocks,yfinance|finance.yahoo.com|finance
+Bloomberg||bloomberg.com|news
+Bancolombia|bank,banco|bancolombia.com|finance
+Nequi||nequi.com.co|finance
+Davivienda||davivienda.com|finance
+BBVA||bbva.com|finance
+Santander||santander.com|finance
+HSBC||hsbc.com|finance
+Chase||chase.com|finance
+Bank of America|bofa|bankofamerica.com|finance
+Wells Fargo||wellsfargo.com|finance
+Revolut||revolut.com|finance
+Airbnb||airbnb.com|travel
+Booking.com|booking,hotels|booking.com|travel
+Expedia||expedia.com|travel
+Tripadvisor|trip advisor|tripadvisor.com|travel
+Skyscanner|flights,cheap flights|skyscanner.com|travel
+Kayak||kayak.com|travel
+Google Flights|flights|google.com/travel/flights|travel
+Avianca||avianca.com|travel
+LATAM|latam airlines|latamairlines.com|travel
+Uber||uber.com|travel
+Lyft||lyft.com|travel
+Waze||waze.com|maps
+OpenStreetMap|osm|openstreetmap.org|maps
+Bing Maps||bing.com/maps|maps
+Apple Maps||maps.apple.com|maps
+Citymapper||citymapper.com|maps
+Windy|wind map|windy.com|tools
+Weather.com|weather,forecast|weather.com|tools
+AccuWeather||accuweather.com|tools
+Wunderground|weather underground|wunderground.com|tools
+Microsoft|ms|microsoft.com|work
+Outlook|hotmail,live mail|outlook.live.com|mail
+Office|office 365,microsoft 365|office.com|work
+OneDrive||onedrive.live.com|cloud
+Apple|iphone,mac|apple.com|shop
+iCloud||icloud.com|cloud
+Dropbox||dropbox.com|cloud
+Box||box.com|cloud
+Mega||mega.io|cloud
+Proton|protonmail,proton mail|proton.me|mail
+Tuta|tutanota|tuta.com|mail
+Fastmail||fastmail.com|mail
+Yahoo|yahoo mail|yahoo.com|mail
+AOL||aol.com|mail
+Notion||notion.so|work
+Obsidian||obsidian.md|work
+Trello||trello.com|work
+Asana||asana.com|work
+Jira|atlassian|atlassian.com/software/jira|work
+Confluence||atlassian.com/software/confluence|work
+Linear||linear.app|work
+Airtable||airtable.com|work
+Miro|whiteboard|miro.com|work
+Figma|designs|figma.com|design
+Canva||canva.com|design
+Behance||behance.net|design
+Dribbble||dribbble.com|design
+Unsplash|stock photos|unsplash.com|design
+Pexels||pexels.com|design
+Pixabay||pixabay.com|design
+Adobe||adobe.com|design
+Flaticon|icons|flaticon.com|design
+Google Fonts|fonts|fonts.google.com|design
+Coolors|palettes,colors|coolors.co|design
+Excalidraw|whiteboard draw|excalidraw.com|design
+Photopea|online photoshop|photopea.com|design
+Blender||blender.org|design
+Coursera||coursera.org|learn
+edX||edx.org|learn
+Udemy||udemy.com|learn
+Khan Academy|khan|khanacademy.org|learn
+MIT OpenCourseWare|ocw,mit lectures|ocw.mit.edu|learn
+Stanford Online|stanford lectures|online.stanford.edu|learn
+Duolingo|languages|duolingo.com|learn
+Anki|flashcards|apps.ankiweb.net|learn
+Quizlet||quizlet.com|learn
+Brilliant||brilliant.org|learn
+3Blue1Brown|3b1b|3blue1brown.com|learn
+TED|talks,ted talks|ted.com|learn
+Medium|blogs|medium.com|news
+Substack|newsletters|substack.com|news
+Dev.to|devto|dev.to|dev
+Hashnode||hashnode.com|dev
+Goodreads|books|goodreads.com|learn
+Project Gutenberg|gutenberg,free books|gutenberg.org|learn
+Open Library||openlibrary.org|learn
+Scribd||scribd.com|learn
+Wattpad||wattpad.com|learn
+Letterboxd|film diary|letterboxd.com|video
+IMDb|movies db,film info|imdb.com|video
+Rotten Tomatoes|rt,tomatoes|rottentomatoes.com|video
+Metacritic||metacritic.com|games
+The New York Times|nyt,new york times|nytimes.com|news
+The Washington Post|wapo|washingtonpost.com|news
+The Guardian|guardian|theguardian.com|news
+BBC|bbc news|bbc.com|news
+BBC Mundo||bbc.com/mundo|news
+CNN||cnn.com|news
+CNN en Espanol|cnn espanol|cnnespanol.cnn.com|news
+Reuters||reuters.com|news
+Associated Press|ap news|apnews.com|news
+Al Jazeera||aljazeera.com|news
+NPR||npr.org|news
+The Economist|economist|economist.com|news
+Financial Times|ft|ft.com|news
+Wall Street Journal|wsj|wsj.com|news
+Forbes||forbes.com|news
+TechCrunch|tc|techcrunch.com|news
+The Verge|verge|theverge.com|news
+Ars Technica|ars|arstechnica.com|news
+Wired||wired.com|news
+Engadget||engadget.com|news
+Hackaday||hackaday.com|news
+Phoronix||phoronix.com|news
+LWN|lwn.net|lwn.net|news
+Slashdot||slashdot.org|news
+El Pais|el pais|elpais.com|news
+El Tiempo||eltiempo.com|news
+El Espectador|espectador|elespectador.com|news
+Semana||semana.com|news
+El Colombiano||elcolombiano.com|news
+El Mundo||elmundo.es|news
+Marca|deportes|marca.com|sports
+AS|as deportes|as.com|sports
+ESPN|sports scores|espn.com|sports
+BBC Sport||bbc.com/sport|sports
+Transfermarkt||transfermarkt.com|sports
+FIFA||fifa.com|sports
+Formula 1|f1|formula1.com|sports
+NBA||nba.com|sports
+NFL||nfl.com|sports
+UEFA||uefa.com|sports
+Flashscore|live scores|flashscore.com|sports
+Strava||strava.com|sports
+WebMD||webmd.com|health
+Mayo Clinic|mayo|mayoclinic.org|health
+World Health Organization|who|who.int|health
+CDC||cdc.gov|health
+NHS||nhs.uk|health
+MyFitnessPal||myfitnesspal.com|health
+Allrecipes|recipes|allrecipes.com|food
+Tasty||tasty.co|food
+Yelp|restaurants|yelp.com|food
+UberEats|uber eats|ubereats.com|food
+DoorDash||doordash.com|food
+Domino's|dominos,pizza|dominos.com|food
+McDonald's|mcdonalds|mcdonalds.com|food
+Starbucks||starbucks.com|food
+Craigslist||craigslist.org|shop
+Facebook Marketplace|marketplace|facebook.com/marketplace|shop
+OLX||olx.com|shop
+Indeed|jobs|indeed.com|work
+Glassdoor||glassdoor.com|work
+Upwork|freelance|upwork.com|work
+Fiverr||fiverr.com|work
+Computrabajo||computrabajo.com.co|work
+SENA||sena.edu.co|learn
+Universidad Nacional de Colombia|unal|unal.edu.co|learn
+Universidad de Antioquia|udea|udea.edu.co|learn
+Universidad de los Andes|uniandes|uniandes.edu.co|learn
+DIAN|impuestos colombia|dian.gov.co|gov
+Registraduria|cedula,elecciones colombia|registraduria.gov.co|gov
+Gov.uk|uk government|gov.uk|gov
+USA.gov|us government|usa.gov|gov
+IRS|taxes|irs.gov|gov
+NASA||nasa.gov|learn
+ESA|european space agency|esa.int|learn
+CERN||home.cern|learn
+Nature||nature.com|learn
+Science|aaas|science.org|learn
+PubMed|medical papers|pubmed.ncbi.nlm.nih.gov|learn
+JSTOR||jstor.org|learn
+ResearchGate||researchgate.net|learn
+Semantic Scholar||semanticscholar.org|learn
+Zotero||zotero.org|tools
+DeepL|translator|deepl.com|tools
+Grammarly||grammarly.com|tools
+Speedtest|internet speed|speedtest.net|tools
+Have I Been Pwned|hibp,breach|haveibeenpwned.com|tools
+VirusTotal||virustotal.com|tools
+Shodan||shodan.io|tools
+Regex101|regex|regex101.com|tools
+JSON Formatter|json|jsonformatter.org|tools
+Crontab Guru|cron|crontab.guru|tools
+Explain Shell|explainshell|explainshell.com|tools
+CyberChef||gchq.github.io/CyberChef|tools
+TinyPNG|compress images|tinypng.com|tools
+Remove.bg|remove background|remove.bg|tools
+ILovePDF|pdf tools|ilovepdf.com|tools
+Smallpdf||smallpdf.com|tools
+Convertio|convert files|convertio.co|tools
+Online Convert||online-convert.com|tools
+Pastebin|paste|pastebin.com|tools
+GitHub Gist|gist|gist.github.com|dev
+Replit||replit.com|dev
+CodePen||codepen.io|dev
+JSFiddle||jsfiddle.net|dev
+Godbolt|compiler explorer|godbolt.org|dev
+Wayland|wayland docs|wayland.freedesktop.org|dev
+Freedesktop|fdo|freedesktop.org|dev
+KDE|plasma|kde.org|dev
+GNOME||gnome.org|dev
+Mozilla||mozilla.org|dev
+Firefox|ff|mozilla.org/firefox|dev
+Chromium||chromium.org|dev
+Zen Browser|zen|zen-browser.app|dev
+Tor Project|tor|torproject.org|dev
+Signal Messenger||signal.org|chat
+Wikipedia Espanol|wiki es,wikipedia es|es.wikipedia.org|reference
+RAE|diccionario,real academia|rae.es|reference
+WordReference|translate words|wordreference.com|reference
+Linguee||linguee.com|reference
+Reverso||reverso.net|reference
+Thesaurus|synonyms|thesaurus.com|reference
+Oxford Languages|oxford|languages.oup.com|reference
+Cambridge Dictionary|cambridge|dictionary.cambridge.org|reference
+Urban Dictionary||urbandictionary.com|reference
+Imgur||imgur.com|social
+Giphy|gifs|giphy.com|social
+Tenor||tenor.com|social
+Know Your Meme|memes|knowyourmeme.com|social
+9GAG||9gag.com|social
+Quora||quora.com|forum
+Fandom|wikis|fandom.com|reference
+Patreon||patreon.com|finance
+Ko-fi|kofi|ko-fi.com|finance
+Kickstarter||kickstarter.com|finance
+GoFundMe||gofundme.com|finance
+Change.org|petitions|change.org|social
+Eventbrite|events|eventbrite.com|travel
+Ticketmaster|tickets|ticketmaster.com|travel
+Meetup||meetup.com|social
+Zillow|houses|zillow.com|shop
+Realtor.com|realtor|realtor.com|shop
+Fincaraiz|casas colombia|fincaraiz.com.co|shop
+Metrocuadrado|apartamentos|metrocuadrado.com|shop
+Calendly|scheduling|calendly.com|work
+Zapier||zapier.com|work
+IFTTT||ifttt.com|work
+Bitwarden|passwords|bitwarden.com|tools
+1Password||1password.com|tools
+Proton Pass||proton.me/pass|tools
+Nextcloud||nextcloud.com|cloud
+Syncthing||syncthing.net|tools
+Tailscale||tailscale.com|tools
+WireGuard|wg|wireguard.com|tools
+Mullvad|vpn|mullvad.net|tools
+ProtonVPN||protonvpn.com|tools
+NordVPN||nordvpn.com|tools
+Let's Encrypt|letsencrypt|letsencrypt.org|tools
+Namecheap|domains|namecheap.com|tools
+GoDaddy||godaddy.com|tools
+Cloudflare Radar||radar.cloudflare.com|tools
+Wayback Machine||web.archive.org|reference
+Desmos|graphing calculator|desmos.com|tools
+GeoGebra||geogebra.org|tools
+Symbolab||symbolab.com|tools
+Overleaf|latex|overleaf.com|docs
+Typst||typst.app|docs
+Mermaid|diagrams|mermaid.js.org|tools
+Draw.io|diagrams.net|app.diagrams.net|tools
+Lucidchart||lucidchart.com|tools

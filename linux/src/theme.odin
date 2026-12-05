@@ -29,7 +29,7 @@ palette_apply :: proc() {
 	palette_cur = n
 	accent_rgb = PALETTE_ACCENT[n]
 	// Mulberry and Velvet Night are night palettes: the chrome and the pages go dark with them
-	if n == .Velvet || n == .Mulberry do theme.dark = true
+	if n == .Velvet || n == .Mulberry || n == .Dusk || n == .Ink do theme.dark = true
 	tokens_init(theme.dark)
 	INK = tk.ink
 	DIM = {tk.ink.r, tk.ink.g, tk.ink.b, 0.6}

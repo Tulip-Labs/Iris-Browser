@@ -110,6 +110,10 @@ Window :: struct {
 	/// the compositor draws the window's frame (with xdg-decoration); when
 	/// not, the app draws its own close, minimise and maximise buttons
 	server_frame:  bool,
+	/// the compositor's answer to xdg-decoration (nil: it offers none)
+	decoration:    ^wl.Zxdg_Toplevel_Decoration_V1,
+	/// the pointer is on a resize edge of a window the app frames itself
+	edge_hover:    u32,
 	activated:     bool,
 	frame_pending: bool,
 	dirty:         bool,
@@ -209,6 +213,29 @@ Window :: struct {
 		w.scale120 = scale
 		apply_size(w)
 	},
+}
+
+@(private) decoration_listener := wl.Zxdg_Toplevel_Decoration_V1_Listener {
+	configure = proc "c" (data: rawptr, d: ^wl.Zxdg_Toplevel_Decoration_V1, mode: u32) {
+		w, c := ctx_of(data)
+		context = c
+		on := mode == wl.ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE
+		if on == w.server_frame do return
+		w.server_frame = on
+		// the app lays its chrome out again (it draws its own buttons or not)
+		if w.configured && w.resized != nil do w.resized(w)
+	},
+}
+
+/// the window's edge under the pointer, for a window the app frames itself
+/// (xdg_toplevel resize edges), or 0
+@(private) edge_at :: proc(w: ^Window) -> u32 {
+	if w.server_frame || w.maximized || w.fullscreen || w.tiled do return 0
+	E :: 6.0
+	e: u32
+	if w.pointer_x < E { e |= wl.XDG_TOPLEVEL_RESIZE_EDGE_LEFT } else if w.pointer_x >= f64(w.width) - E { e |= wl.XDG_TOPLEVEL_RESIZE_EDGE_RIGHT }
+	if w.pointer_y < E { e |= wl.XDG_TOPLEVEL_RESIZE_EDGE_TOP } else if w.pointer_y >= f64(w.height) - E { e |= wl.XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM }
+	return e
 }
 
 @(private) xdg_surface_listener := wl.Xdg_Surface_Listener {
@@ -326,10 +353,12 @@ open :: proc(w: ^Window, o: Options) -> bool {
 	if o.min_width > 0 do wl.xdg_toplevel_set_min_size(w.toplevel, o.min_width, o.min_height)
 	if o.fullscreen do wl.xdg_toplevel_set_fullscreen(w.toplevel, nil)
 	if w.decorations != nil {
-		// the compositor's own frame (niri draws none, and Iris's chrome is its titlebar)
-		d := wl.zxdg_decoration_manager_v1_get_toplevel_decoration(w.decorations, w.toplevel)
-		wl.zxdg_toplevel_decoration_v1_set_mode(d, wl.ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE)
-		w.server_frame = true
+		// ask for the compositor's frame (KDE gives it); server_frame is set only
+		// when it answers server side. Without the protocol (GNOME) or with a no,
+		// Iris draws its own minimal strip and resizes from its edges.
+		w.decoration = wl.zxdg_decoration_manager_v1_get_toplevel_decoration(w.decorations, w.toplevel)
+		wl.zxdg_toplevel_decoration_v1_add_listener(w.decoration, &decoration_listener, w)
+		wl.zxdg_toplevel_decoration_v1_set_mode(w.decoration, wl.ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE)
 	}
 	if w.blur_manager != nil do w.blur = wl.ext_background_effect_manager_v1_get_background_effect(w.blur_manager, w.surface)
 
@@ -574,6 +603,15 @@ set_title :: proc(w: ^Window, title: string) {
 		w, c := ctx_of(data)
 		context = c
 		w.pointer_x, w.pointer_y = wl.fixed_to_f64(x), wl.fixed_to_f64(y)
+		// an edge of a window with no frame from the compositor: resizing, not the page's
+		if e := edge_at(w); e != 0 {
+			w.edge_hover = e
+			set_cursor(w, (e & (wl.XDG_TOPLEVEL_RESIZE_EDGE_LEFT | wl.XDG_TOPLEVEL_RESIZE_EDGE_RIGHT)) != 0 ? .Ew_Resize : .Ns_Resize)
+			return
+		} else if w.edge_hover != 0 {
+			w.edge_hover = 0
+			set_cursor(w, .Default)
+		}
 		send_pointer(w, {kind = .Motion, time = time})
 	},
 	button = proc "c" (data: rawptr, p: ^wl.Wl_Pointer, serial, time, button, state: u32) {
@@ -591,6 +629,10 @@ set_title :: proc(w: ^Window, title: string) {
 		case: b = button - 0x110 + 1
 		}
 		pressed := state == wl.WL_POINTER_BUTTON_STATE_PRESSED
+		if pressed && b == 1 && w.edge_hover != 0 && edge_at(w) != 0 {
+			begin_resize(w, w.edge_hover)
+			return
+		}
 		if pressed {
 			near := abs(w.pointer_x - w.click_x) < 5 && abs(w.pointer_y - w.click_y) < 5
 			if b == w.click_button && near && time - w.click_time < 400 && w.clicks < 3 {
