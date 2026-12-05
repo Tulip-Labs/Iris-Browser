@@ -802,7 +802,7 @@ return 1;`
 let ctx = 0, cerr = '';
 if (cid) {
   try {
-    const S = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService;
+    const S = (() => { if (typeof ContextualIdentityService !== 'undefined') return ContextualIdentityService; for (const u of ['resource://gre/modules/ContextualIdentityService.sys.mjs', 'resource:///modules/ContextualIdentityService.sys.mjs']) { try { return ChromeUtils.importESModule(u).ContextualIdentityService; } catch (e) {} } throw new Error('no ContextualIdentityService'); })();
     const nm = 'iris-' + cid;
     let ident = S.getPublicIdentities().find(i => i.name === nm);
     if (!ident) ident = S.create(nm, 'circle', 'blue');
@@ -1350,7 +1350,7 @@ gecko_marionette_open :: proc() {
 
 GECKO_POLL_JS :: `const out = [];
 let IDS;
-const ctxName = n => { try { if (IDS === undefined) IDS = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService.getPublicIdentities(); const i = IDS.find(x => x.userContextId === n); return i ? (i.name || '') : ''; } catch (e) { IDS = []; return ''; } };
+const ctxName = n => { try { if (IDS === undefined) IDS = (() => { if (typeof ContextualIdentityService !== 'undefined') return ContextualIdentityService; for (const u of ['resource://gre/modules/ContextualIdentityService.sys.mjs', 'resource:///modules/ContextualIdentityService.sys.mjs']) { try { return ChromeUtils.importESModule(u).ContextualIdentityService; } catch (e) {} } throw new Error('no ContextualIdentityService'); })().getPublicIdentities(); const i = IDS.find(x => x.userContextId === n); return i ? (i.name || '') : ''; } catch (e) { IDS = []; return ''; } };
 /* an icon is a data: address of several kB: its length and samples tell a change */
 const iconKey = s => s.length <= 160 ? s : s.length + ':' + s.slice(0, 48) + s.slice(s.length >> 1, (s.length >> 1) + 32) + s.slice(-80);
 for (const t of Array.from(gBrowser.tabs)) {
@@ -1683,7 +1683,7 @@ gecko_container_of :: proc(name: string) -> string {
 GECKO_END_PRIVATE_JS :: `const done = arguments[arguments.length - 1];
 (async () => {
   try {
-    const S = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService;
+    const S = (() => { if (typeof ContextualIdentityService !== 'undefined') return ContextualIdentityService; for (const u of ['resource://gre/modules/ContextualIdentityService.sys.mjs', 'resource:///modules/ContextualIdentityService.sys.mjs']) { try { return ChromeUtils.importESModule(u).ContextualIdentityService; } catch (e) {} } throw new Error('no ContextualIdentityService'); })();
     const i = S.getPublicIdentities().find(x => x.name === 'iris-private');
     if (i) await Promise.race([new Promise(res => Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: i.userContextId }, res)), new Promise(res => setTimeout(res, 1000))]);
   } catch (e) {}
@@ -1698,7 +1698,7 @@ GECKO_END_PRIVATE_JS :: `const done = arguments[arguments.length - 1];
   done(String(removed));
 })();`
 
-GECKO_FORGET_JS :: `const S = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService;
+GECKO_FORGET_JS :: `const S = (() => { if (typeof ContextualIdentityService !== 'undefined') return ContextualIdentityService; for (const u of ['resource://gre/modules/ContextualIdentityService.sys.mjs', 'resource:///modules/ContextualIdentityService.sys.mjs']) { try { return ChromeUtils.importESModule(u).ContextualIdentityService; } catch (e) {} } throw new Error('no ContextualIdentityService'); })();
 const i = S.getPublicIdentities().find(x => x.name === 'iris-' + arguments[0]);
 if (i) { for (const t of Array.from(gBrowser.tabs)) if (t.userContextId === i.userContextId) gBrowser.removeTab(t, { animate: false });
   Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: i.userContextId }); S.remove(i.userContextId); }
@@ -1717,6 +1717,15 @@ return 1;`
 	}
 	testing.expect_value(t, url_scheme("HTTPS://x"), "https")
 	testing.expect_value(t, url_scheme("no scheme"), "")
+}
+
+@(test) test_gecko_containers_found_one_way :: proc(t: ^testing.T) {
+	// the module's path is not where 4.0.0 looked (every space shared one
+	// container): each script takes the window's service, then either path
+	for s in ([?]string{GECKO_NEW_TAB_JS, GECKO_POLL_JS, GECKO_END_PRIVATE_JS, GECKO_FORGET_JS}) {
+		testing.expect(t, strings.contains(s, "typeof ContextualIdentityService !== 'undefined'"))
+		testing.expect(t, !strings.contains(s, "importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService"))
+	}
 }
 
 @(test) test_gecko_scripts_survive_one_line :: proc(t: ^testing.T) {
