@@ -309,7 +309,7 @@ jobs:
           case "$1" in
             userns) unshare -U true; echo "unshare exit: $?" ;;
             plain) "$bin" $flags ;;
-            zypak) /app/bin/zypak-wrapper "$bin" $flags ;;
+            zypak) ZYPAK_DEBUG=1 /app/bin/zypak-wrapper "$bin" $flags ;;
             nosandbox) "$bin" --no-sandbox $flags ;;
           esac
           EOS
@@ -318,9 +318,9 @@ jobs:
           probe() {
             echo "=== $1" | tee -a /tmp/sandbox-probe.txt
             export XDG_RUNTIME_DIR=$(mktemp -d); chmod 700 $XDG_RUNTIME_DIR
-            timeout 120 dbus-run-session -- flatpak run --user --filesystem=/tmp/fpk --command=bash io.github.tulip_labs.Iris.Cef /tmp/fpk/inner.sh "$2" > /tmp/probe-one.txt 2>&1
-            echo "exit status: $?" >> /tmp/probe-one.txt
-            head -c 2500 /tmp/probe-one.txt | tee -a /tmp/sandbox-probe.txt
+            timeout 120 dbus-run-session -- flatpak run --user --filesystem=/tmp/fpk --command=bash io.github.tulip_labs.Iris.Cef /tmp/fpk/inner.sh "$2" > /tmp/probe-one.txt 2>&1 && st=0 || st=$?
+            echo "exit status: $st" >> /tmp/probe-one.txt
+            { head -c 1800 /tmp/probe-one.txt; [ $(stat -c %s /tmp/probe-one.txt) -gt 3600 ] && { echo; echo "[...]"; tail -c 1500 /tmp/probe-one.txt; }; } | tee -a /tmp/sandbox-probe.txt
             echo | tee -a /tmp/sandbox-probe.txt
           }
           { echo "kernel: $(uname -r)"; echo "flatpak: $(flatpak --version)"; } | tee -a /tmp/sandbox-probe.txt

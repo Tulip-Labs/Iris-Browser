@@ -142,16 +142,17 @@ modules:
         sha256: 0e37a55b7c3379230e97e1ad982542b75016a0c7d6676198604e557f9b373dae
 
   # zypak (refi64/zypak): lets Chromium's own sandbox run through Flatpak's
-  # sub-sandbox, where user namespaces are not available. Built from a tag;
-  # the commit is pinned by CI the first time (see linux.yml: it prints
-  # "pin this" and fills it in for that build), then it is pinned here.
+  # sub-sandbox, where user namespaces are not available. Built from a tag,
+  # pinned by commit (v2025.09, the newest tag when this was written; CI
+  # resolves a zero commit from the newest tag and prints "pin this").
+  # It builds with make and installs /app/bin/zypak-wrapper.
   - name: zypak
     buildsystem: simple
     sources:
       - type: git
         url: https://github.com/refi64/zypak.git
         tag: v2025.09
-        commit: 0000000000000000000000000000000000000000
+        commit: 693a71c5ffa80ec9c9ce2ae03b1ccc493c698e53
     build-commands:
       - |
         if [ -f Makefile ]; then

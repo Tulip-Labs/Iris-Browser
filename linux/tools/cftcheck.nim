@@ -43,10 +43,10 @@ proc handler(req: Request) {.async, gcsafe.} =
     if path == "/lkg.json":
       inc listRequests
       let etag = "\"lkg-" & stable & "\""
-      if req.headers.getOrDefault("if-none-match") == etag:
+      if $req.headers.getOrDefault("if-none-match") == etag:
         await rawRespond(req, "304 Not Modified", @[("ETag", etag)], "")
         return
-      let host = req.headers.getOrDefault("host")
+      let host = $req.headers.getOrDefault("host")
       var items = ""
       for (plat, name) in [("linux64", "chrome-linux64.zip"), ("linux-arm64", "chrome-linux-arm64.zip")]:
         if items.len > 0: items.add ","
@@ -60,7 +60,7 @@ proc handler(req: Request) {.async, gcsafe.} =
         return
       let data = zips[ver]
       let etag = "\"zip-" & ver & "\""
-      var rng = req.headers.getOrDefault("range")
+      var rng = $req.headers.getOrDefault("range")
       var start = 0
       if rng.startsWith("bytes="):
         rng = rng[6 .. ^1]
@@ -96,8 +96,10 @@ proc makeZip(ver, work: string): string =
   setFilePermissions(dir / "chrome-linux64" / "chrome", {fpUserExec, fpUserRead, fpUserWrite, fpGroupExec, fpGroupRead, fpOthersExec, fpOthersRead})
   # incompressible bytes, so the zip is long enough to break off in the middle
   let f = open("/dev/urandom")
-  writeFile(dir / "chrome-linux64" / "resources.pak", f.readStr(1_500_000))
+  var noise = newString(1_500_000)
+  noise.setLen(f.readBuffer(addr noise[0], noise.len))
   f.close()
+  writeFile(dir / "chrome-linux64" / "resources.pak", noise)
   writeFile(dir / "chrome-linux64" / "locales" / "en-US.pak", "locale " & ver)
   let zipPath = work / ("chrome-" & ver & ".zip")
   removeFile zipPath

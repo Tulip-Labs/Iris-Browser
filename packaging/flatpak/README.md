@@ -2,70 +2,79 @@
 
 `io.github.tulip_labs.Iris.Cef.yml` builds Iris, app ID
 `io.github.tulip_labs.Iris.Cef`: the Odin app from `linux/` (Wayland, EGL and
-OpenGL ES, no GTK), Firefox as its page engine, and sway with wlroots as the
-private compositor Iris keeps the browser in. It uses the GNOME 50 SDK.
+OpenGL ES, no GTK), and sway with wlroots as the private compositor Iris keeps
+the browser in. The page engine, Chromium, is not in it: Iris downloads it
+(see below). It uses the GNOME 50 SDK.
 
 The app id, the bundle's file name (`Iris-Cef-x86_64.flatpak`) and the release
-tags (`cef-v*`) keep the name of the first engine, which is gone. Copies
+tags (`cef-v*`) keep the name of the first engine, which is long gone. Copies
 already installed look for updates by them, and renaming would leave those
 copies behind. When to rename is a decision for the owner.
 
 What is in it, and under which license:
 
-- **Firefox**, Mozilla's official release build for Linux x86_64 (en-US),
-  unmodified, from ftp.mozilla.org, in `/app/lib/firefox`: MPL-2.0. It was
-  chosen over Zen because Mozilla publishes a signed checksum list for it
-  (SHA256SUMS) and a stable release cadence; Zen is a Firefox fork that
-  works the same way for Iris (set `IRIS_GECKO_BIN`) but is not pinned by
-  checksum from a vendor list in the same way.
-- **sway** and **wlroots**, built from source in the manifest: MIT.
+- **sway** and **wlroots**, built from source in the manifest: MIT. The private
+  compositor Chromium draws into.
 - **json-c**, **libinput** and **mtdev**, which sway needs (libinput only for its headers): MIT.
+- **zypak** (refi64/zypak), built from source at a pinned commit: it lets Chromium's
+  own sandbox run through Flatpak's sub-sandbox (see "The sandbox" below).
 - Iris itself, built with `nim r linux/build.nim release`, and Iris's Rust
   core and `ipc_bridge`.
 
-## How it updates
+**What is not in it: the web engine.** There is no Chromium (or Firefox, CEF or
+Electron) in the manifest, the bundle or the repository, and
+`nim r tools/repocheck.nim engine-bundles packaging-tarball fetch-hosts` fails
+the build if one appears. Iris downloads Chrome for Testing's Stable the first
+time it starts and keeps it in its own data folder
+(`~/.var/app/io.github.tulip_labs.Iris.Cef/data/iris/chromium/`), which a Flatpak
+always has and keeps across updates. Iris never redistributes Chromium.
 
-`packaging/firefox.lock` holds the Firefox version and its SHA-256 that the
-manifest pins. `.github/workflows/firefox-update.yml` runs weekly: when
-Mozilla has a newer release it checks the tarball against Mozilla's own
-SHA256SUMS and opens a draft pull request that changes the lock and the
-manifest. A person reads it; `gecko-view.yml` runs on it, because Marionette
-and the page layout move with Firefox. `nim r tools/repocheck.nim firefox-pin`
-checks that the lock and the manifest agree. A release of Iris then carries the
-new Firefox; Iris does not update the browser by itself (its updater is off).
+## The engine: how it is fetched and kept
 
-CI builds the bundle on every push (`.github/workflows/linux.yml`, jobs `odin`
-and `flatpak`), and each release (tags `cef-v*`) carries it:
+(The code is in `linux/cft` and `linux/src/chromium_fetch.odin`; its tests run in
+CI: `odin test cft` with a fake server, `linux/tools/cftcheck.nim` against a look-alike
+of Chrome for Testing, and `chromium-fetch.yml` against the real one.)
 
-    flatpak install --user Iris-Cef-x86_64.flatpak
+- **First start:** needs network once. Iris reads
+  `googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json`
+  (`channels.Stable.version`, the `linux64` zip; `linux-arm64` on aarch64), downloads the
+  zip from `storage.googleapis.com` into `downloads/` (resumed from where it broke,
+  retried with a pause, a timeout of 30 s per read), checks that it is a zip with
+  `chrome-linux64/chrome` in it and that the disk has room, unpacks it
+  (streaming; each file's CRC-32 is checked) into `<version>/`, runs
+  `chrome --version`, and only then links `current` to it. Without network it says
+  "Iris needs network once to fetch its engine."
+- **Updates:** at most once a day (and on the manual command, `iris --chromium-update`)
+  Iris asks for the list again, with its ETag so that an unchanged list costs a few
+  hundred bytes. A newer Stable is downloaded, unpacked and tried in the background and
+  linked as `next`; at the next start `next` becomes `current` and `current` becomes
+  `previous`. A running browser is never swapped. Only `current` and `previous` are kept
+  (the one before `previous` is deleted, before the download, to cap the disk at two builds
+  and a zip). A build that fails its `--version` is never switched to, and is not fetched again.
+  `chromium_rollback()` goes back to `previous` when the engine cannot run `current`.
+- **Integrity, plainly.** Chrome for Testing publishes no checksums or signatures.
+  What protects the download is HTTPS to `storage.googleapis.com` (the list comes from
+  `googlechromelabs.github.io`), and the zip's CRC-32s, which catch damage, not
+  tampering. Nothing more is claimed.
+- **No extra services, no polling:** one thread while it downloads, one timer a day.
+- `IRIS_CHROMIUM_BIN=/path/to/chrome` skips all of it (CI).
 
-The bundle needs the GNOME 50 runtime, which Flatpak installs from Flathub
-when the Flathub remote is set up (`flatpak remote-add --if-not-exists --user
-flathub https://dl.flathub.org/repo/flathub.flatpakrepo`).
+SANDBOX_SECTION_PLACEHOLDER
 
-To build it yourself:
+## Desktops
 
-    flatpak install --user flathub org.gnome.Sdk//50 org.freedesktop.Sdk.Extension.rust-stable
-    flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml
+Iris for Linux needs a Wayland session and works on any desktop that gives one
+(KDE Plasma, GNOME, niri, sway); X11 sessions are not supported. It uses the desktop
+through Wayland protocols (xdg-shell, xdg-decoration where the compositor offers it,
+fractional scale, ext-background-effect-v1 where it exists) and the freedesktop portals
+only (FileChooser, Settings for the colour scheme, `xdg-open` which the runtime sends
+through the OpenURI portal), so it needs `xdg-desktop-portal` and a backend for the desktop
+(`-kde`, `-gnome`, `-gtk`, `-wlr`...). The desktop file has no GTK category and the icon is a scalable SVG,
+which KDE's launcher and GNOME's both use.
 
-Every source's sha256 is pinned. The ones CI fetched for the first build (Firefox, sway, wlroots,
-libinput, mtdev, json-c) were taken from the download itself; for Firefox, CI also checks the pin
-against Mozilla's own SHA256SUMS (job `flatpak`). A source added with a zeros placeholder is filled in
-for that build and printed as a warning: pin it then.
-
-## Flathub
-
-Every source in the manifest is fixed by checksum or commit, and
-Flathub asks that manifests and submissions be made by people, not AI tools.
-That submission is for a person on the team to prepare.
-
-## The page sandbox
-
-Pages run inside two sandboxes. Firefox's own content sandbox is on: a
-Flatpak gives no user namespaces, so Firefox runs each content process under
-its seccomp-bpf filter without the namespace part, as Mozilla's own Flatpak
-does. Flatpak's sandbox is around the whole browser. (Through 4.0.0 the
-content sandbox was switched off here; CI now loads a page with it on.)
+What CI proves and does not: see the report of this change. In short, CI has no KDE or
+GNOME session: it runs Iris against headless compositors only, so the portals and the
+launcher on a real Plasma or GNOME are reasoned from the code and not tested.
 
 ## Glass and the compositor
 
@@ -86,26 +95,22 @@ version is `BUILD_VERSION` in `linux/src/version.odin`;
 `nim r tools/repocheck.nim versions-linux` checks it against the notes and the
 tag.
 
-    # BUILD_VERSION and the top line of release-notes-linux.md say 4.0.0
-    nim r tools/repocheck.nim versions-linux cef-v4.0.0
-    git tag cef-v4.0.0 && git push origin cef-v4.0.0
+    # BUILD_VERSION and the top line of release-notes-linux.md say 5.0.0
+    nim r tools/repocheck.nim versions-linux cef-v5.0.0
+    git tag cef-v5.0.0 && git push origin cef-v5.0.0
 
-CI also runs Speedometer 3.1 in Firefox (job `bench`, informational) and puts
-the score in the job summary. Runners have no GPU, so it draws in software:
-the number is for comparing runs, not a real-world score. There is no
-Chromium to compare with any more.
+CI still runs Speedometer 3.1 in Firefox (job `bench`, informational): it is
+a leftover of the Firefox engine, to be pointed at the fetched Chromium once the
+engine adapter is merged. Runners have no GPU, so it draws in software: the
+number is for comparing runs, not a real-world score.
 
 What to know about it:
 
-- **Codecs**: Firefox plays H.264 and AAC through the system's libavcodec,
-  which is not in the GNOME runtime; the ffmpeg-full extension is not added
-  yet. VP8, VP9, AV1, Opus and Vorbis play.
-- **DRM**: Widevine is not shipped. On a machine with a GPU Firefox's switch
-  for it is on and would fetch the module from Google when a site asks; that
-  path is not tested.
+- **Codecs**: which proprietary codecs (H.264, AAC) a Chrome for Testing build
+  plays has not been checked here. VP8, VP9, AV1, Opus and Vorbis are open.
+- **DRM**: Widevine is not shipped.
 - **GPU**: with a render node the private compositor and the browser use it;
-  without one they draw on the CPU (`IRIS_GECKO_SOFTWARE=1` forces that). What
-  CI verifies is the CPU path. The compositor's GPU (gles2) renderer could not
-  be started on the CI runner (no render node), so Iris reads its output from
-  shared memory (`ext-image-copy-capture`), not as a DMA-BUF.
-- **Size**: Firefox is about 90 MB to download and 250 MB installed.
+  without one they draw on the CPU. What CI verifies is the CPU path.
+- **Size** (measured, Chrome for Testing 158.0.8127.107): the zip is 198 MB (208,053,173
+  bytes) and unpacks to 413 MB; Iris keeps two builds (current and previous), so about
+  830 MB of the user's disk, plus a zip while an update downloads.
