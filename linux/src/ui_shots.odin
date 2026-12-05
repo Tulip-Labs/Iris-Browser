@@ -26,6 +26,8 @@ import gl "vendor:OpenGL"
 /// a page that is as hard on a blur as pages get: stripes, blocks of every
 /// colour, black and white text at several sizes, and a ruled grid
 @(private="file") draw_busy_page :: proc(card: [4]f32) {
+	clip_push(card)
+	defer clip_pop()
 	draw_fill(card.x, card.y, card.z, card.w, 0, {1, 1, 1, 1})
 	seed := u32(7)
 	rnd_f :: proc(s: ^u32) -> f32 {
@@ -168,7 +170,10 @@ ui_shots :: proc(dir: string) -> int {
 	if !save_frame(fbo, W, H, path(dir, "go-yt")) do return 1
 
 	// what the glass costs: the blur is made once for the pane over this page,
-	// and not again while the page shows the same frame
+	// and not again while the page shows the same frame. (Low keeps to ten a
+	// second: the last page frame of the run above is caught up first.)
+	time.sleep(150 * time.Millisecond)
+	frames(3, W, H, lw, lh, false)
 	c0 := glass.blur_count
 	r0 := glass.reads
 	expect(c0 >= 1, "no blur was made behind the Go box", &problems)
@@ -180,7 +185,7 @@ ui_shots :: proc(dir: string) -> int {
 	time.sleep(120 * time.Millisecond)
 	frames(1, W, H, lw, lh, true)
 	expect(glass.blur_count == c0 + 1, fmt.tprintf("a new page frame made %d blurs, not one", glass.blur_count - c0), &problems)
-	fmt.printfln("ui shots: idle check: %d blur(s) in the first 14 frames, none in 30 frames without a page frame, 1 for the next page frame", c0)
+	fmt.printfln("ui shots: idle check: %d blur(s) up to the first settled frame, none in 30 frames without a page frame, exactly 1 for the next page frame", c0)
 
 	line_set(&go.line, "open the site where I watch lectures")
 	go_refresh()

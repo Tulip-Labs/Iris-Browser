@@ -628,7 +628,7 @@ settings_draw :: proc(W, H, dt: f32) {
 	// the rows, two cells each
 	rows := settings_rows()
 	top := y + 4
-	cap := (h - 6) / 2
+	cap := (h - 7) / 2
 	sx.rows = len(rows)
 	sx.sel = clamp(sx.sel, 0, max(0, len(rows) - 1))
 	first := clamp(sx.sel - cap + 1, 0, max(0, len(rows) - cap))
@@ -673,18 +673,18 @@ settings_draw :: proc(W, H, dt: f32) {
 		}
 		hint := r.hint
 		if !r.enabled && r.dyn < 0 {
-			d := OPTS[r.opt]
-			hint = d.reason
+			// why it cannot be changed, in the quiet ink (a red line would read as a fault)
+			hint = strings.concatenate({"Not available: ", OPTS[r.opt].reason}, context.temp_allocator)
 		}
-		ck_put(x + 3, ry + 1, ck_fit(hint, w - 6), !r.enabled && r.dyn < 0 ? (tk.coral.a > 0 ? {tk.coral.r, tk.coral.g, tk.coral.b, 0.8 * ik} : dim) : dim)
+		ck_put(x + 3, ry + 1, ck_fit(hint, w - 6), dim)
 		ck_hit(.Set_Row, i, ck_rect(x + 1, ry, w - 2, 2), {op = .Set, n = int(Set_Op.Row), n2 = i})
 		if r.enabled && r.kind == .Choice && vw > 4 {
 			ck_hit(.Set_Step_Down, i, ck_rect(x + w - 2 - vw, ry, 3, 1), {op = .Set, n = int(Set_Op.Step), n2 = i, s = "-"})
 			ck_hit(.Set_Step_Up, i, ck_rect(x + w - 2 - 3, ry, 3, 1), {op = .Set, n = int(Set_Op.Step), n2 = i, s = "+"})
 		}
 	}
-	if len(rows) > cap do ck_put(x + w - 12, y + h - 1, fmt.tprintf(" %d of %d ", sx.sel + 1, len(rows)), tk.ink3)
-	ck_put(x + 2, y + h - 1, " TYPE filter   TAB group   UP DOWN choose   ENTER change   LEFT RIGHT step   ESC close ", tk.ink3)
+	ck_put(x + 2, y + h - 2, ck_fit("TYPE filter   TAB group   UP DOWN choose   ENTER change   LEFT RIGHT step   ESC close", w - 18), tk.ink3)
+	if len(rows) > cap do ck_put(x + w - 14, y + h - 2, fmt.tprintf("%d of %d", sx.sel + 1, len(rows)), tk.ink3)
 	if !theme.reduce_motion && k < 1 do ui.animating = true
 }
 

@@ -192,9 +192,10 @@ text_score :: proc(q, c: string) -> f32 {
 	if len(q) == 0 || len(c) == 0 do return 0
 	if q == c do return 100
 	if strings.has_prefix(c, q) do return 80 + 15 * f32(len(q)) / f32(len(c))
-	if strings.contains(c, q) do return 40 + 10 * f32(len(q)) / f32(len(c))
+	// (one or two letters inside a word mean nothing: only their start does)
+	if len(q) >= 3 && strings.contains(c, q) do return 40 + 10 * f32(len(q)) / f32(len(c))
 	best := f32(0)
-	if len(q) >= 2 {
+	if len(q) >= 3 {
 		// the letters in order
 		first, last, at := -1, -1, 0
 		for i in 0 ..< len(c) {
@@ -483,6 +484,12 @@ go_meaning :: proc(q: string, pages: []Go_Src, embed: proc(text: string, out: []
 	testing.expect_value(t, r[0].host, "youtube.com")
 	testing.expect_value(t, r[0].url, "https://youtube.com")
 	testing.expect_value(t, r[0].kind, Go_Kind.Site)
+}
+
+@(test) test_two_letters_are_quiet :: proc(t: ^testing.T) {
+	r := go_match("gh", nil, nil, 10)
+	testing.expect(t, len(r) > 0 && r[0].name == "GitHub", names_of(r))
+	for it in r do testing.expectf(t, it.name != "Skyscanner" && it.name != "Google Flights", "\"gh\" found %s only because \"flights\" has those letters inside", it.name)
 }
 
 @(test) test_typos :: proc(t: ^testing.T) {
