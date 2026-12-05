@@ -72,6 +72,27 @@ modules:
         url: https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
         sha256: 0000000000000000000000000000000000000000000000000000000000000000
 
+  # sway's own headers want libinput's, though this compositor never opens a
+  # real input device (a headless backend and virtual devices only)
+  - name: mtdev
+    sources:
+      - type: archive
+        url: https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+
+  - name: libinput
+    buildsystem: meson
+    config-opts:
+      - -Dlibdir=lib
+      - -Dlibwacom=false
+      - -Ddebug-gui=false
+      - -Dtests=false
+      - -Ddocumentation=false
+    sources:
+      - type: archive
+        url: https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.28.1/libinput-1.28.1.tar.gz
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+
   # the private compositor's library: the headless backend and the pixman
   # renderer only (no DRM, no libinput, no X): a compositor with nothing to
   # draw on, which is all Iris needs of it

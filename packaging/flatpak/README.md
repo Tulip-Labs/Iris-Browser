@@ -19,7 +19,7 @@ What is in it, and under which license:
   works the same way for Iris (set `IRIS_GECKO_BIN`) but is not pinned by
   checksum from a vendor list in the same way.
 - **sway** and **wlroots**, built from source in the manifest: MIT.
-- **json-c**, which sway needs: MIT.
+- **json-c**, **libinput** and **mtdev**, which sway needs (libinput only for its headers): MIT.
 - Iris itself, built with `nim r linux/build.nim release`, and Iris's Rust
   core and `ipc_bridge`.
 

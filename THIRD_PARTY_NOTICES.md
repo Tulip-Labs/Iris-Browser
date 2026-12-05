@@ -8,6 +8,7 @@ Iris bundles or uses the following. Each keeps its own license.
 | Firefox (Mozilla), the official release build, unmodified, from ftp.mozilla.org (version pinned in `packaging/firefox.lock`) | The web engine, in the Flatpak; Zen (Zen Browser, MPL-2.0, a Firefox fork) works in its place when `IRIS_GECKO_BIN` points at it, but is not shipped | MPL-2.0 (with the licenses of the components Firefox bundles; source at hg.mozilla.org / github.com/mozilla-firefox/firefox). Mozilla's trademark policy covers the name and logo. |
 | sway (Drew DeVault and contributors) and wlroots, built from source in the Flatpak | The private compositor Firefox draws into | MIT |
 | json-c | A dependency of sway's IPC, built in the Flatpak | MIT |
+| libinput (Red Hat and contributors) and mtdev (Henrik Rydberg), built in the Flatpak | Headers that sway needs; Iris opens no real input device through them | MIT |
 | ext-background-effect-v1 protocol code (wayland-scanner output) | Asking the compositor for blur | MIT |
 | Ad and tracker domain list, Linux (`linux/src/shield-domains.txt.gz`, made by `nim r linux/build.nim shield`) | Iris Shields | From hagezi/dns-blocklists Pro mini (GPL-3.0), StevenBlack/hosts (MIT) and the whole-domain rules of EasyList, EasyPrivacy and uBlock Origin's filters (GPL-3.0 / CC BY-SA 3.0) |
 | Filter lists fetched at run time (EasyList, EasyPrivacy, EasyList Cookie, Fanboy's annoyance lists, uBlock Origin's filters) | Iris Shields | GPL-3.0 / CC BY-SA 3.0, from uBlock Origin's mirrors |
