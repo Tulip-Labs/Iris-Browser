@@ -147,15 +147,23 @@ free_bytes :: proc(p: string) -> i64 {
 	return i64(fs.bavail) * i64(fs.bsize)
 }
 
-/// the lock of a folder's installs: held until closed; false when another process has it
+/// the lock of a folder's installs: held until closed; false when another process has it.
+/// A lock is shared with every child forked while it is held (until that child runs exec, which
+/// closes it), so a refusal is asked again for a moment: a real second Iris holds it for the
+/// whole download, a program being started by this one for a few milliseconds.
+LOCK_RETRIES :: 30
+LOCK_RETRY_MS :: 10
+
 lock_dir :: proc(p: string) -> (fd: linux.Fd, ok: bool) {
 	f, err := linux.open(cstr(p), {.RDWR, .CREAT, .CLOEXEC}, {.IRUSR, .IWUSR})
 	if err != .NONE do return -1, false
-	if linux.flock(f, {.EX, .NB}) != .NONE {
-		linux.close(f)
-		return -1, false
+	for _ in 0 ..< LOCK_RETRIES {
+		if linux.flock(f, {.EX, .NB}) == .NONE do return f, true
+		ts := linux.Time_Spec{time_sec = 0, time_nsec = LOCK_RETRY_MS * 1_000_000}
+		linux.nanosleep(&ts, nil)
 	}
-	return f, true
+	linux.close(f)
+	return -1, false
 }
 
 unlock :: proc(fd: linux.Fd) {

@@ -381,3 +381,21 @@ test_status_text_is_ascii :: proc(t: ^testing.T) {
 }
 
 _ :: sync
+
+@(test)
+test_another_iris_holding_the_lock_is_told_so :: proc(t: ^testing.T) {
+	s := new_server("1.2.3.4")
+	defer delete(s.requests)
+	f := make_fetcher("busy", &s)
+	defer { remove_all(f.root); fetcher_destroy(&f) }
+	mkdir_all(f.root)
+	// a second descriptor of the same file, as a second process has
+	held, ok := lock_dir(path(f.root, ".lock"))
+	testing.expect(t, ok)
+	res, _, fail := update_check(&f, true)
+	testing.expect_value(t, res, Update_Result.Busy)
+	testing.expect_value(t, fail.kind, Fail_Kind.Busy)
+	unlock(held)
+	res2, _, _ := update_check(&f, true)
+	testing.expect(t, res2 != Update_Result.Busy)
+}
