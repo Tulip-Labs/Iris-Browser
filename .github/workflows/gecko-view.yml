@@ -514,7 +514,7 @@ jobs:
           gkmark; mark
           sleep 8
           w=$(window); say "6b. canvas animation (requestAnimationFrame): $w"; metric "anim $w"
-          raf=$(tail -n +$((MARK + 1)) $EV | grep 'raf=' | sed 's/.*raf=//' | awk '{ s += $1; n++ } END { if (n) printf "%.1f", s / n }')
+          raf=$(tail -n +$((MARK + 1)) $EV | grep -E '(^|[^s])raf=' | sed 's/.*raf=//' | awk '{ s += $1; n++ } END { if (n) printf "%.1f", s / n }')
           say "  the page itself drew $raf frames/s (software WebRender in the nested compositor)"; metric "anim_page_raf_fps=$raf"
           check "6b. the animation reaches Iris (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
           say "  where the time goes: $(timings)"; metric "anim_timings $(timings)"
