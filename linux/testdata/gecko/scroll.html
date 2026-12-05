@@ -13,5 +13,13 @@ window.addEventListener('scroll', function () {
   pending = true;
   setTimeout(function () { pending = false; fetch('/ev?scrollY=' + Math.round(window.scrollY)).catch(function () {}); }, 100);
 });
+var frames = 0, t0 = 0;
+function tick(t) {
+  frames++;
+  if (!t0) t0 = t;
+  if (t - t0 >= 1000) { fetch('/ev?sraf=' + frames).catch(function () {}); frames = 0; t0 = t; }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
 fetch('/ev?loaded=scroll').catch(function () {});
 </script></body></html>
