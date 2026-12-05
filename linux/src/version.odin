@@ -7,4 +7,4 @@
 package iris
 
 /// the version of this build
-BUILD_VERSION :: "4.0.0"
+BUILD_VERSION :: "4.0.1"

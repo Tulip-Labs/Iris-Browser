@@ -1,3 +1,17 @@
+Iris 4.0.1: spaces and private tabs really keep apart, Firefox's sandbox is back on, and safer links.
+
+- **Spaces keep their own sign-ins again.** In 4.0.0 every space, and private tabs, shared one set of cookies and sign-ins: the step that gives each space its own Firefox container never worked. Each space now has its own. If you signed in to a site in a space other than Home with 4.0.0, you may need to sign in there once more.
+- **Private tabs keep nothing.** An address typed with a private tab in front opened in a normal tab, and the line was kept in your chats and your saved tabs. It now opens privately, the private chat is never written to disk, a pop-up from a private page stays private, and Firefox's history never records private pages. When the last private tab closes, or Iris quits with private tabs open, their cookies, storage and anything Firefox kept are wiped.
+- **Firefox's own sandbox is on in the Flatpak.** It had been switched off. Pages now run inside Firefox's content sandbox as well as Flatpak's.
+- **Only addresses Iris means to open.** Iris now opens web addresses, your files and links for other apps (mail, phone, magnet) and nothing else, whoever asks: a page, the planner, a saved tab or another program. Links that run code (javascript:, data:) and Firefox's internal pages are refused.
+- **Lighter on a modest machine.** The check Iris makes of your tabs several times a second no longer carries each tab's whole icon image, only a short fingerprint of it. Firefox's own copy of your open tabs, which Iris never uses, is written every 10 minutes instead of every 15 seconds and removed when Iris ends.
+- **Steadier.** The helper that cleans up after Iris can only end Iris's own processes and remove its own folder, whatever it is told. A broken answer from the browser can no longer make Iris hold an ever-growing buffer.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris 4.0.0: one engine, Firefox, in a window Iris draws.
 
 - **Iris no longer has Chromium.** The page engine is Firefox (Zen works too: set `IRIS_GECKO_BIN`). It runs hidden, as a client of a private compositor that Iris owns and ends with itself, and Iris shows what it draws, takes your keys and mouse to it, and controls it over Marionette. The chrome, the chats and the spaces are Iris's own as before.
