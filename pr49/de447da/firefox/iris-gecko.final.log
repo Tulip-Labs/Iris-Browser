@@ -1,0 +1,12 @@
+[   0.000] engine: /opt/browser/firefox/firefox, compositor /usr/sbin/sway
+[   0.002] state: Compositor
+[   0.031] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.053] keymap from Iris's window: 35758 bytes
+[   0.081] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.081] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.081] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.081] FAILED: sway (the private compositor) ended: see its log
+[   0.081] state: Failed
+[   0.089] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=9
+[   0.094] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.101] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=9
