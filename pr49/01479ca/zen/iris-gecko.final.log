@@ -1,0 +1,12 @@
+[   0.000] engine: /opt/browser/zen/zen, compositor /usr/sbin/sway
+[   0.005] state: Compositor
+[   0.124] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.200] keymap from Iris's window: 35758 bytes
+[   0.295] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.295] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.295] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.295] FAILED: sway (the private compositor) ended: see its log
+[   0.295] state: Failed
+[   0.326] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=9
+[   0.340] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.362] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=9
