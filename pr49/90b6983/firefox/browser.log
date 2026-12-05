@@ -1,0 +1,12 @@
+1796439933582	Marionette	INFO	Listening on port 49449
+[Parent 2205, Main Thread] WARNING: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+: 'glib warning', file checkouts/gecko/toolkit/xre/nsSigHandlers.cpp:244
+
+** (firefox:2205): WARNING **: 03:05:33.589: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+
+Missing chrome or resource URL: resource://gre/modules/ContextualIdentityService.sys.mjs
+Missing chrome or resource URL: resource://gre/modules/ContextualIdentityService.sys.mjs
+Missing chrome or resource URL: resource://gre/modules/ContextualIdentityService.sys.mjs
+Missing chrome or resource URL: resource://gre/modules/ContextualIdentityService.sys.mjs
+[WARN  glean_core::core] failed to clear internal client info storage: An Rkv error occurred: key/value pair not found
+[WARN  glean_core::core] failed to clear internal client info storage: An Rkv error occurred: key/value pair not found
