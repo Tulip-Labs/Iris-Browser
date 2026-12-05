@@ -1,6 +1,7 @@
 // New versions: Iris asks GitHub once a day and says when there is one. It
-// never installs anything itself. Iris (Chromium) has releases of its own
-// (cef-vX.Y.Z) and points to the new bundle.
+// never installs anything itself. Iris has releases of its own (cef-vX.Y.Z:
+// the prefix keeps the name copies already installed look for) and points to
+// the new bundle.
 package iris
 
 import "core:encoding/json"
@@ -9,13 +10,13 @@ import "core:strconv"
 import "core:strings"
 import "core:testing"
 
-// Iris (Chromium) ships on its own tags, cef-vX.Y.Z, marked never latest
+// Iris ships on its own tags, cef-vX.Y.Z, marked never latest
 // (the old Android app, gone since 3.7.0, reads the latest release), so it reads the
 // list and takes its newest cef-v* one.
 RELEASES_LIST :: "https://api.github.com/repos/Tulip-Labs/Iris-Browser/releases?per_page=20"
 RELEASES_PAGE :: "https://github.com/Tulip-Labs/Iris-Browser/releases"
-CEF_TAG_PREFIX :: "cef-v"
-CEF_BUNDLE :: "Iris-Cef-x86_64.flatpak"
+RELEASE_TAG_PREFIX :: "cef-v"
+RELEASE_BUNDLE :: "Iris-Cef-x86_64.flatpak"
 
 /// a is newer than b ("2.10" > "2.9.9")
 version_newer :: proc(a, b: string) -> bool {
@@ -38,7 +39,7 @@ Gh_Release :: struct {
 	tag_name: string,
 	html_url: string,
 	draft:    bool,
-	prerelease: bool, // (CEF engine agent) a test build: never offered
+	prerelease: bool, // a test build: never offered
 	assets:   []Gh_Release_Asset,
 }
 
@@ -53,8 +54,8 @@ release_pick :: proc(data: []u8) -> (version, link: string, ok: bool) {
 		best: ^Gh_Release
 		best_v: string
 		for &r in list {
-			if r.draft || r.prerelease || !strings.has_prefix(r.tag_name, CEF_TAG_PREFIX) do continue
-			v := strings.trim_prefix(r.tag_name, CEF_TAG_PREFIX)
+			if r.draft || r.prerelease || !strings.has_prefix(r.tag_name, RELEASE_TAG_PREFIX) do continue
+			v := strings.trim_prefix(r.tag_name, RELEASE_TAG_PREFIX)
 			if len(v) == 0 do continue
 			if best == nil || version_newer(v, best_v) {
 				best, best_v = &r, v
@@ -64,7 +65,7 @@ release_pick :: proc(data: []u8) -> (version, link: string, ok: bool) {
 		// the toast opens this link: only one on GitHub itself, whatever the answer says
 		link = from_github(best.html_url) ? best.html_url : RELEASES_PAGE
 		for a in best.assets {
-			if a.name == CEF_BUNDLE && from_github(a.browser_download_url) do link = a.browser_download_url
+			if a.name == RELEASE_BUNDLE && from_github(a.browser_download_url) do link = a.browser_download_url
 		}
 		return best_v, link, true
 	}
@@ -81,8 +82,8 @@ release_pick :: proc(data: []u8) -> (version, link: string, ok: bool) {
 @(private="file") release_page: string
 
 updates_check :: proc() {
-	// the releases it looks for are the Chromium build's: the Gecko prototype has none
-	if ENGINE_GECKO do return
+	// the tests ask for no network (the toast would sit over the page they look at)
+	if env("IRIS_NO_UPDATE_CHECK") == "1" do return
 	s := settings()
 	now := now_s()
 	// a check dated in the future (the clock was wrong once) would stop
@@ -113,7 +114,7 @@ updates_check :: proc() {
 		delete(release_page)
 		release_page = strings.clone(link)
 		// a bundle, not a repository: the new one is downloaded and installed over it
-		chrome_toast(fmt.tprintf("Iris (Chromium) %s is out. Install the new %s over this one.", v, CEF_BUNDLE), "Download", release_page, life_ms = 10000)
+		chrome_toast(fmt.tprintf("Iris %s is out. Install the new %s over this one.", v, RELEASE_BUNDLE), "Download", release_page, life_ms = 10000)
 	}), msg)
 }
 

@@ -1,7 +1,7 @@
 // Iris's renderer, OpenGL ES 3 through EGL. Each frame:
 //   1. the scene: the backdrop behind everything (near colourless) and
-//      the page (Chromium's frame, an EGL image of its own DMA-BUF: no
-//      copy), into a texture;
+//      the page (the browser's frame, as the private compositor drew it,
+//      uploaded damage by damage), into a texture;
 //   2. a blurred copy of it, small (two halvings);
 //   3. the scene on screen, then Liquid Glass wherever the chrome asked for
 //      it: what is behind is magnified a little, pulled in from beyond the
@@ -372,7 +372,7 @@ renderer_init :: proc(d: egl.Display) {
 		} else if env("IRIS_PERF") == "1" {
 			fmt.eprintfln("iris: GL renderer %s", rnd_renderer)
 		}
-		cef_diag_log("GL renderer: %s%s", rnd_renderer, rnd_software ? " (software)" : "")
+		diag_log("GL renderer: %s%s", rnd_renderer, rnd_software ? " (software)" : "")
 	}
 	rnd.create_image = auto_cast egl.GetProcAddress("eglCreateImageKHR")
 	rnd.destroy_image = auto_cast egl.GetProcAddress("eglDestroyImageKHR")

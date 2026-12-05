@@ -18,7 +18,6 @@ import "core:os"
 import "core:strings"
 import "core:sys/linux"
 
-when ENGINE_GECKO {
 
 Spawn_Setup :: struct {
 	log_fd:     i32, // onto stdout and stderr (-1: as Iris's)
@@ -233,4 +232,3 @@ gecko_alive :: proc(pid: i32) -> bool {
 	return r == 0
 }
 
-} // when ENGINE_GECKO

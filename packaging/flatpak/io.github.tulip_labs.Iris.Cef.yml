@@ -1,38 +1,37 @@
-# Iris (Chromium) for Linux, as a Flatpak (io.github.tulip_labs.Iris.Cef):
-# the Odin app from linux/ with Chromium (CEF) as its page engine, on
-# CEF 156.0.32 (Chromium 156.0.8078.109) from its minimal binary
-# distribution, nothing built from source.
+# Iris for Linux, as a Flatpak. The app id keeps its first name,
+# io.github.tulip_labs.Iris.Cef, and so do the release tags (cef-v*) and the
+# bundle's file name: copies already installed look for updates by them, and
+# renaming would leave those copies behind. A decision for the owner.
+#
+# What is in it: the Odin app from linux/, Firefox (Mozilla's own release
+# build, unmodified: MPL-2.0) as the page engine, and sway with wlroots (MIT)
+# as the private compositor Iris keeps the browser in. Iris runs the browser
+# hidden, shows what it draws and controls it over Marionette.
 #
 # Worth knowing, plainly:
-# - Chromium's own renderer sandbox is off (no_sandbox: it needs a setuid
-#   helper or user namespaces, which a Flatpak gives neither); renderers
-#   run inside Flatpak's sandbox only.
-# - Codecs: CEF's binaries carry Chromium's own ffmpeg without the
-#   proprietary codecs: VP8/VP9/AV1/Opus/Vorbis play, H.264/H.265/AAC do
-#   not (YouTube is fine; some sites' video is not). The ffmpeg-full
-#   extension would not help (Chromium does not use GStreamer), so it is
-#   not here. A CEF built with them (packaging/codecs.md) replaces the url
-#   and sha256 below (packaging/flatpak/use_codecs.nim does it).
-# - DRM: Widevine is never shipped; Iris copies the CDM of a browser that
-#   is installed (src/cef_drm.odin).
-# - Pages are drawn off-screen on the GPU: Chromium's GPU process (ANGLE on
-#   the desktop's OpenGL, GPU rasterization, VA-API video) hands Iris each
-#   frame as a DMA-BUF, copied on the GPU into Iris's own texture (no pixel
-#   through the CPU). Chromium connects to the Wayland display for its GPU
-#   buffers but never opens a window. One GPU stack only (no Vulkan, no
-#   Dawn). If frames cannot be shared, Iris steps down (GPU compositing with
-#   CPU frames, then SwiftShader), says so on stderr and remembers it in
-#   ~/.var/app/<id>/data/.../cef/gpu-level. IRIS_CEF_GPU=0 forces software.
-# - <data>/crash.log notes how Iris ended; IRIS_PERF=1 prints CPU/frames.
-# - Nothing of Chromium's runs after Iris closes: no component updater, no
-#   crash reporter, no background networking, no field trials; Iris ends
-#   any child process still there when it quits.
-# - About 10 times the size: libcef.so alone is a few hundred MB.
+# - Firefox's own content sandbox is off inside the Flatpak
+#   (MOZ_DISABLE_CONTENT_SANDBOX: it needs user namespaces, which a Flatpak
+#   does not give); the browser runs inside Flatpak's sandbox only. This is
+#   the same stance the Chromium build had (no_sandbox).
+# - Firefox is the en-US build. The browser's own words in pages follow the
+#   desktop only for what a page asks; a language pack is not bundled.
+# - Codecs: Firefox plays H.264 and AAC through the system's libavcodec, which
+#   is not in the GNOME runtime. The org.freedesktop.Platform.ffmpeg-full
+#   extension is not added here yet (VP8, VP9, AV1, Opus and Vorbis play).
+# - DRM: Widevine is not shipped. On a machine with a GPU Firefox's own
+#   switch for it is on (it would fetch the module from Google when a site
+#   asks); that path is not tested here.
+# - On a machine with a GPU (a render node) the private compositor and the
+#   browser use it; without one they draw on the CPU (IRIS_GECKO_SOFTWARE).
+#   What is verified is the CPU path in CI; the GPU path is not.
+# - Updates: packaging/firefox.lock holds the Firefox version this manifest
+#   pins, and .github/workflows/firefox-update.yml opens a pull request when
+#   Mozilla releases a newer one (checked against Mozilla's SHA256SUMS).
 app-id: io.github.tulip_labs.Iris.Cef
 runtime: org.gnome.Platform
 runtime-version: "50"
 sdk: org.gnome.Sdk
-# Rust for Iris's core (core/: adblock-rust, the chat store)
+# Rust for Iris's core (core/: adblock-rust, the chat store, the bridge)
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
 command: iris
@@ -42,59 +41,113 @@ rename-icon: io.github.tulip_labs.Iris
 rename-appdata-file: io.github.tulip_labs.Iris.metainfo.xml
 
 finish-args:
-  - --share=ipc # Chromium's shared memory (/dev/shm)
+  - --share=ipc # the browser's shared memory (/dev/shm)
   - --share=network
-  - --socket=wayland # Iris is Wayland only; Chromium's GPU buffers come through it too (no X11)
+  - --socket=wayland # Iris is Wayland only (no X11)
   - --socket=pulseaudio
-  - --device=dri # the GPU (Chromium's GPU process, VA-API); cameras come through the portal and PipeWire
+  - --device=dri # the GPU, when there is one
   - --filesystem=xdg-run/pipewire-0
   - --filesystem=xdg-download
   - --talk-name=org.freedesktop.FileManager1 # "show in folder" for downloads
-  # DRM: Iris copies Widevine from a browser already installed (it cannot
-  # ship Google's CDM); only each browser's CDM folder is readable, never
-  # its profile (src/cef_drm.odin)
-  - --filesystem=~/.config/google-chrome/WidevineCdm:ro
-  - --filesystem=~/.config/chromium/WidevineCdm:ro
-  - --filesystem=~/.config/BraveSoftware/Brave-Browser/WidevineCdm:ro
-  - --filesystem=~/.config/microsoft-edge/WidevineCdm:ro
-  - --filesystem=/opt/google/chrome/WidevineCdm:ro
-  - --filesystem=/opt/brave.com/brave/WidevineCdm:ro
+  - --env=MOZ_DISABLE_CONTENT_SANDBOX=1
 
 cleanup:
   - /include
   - /lib/pkgconfig
   - /share/doc
+  - /share/man
   - "*.a"
 
 modules:
-  # CEF: libcef.so with everything it reads at run time next to it (CEF
-  # takes the ICU data from libcef.so's folder, not resources_dir_path)
-  - name: cef
+  - name: json-c
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DBUILD_STATIC_LIBS=OFF
+      - -DBUILD_TESTING=OFF
+      - -DBUILD_APPS=OFF
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    sources:
+      - type: archive
+        url: https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
+        sha256: 876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724
+
+  # sway's own headers want libinput's, though this compositor never opens a
+  # real input device (a headless backend and virtual devices only)
+  - name: mtdev
+    sources:
+      - type: archive
+        url: https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2
+        sha256: a107adad2101fecac54ac7f9f0e0a0dd155d954193da55c2340c97f2ff1d814e
+
+  - name: libinput
+    buildsystem: meson
+    config-opts:
+      - -Dlibdir=lib
+      - -Dlibwacom=false
+      - -Ddebug-gui=false
+      - -Dtests=false
+      - -Ddocumentation=false
+    sources:
+      - type: archive
+        url: https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.28.1/libinput-1.28.1.tar.gz
+        sha256: a13f8c9a7d93df3c85c66afd135f0296701d8d32f911991b7aa4273fdd6a42a3
+
+  # the private compositor's library: the headless backend and the pixman
+  # renderer only (no DRM, no libinput, no X): a compositor with nothing to
+  # draw on, which is all Iris needs of it
+  - name: wlroots
+    buildsystem: meson
+    config-opts:
+      - -Dlibdir=lib
+      - -Dexamples=false
+      - -Dxwayland=disabled
+      - -Dbackends=
+      - -Drenderers=
+      - -Dallocators=
+      - -Dsession=disabled
+      - -Dcolor-management=disabled
+      - -Dlibliftoff=disabled
+    sources:
+      - type: archive
+        url: https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.19.2/wlroots-0.19.2.tar.gz
+        sha256: f0530ecaa8739d15f97bd1e1edddb77e281d57e42d4263fccb67157f71730d17
+
+  - name: sway
+    buildsystem: meson
+    config-opts:
+      - -Dwerror=false
+      - -Dman-pages=disabled
+      - -Dswaybar=false
+      - -Dswaynag=false
+      - -Dtray=disabled
+      - -Dgdk-pixbuf=disabled
+      - -Ddefault-wallpaper=false
+      - -Dbash-completions=false
+      - -Dzsh-completions=false
+      - -Dfish-completions=false
+    sources:
+      - type: archive
+        url: https://github.com/swaywm/sway/releases/download/1.11/sway-1.11.tar.gz
+        sha256: 0e37a55b7c3379230e97e1ad982542b75016a0c7d6676198604e557f9b373dae
+
+  # Mozilla's own build, as released (packaging/firefox.lock says which)
+  - name: firefox
     buildsystem: simple
     build-options:
-      strip: false # already stripped; stripping 300 MB again only costs time
+      strip: false # already stripped
       no-debuginfo: true
     sources:
       - type: archive
-        url: https://cef-builds.spotifycdn.com/cef_binary_156.0.32+g3d1f4ab+chromium-156.0.8078.109_linux64_minimal.tar.bz2
-        # PLACEHOLDER: the CEF CDN could not be reached where this was
-        # written. CI (linux.yml, job flatpak-cef) puts the real checksum in
-        # and prints it; pin that value here.
-        sha256: 0000000000000000000000000000000000000000000000000000000000000000
-        dest: cef
+        url: https://ftp.mozilla.org/pub/firefox/releases/161.0.1/linux-x86_64/en-US/firefox-161.0.1.tar.xz
+        sha256: 9ea2b36e5d7e5d2b73893d632dee3a74a6d3f35216a2f609b938cb1a8f5f91e9
+        dest: firefox
+        only-arches: [x86_64]
     build-commands:
-      - install -d /app/lib/iris-cef/locales
-      - cp -a cef/Release/. /app/lib/iris-cef/
-      - cp -a cef/Resources/icudtl.dat cef/Resources/*.pak /app/lib/iris-cef/
-      - cp -a cef/Resources/locales/. /app/lib/iris-cef/locales/
-      # the setuid sandbox helper cannot work in a Flatpak (and Iris starts
-      # CEF with no_sandbox); nothing else here is setuid
-      - rm -f /app/lib/iris-cef/chrome-sandbox
-      # everything else is loaded: libEGL/libGLESv2 (ANGLE), the V8
-      # snapshots, the .pak resources, and SwiftShader with its Vulkan
-      # loader (the software fallback). Every locale stays (small: Chromium's
-      # own words in pages, e.g. form messages and date pickers, in the
-      # desktop's language)
+      - install -d /app/lib/firefox
+      - cp -a firefox/. /app/lib/firefox/
+      # the updater and the crash reporter do not run here
+      - rm -f /app/lib/firefox/updater /app/lib/firefox/crashreporter /app/lib/firefox/crashreporter.ini /app/lib/firefox/minidump-analyzer /app/lib/firefox/pingsender
 
   - name: iris
     buildsystem: simple
@@ -108,7 +161,6 @@ modules:
         ODIN_ROOT: /run/build/iris/odin
         # the SDK links with gcc (it has no clang)
         ODIN_CLANG_PATH: /usr/bin/gcc
-        CEF_RPATH: /app/lib/iris-cef
     sources:
       - type: dir
         path: ../../linux
@@ -140,17 +192,19 @@ modules:
         dest-filename: iris.sh
         commands:
           - export TMPDIR="$XDG_RUNTIME_DIR/app/$FLATPAK_ID"
+          - export IRIS_GECKO_BIN=/app/lib/firefox/firefox
+          - export IRIS_GECKO_BRIDGE=/app/libexec/ipc_bridge
           - exec /app/libexec/iris "$@"
     build-commands:
-      # linux/build.nim wants a CEF distribution's layout: Release/ is the installed libcef
-      - mkdir -p cefdist && ln -sfn /app/lib/iris-cef cefdist/Release
-      - PATH="$PWD/odin:$PWD/nim/bin:$PATH" CEF_DIR="$PWD/cefdist" nim r linux/build.nim install /app
+      - PATH="$PWD/odin:$PWD/nim/bin:$PATH" nim r linux/build.nim install /app
+      # the bridge (Marionette relay, content filter) is part of Iris's core
+      - cd core && cargo build --release --locked --bin ipc_bridge && install -Dm755 target/release/ipc_bridge /app/libexec/ipc_bridge
       - install -Dm755 iris.sh /app/bin/iris
       - install -Dm644 linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg /app/share/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg
       - install -Dm644 linux/resources/icons/hicolor/256x256/apps/io.github.tulip_labs.Iris.png /app/share/icons/hicolor/256x256/apps/io.github.tulip_labs.Iris.png
-      # the same desktop entry and metainfo, named for this app (the
-      # rename-* keys above move them to io.github.tulip_labs.Iris.Cef)
-      - sed -e 's/^Name=Iris$/Name=Iris (Chromium)/' -e 's/^StartupWMClass=.*/StartupWMClass=io.github.tulip_labs.Iris.Cef/' desktop/io.github.tulip_labs.Iris.desktop > iris.desktop
+      # the desktop entry and metainfo, with the app id this Flatpak keeps
+      # (the rename-* keys above move them to io.github.tulip_labs.Iris.Cef)
+      - sed -e 's/^StartupWMClass=.*/StartupWMClass=io.github.tulip_labs.Iris.Cef/' desktop/io.github.tulip_labs.Iris.desktop > iris.desktop
       - install -Dm644 iris.desktop /app/share/applications/io.github.tulip_labs.Iris.desktop
-      - sed -e 's|<id>io.github.tulip_labs.Iris</id>|<id>io.github.tulip_labs.Iris.Cef</id>|' -e '0,/<name>Iris<\/name>/s||<name>Iris (Chromium)</name>|' -e 's|io.github.tulip_labs.Iris.desktop|io.github.tulip_labs.Iris.Cef.desktop|' desktop/io.github.tulip_labs.Iris.metainfo.xml > iris.metainfo.xml
+      - sed -e 's|<id>io.github.tulip_labs.Iris</id>|<id>io.github.tulip_labs.Iris.Cef</id>|' -e 's|io.github.tulip_labs.Iris.desktop|io.github.tulip_labs.Iris.Cef.desktop|' desktop/io.github.tulip_labs.Iris.metainfo.xml > iris.metainfo.xml
       - install -Dm644 iris.metainfo.xml /app/share/metainfo/io.github.tulip_labs.Iris.metainfo.xml

@@ -686,7 +686,7 @@ converter_rules :: proc(c: ^Converter) -> Rules {
 				strings.write_byte(b, c)
 			} else {
 				// other control characters as \u00XX: dropping them lost the
-				// \x01 that marks the CEF script answers, so none arrived
+				// \x01 that marks a script's answers, so none arrived
 				hex := "0123456789abcdef"
 				strings.write_string(b, "\\u00")
 				strings.write_byte(b, hex[c >> 4])

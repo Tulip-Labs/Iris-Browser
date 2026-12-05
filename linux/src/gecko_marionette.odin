@@ -18,7 +18,6 @@ import "core:fmt"
 import "core:strings"
 import "core:sys/linux"
 
-when ENGINE_GECKO {
 
 Mn_Reply :: struct {
 	ok:      bool,
@@ -275,4 +274,3 @@ jv_bool :: proc(o: json.Object, key: string) -> bool {
 	return false
 }
 
-} // when ENGINE_GECKO

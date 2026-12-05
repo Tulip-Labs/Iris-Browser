@@ -1,4 +1,5 @@
-// The page engine: CEF (Chromium), windowless (cef_*.odin).
+// The page engine: Firefox (or Zen), run hidden in a private compositor and shown by
+// Iris (gecko_*.odin). It is the only engine.
 //
 // Everything else in linux/src (the chrome, the tabs' list, history,
 // containers' data, downloads' list, Shields' lists) calls only the
@@ -6,8 +7,8 @@
 // error, so `odin check src` is the contract's test.
 //
 // Process and engine
-//   engine_subprocess() -> (code, is_sub)  first thing in main (CEF re-runs
-//                                          the binary for its renderers)
+//   engine_subprocess() -> (code, is_sub)  first thing in main (the engine runs
+//                                          the binary again as its guardian)
 //   engine_start() -> bool, engine_stop()  around the main loop
 //   engine_shields_level_changed(), engine_shields_ready() -> bool,
 //   browser_reapply_shields(), tab_shields_apply(t, host)
@@ -30,7 +31,7 @@
 //   page_latch, flush_rendered, page_place, page_set_visible,
 //   page_set_active, page_focus, page_pointer, page_key, set_keymap,
 //   clipboard_from_desktop
-// Iris 2.3's features (cef_extra.odin)
+// Iris 2.3's features
 //   tab_set_muted(t, on), tab_run_isolated(t, js, done) (a world of Iris's
 //   own where the engine has one), tab_show_html(t, html, base) and
 //   tab_reader_exit(t) (the reader), engine_theme_changed() (Iris went
