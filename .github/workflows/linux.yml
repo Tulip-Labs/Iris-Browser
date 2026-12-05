@@ -226,6 +226,14 @@ jobs:
           grep -c "sha256: $Z" $m || true
       - name: The Firefox pin (packaging/firefox.lock) is the one the manifest names
         run: nim r tools/repocheck.nim firefox-pin
+      - name: The pinned Firefox checksum is the one Mozilla lists (SHA256SUMS)
+        run: |
+          v=$(sed -n 's/^firefox_version=//p' packaging/firefox.lock)
+          want=$(sed -n 's/^sha256=//p' packaging/firefox.lock)
+          curl -sSfL https://ftp.mozilla.org/pub/firefox/releases/$v/SHA256SUMS -o /tmp/SHA256SUMS
+          got=$(awk -v f="linux-x86_64/en-US/firefox-$v.tar.xz" '$2 == f { print $1 }' /tmp/SHA256SUMS)
+          echo "lock $want"; echo "mozilla ${got:-none}"
+          [ -n "$got" ] && [ "$got" = "$want" ]
       - name: Build the bundle
         run: |
           flatpak-builder --user --install-deps-from=flathub --force-clean --repo=repo --default-branch=stable \

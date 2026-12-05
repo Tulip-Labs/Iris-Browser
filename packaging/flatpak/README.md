@@ -48,9 +48,10 @@ To build it yourself:
     flatpak install --user flathub org.gnome.Sdk//50 org.freedesktop.Sdk.Extension.rust-stable
     flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml
 
-The sha256 values in the manifest for Firefox, sway and wlroots start as
-placeholders; CI fills in the real ones (job `flatpak`) and prints them: pin
-them in the manifest and in `packaging/firefox.lock` afterwards.
+Every source's sha256 is pinned. The ones CI fetched for the first build (Firefox, sway, wlroots,
+libinput, mtdev, json-c) were taken from the download itself; for Firefox, CI also checks the pin
+against Mozilla's own SHA256SUMS (job `flatpak`). A source added with a zeros placeholder is filled in
+for that build and printed as a warning: pin it then.
 
 ## Flathub
 

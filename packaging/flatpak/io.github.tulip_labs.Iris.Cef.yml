@@ -70,7 +70,7 @@ modules:
     sources:
       - type: archive
         url: https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
-        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        sha256: 876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724
 
   # sway's own headers want libinput's, though this compositor never opens a
   # real input device (a headless backend and virtual devices only)
@@ -78,7 +78,7 @@ modules:
     sources:
       - type: archive
         url: https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2
-        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        sha256: a107adad2101fecac54ac7f9f0e0a0dd155d954193da55c2340c97f2ff1d814e
 
   - name: libinput
     buildsystem: meson
@@ -91,7 +91,7 @@ modules:
     sources:
       - type: archive
         url: https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.28.1/libinput-1.28.1.tar.gz
-        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        sha256: a13f8c9a7d93df3c85c66afd135f0296701d8d32f911991b7aa4273fdd6a42a3
 
   # the private compositor's library: the headless backend and the pixman
   # renderer only (no DRM, no libinput, no X): a compositor with nothing to
@@ -111,7 +111,7 @@ modules:
     sources:
       - type: archive
         url: https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.19.2/wlroots-0.19.2.tar.gz
-        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        sha256: f0530ecaa8739d15f97bd1e1edddb77e281d57e42d4263fccb67157f71730d17
 
   - name: sway
     buildsystem: meson
@@ -129,7 +129,7 @@ modules:
     sources:
       - type: archive
         url: https://github.com/swaywm/sway/releases/download/1.11/sway-1.11.tar.gz
-        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        sha256: 0e37a55b7c3379230e97e1ad982542b75016a0c7d6676198604e557f9b373dae
 
   # Mozilla's own build, as released (packaging/firefox.lock says which)
   - name: firefox
@@ -140,7 +140,7 @@ modules:
     sources:
       - type: archive
         url: https://ftp.mozilla.org/pub/firefox/releases/161.0.1/linux-x86_64/en-US/firefox-161.0.1.tar.xz
-        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        sha256: 9ea2b36e5d7e5d2b73893d632dee3a74a6d3f35216a2f609b938cb1a8f5f91e9
         dest: firefox
         only-arches: [x86_64]
     build-commands:
