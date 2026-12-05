@@ -1,0 +1,214 @@
+[   0.000] engine: /opt/browser/zen/zen, compositor /usr/sbin/sway
+[   0.001] state: Compositor
+[   0.057] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.095] keymap from Iris's window: 35758 bytes
+[   0.314] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.314] compositor socket: /tmp/xdg/iris-gecko-2156/wayland-1
+[   0.317] bridge: /opt/gt/ipc_bridge (port 46829, 1 filter lists, ring true)
+[   0.319] state: Browser
+[   0.334] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.339] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.340] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.340] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.348] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.362] output: 995x594 scale 1
+[   0.362] state: Session
+[   0.377] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.377] output: 995x576 scale 1
+[   0.724] marionette: greeting {"applicationType":"gecko","marionetteProtocol":3}
+[   2.137] state: Ready
+[   2.137] ready: /opt/browser/zen/zen
+[   2.297] tabs: *[1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/index.html" loading
+[   2.329] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+[   2.353] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 12
+[   2.353] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[   2.353] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 12
+[   2.353] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[   6.549] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 12
+[   6.549] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[   6.550] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 12
+[   6.550] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[   6.641] key to the nested keyboard: code=43 pressed=true (vkbd=true keymap_sent=true)
+[   6.650] key to the nested keyboard: code=43 pressed=false (vkbd=true keymap_sent=true)
+[   6.662] key to the nested keyboard: code=26 pressed=true (vkbd=true keymap_sent=true)
+[   6.674] key to the nested keyboard: code=26 pressed=false (vkbd=true keymap_sent=true)
+[   6.686] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[   6.704] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[   6.721] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[   6.725] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[   6.739] key to the nested keyboard: code=32 pressed=true (vkbd=true keymap_sent=true)
+[   6.756] key to the nested keyboard: code=32 pressed=false (vkbd=true keymap_sent=true)
+[   6.762] key to the nested keyboard: code=65 pressed=true (vkbd=true keymap_sent=true)
+[   6.774] key to the nested keyboard: code=65 pressed=false (vkbd=true keymap_sent=true)
+[   6.786] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[   6.799] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[   6.817] key to the nested keyboard: code=27 pressed=true (vkbd=true keymap_sent=true)
+[   6.823] key to the nested keyboard: code=27 pressed=false (vkbd=true keymap_sent=true)
+[   6.835] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[   6.847] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[   6.864] key to the nested keyboard: code=39 pressed=true (vkbd=true keymap_sent=true)
+[   6.873] key to the nested keyboard: code=39 pressed=false (vkbd=true keymap_sent=true)
+[   7.962] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 12
+[   7.962] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[   8.102] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
+[   8.148] marionette: WebDriver:ExecuteScript failed: javascript error: TypeError: can't access property "innerWidth", win is undefined
+[   8.148] probe script: TypeError: can't access property "innerWidth", win is undefined
+[  11.554] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  11.567] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  11.567] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  11.567] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  11.638] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "127.0.0.1:8099/filter.html" "http://127.0.0.1:8099/filter.html" loading
+[  11.652] filter blocked: http://127.0.0.1:8099/adtest/ad_banner.js
+[  11.845] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+[  11.846] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 14
+[  11.846] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  11.846] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 14
+[  11.846] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  13.413] filter blocked: http://x.test/adtest/ad_x.js
+[  13.457] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[3] "" ""
+[  14.760] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.760] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.761] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  14.765] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  14.791] marionette: WebDriver:ExecuteScript failed: javascript error: Error: Failed to load resource://gre/modules/ContextualIdentityService.sys.mjs
+[  14.794] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" loading
+[  14.995] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  14.996] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 15
+[  14.996] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  14.996] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 15
+[  14.996] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  17.008] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  17.025] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  17.040] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  20.129] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  20.147] key to the nested keyboard: code=12 pressed=false (vkbd=true keymap_sent=true)
+[  20.251] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  23.230] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 15
+[  23.230] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  23.230] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 15
+[  23.230] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  25.308] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.324] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.372] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  25.619] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.636] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.742] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  26.972] page rect: x=74.5 y=90.0 w=1182 h=576 scale=1.000
+[  26.981] sidebar: mode=Strip cols=6 first_row=7 new_row=36 close_col=3 fold_col=3 tabs=3
+[  27.034] capture: path=shm buffer 1182 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  27.034] output: 1182x576 scale 1
+[  29.154] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  29.159] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  29.198] page rect: x=260.6 y=90.0 w=679 h=468 scale=1.000
+[  29.204] sidebar: mode=Wide cols=26 first_row=7 new_row=30 close_col=23 fold_col=22 tabs=3
+[  29.260] capture: path=shm buffer 679 x 468, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  29.260] output: 679x468 scale 1
+[  35.261] page rect: x=74.5 y=90.0 w=660 h=378 scale=1.000
+[  35.264] sidebar: mode=Strip cols=6 first_row=7 new_row=25 close_col=3 fold_col=3 tabs=3
+[  35.322] capture: path=shm buffer 660 x 378, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  35.322] output: 660x378 scale 1
+[  41.322] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  41.329] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  41.385] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  41.385] output: 995x576 scale 1
+[  44.642] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  44.648] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  44.677] marionette: WebDriver:ExecuteScript failed: javascript error: Error: Failed to load resource://gre/modules/ContextualIdentityService.sys.mjs
+[  44.765] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+[  47.187] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[5] "" ""
+[  49.418] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  49.431] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  49.431] marionette: WebDriver:ExecuteScript failed: javascript error: Error: Failed to load resource://gre/modules/ContextualIdentityService.sys.mjs
+[  49.497] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+[  51.493] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  51.494] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  51.500] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[  51.515] marionette: WebDriver:ExecuteScript failed: javascript error: Error: Failed to load resource://gre/modules/ContextualIdentityService.sys.mjs
+[  51.517] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
+[  54.768] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  54.778] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  54.778] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  54.778] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  54.819] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" loading
+[  55.030] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[6] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  55.031] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 16
+[  55.031] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  55.031] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 16
+[  55.031] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  58.011] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 16
+[  58.011] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  58.012] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 16
+[  58.012] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  64.255] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  64.269] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  64.269] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  64.269] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  64.338] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | *[7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" loading
+[  64.558] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | *[7] "iris-anim" "http://127.0.0.1:8099/anim.html"
+[  64.570] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 17
+[  64.570] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  64.570] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 17
+[  64.570] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  76.783] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  76.783] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  76.794] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[  76.812] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  76.848] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | *[8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" loading
+[  77.065] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | *[8] "iris-video" "http://127.0.0.1:8099/video.html"
+[  77.067] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 18
+[  77.067] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  77.080] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 18
+[  77.080] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  96.352] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=5
+[  96.363] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  96.363] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  96.363] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  96.391] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | *[9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" loading
+[  97.112] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 19
+[  97.112] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  97.113] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 19
+[  97.113] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[  97.192] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 19
+[  97.192] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 102.427] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | *[9] "iris-slow" "http://127.0.0.1:8099/slow.html"
+[ 102.441] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 19
+[ 102.441] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 102.441] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 19
+[ 102.441] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 103.751] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 103.751] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 103.761] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=6
+[ 103.770] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 103.809] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | *[10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/index.html" loading
+[ 104.018] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | *[10] "iris-index" "http://127.0.0.1:8099/index.html"
+[ 104.031] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 20
+[ 104.031] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 104.031] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 20
+[ 104.031] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 106.988] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 20
+[ 106.988] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 106.989] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 20
+[ 106.989] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 108.084] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 108.096] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 108.513] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 108.525] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 108.942] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 108.954] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 109.371] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 109.383] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 109.800] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 116.428] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=7
+[ 116.436] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 116.436] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 116.474] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | *[11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" loading
+[ 116.685] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | *[11] "iris-next" "http://127.0.0.1:8099/next.html"
+[ 116.699] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 21
+[ 116.699] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 116.699] marionette: WebDriver:SwitchToWindow failed: no such window: Unable to locate window: 21
+[ 116.699] marionette: WebDriver:ExecuteScript failed: no such window: Browsing context has been discarded
+[ 139.789] Iris ends: Iris quits (the window was closed, or the quit command)
+[ 139.789] Iris ends: the main loop ended
+[ 139.790] engine: stopping
+[ 139.791] stat final: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=19 polls=270 filter_blocked=2 busy_events_n=2 busy_events_ms_avg=0.0 busy_events_ms_max=0.0 busy_events_cpu_ms_max=0.0
+[ 141.840] state: Stopped
