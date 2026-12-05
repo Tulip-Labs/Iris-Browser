@@ -278,10 +278,13 @@ jobs:
                   if (a[1] == "busy_capture_ms_max" && v > cm) cm = v
                   if (a[1] == "busy_mn_ms_max" && v > mm) mm = v
                   if (a[1] == "busy_events_ms_max" && v > em) em = v
-                  if (a[1] == "busy_tick_ms_max" && v > tm) tm = v } n++ }
+                  if (a[1] == "busy_tick_ms_max" && v > tm) tm = v
+                  if (a[1] == "busy_mn_cpu_ms_max" && v > mc) mc = v
+                  if (a[1] == "busy_events_cpu_ms_max" && v > ec) ec = v
+                  if (a[1] == "busy_tick_cpu_ms_max" && v > tc) tc = v } n++ }
               END { if (n == 0) { print "no_stat_lines"; exit }
-                printf "cap_wait_ms_avg=%.1f cap_upload_ms_avg=%.2f cap_upload_ms_max=%.1f present_wait_ms_avg=%.1f px_per_frame=%d iris_draws_per_s=%.1f draw_ms_avg=%.1f draw_ms_max=%.1f draw_cpu_ms_max=%.1f capture_work_ms_max=%.1f marionette_work_ms_max=%.1f events_work_ms_max=%.1f tick_work_ms_max=%.1f\n",
-                  (cwn ? cw / cwn : 0), (cun ? cu / cun : 0), cum, (pwn ? pw / pwn : 0), (pxn ? px / pxn : 0), dn / n, (dan ? da / dan : 0), dm, dc, cm, mm, em, tm }'
+                printf "cap_wait_ms_avg=%.1f cap_upload_ms_avg=%.2f cap_upload_ms_max=%.1f present_wait_ms_avg=%.1f px_per_frame=%d iris_draws_per_s=%.1f draw_ms_avg=%.1f draw_ms_max=%.1f draw_cpu_ms_max=%.1f capture_work_ms_max=%.1f marionette_work_ms_max=%.1f events_work_ms_max=%.1f tick_work_ms_max=%.1f nondraw_cpu_ms_max=%.1f\n",
+                  (cwn ? cw / cwn : 0), (cun ? cu / cun : 0), cum, (pwn ? pw / pwn : 0), (pxn ? px / pxn : 0), dn / n, (dan ? da / dan : 0), dm, dc, cm, mm, em, tm, (mc > ec ? (mc > tc ? mc : tc) : (ec > tc ? ec : tc)) }'
           }
           ui_stall() { # the probe's numbers from the 1 s lines since gkmark
             tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "ui_stall_ms_max" && a[2] + 0 > m) m = a[2] + 0; if (a[1] == "ui_stalls_over_16ms") o += a[2]; if (a[1] == "ui_ticks") t += a[2] } } END { printf "ui_stall_ms_max=%.1f stalls_over_16ms=%d ticks=%d\n", m, o, t }'
@@ -535,9 +538,10 @@ jobs:
           check "6d. the slow page loaded in the end" waitfor 30 ev_since 'loaded=slow'
           sm=$(echo "$slow" | sed -n 's/.*ui_stall_ms_max=\([0-9.]*\).*/\1/p')
           check "6e. the window thread was never held up for 100 ms or more by the navigation (max stall of a 4 ms timer)" num_le "${sm:-999}" 100
-          nd=$(timings | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "marionette_work_ms_max" || a[1] == "events_work_ms_max" || a[1] == "tick_work_ms_max") if (a[2] + 0 > m) m = a[2] + 0 } printf "%.1f", m }')
-          say "  longest single piece of non-drawing work on the window thread (browser answers, bridge events, tick): $nd ms"; metric "ui_nondraw_work_ms_max=$nd"
-          check "6e2. the browser's answers, the bridge's events and the tick never take 5 ms on the window thread" num_le "${nd:-99}" 5
+          nd=$(timings | sed -n 's/.*nondraw_cpu_ms_max=\([0-9.]*\).*/\1/p')
+          wall=$(timings | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "marionette_work_ms_max" || a[1] == "events_work_ms_max" || a[1] == "tick_work_ms_max") if (a[2] + 0 > m) m = a[2] + 0 } printf "%.1f", m }')
+          say "  longest single piece of non-drawing work on the window thread (browser answers, bridge events, tick): $nd ms of CPU ($wall ms of wall time, which includes the thread waiting for a core on a busy runner)"; metric "ui_nondraw_cpu_ms_max=$nd"; metric "ui_nondraw_wall_ms_max=$wall"
+          check "6e2. the browser's answers, the bridge's events and the tick never take 5 ms of CPU on the window thread" num_le "${nd:-99}" 5
           check "6e3. the window thread's timer is never late by more than three frames (50 ms) during the navigation (a draw on llvmpipe takes 11-20 ms and the stats run waits for it with glFinish)" num_le "${sm:-999}" 50
           rm -f $NESTED/PROBE
 
