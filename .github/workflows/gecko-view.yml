@@ -263,6 +263,10 @@ jobs:
             tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "uploads") u += a[2]; if (a[1] == "capture_frames") f += a[2]; if (a[1] == "upload_px") p += a[2]; if (a[1] == "latency_ms_avg") { la += a[2]; ln++ } if (a[1] == "latency_ms_max" && a[2] + 0 > lm) lm = a[2] + 0 } n++ }
               END { if (n == 0) { print "no_stat_lines"; exit } printf "seconds=%d uploads_per_s=%.1f capture_frames_per_s=%.1f upload_mpx_per_s=%.2f latency_ms_avg=%.1f latency_ms_max=%.1f\n", n, u / n, f / n, p / n / 1e6, (ln ? la / ln : 0), lm }'
           }
+          steady() { # uploads per second without the first and the last 1 s line of the window (the scroll starts and ends inside a second)
+            tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "uploads") { n++; u[n] = a[2] + 0 } } }
+              END { if (n < 3) { print "n/a"; exit } for (i = 2; i < n; i++) { s += u[i]; if (u[i] > pk) pk = u[i] } printf "%.1f peak=%d lines=%d\n", s / (n - 2), pk, n - 2 }'
+          }
           timings() { # where the time goes: the capture loop and the window thread, from the 1 s lines since gkmark
             tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '
               { for (i = 1; i <= NF; i++) { split($i, a, "="); v = a[2] + 0
@@ -498,6 +502,8 @@ jobs:
           say "  CPU during the first 4 s of the scroll, per process (one core is 100%), on $(nproc) cores:"; sed 's/^/    /' $OUT/scroll-cpu.txt | tee -a $RESULTS
           w=$(window); say "6a. scrolling page (150 wheel steps): $w"; metric "scroll $w"
           check "6a. frames reached Iris while scrolling (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
+          st=$(steady); say "  steady scrolling (without the first and last second of the window): $st uploads/s into Iris (target 55)"; metric "scroll_steady_uploads_per_s=$st"
+          check "6a2. steady scrolling reaches Iris at 40 uploads/s or more (the target is 55, reported above)" num_ge "$(echo "$st" | cut -d' ' -f1)" 40
           sraf=$(tail -n +$((MARK + 1)) $EV | grep 'sraf=' | sed 's/.*sraf=//' | awk '{ s += $1; n++ } END { if (n) printf "%.1f", s / n }')
           say "  while scrolling, the page's own requestAnimationFrame ticked $sraf times/s (the page's refresh rate under load; Iris got $(field "$w" uploads_per_s) uploads/s)"; metric "scroll_page_raf_fps=$sraf"
           say "  where the time goes: $(timings)"; metric "scroll_timings $(timings)"
