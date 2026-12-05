@@ -799,7 +799,7 @@ if (br.fixupAndLoadURIString) br.fixupAndLoadURIString(url, p); else if (gBrowse
 return 1;`
 
 @(private="file") GECKO_NEW_TAB_JS :: `const [id, url, cid] = arguments;
-let ctx = 0;
+let ctx = 0, cerr = '';
 if (cid) {
   try {
     const S = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService;
@@ -807,7 +807,7 @@ if (cid) {
     let ident = S.getPublicIdentities().find(i => i.name === nm);
     if (!ident) ident = S.create(nm, 'circle', 'blue');
     ctx = ident.userContextId;
-  } catch (e) { ctx = 0; }
+  } catch (e) { ctx = 0; cerr = String(e); }
 }
 const SYSP = Services.scriptSecurityManager.getSystemPrincipal();
 const priv = cid === 'private';
@@ -823,8 +823,9 @@ if (priv) {
   }
   let g = 'no context';
   try { g = String(br.browsingContext.useGlobalHistory); } catch (e) {}
-  return 'private tab: container ' + ctx + ', global history ' + g;
+  return 'private tab: container ' + ctx + ', global history ' + g + (cerr ? ', container error: ' + cerr : '');
 }
+if (cid) return 'tab of space ' + cid + ': container ' + ctx + (cerr ? ', container error: ' + cerr : '');
 return 1;`
 
 @(private="file") gecko_create_tab :: proc(t: ^Tab, url: string) {

@@ -605,6 +605,8 @@ jobs:
           mark
           V key ctrl+shift+n , sleep 600 , key ctrl+l , sleep 300 , type http://127.0.0.1:8099/next.html?$PRIVMARK , key enter
           check "P1. a private tab loaded its page" waitfor 30 ev_since 'loaded=next'
+          say "  $(grep 'private tab:' $GKLOG | tail -1)"
+          check "P0. the private tab is in a container of its own (its cookies apart from the others)" bash -c "grep 'private tab:' $GKLOG | tail -1 | grep -q 'container [1-9]'"
           sleep 3
           say "tabs now: $(tabs_line)"
 
