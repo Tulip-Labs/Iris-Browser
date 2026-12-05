@@ -486,7 +486,7 @@ jobs:
           V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/scroll.html , key enter
           waitfor 30 ev_since 'loaded=scroll'
           sleep 3
-          gkmark
+          gkmark; mark
           cmd=(move $((PX + PW / 2)) $((PY + PH / 2)))
           for i in $(seq 1 150); do cmd+=(, scroll 1 , sleep 12); done
           T0=$SECONDS
@@ -494,6 +494,8 @@ jobs:
           say "scrolling test lasted $((SECONDS - T0)) s"
           w=$(window); say "6a. scrolling page (150 wheel steps): $w"; metric "scroll $w"
           check "6a. frames reached Iris while scrolling (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
+          sraf=$(tail -n +$((MARK + 1)) $EV | grep 'sraf=' | sed 's/.*sraf=//' | awk '{ s += $1; n++ } END { if (n) printf "%.1f", s / n }')
+          say "  while scrolling, the page's own requestAnimationFrame ticked $sraf times/s (the page's refresh rate under load; Iris got $(field "$w" uploads_per_s) uploads/s)"; metric "scroll_page_raf_fps=$sraf"
           say "  where the time goes: $(timings)"; metric "scroll_timings $(timings)"
           mark
           V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/anim.html , key enter
