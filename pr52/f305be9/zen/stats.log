@@ -1,0 +1,2 @@
+[   1.006] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=0 polls=0 filter_blocked=0 busy_draw_n=4 busy_draw_ms_avg=25.5 busy_draw_ms_max=41.2 busy_draw_cpu_ms_max=19.9 busy_tick_n=1 busy_tick_ms_avg=0.0 busy_tick_ms_max=0.0 busy_tick_cpu_ms_max=0.0
+[   2.007] stat 1s: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=0 polls=0 filter_blocked=0
