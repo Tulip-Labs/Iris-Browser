@@ -65,6 +65,7 @@ modules:
       - -DBUILD_STATIC_LIBS=OFF
       - -DBUILD_TESTING=OFF
       - -DBUILD_APPS=OFF
+      - -DCMAKE_INSTALL_LIBDIR=lib
       - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
     sources:
       - type: archive
@@ -77,6 +78,7 @@ modules:
   - name: wlroots
     buildsystem: meson
     config-opts:
+      - -Dlibdir=lib
       - -Dexamples=false
       - -Dxwayland=disabled
       - -Dbackends=
