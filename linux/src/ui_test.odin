@@ -211,34 +211,3 @@ test_page_first_keys :: proc(t: ^testing.T) {
 	testing.expect_value(t, key_answer("6:page", 7), Key_Answer.Other)
 	testing.expect_value(t, key_answer("", 7), Key_Answer.Other)
 }
-
-// (CEF's permission and address words: the Gecko engine has no use for them)
-when !ENGINE_GECKO {
-
-@(test)
-test_permission_words :: proc(t: ^testing.T) {
-	testing.expect_value(t, permission_words(CEF_PERMISSION_TYPE_GEOLOCATION), "know your location")
-	testing.expect_value(t, permission_words(CEF_PERMISSION_TYPE_GEOLOCATION | CEF_PERMISSION_TYPE_NOTIFICATIONS), "know your location and show notifications")
-	// a kind the prompt has no words for is still said, never hidden behind another
-	testing.expect_value(t, permission_words(CEF_PERMISSION_TYPE_NOTIFICATIONS | CEF_PERMISSION_TYPE_VR_SESSION), "show notifications and use other features of your computer")
-	testing.expect_value(t, permission_words(CEF_PERMISSION_TYPE_VR_SESSION), "use a feature of your computer")
-	// the screen is never asked for as "camera or microphone"
-	testing.expect_value(t, media_words(CEF_MEDIA_PERMISSION_DESKTOP_VIDEO_CAPTURE), "see and record your screen")
-	testing.expect_value(t, media_words(CEF_MEDIA_PERMISSION_DESKTOP_VIDEO_CAPTURE | CEF_MEDIA_PERMISSION_DESKTOP_AUDIO_CAPTURE), "see and record your screen and record the sound your computer plays")
-	testing.expect_value(t, media_words(CEF_MEDIA_PERMISSION_DEVICE_AUDIO_CAPTURE), "use your camera or microphone")
-	testing.expect_value(t, media_words(CEF_MEDIA_PERMISSION_DEVICE_VIDEO_CAPTURE | CEF_MEDIA_PERMISSION_DESKTOP_VIDEO_CAPTURE), "use your camera or microphone and see and record your screen")
-}
-
-@(test)
-test_about_blank_address :: proc(t: ^testing.T) {
-	// a new tab or a pop-up on its way: the address it was opened with stays
-	testing.expect(t, about_blank_keeps_address("about:blank", "https://bank.example/", false, false))
-	// the reader's blank page keeps the article's address
-	testing.expect(t, about_blank_keeps_address("about:blank", "https://news.example/a", true, true))
-	// a shown page sent to about:blank by another page's script: the old address goes
-	testing.expect(t, !about_blank_keeps_address("about:blank", "https://bank.example/", true, false))
-	testing.expect(t, !about_blank_keeps_address("https://a.example/", "https://bank.example/", false, false))
-	testing.expect(t, !about_blank_keeps_address("about:blank", "", false, false))
-}
-
-} // when !ENGINE_GECKO

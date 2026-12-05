@@ -11,7 +11,7 @@
 // below it is the strip, and the fold button flips that for the window (a
 // second press gives the choice back to the width). The spaces stay what they
 // are: the chips above the input, each opening its list. This is only on in
-// the Gecko build (SIDEBAR): the CEF build's layout is unchanged.
+// at least 56 cells wide.
 package iris
 
 import "core:fmt"
@@ -19,7 +19,6 @@ import "core:strings"
 import "core:unicode"
 import "core:unicode/utf8"
 
-SIDEBAR :: ENGINE_GECKO
 
 SIDE_WIDE :: 26
 SIDE_STRIP :: 6
@@ -35,7 +34,7 @@ side: struct {
 
 /// the mode for a window nc cells wide
 side_mode :: proc(nc: int) -> Side_Mode {
-	if !SIDEBAR || nc < SIDE_MIN_COLS || b.page_fullscreen || b.fullscreen do return .Off
+	if nc < SIDE_MIN_COLS || b.page_fullscreen || b.fullscreen do return .Off
 	wide := nc >= SIDE_AUTO_COLS
 	if side.force == 1 do wide = true
 	if side.force == 2 do wide = false
@@ -146,7 +145,7 @@ side_tabs :: proc(page: ^Tab) -> []^Tab {
 	if s == side.last do return
 	delete(side.last)
 	side.last = strings.clone(s)
-	when ENGINE_GECKO do gecko_log("sidebar: %s", s)
+	gecko_log("sidebar: %s", s)
 }
 
 /// draws the sidebar and its hit areas for a window of nc x nr cells, left of

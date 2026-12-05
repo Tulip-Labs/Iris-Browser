@@ -1,3 +1,17 @@
+Iris 4.0.0: one engine, Firefox, in a window Iris draws.
+
+- **Iris no longer has Chromium.** The page engine is Firefox (Zen works too: set `IRIS_GECKO_BIN`). It runs hidden, as a client of a private compositor that Iris owns and ends with itself, and Iris shows what it draws, takes your keys and mouse to it, and controls it over Marionette. The chrome, the chats and the spaces are Iris's own as before.
+- **A tab sidebar.** From a window 100 characters wide (about 930 px) the open tabs of your space are a list on the left: the pinned ones first, one row each with the site's letter, a pin and a close. Narrower windows fold it to a strip; the button at its top flips that for the window.
+- **Frames.** On a machine with no GPU a page reaches Iris at up to 60 frames a second (it was 15), and Iris's window no longer waits on the private compositor.
+- **Your places stay.** The Flatpak keeps its app id (`io.github.tulip_labs.Iris.Cef`) and the release tags keep the `cef-v` prefix, so the copy you have finds this update. Cookies and sign-ins of the Chromium build are not carried over: Firefox keeps its own profile.
+- **Tabs no longer rest.** Every tab stays awake until you finish it.
+- **Gone with Chromium:** drag and drop into pages is not in this build, and the Widevine module Iris borrowed from other browsers is not borrowed any more (Firefox's own DRM switch is on only on a machine with a GPU, and is untested here).
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris (Chromium) 3.7.2: lighter saves for long chats, and Chromium updates can arrive again.
 
 - **Long chats save lighter.** Each new message used to write the whole chat to your library again. Now only what changed is written, so a long conversation stays quick and spares your disk.

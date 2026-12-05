@@ -11,7 +11,7 @@ crate-type = ["staticlib", "rlib"]
 
 [dependencies]
 # Brave's engine. No default features: "unsync-regex-caching" would make the
-# engine single-threaded, and CEF asks from its IO threads.
+# engine single-threaded, and the bridge asks from its threads.
 adblock = { version = "0.10", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
 serde_json = "1"
 sha2 = "0.10"

@@ -20,7 +20,7 @@ behalf. Tulipan Labs runs no servers for Iris.
   instruction to answer from high-quality sources.
 - **GitHub**, once a day: Iris asks for the newest release, to tell you about updates. The request carries nothing about you
   beyond your network address.
-- **The web engine** (Chromium, through CEF) follows its maker's own privacy terms.
+- **The web engine** is Firefox (or Zen, if you point Iris at it), run by Iris with its profile in Iris's own folder. Iris turns off Firefox's telemetry, health report, updater, add-on update checks, first-run pages, captive-portal and connectivity checks, and recommendations. Firefox's other background services (for example Safe Browsing lists and its security-settings updates from Mozilla, and, only if a site asks for protected video, its Widevine module from Google) are not turned off in this version, and Iris has not yet measured exactly what they send. Mozilla's and Google's privacy terms apply to those.
 - **The planner** runs on your computer. If you install a model file, Iris runs it locally through llama.cpp; no sentence you type is sent anywhere to be planned.
 
 ## Contact

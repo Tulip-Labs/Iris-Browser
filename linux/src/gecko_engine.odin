@@ -1,7 +1,6 @@
 // The Gecko engine: Firefox or Zen, run hidden, shown by Iris.
 //
-// Gecko has no embedding API (no CEF for it), so this engine remote-controls
-// a whole browser. Iris starts, and owns:
+// Gecko has no embedding API, so this engine remote-controls a whole browser. Iris starts, and owns:
 //   - a private nested Wayland compositor (headless sway), at the size and
 //     scale of Iris's page rectangle;
 //   - Firefox (or Zen) in it, as an ordinary Wayland client, kiosk mode,
@@ -12,8 +11,7 @@
 // tabs through Marionette (gecko_marionette.odin): one Firefox tab for each
 // Iris tab, the one on screen selected. Iris draws its own tabs and spaces.
 //
-// engine_api.odin lists what this file provides, as the CEF engine does
-// (cef_*.odin; ENGINE_GECKO in engine_select.odin picks which is built).
+// engine_api.odin lists what this file provides.
 // Processes: gecko_session.odin.
 package iris
 
@@ -29,7 +27,6 @@ import "core:sys/linux"
 import plat "../plat"
 import ring "../gecko/ring"
 
-when ENGINE_GECKO {
 
 // ---------------------------------------------------------------- types the rest of Iris holds
 
@@ -71,7 +68,7 @@ Page :: struct {
 	full:          bool,
 	/// Iris has told it where it is
 	placed:        bool,
-	/// seconds into a video (the CEF engine keeps it for sleeping tabs: 0 here)
+	/// seconds into a video (0: tabs do not sleep)
 	restore_time:  f64,
 	pointer:       [2]f64, // device pixels in the page
 }
@@ -166,12 +163,12 @@ gecko_log :: proc(format: string, args: ..any) {
 	if gk.log_fd > 0 do linux.write(gk.log_fd, transmute([]u8)msg)
 }
 
-/// what the crash log of the CEF engine is for it: a line for people to read
-cef_diag_log :: proc(format: string, args: ..any) {
+/// a line for people to read (the log of this engine)
+diag_log :: proc(format: string, args: ..any) {
 	gecko_log(format, ..args)
 }
 
-cef_diag_exit :: proc(reason: string) {
+diag_exit :: proc(reason: string) {
 	gecko_log("Iris ends: %s", reason)
 }
 
@@ -197,6 +194,24 @@ engine_subprocess :: proc() -> (code: int, is_sub: bool) {
 		if os.exists(p) && !os.is_dir(p) do return strings.clone(p)
 	}
 	return ""
+}
+
+/// no GPU to draw with: the private compositor and the browser draw on the CPU.
+/// IRIS_GECKO_SOFTWARE=1 or 0 says so; otherwise it is whether the machine has a
+/// render node (a virtual machine or a container often has none, and a
+/// compositor that wants one would not start)
+gecko_software :: proc() -> bool {
+	@(static) cached: int // 0 not asked, 1 software, 2 GPU
+	if cached == 0 {
+		switch env("IRIS_GECKO_SOFTWARE") {
+		case "1": cached = 1
+		case "0": cached = 2
+		case:
+			cached = 1
+			for i in 128 ..< 144 do if os.exists(fmt.tprintf("/dev/dri/renderD%d", i)) do cached = 2
+		}
+	}
+	return cached == 1
 }
 
 /// the browser to run: IRIS_GECKO_BIN, else Zen or Firefox in Iris's data
@@ -246,7 +261,7 @@ engine_start :: proc() -> bool {
 	gk.out_w, gk.out_h, gk.out_scale = 1280, 800, 1
 	conf := fmt.tprintf("%s/sway.conf", gk.dir)
 	write_file(conf, transmute([]u8)sway_config())
-	software := env("IRIS_GECKO_SOFTWARE") == "1"
+	software := gecko_software()
 	env_add := make([dynamic]string, context.temp_allocator)
 	append(&env_add, fmt.tprintf("XDG_RUNTIME_DIR=%s", gk.dir), "WLR_BACKENDS=headless", "WLR_LIBINPUT_NO_DEVICES=1", "WLR_HEADLESS_OUTPUTS=1")
 	if wr := env("IRIS_GECKO_WLR_RENDERER"); len(wr) > 0 {
@@ -388,7 +403,7 @@ gecko_nested_gone :: proc(why: string) {
 	write_file(join({gk.profile, "chrome", "userChrome.css"}, context.temp_allocator), transmute([]u8)string(GECKO_USER_CHROME))
 	env_add := make([dynamic]string, context.temp_allocator)
 	append(&env_add, fmt.tprintf("WAYLAND_DISPLAY=%s", gk.socket), "MOZ_ENABLE_WAYLAND=1", "GDK_BACKEND=wayland", "MOZ_CRASHREPORTER_DISABLE=1", "MOZ_CRASHREPORTER_NO_REPORT=1", "MOZ_DBUS_REMOTE=0", "MOZ_NO_REMOTE=1", "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1")
-	if env("IRIS_GECKO_SOFTWARE") == "1" do append(&env_add, "LIBGL_ALWAYS_SOFTWARE=1", "MOZ_WEBRENDER=0")
+	if gecko_software() do append(&env_add, "LIBGL_ALWAYS_SOFTWARE=1", "MOZ_WEBRENDER=0")
 	if env("IRIS_GECKO_NOSANDBOX") == "1" do append(&env_add, "MOZ_DISABLE_CONTENT_SANDBOX=1", "MOZ_DISABLE_GMP_SANDBOX=1", "MOZ_DISABLE_RDD_SANDBOX=1", "MOZ_DISABLE_SOCKET_PROCESS_SANDBOX=1", "MOZ_DISABLE_UTILITY_SANDBOX=1")
 	gecko_start_bridge()
 	argv := []string{gk.bin, "--no-remote", "--profile", gk.profile, "--marionette", "--remote-allow-system-access", "--kiosk", "about:blank"}
@@ -490,7 +505,7 @@ gecko_nested_gone :: proc(why: string) {
 	// Zen frames the page in a card with a gap (harmless in Firefox: nothing reads it)
 	pref(&b, "zen.theme.content-element-separation", "0")
 	// no GPU: after the rest, so these win
-	if env("IRIS_GECKO_SOFTWARE") == "1" do strings.write_string(&b, GECKO_USER_SOFTWARE_JS)
+	if gecko_software() do strings.write_string(&b, GECKO_USER_SOFTWARE_JS)
 	return strings.to_string(b)
 }
 
@@ -584,7 +599,7 @@ tab_cert_proceed :: proc(t: ^Tab, url, host: string, engine: rawptr) { tab_load(
 tab_cert_release :: proc(engine: rawptr) {}
 tab_view_free :: proc(t: ^Tab) {}
 tab_show_html :: proc(t: ^Tab, html, base: string) {
-	browser_toast("The reader needs the Chromium engine for now")
+	browser_toast("The reader is not in this build yet")
 }
 tab_reader_exit :: proc(t: ^Tab) {}
 
@@ -626,9 +641,9 @@ url_plausible :: proc(u: string) -> bool {
 // Shields' lists are still fetched and compiled (shields.odin) but the Gecko
 // engine does not apply them: Gecko has its own tracking protection, which
 // the profile turns on. These are what shields.odin calls on the engine.
-cef_shields_install :: proc(m: ^Matcher) {}
-cef_adblock :: proc() -> ^Adblock { return nil }
-cef_adblock_install :: proc(e: ^Adblock) { if e != nil do iris_adblock_destroy(e) }
+engine_shields_install :: proc(m: ^Matcher) {}
+engine_adblock :: proc() -> ^Adblock { return nil }
+engine_adblock_install :: proc(e: ^Adblock) { if e != nil do iris_adblock_destroy(e) }
 adblock_key :: proc(k: string, allocator := context.allocator) -> string { return strings.clone(k, allocator) }
 adblock_cache_load :: proc(l: Level, key: string) -> ^Adblock { return nil }
 adblock_cache_save :: proc(e: ^Adblock, l: Level, key: string) {}
@@ -890,7 +905,7 @@ flush_rendered :: proc(p: ^Page) {
 page_place :: proc(p: ^Page, x, y, w, h: f64, scale: f64) {
 	p.x, p.y = x, y
 	p.placed = true
-	// whole logical pixels, as the CEF engine does: the output is exactly this
+	// whole logical pixels: the output is exactly this
 	// many device pixels, and the texture is drawn one to one
 	w, h := math.floor(w), math.floor(h)
 	if w > 0 && h > 0 do p.w, p.h = w, h
@@ -1541,4 +1556,3 @@ if (i) { for (const t of Array.from(gBrowser.tabs)) if (t.userContextId === i.us
   Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: i.userContextId }); S.remove(i.userContextId); }
 return 1;`
 
-} // when ENGINE_GECKO

@@ -1,13 +1,15 @@
-# Iris (Chromium): the CEF Flatpak alone, as a release of its own. Runs when
-# a tag like cef-v2.4.0 is pushed, or by hand from the Actions tab (give the
-# tag). Nothing else is built.
+# Iris: the Linux Flatpak alone, as a release of its own. Runs when a tag
+# like cef-v4.0.0 is pushed, or by hand from the Actions tab (give the tag).
+# Nothing else is built. The tag prefix keeps its first name (cef-v): copies
+# installed before the Chromium engine was removed look for releases by it, so
+# renaming it would strand them. The owner decides when (and whether) to move.
 #
 # The release is never marked latest, so the update check of the old
-# Android app (releases/latest, last built in v3.6.1) never reads it; Iris (Chromium) finds it
+# Android app (releases/latest, last built in v3.6.1) never reads it; Iris finds it
 # itself (linux/src/updates.odin: the newest cef-v* release in the list).
-# Its version is CEF_VERSION in linux/src/version_cef.odin, its notes
-# packaging/release-notes-cef.md ("Iris (Chromium) X.Y.Z: ..." on top).
-name: Release (Chromium)
+# Its version is BUILD_VERSION in linux/src/version.odin, its notes
+# packaging/release-notes-linux.md ("Iris X.Y.Z: ..." on top).
+name: Release (Linux)
 
 on:
   push:
@@ -34,18 +36,18 @@ jobs:
         with:
           nim-version: stable
           repo-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: The tag is the version Iris (Chromium) carries
-        run: nim r tools/repocheck.nim versions-cef "$TAG"
+      - name: The tag is the version Iris carries
+        run: nim r tools/repocheck.nim versions-linux "$TAG"
       - name: The release (never the latest one)
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --target "$GITHUB_SHA" --latest=false \
-              --title "Iris (Chromium) ${TAG#cef-v}" --notes-file packaging/release-notes-cef.md
+              --title "Iris ${TAG#cef-v}" --notes-file packaging/release-notes-linux.md
           else
             gh release edit "$TAG" --latest=false
           fi
 
-  # the jobs of linux.yml (odin-cef, flatpak-cef), no benchmark
+  # the jobs of linux.yml (odin, flatpak), no benchmark
   linux:
     uses: ./.github/workflows/linux.yml
     with:
@@ -60,7 +62,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: linux-cef
+          name: linux-flatpak
           path: art
       - name: The bundle and its checksum (nothing else goes on this release)
         run: |

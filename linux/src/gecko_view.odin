@@ -26,7 +26,6 @@ import "core:sys/linux"
 import gl "vendor:OpenGL"
 import wl "../wl"
 
-when ENGINE_GECKO {
 
 Gecko_Wl :: struct {
 	display:  ^wl.Wl_Display,
@@ -628,4 +627,3 @@ gecko_sway_command :: proc(path, command: string, done: proc(ok: bool) = nil) ->
 	free(r)
 }
 
-} // when ENGINE_GECKO

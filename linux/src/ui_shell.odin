@@ -29,7 +29,6 @@ import "core:os"
 import "core:sys/linux"
 import gl "vendor:OpenGL"
 
-when ENGINE_GECKO {
 
 Ui_Probe :: struct {
 	timer:   u32,
@@ -133,4 +132,3 @@ ui_busy_take :: proc() -> string {
 	return s
 }
 
-}

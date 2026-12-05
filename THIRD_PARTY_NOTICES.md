@@ -5,14 +5,16 @@ Iris bundles or uses the following. Each keeps its own license.
 | Component | Used for | License |
 |---|---|---|
 | GLib and libsoup (The GNOME Project); HarfBuzz; fontconfig; libwayland; xkbcommon | Networking for updates, text shaping and font lookup, the window; from the runtime | LGPL 2.1 or later (GLib, libsoup), MIT (the others) |
-| Chromium Embedded Framework (CEF) and Chromium (The Chromium Authors) | The web engine on Linux; the CEF binary distribution, with libcef.so | BSD 3-Clause (with the licenses of the components Chromium bundles) |
+| Firefox (Mozilla), the official release build, unmodified, from ftp.mozilla.org (version pinned in `packaging/firefox.lock`) | The web engine, in the Flatpak; Zen (Zen Browser, MPL-2.0, a Firefox fork) works in its place when `IRIS_GECKO_BIN` points at it, but is not shipped | MPL-2.0 (with the licenses of the components Firefox bundles; source at hg.mozilla.org / github.com/mozilla-firefox/firefox). Mozilla's trademark policy covers the name and logo. |
+| sway (Drew DeVault and contributors) and wlroots, built from source in the Flatpak | The private compositor Firefox draws into | MIT |
+| json-c | A dependency of sway's IPC, built in the Flatpak | MIT |
 | ext-background-effect-v1 protocol code (wayland-scanner output) | Asking the compositor for blur | MIT |
 | Ad and tracker domain list, Linux (`linux/src/shield-domains.txt.gz`, made by `nim r linux/build.nim shield`) | Iris Shields | From hagezi/dns-blocklists Pro mini (GPL-3.0), StevenBlack/hosts (MIT) and the whole-domain rules of EasyList, EasyPrivacy and uBlock Origin's filters (GPL-3.0 / CC BY-SA 3.0) |
 | Filter lists fetched at run time (EasyList, EasyPrivacy, EasyList Cookie, Fanboy's annoyance lists, uBlock Origin's filters) | Iris Shields | GPL-3.0 / CC BY-SA 3.0, from uBlock Origin's mirrors |
-| adblock-rust (Brave Software), with its Rust crates (`core/Cargo.lock`) | Ad blocking engine and the Iris (Chromium) for Linux | MPL-2.0 (adblock-rust, whose source is at github.com/brave/adblock-rust), MIT or Apache License 2.0 (the others) |
-| SQLite (D. Richard Hipp and contributors, compiled in by the `rusqlite` crate with `bundled`) and rusqlite | Chat store, Iris (Chromium) for Linux | SQLite is in the public domain; rusqlite is MIT |
+| adblock-rust (Brave Software), with its Rust crates (`core/Cargo.lock`) | Ad blocking engine and the chat store, Iris for Linux | MPL-2.0 (adblock-rust, whose source is at github.com/brave/adblock-rust), MIT or Apache License 2.0 (the others) |
+| SQLite (D. Richard Hipp and contributors, compiled in by the `rusqlite` crate with `bundled`) and rusqlite | Chat store, Iris for Linux | SQLite is in the public domain; rusqlite is MIT |
 
-The browser itself and the Iris icon are Iris's own.
+The Iris interface and the Iris icon are Iris's own.
 
 ## Fonts (built into Iris)
 

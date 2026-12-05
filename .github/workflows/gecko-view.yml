@@ -5,7 +5,7 @@
 # wheel and keys to it (zwlr_virtual_pointer_v1, zwp_virtual_keyboard_v1), and
 # controls tabs and navigation over Marionette.
 #
-# This job builds that Iris (linux/src/gecko_*.odin, -define:IRIS_ENGINE_GECKO=true)
+# This job builds Iris (linux/src/gecko_*.odin; Gecko is the only engine)
 # and runs it for real on a headless sway with software GL: the page must appear in
 # the page rect, be sharp (pixel tests), take clicks, typing and the wheel, list,
 # open, switch and close tabs, use no CPU while still, and leave no process behind
@@ -75,8 +75,8 @@ jobs:
         run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo
       - name: No em-dash in what this change adds
         run: |
-          ! LC_ALL=C grep -rnP '\xe2\x80\x94' linux/src/gecko_*.odin linux/src/engine_select.odin linux/wl/protocols_gecko.odin linux/tools .github/workflows/gecko-view.yml linux/testdata/gecko
-      - name: Type-check (CEF mode, Gecko mode, the test driver)
+          ! LC_ALL=C grep -rnP '\xe2\x80\x94' linux/src/gecko_*.odin linux/wl/protocols_gecko.odin linux/tools .github/workflows/gecko-view.yml linux/testdata/gecko
+      - name: Type-check (Iris and the input tool)
         run: nim r linux/build.nim check-types
       - name: The Gecko Wayland tables against the real protocol XML (informational)
         continue-on-error: true
@@ -98,8 +98,8 @@ jobs:
         run: cd core && cargo build --release --locked
       - name: Build Iris with the Gecko engine, the test driver and the checkers
         run: |
-          CORE_PREBUILT=1 nim r linux/build.nim gecko
-          nim r linux/build.nim gecko-tools
+          CORE_PREBUILT=1 nim r linux/build.nim release
+          nim r linux/build.nim tools
           mkdir -p /opt/gt
           nim c -d:release --hints:off --warnings:off -o:/opt/gt/geckocheck linux/tools/geckocheck.nim
           nim c -d:release --hints:off --warnings:off -o:/opt/gt/geckoserve linux/tools/geckoserve.nim
@@ -107,8 +107,8 @@ jobs:
           nim c -d:release --hints:off --warnings:off -o:/opt/gt/filter_data linux/gecko/filter_data.nim
           odin build linux/gecko/ringtest -collection:iris=linux -o:speed -out:/opt/gt/ringtest
           for b in ipc_bridge ring_read ring_write ring_bench filter_bench; do cp core/target/release/$b /opt/gt/$b; done
-          ls -l linux/iris-gecko linux/vinput /opt/gt
-          linux/iris-gecko --version
+          ls -l linux/iris linux/vinput /opt/gt
+          linux/iris --version
       - name: "user_state: the generated preferences are what the declaration makes; its own checks"
         run: |
           nim r linux/gecko/user_state.nim test
@@ -208,7 +208,7 @@ jobs:
           } >> $GITHUB_STEP_SUMMARY
       - name: Tests in Gecko mode (informational)
         continue-on-error: true
-        run: CORE_PREBUILT=1 IRIS_ENGINE=gecko nim r linux/build.nim test
+        run: CORE_PREBUILT=1 nim r linux/build.nim test
       - name: "Iris on a headless sway: the page, sharpness, input, tabs, CPU, frames, no zombies"
         id: scenario
         timeout-minutes: 25
@@ -289,8 +289,8 @@ jobs:
           startiris() {
             : > $GKLOG
             IRIS_GECKO_BRIDGE=/opt/gt/ipc_bridge IRIS_GECKO_FILTERS=$OUT/filters.txt \
-            IRIS_GECKO_BIN=$BROWSER_BIN IRIS_GECKO_LOG=$GKLOG IRIS_GECKO_PROBE_JS=$PWD/linux/testdata/gecko/zen_probe.js IRIS_GECKO_STATS=1 IRIS_GECKO_SOFTWARE=1 IRIS_GECKO_NOSANDBOX=1 LIBGL_ALWAYS_SOFTWARE=1 \
-              linux/iris-gecko "$@" > $OUT/iris.log 2>&1 &
+            IRIS_GECKO_BIN=$BROWSER_BIN IRIS_GECKO_LOG=$GKLOG IRIS_GECKO_PROBE_JS=$PWD/linux/testdata/gecko/zen_probe.js IRIS_NO_UPDATE_CHECK=1 IRIS_GECKO_STATS=1 IRIS_GECKO_SOFTWARE=1 IRIS_GECKO_NOSANDBOX=1 LIBGL_ALWAYS_SOFTWARE=1 \
+              linux/iris "$@" > $OUT/iris.log 2>&1 &
             IRIS=$!
           }
           iris_up() { grep -q 'ready:' $GKLOG; }
@@ -570,7 +570,7 @@ jobs:
           w=$(window); say "8. a static page for 10 s: $w"; metric "idle $w"
           tot=$(echo "$cpu" | sed -n 's/.*total_cpu_percent=\([0-9.]*\).*/\1/p')
           metric "idle_total_cpu_percent=$tot (Iris, the outer sway, the nested sway, the browser's processes)"
-          IRISCPU=$($BIN/geckocheck cpu $IRIS 5 2>&1 | sed -n 's/^  \([0-9.]*\)% iris-gecko.*/\1/p' | head -1)
+          IRISCPU=$($BIN/geckocheck cpu $IRIS 5 2>&1 | sed -n 's/^  \([0-9.]*\)% iris.*/\1/p' | head -1)
           metric "idle_iris_process_cpu_percent=$IRISCPU"
           check "8a. no frames are captured while the page is still (uploads_per_s <= 0.5)" num_le "$(field "$w" uploads_per_s)" 0.5
           check "8b. Iris itself uses almost no CPU while the page is still (< 3%)" num_le "${IRISCPU:-0}" 3
@@ -587,8 +587,8 @@ jobs:
           V key ctrl+q
           check "9a. Iris exits on ctrl+q" waitfor 20 bash -c "! kill -0 $IRIS 2>/dev/null"
           sleep 2
-          say "after a quit:"; ps -eo pid,ppid,stat,args | grep -E 'iris-gecko|sway|browser|zen|firefox' | grep -v -E 'grep|outer.conf' | tee -a $RESULTS
-          check "9b. nothing of Iris's stack is left after the quit (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|iris-gecko|/opt/browser' | grep -v grep"
+          say "after a quit:"; ps -eo pid,ppid,stat,args | grep -E 'linux/iris( |$)|iris-gecko|sway|browser|zen|firefox' | grep -v -E 'grep|outer.conf' | tee -a $RESULTS
+          check "9b. nothing of Iris's stack is left after the quit (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|linux/iris( |$)|iris-gecko|/opt/browser' | grep -v grep"
           check "9c. the private folder is gone" bash -c "! ls -d $XDG_RUNTIME_DIR/iris-gecko-* 2>/dev/null"
           cp $GKLOG $OUT/iris-gecko.run1.log; cp $EV $OUT/events.run1.log
           : > $EV
@@ -596,11 +596,11 @@ jobs:
           waitfor 120 iris_up
           waitfor 60 page_loaded index
           sleep 3
-          say "before kill -9: $(pgrep -fc 'iris-gecko|/opt/browser') processes of the stack"
+          say "before kill -9: $(pgrep -fc 'linux/iris( |$)|iris-gecko|/opt/browser') processes of the stack"
           kill -9 $IRIS
           sleep 4
-          say "after kill -9:"; ps -eo pid,ppid,stat,args | grep -E 'iris-gecko|browser|zen|firefox|sway' | grep -v -E 'grep|outer.conf' | tee -a $RESULTS
-          check "9d. nothing of Iris's stack is left after kill -9 (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|iris-gecko|/opt/browser' | grep -v grep"
+          say "after kill -9:"; ps -eo pid,ppid,stat,args | grep -E 'linux/iris( |$)|iris-gecko|browser|zen|firefox|sway' | grep -v -E 'grep|outer.conf' | tee -a $RESULTS
+          check "9d. nothing of Iris's stack is left after kill -9 (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|linux/iris( |$)|iris-gecko|/opt/browser' | grep -v grep"
           check "9e. the private folder is gone after kill -9" bash -c "! ls -d $XDG_RUNTIME_DIR/iris-gecko-* 2>/dev/null"
 
 

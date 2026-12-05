@@ -245,14 +245,14 @@ when isMainModule:
   check(re(r"^\d+\.\d+\.\d+$").matchFull("12.3.456"), "version")
   check(not re(r"[0-9a-f]{40}").matchFull("abc"), "hex length")
   check(re(r"[0-9a-f]{64}").matchFull("a".repeat(64)), "hex 64")
-  (ok, mt) = re(r"^cef_version=.*$", multiline = true).find("# x\ncef_version=1.2.3\nsha1=\n")
-  check(ok and mt.group(0) == "cef_version=1.2.3", "multiline anchors")
+  (ok, mt) = re(r"^tool_version=.*$", multiline = true).find("# x\ntool_version=1.2.3\nsha1=\n")
+  check(ok and mt.group(0) == "tool_version=1.2.3", "multiline anchors")
   (ok, mt) = re(r"(x|y)+z").find("xyxz")
   check(ok and mt.group(0) == "xyxz" and mt.group(1) == "x", "alternation in repetition")
   (ok, mt) = re(r"\bconst\b").find("unconst const")
   check(ok and mt.first == 8, "word boundary")
-  let (s2, n) = re(r"(url: )https://\S*cef_binary_\S*(\n(?: *#.*\n)*? *sha256: )[0-9a-f]{64}").subOnce(
-    "url: https://h/cef_binary_1_x.tar.bz2\n  # note\n  sha256: " & "0".repeat(64) & "\nrest",
+  let (s2, n) = re(r"(url: )https://\S*app_binary_\S*(\n(?: *#.*\n)*? *sha256: )[0-9a-f]{64}").subOnce(
+    "url: https://h/app_binary_1_x.tar.bz2\n  # note\n  sha256: " & "0".repeat(64) & "\nrest",
     proc(m: Match): string = m.group(1) & "NEW" & m.group(2) & "f".repeat(64))
   check(n == 1 and "NEW" in s2 and "f".repeat(64) in s2 and s2.endsWith("rest"), "the manifest pattern")
   echo "miniregex ok"

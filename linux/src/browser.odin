@@ -68,7 +68,7 @@ browser_start :: proc() -> bool {
 	text_init()
 	clipboard_init(w)
 	w.keymap = proc(w: ^plat.Window, format: u32, fd: i32, size: u32) { set_keymap(format, fd, size) }
-	when ENGINE_GECKO do gecko_set_keymap_bytes(w.keymap_raw)
+	gecko_set_keymap_bytes(w.keymap_raw)
 	w.modifiers = proc(w: ^plat.Window, depressed, latched, locked, group: u32) { set_modifiers(depressed, latched, locked, group) }
 	w.pointer = proc(w: ^plat.Window, e: plat.Pointer_Event) { browser_pointer(e) }
 	w.key = proc(w: ^plat.Window, e: plat.Key_Event) { browser_key(e) }
@@ -87,7 +87,7 @@ browser_start :: proc() -> bool {
 }
 
 browser_quit :: proc() {
-	cef_diag_exit("Iris quits (the window was closed, or the quit command)")
+	diag_exit("Iris quits (the window was closed, or the quit command)")
 	browser_save_session()
 	privacy_flush()
 	clear_on_exit()
@@ -98,13 +98,9 @@ browser_quit :: proc() {
 // ---------------------------------------------------------------- drawing
 
 browser_draw :: proc(w: ^plat.Window) {
-	when ENGINE_GECKO {
-		m := ui_busy_start()
-		browser_draw_frame(w)
-		ui_draw_done(m)
-	} else {
-		browser_draw_frame(w)
-	}
+	m := ui_busy_start()
+	browser_draw_frame(w)
+	ui_draw_done(m)
 }
 
 browser_draw_frame :: proc(w: ^plat.Window) {
@@ -188,13 +184,12 @@ screen_tabs :: proc() -> []^Tab {
 /// draws in software (a CPU-drawn glass window at 60 fps is every core)
 SOFT_DRAW_FPS :: 15.0
 
-/// the cap in use: 15 for a CPU-drawn window; the Gecko engine's page is
-/// what you watch, so it is allowed 60 (IRIS_SOFT_FPS sets either)
+/// the most window draws a second on a CPU-drawn window: 60 (IRIS_SOFT_FPS sets it)
 soft_draw_fps :: proc() -> f64 {
 	@(static) cached: f64
 	if cached == 0 {
 		cached = SOFT_DRAW_FPS
-		when ENGINE_GECKO do cached = 60
+		cached = 60 // the page is what you watch; the 15 of a CPU-drawn window would halve it
 		if v := env("IRIS_SOFT_FPS"); len(v) > 0 {
 			if f, ok := strconv.parse_f64(v); ok && f > 0 do cached = f
 		}
@@ -336,9 +331,8 @@ browser_select :: proc(t: ^Tab) {
 	if split_on() && !split_has(t) do split_end()
 	shell.chat = false
 	t.seen = now_seconds()
-	// (CEF engine agent) the new tab is current before the old one is
-	// hidden: the engine may freeze or put to sleep the tab you left, and
-	// must not take it for the current one
+	// the new tab is current before the old one is hidden: the engine
+	// must not take the tab you left for the current one
 	b.current = t
 	if old != nil && old.page != nil {
 		page_set_visible(old.page, false)

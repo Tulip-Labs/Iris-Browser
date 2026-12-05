@@ -5,7 +5,7 @@
 //! The caller owns the clock (every write that has a time takes `now`, in
 //! seconds), so the tests do not depend on it. Rows travel as JSON text:
 //! a chat message is stored as the JSON the interface made, and only its
-//! words are indexed. One connection behind a mutex; CEF's IO threads and the
+//! words are indexed. One connection behind a mutex; the bridge's threads and the
 //! UI thread may all ask.
 
 use rusqlite::{params, Connection, OptionalExtension};

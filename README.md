@@ -9,12 +9,12 @@
 <p align="center">
   <b>A browser you talk to.</b><br>
   Say what you want, and Iris carries it to the web.<br>
-  Linux. Odin, Wayland and Chromium (CEF). No GTK, no X11. Drawn in characters.
+  Linux. Odin, Wayland and Firefox. No GTK, no X11. Drawn in characters.
 </p>
 
 <p align="center">
   <img alt="Odin" src="https://img.shields.io/badge/Odin-dev--2026--11-3882D2?style=flat-square">
-  <img alt="Chromium (CEF)" src="https://img.shields.io/badge/Chromium_(CEF)-156-2B8DD6?style=flat-square">
+  <img alt="Firefox" src="https://img.shields.io/badge/Firefox-161-FF7139?style=flat-square">
   <img alt="Wayland" src="https://img.shields.io/badge/Wayland-native-FFBC00?style=flat-square&logo=wayland&logoColor=black">
   <img alt="License: GPL 3.0" src="https://img.shields.io/badge/license-GPL%203.0-6B7280?style=flat-square">
 </p>
@@ -35,17 +35,17 @@
 
 ## What it is
 
-Iris is one window and one conversation. Your spaces sit in a strip above the input; open one and its tabs and chats drop down as a list. Type below what you want, and Iris answers with a short chain of steps. There is no tab strip, no address bar and no side bar. Beside the input are two buttons: the palette and the downloads.
+Iris is one window and one conversation. Your spaces sit in a strip above the input; open one and its tabs and chats drop down as a list. Type below what you want, and Iris answers with a short chain of steps. There is no tab strip and no address bar. When a page is in front, your tabs are a list at its left (a Zen-style sidebar: pinned first, one row per tab); it folds to a strip in a narrow window. Beside the input are two buttons: the palette and the downloads.
 
 - **Spaces are dropdowns.** Each space holds its tabs and its chats, with no limit on how many spaces you make. Each has its own cookies, storage, cache and sign-ins. Private keeps nothing.
-- **Tabs rest and come back.** A tab you leave is not closed. Video sites stop where you were when you leave; other pages rest after a short grace and wake where they were. A tab stays until you finish it.
+- **Tabs stay until you finish them.** A tab you leave is not closed, and every tab stays awake (resting tabs is not done yet).
 - **Models do the work, not slash commands.** What you type is turned into calls of a small tool table (open a page, search, resume or finish a tab, make or switch a space, recall, show downloads, change the palette). See [How a sentence becomes things done](#how-a-sentence-becomes-things-done).
 - **A library on your computer.** Chats are kept in one local SQLite file and searched with FTS5. Nothing leaves your machine.
-- **Shields built in.** Ads and trackers are blocked inside the engine (Brave's adblock-rust and uBlock Origin's lists), cookie banners are hidden, tracking parameters are stripped, http is tried over https first, and sites Iris does not trust open in an automatic sandbox.
+- **Shields built in.** Ads and trackers are blocked (Brave's adblock-rust and uBlock Origin's lists, applied to Firefox through a small add-on and Iris's Rust bridge), cookie banners are hidden, tracking parameters are stripped and http is tried over https first.
 - **In characters.** The whole interface is a grid of characters on a Swiss layout, in cream, crimson and gold by day and black, crimson and gold by night. Her eye, in few characters, is the icon. It scales from a wide screen to a phone-sized window.
 - **No account, no telemetry.** Once a day Iris asks GitHub for the newest release; that is all. See [PRIVACY.md](PRIVACY.md).
 
-Also: Reader for articles, downloads, and DRM video through a Widevine module you already have.
+Also: Reader for articles and downloads.
 
 ## How a sentence becomes things done
 
@@ -69,20 +69,21 @@ What is not done yet: the FunctionGemma weights are not shipped (put the `.gguf`
 
 ## Install
 
-Download `Iris-Cef-x86_64.flatpak` from the newest Chromium release on the [releases](https://github.com/Tulip-Labs/Iris-Browser/releases) page:
+Download `Iris-Cef-x86_64.flatpak` from the newest release on the [releases](https://github.com/Tulip-Labs/Iris-Browser/releases) page:
 
     flatpak install --user Iris-Cef-x86_64.flatpak
-    flatpak run io.github.tulip_labs.Iris
+    flatpak run io.github.tulip_labs.Iris.Cef
 
-It needs the GNOME 50 runtime and a Wayland session. On niri 26.04 and newer the blur behind the window comes on by itself.
+The file name, the app id and the `cef-v` release tags keep the name of the first engine so that copies already installed find their updates; they will change only when the owner decides. The Flatpak carries Firefox, a private copy of sway and Iris. It needs the GNOME 50 runtime and a Wayland session. On niri 26.04 and newer the blur behind the window comes on by itself.
+
+Iris runs the browser as a hidden client of a private compositor (a headless sway that Iris starts and ends with itself), shows what that draws inside its own window, sends it your keys and mouse, and controls it over Marionette. Zen works the same way: set `IRIS_GECKO_BIN` to its binary. Without the Flatpak, Iris looks for `firefox` or `zen` and `sway` on the path.
 
 ## Build
 
-You need Odin (dev-2026-11 or newer), a C compiler to link with (clang, or gcc through `ODIN_CLANG_PATH`), Rust (cargo, for Iris's core in `core/`), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, and a CEF binary distribution.
+You need Odin (dev-2026-11 or newer), a C compiler to link with (clang, or gcc through `ODIN_CLANG_PATH`), Rust (cargo, for Iris's core in `core/`), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, a Firefox (or Zen) and sway to run it against.
 
 You also need Nim 2 (every script in the repository is Nim; Mojo checks the brace style). Odin, Rust, Nim and Mojo are the only languages here.
 
-    export CEF_DIR=/path/to/cef_binary
     nim r linux/build.nim check-types   # type-check, no libraries needed
     nim r linux/build.nim test          # the tests
     nim r linux/build.nim check         # every C binding and the Rust/Odin ABI against the real headers
@@ -100,7 +101,7 @@ Or the Flatpak, as CI builds it:
 
 ```
 linux/                      Iris for Linux (Odin; no GTK, no X11)
-  build.nim                 builds, tests and checks (also: gen, bind, shield, install)
+  build.nim                 builds, tests and checks (also: tools, gen, bind, shield, install)
   plat/, wl/                the window: its own Wayland client (xdg-shell, fractional scale,
                             cursor shapes, background blur), keys, EGL; the protocols as tables
   src/
@@ -109,19 +110,22 @@ linux/                      Iris for Linux (Odin; no GTK, no X11)
     world.odin, tools.odin  the ontology and rules; the tool table and symbolic execution
     rag.odin, dates.odin    recall by topic and by date
     fgemma.odin             the local planner (llama.cpp), with the rules as fallback
-    spaces.odin, tab.odin   spaces and their tabs; cef_sleep.odin lets tabs rest and resume
+    spaces.odin, tab.odin   spaces and their tabs
     library.odin            chats and search, through the Rust core
     tokens.odin, theme.odin the palettes, light and night
     text.odin, raster.odin  fontconfig, HarfBuzz, DejaVu Sans Mono, one glyph atlas
     render.odin             the OpenGL ES renderer
     chrome.odin             menus, dialogs; clicks and keys
-    cef_*.odin              Chromium through CEF's C API, windowless: processes, containers,
-                            pixels as DMA-BUFs, Shields in the request handler, DRM
+    gecko_*.odin, sidebar.odin
+                            Firefox: the private sway, Marionette, the capture of its
+                            output into the page, input; the tab sidebar
     shields.odin, rules.odin, shield_match.odin   the lists, turned into rules
     core_ffi.odin           bindings to the Rust core
+  gecko/                    the browser's preferences, the shared-memory ring, its tests
   resources/                fonts, the icon, the portrait as data
 core/                       the Rust core behind a flat C interface:
-                            adblock-rust, and the chat store (SQLite + FTS5)
+                            adblock-rust, the chat store (SQLite + FTS5), and ipc_bridge,
+                            which carries Firefox's add-on events and filters to Iris
 tools/                      Nim: bindings generators, ABI checks (Rust to Odin, C headers, Wayland)
 packaging/                  the Flatpak manifest, desktop file, metainfo, release notes
 site/                       the website, written in Nim and built in CI

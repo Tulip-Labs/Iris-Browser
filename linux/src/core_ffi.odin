@@ -80,7 +80,7 @@ if v.payload != nil do payload = strings.clone(string(cstring(v.payload)), alloc
 return v.action, payload
 }
 
-/// the same, with the request type as a C string (CEF's IO thread)
+/// the same, with the request type as a C string (any thread)
 core_adblock_check_c :: proc(e: ^Adblock, url, page: string, request_type: cstring, allocator := context.temp_allocator) -> (action: u32, payload: string) {
 if e == nil do return CORE_ALLOW, ""
 v: Core_Verdict

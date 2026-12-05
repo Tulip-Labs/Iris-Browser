@@ -1,17 +1,41 @@
 # Iris as a Flatpak
 
-`io.github.tulip_labs.Iris.Cef.yml` builds Iris (Chromium), app ID
+`io.github.tulip_labs.Iris.Cef.yml` builds Iris, app ID
 `io.github.tulip_labs.Iris.Cef`: the Odin app from `linux/` (Wayland, EGL and
-OpenGL ES, no GTK) with Chromium, through CEF, as its page engine. It uses the
-GNOME 50 SDK, and CEF 156.0.32 from its minimal binary distribution,
-downloaded rather than built: the bundle builds in minutes. libcef.so, its
-`.pak` files, `icudtl.dat` and `locales/` go to `/app/lib/iris-cef` (CEF reads
-the ICU data from libcef.so's folder). Iris itself is built with
-`CEF_DIR=... nim r linux/build.nim release`.
+OpenGL ES, no GTK), Firefox as its page engine, and sway with wlroots as the
+private compositor Iris keeps the browser in. It uses the GNOME 50 SDK.
 
-CI builds it on every push (`.github/workflows/linux.yml`, jobs `odin-cef` and
-`flatpak-cef`), and each release (tags `cef-v*`) carries the bundle,
-`Iris-Cef-x86_64.flatpak`:
+The app id, the bundle's file name (`Iris-Cef-x86_64.flatpak`) and the release
+tags (`cef-v*`) keep the name of the first engine, which is gone. Copies
+already installed look for updates by them, and renaming would leave those
+copies behind. When to rename is a decision for the owner.
+
+What is in it, and under which license:
+
+- **Firefox**, Mozilla's official release build for Linux x86_64 (en-US),
+  unmodified, from ftp.mozilla.org, in `/app/lib/firefox`: MPL-2.0. It was
+  chosen over Zen because Mozilla publishes a signed checksum list for it
+  (SHA256SUMS) and a stable release cadence; Zen is a Firefox fork that
+  works the same way for Iris (set `IRIS_GECKO_BIN`) but is not pinned by
+  checksum from a vendor list in the same way.
+- **sway** and **wlroots**, built from source in the manifest: MIT.
+- **json-c**, which sway needs: MIT.
+- Iris itself, built with `nim r linux/build.nim release`, and Iris's Rust
+  core and `ipc_bridge`.
+
+## How it updates
+
+`packaging/firefox.lock` holds the Firefox version and its SHA-256 that the
+manifest pins. `.github/workflows/firefox-update.yml` runs weekly: when
+Mozilla has a newer release it checks the tarball against Mozilla's own
+SHA256SUMS and opens a draft pull request that changes the lock and the
+manifest. A person reads it; `gecko-view.yml` runs on it, because Marionette
+and the page layout move with Firefox. `nim r tools/repocheck.nim firefox-pin`
+checks that the lock and the manifest agree. A release of Iris then carries the
+new Firefox; Iris does not update the browser by itself (its updater is off).
+
+CI builds the bundle on every push (`.github/workflows/linux.yml`, jobs `odin`
+and `flatpak`), and each release (tags `cef-v*`) carries it:
 
     flatpak install --user Iris-Cef-x86_64.flatpak
 
@@ -21,8 +45,12 @@ flathub https://dl.flathub.org/repo/flathub.flatpakrepo`).
 
 To build it yourself:
 
-    flatpak install --user flathub org.gnome.Sdk//50
+    flatpak install --user flathub org.gnome.Sdk//50 org.freedesktop.Sdk.Extension.rust-stable
     flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml
+
+The sha256 values in the manifest for Firefox, sway and wlroots start as
+placeholders; CI fills in the real ones (job `flatpak`) and prints them: pin
+them in the manifest and in `packaging/firefox.lock` afterwards.
 
 ## Flathub
 
@@ -32,9 +60,10 @@ That submission is for a person on the team to prepare.
 
 ## The page sandbox
 
-Pages run inside Flatpak's sandbox. Chromium's own renderer sandbox is off
-(`no_sandbox`): it needs a setuid helper or user namespaces, which a Flatpak
-has neither of.
+Pages run inside Flatpak's sandbox. Firefox's own content sandbox is off
+(`MOZ_DISABLE_CONTENT_SANDBOX=1`): it needs user namespaces, which a Flatpak
+does not give. A page that escapes Firefox's renderer is therefore stopped
+only by Flatpak's sandbox.
 
 ## Glass and the compositor
 
@@ -45,51 +74,36 @@ the window stays nearly solid.
 
 ## Its own releases (tags `cef-v*`)
 
-Iris for Linux has releases of its own: a tag
-`cef-vX.Y.Z` runs `.github/workflows/release-cef.yml`, which builds this
-Flatpak (linux.yml's `odin-cef` and `flatpak-cef` jobs) and publishes a
-release "Iris (Chromium) X.Y.Z" with only `Iris-Cef-x86_64.flatpak` and
-`SHA256SUMS`, its notes from `packaging/release-notes-cef.md`. It is never
-marked latest, so the update check of old Android
-installs (`releases/latest`) never reads it; Iris (Chromium) looks for the newest
-`cef-v*` release itself and links to its bundle. Its version is
-`CEF_VERSION` in `linux/src/version_cef.odin`; `nim r tools/repocheck.nim versions-cef`
-checks it against the notes and the tag.
+A tag `cef-vX.Y.Z` runs `.github/workflows/release-cef.yml`, which builds this
+Flatpak (linux.yml's `odin` and `flatpak` jobs) and publishes a release
+"Iris X.Y.Z" with only `Iris-Cef-x86_64.flatpak` and `SHA256SUMS`, its notes
+from `packaging/release-notes-linux.md`. It is never marked latest, so the
+update check of old Android installs (`releases/latest`) never reads it; Iris
+looks for the newest `cef-v*` release itself and links to its bundle. Its
+version is `BUILD_VERSION` in `linux/src/version.odin`;
+`nim r tools/repocheck.nim versions-linux` checks it against the notes and the
+tag.
 
-    # CEF_VERSION and the top line of release-notes-cef.md say 2.4.0
-    nim r tools/repocheck.nim versions-cef cef-v2.4.0
-    git tag cef-v2.4.0 && git push origin cef-v2.4.0
+    # BUILD_VERSION and the top line of release-notes-linux.md say 4.0.0
+    nim r tools/repocheck.nim versions-linux cef-v4.0.0
+    git tag cef-v4.0.0 && git push origin cef-v4.0.0
 
-CI also runs Speedometer 3.1 in this Flatpak and in Google Chrome (job
-`bench`, informational) and puts both scores and their ratio in the job
-summary. Runners have no GPU, so both draw in software: the ratio is Iris's
-overhead next to Chrome, not a real-world score. Iris runs it through
-`IRIS_CEF_BENCH_URL=<url>`: it loads the page, waits for the score, prints
-`SPEEDOMETER <score>` and exits.
-
-The tarball's sha256 in the manifest is a placeholder until CI prints the
-real one (job `flatpak-cef`, as a warning): pin it then.
+CI also runs Speedometer 3.1 in Firefox (job `bench`, informational) and puts
+the score in the job summary. Runners have no GPU, so it draws in software:
+the number is for comparing runs, not a real-world score. There is no
+Chromium to compare with any more.
 
 What to know about it:
 
-- **Chromium's renderer sandbox is off** (`no_sandbox`): see above. Renderers
-  run inside Flatpak's sandbox only.
-- **No H.264/H.265/AAC**: CEF's binaries ship Chromium's ffmpeg without the
-  proprietary codecs (VP9, AV1 and Opus play; YouTube works). The
-  ffmpeg-full extension cannot help (Chromium does not use GStreamer).
-- Pages are drawn on the GPU: Chromium hands Iris each frame as a DMA-BUF,
-  copied on the GPU into the page's texture, with no pixel through the CPU.
-  `IRIS_CEF_GPU=0` goes back to software frames (SwiftShader, copied on the
-  CPU: more CPU).
-- Much larger: libcef.so alone is a few hundred MB.
-
-How a closed tab's memory comes back: every normal tab shares one request
-context (one cookie jar, so a sign-in is everywhere; containers, private
-tabs and each sandboxed tab have their own). A context per tab would also
-force a renderer per tab, but would split sign-ins, so instead Chromium
-runs with `--site-per-process`, each renderer reports its pid to the
-browser process, the tab is closed with `CloseBrowser(force)` and every
-reference to it goes in `OnBeforeClose` (matched by browser id). A few
-seconds later each pid the tab reported that is still alive, still Iris's
-own descendant and used by no open tab is killed. Same-site tabs that
-Chromium put in one renderer keep it until the last of them closes.
+- **Codecs**: Firefox plays H.264 and AAC through the system's libavcodec,
+  which is not in the GNOME runtime; the ffmpeg-full extension is not added
+  yet. VP8, VP9, AV1, Opus and Vorbis play.
+- **DRM**: Widevine is not shipped. On a machine with a GPU Firefox's switch
+  for it is on and would fetch the module from Google when a site asks; that
+  path is not tested.
+- **GPU**: with a render node the private compositor and the browser use it;
+  without one they draw on the CPU (`IRIS_GECKO_SOFTWARE=1` forces that). What
+  CI verifies is the CPU path. The compositor's GPU (gles2) renderer could not
+  be started on the CI runner (no render node), so Iris reads its output from
+  shared memory (`ext-image-copy-capture`), not as a DMA-BUF.
+- **Size**: Firefox is about 90 MB to download and 250 MB installed.

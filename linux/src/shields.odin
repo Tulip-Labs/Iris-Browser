@@ -21,6 +21,7 @@ import "core:thread"
 import "core:time"
 
 // the Flatpak's ID: the window's app_id
+// the app id keeps its first name (.Cef): copies installed under it look for updates by it
 APP_ID :: "io.github.tulip_labs.Iris.Cef"
 USER_AGENT :: "Iris/" + BUILD_VERSION
 
@@ -101,7 +102,7 @@ shields_start :: proc() {
 	_ = builtin_hosts()
 	// the matcher the last start made, read now; or, the first time,
 	// Iris's own domains: either way requests are checked from the start
-	if !cef_load_cached(shield_level()) do cef_boot(shield_level())
+	if !load_cached(shield_level()) do boot_matcher(shield_level())
 	shields_settle()
 	after(8000, proc(_: rawptr) { refresh_lists() }, nil)
 }
@@ -121,7 +122,7 @@ shields_settle :: proc() {
 		shields_build(l)
 		return
 	}
-	if cef_load_cached(l) do return
+	if load_cached(l) do return
 	shields_build(l)
 }
 
@@ -140,13 +141,13 @@ RULES_REV :: 4
 
 // ---------------------------------------------------------------- the matcher's file
 
-@(private="file") cef_cache_path :: proc(l: Level) -> string {
-	return fmt.tprintf("%s/cef-%v.bin", shields.dir, l)
+@(private="file") cache_path :: proc(l: Level) -> string {
+	return fmt.tprintf("%s/matcher-%v.bin", shields.dir, l)
 }
 
 /// what the matcher of a level is made from: the converter, Iris's own
 /// list, and each list's file as it is now
-@(private="file") cef_cache_key :: proc(l: Level, allocator := context.temp_allocator) -> string {
+@(private="file") cache_key :: proc(l: Level, allocator := context.temp_allocator) -> string {
 	b := strings.builder_make(allocator)
 	fmt.sbprintf(&b, "r%d %v %08x", RULES_REV, l, builtin_rev())
 	for li in level_lists(l) {
@@ -162,20 +163,20 @@ RULES_REV :: 4
 
 /// the matcher the last build of this level left, when the lists are still
 /// those it was made from
-@(private="file") cef_load_cached :: proc(l: Level) -> bool {
+@(private="file") load_cached :: proc(l: Level) -> bool {
 	start := time.now()
-	data, ok := read_file(cef_cache_path(l), runtime.heap_allocator())
+	data, ok := read_file(cache_path(l), runtime.heap_allocator())
 	if !ok do return false
-	m := matcher_load(data, cef_cache_key(l))
+	m := matcher_load(data, cache_key(l))
 	if m == nil do return false
-	cef_shields_install(m)
+	engine_shields_install(m)
 	shields.have = l
 	// Brave's engine from its cache file, on a thread (deserializing a few
 	// hundred thousand rules takes a while: never on the UI thread, never
 	// before the first page); until it is in, the matcher answers
 	Load :: struct { l: Level, key: string, e: ^Adblock }
 	job := new(Load)
-	job.l, job.key = l, adblock_key(cef_cache_key(l), context.allocator)
+	job.l, job.key = l, adblock_key(cache_key(l), context.allocator)
 	thread.create_and_start_with_poly_data(job, proc(job: ^Load) {
 		job.e = adblock_cache_load(job.l, job.key)
 		runtime.default_temp_allocator_destroy(&runtime.global_default_temp_allocator_data)
@@ -183,8 +184,8 @@ RULES_REV :: 4
 			job := cast(^Load)d
 			defer { delete(job.key); free(job) }
 			// a level changed meanwhile, or a newer build is in: this one is not wanted
-			if job.e != nil && job.l == shield_level() && cef_adblock() == nil {
-				cef_adblock_install(job.e)
+			if job.e != nil && job.l == shield_level() && engine_adblock() == nil {
+				engine_adblock_install(job.e)
 				if shields.installed != nil do shields.installed()
 			} else if job.e != nil {
 				iris_adblock_destroy(job.e)
@@ -197,14 +198,14 @@ RULES_REV :: 4
 
 /// the first start: Iris's own domains (and what is always left alone)
 /// until the lists come
-@(private="file") cef_boot :: proc(l: Level) {
+@(private="file") boot_matcher :: proc(l: Level) {
 	arena: virtual.Arena
 	if virtual.arena_init_growing(&arena) != nil do return
 	defer virtual.arena_destroy(&arena)
 	context.allocator = virtual.arena_allocator(&arena)
 	c := Converter{level = l, builtin = true}
 	r := converter_rules(&c)
-	if m := matcher_from(&r); m != nil do cef_shields_install(m)
+	if m := matcher_from(&r); m != nil do engine_shields_install(m)
 }
 
 // ---------------------------------------------------------------- building: lists -> rules, on a thread
@@ -215,7 +216,7 @@ RULES_REV :: 4
 	lists:   [dynamic]List,
 	key:     string,
 	matcher: ^Matcher,
-	adblock: ^Adblock, // Brave's engine, from the same lists (cef_adblock.odin)
+	adblock: ^Adblock, // Brave's engine, from the same lists (engine_adblock.odin)
 }
 
 @(private="file") shields_build :: proc(l: Level) {
@@ -236,7 +237,7 @@ RULES_REV :: 4
 		append(&job.paths, list_file(li, context.allocator))
 		append(&job.lists, li)
 	}
-	job.key = cef_cache_key(l, context.allocator)
+	job.key = cache_key(l, context.allocator)
 	thread.create_and_start_with_poly_data(job, proc(job: ^Build) {
 		start := time.now()
 		arena: virtual.Arena
@@ -257,7 +258,7 @@ RULES_REV :: 4
 			data := matcher_bytes(&rules, job.key)
 			context.allocator = main_context.allocator
 			virtual.arena_destroy(&arena)
-			write_file(cef_cache_path(job.l), data)
+			write_file(cache_path(job.l), data)
 			job.matcher = matcher_load(data, job.key)
 			// Brave's engine from the same lists, for the cosmetic
 			// filters, scriptlets, redirects and $removeparam the matcher
@@ -285,8 +286,8 @@ RULES_REV :: 4
 				if job.adblock != nil do iris_adblock_destroy(job.adblock)
 			} else {
 				// the engine first: the matcher's install reapplies the shield to every page
-				cef_adblock_install(job.adblock)
-				cef_shields_install(job.matcher)
+				engine_adblock_install(job.adblock)
+				engine_shields_install(job.matcher)
 				shields.have = job.l
 			}
 			shields_done()

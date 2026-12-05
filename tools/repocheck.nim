@@ -1,15 +1,13 @@
 ## Small checks the CI runs on the repository.
 ##
-##   repocheck versions-cef   [TAG]   Iris (Chromium)'s version, its notes and a cef-v tag agree
+##   repocheck versions-linux [TAG]   Iris's version, its notes and a cef-v tag agree (the tag keeps its first name)
 ##   repocheck versions-shell [TAG]   Iris Shell's version, its notes and a shell-v tag agree
 ##   repocheck versions-terminal [TAG] Iris Terminal's version, its notes, the version the emulator
 ##                                    reports (XTVERSION, TERM_PROGRAM_VERSION) and a terminal-v tag agree
-##   repocheck cef-pin [--print | --verify FILE]
-##                                    packaging/cef_version.lock: write CEF_* to $GITHUB_ENV,
-##                                    print them, or check FILE against the lock's checksums
+##   repocheck firefox-pin            packaging/firefox.lock (the Firefox the Flatpak bundles) agrees with the manifest
 ##   repocheck screenshot FILE.png    the file is a drawn screen (not empty): size and variety of its bytes
 ## Run from the repository root.
-import std/[os, osproc, strutils]
+import std/[os, strutils]
 import miniregex
 
 proc firstGroup(text, pattern: string): string =
@@ -18,9 +16,9 @@ proc firstGroup(text, pattern: string): string =
 
 proc versions*(root, what, tag: string): (bool, string) =
   var (file, constPat, notesFile, notesPat, label, prefix) = ("", "", "", "", "", "")
-  if what == "cef":
-    (file, constPat) = ("linux/src/version_cef.odin", r"^CEF_VERSION :: ""(.*)""$")
-    (notesFile, notesPat, label, prefix) = ("packaging/release-notes-cef.md", r"^Iris \(Chromium\) ([0-9][0-9.]*):.*", "Iris (Chromium)", "cef-v")
+  if what == "linux":
+    (file, constPat) = ("linux/src/version.odin", r"^BUILD_VERSION :: ""(.*)""$")
+    (notesFile, notesPat, label, prefix) = ("packaging/release-notes-linux.md", r"^Iris ([0-9][0-9.]*):.*", "Iris", "cef-v")
   elif what == "terminal":
     (file, constPat) = ("terminal/src/version.odin", r"^VERSION :: ""(.*)""$")
     (notesFile, notesPat, label, prefix) = ("packaging/release-notes-terminal.md", r"^Iris Terminal ([0-9][0-9.]*):.*", "Iris Terminal", "terminal-v")
@@ -58,32 +56,19 @@ proc lockValue(lock, key: string): string =
   for l in readFile(lock).splitLines:
     if l.startsWith(key & "="): return l[key.len + 1 .. ^1]
 
-proc cefPin*(root: string, args: seq[string]): (bool, string) =
-  let lock = root / "packaging/cef_version.lock"
-  let (ver, sha1, sha256) = (lockValue(lock, "cef_version"), lockValue(lock, "sha1"), lockValue(lock, "sha256"))
-  if not re(r"^[0-9]+\.[0-9]+\.[0-9]+\+g.*\+chromium-[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$").matchFull(ver):
-    return (false, "cef_version.lock: bad cef_version '" & ver & "'\n")
-  let name = "cef_binary_" & ver & "_linux64_minimal"
-  let printed = "CEF_VERSION=" & ver & "\nCEF_TARBALL=" & name & "\nCEF_DIRNAME=" & name & "\nCEF_SHA1=" & sha1 & "\nCEF_SHA256=" & sha256 & "\n"
-  if args.len > 0 and args[0] == "--verify":
-    if args.len < 2: return (false, "file?\n")
-    var o = ""
-    for (tool, want, label) in [("sha1sum", sha1, "SHA-1"), ("sha256sum", sha256, "SHA-256")]:
-      if want.len > 0:
-        let (got, code) = execCmdEx(tool & " " & quoteShell(args[1]))
-        if code != 0 or got.splitWhitespace[0] != want:
-          return (false, "CEF tarball " & label & " differs from cef_version.lock\n")
-        o.add args[1] & ": OK (" & label & ")\n"
-    if sha1.len == 0 and sha256.len == 0:
-      o.add "::warning::cef_version.lock has no checksums yet; the next cef-update run fills them in\n"
-    return (true, o)
-  if args.len > 0 and args[0] == "--print": return (true, printed)
-  let env = getEnv("GITHUB_ENV")
-  if env.len == 0: return (false, "run in CI, or use --print\n")
-  let f = open(env, fmAppend)
-  f.write printed
-  f.close
-  (true, "")
+proc firefoxPin*(root: string): (bool, string) =
+  ## packaging/firefox.lock (firefox_version=, sha256=) and the manifest's Firefox source say the same
+  let lock = root / "packaging/firefox.lock"
+  let (ver, sha) = (lockValue(lock, "firefox_version"), lockValue(lock, "sha256"))
+  if not re(r"^[0-9]+\.[0-9]+(\.[0-9]+)?$").matchFull(ver): return (false, "firefox.lock: bad firefox_version '" & ver & "'\n")
+  let m = readFile(root / "packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml")
+  let url = "https://ftp.mozilla.org/pub/firefox/releases/" & ver & "/linux-x86_64/en-US/firefox-" & ver & ".tar.xz"
+  if url notin m: return (false, "the manifest does not use " & url & "\n")
+  if sha.len > 0:
+    if not re(r"^[0-9a-f]{64}$").matchFull(sha): return (false, "firefox.lock: bad sha256\n")
+    if sha notin m: return (false, "the manifest does not pin firefox.lock's sha256\n")
+    return (true, "Firefox " & ver & ", pinned by " & sha & "\n")
+  (true, "Firefox " & ver & " (no checksum in firefox.lock yet)\n")
 
 proc screenshot*(file: string): (bool, string) =
   let d = readFile(file)
@@ -94,12 +79,12 @@ proc screenshot*(file: string): (bool, string) =
 
 when isMainModule:
   let a = commandLineParams()
-  if a.len == 0: quit("usage: repocheck versions-cef|versions-shell|versions-terminal|cef-pin|screenshot", 2)
+  if a.len == 0: quit("usage: repocheck versions-linux|versions-shell|versions-terminal|firefox-pin|screenshot", 2)
   let (ok, o) = case a[0]
-    of "versions-cef": versions(".", "cef", if a.len > 1: a[1] else: "")
+    of "versions-linux": versions(".", "linux", if a.len > 1: a[1] else: "")
     of "versions-shell": versions(".", "shell", if a.len > 1: a[1] else: "")
     of "versions-terminal": versions(".", "terminal", if a.len > 1: a[1] else: "")
-    of "cef-pin": cefPin(".", a[1 .. ^1])
+    of "firefox-pin": firefoxPin(".")
     of "screenshot": screenshot(a[1])
     else: quit("unknown check " & a[0], 2)
   stdout.write o
