@@ -57,7 +57,7 @@ zip_close :: proc(z: ^Zip) {
 /// a byte of it is written anywhere: err says what is wrong ("" when nothing).
 zip_open :: proc(file: string) -> (z: Zip, err: string) {
 	z.fd = -1
-	fd, e := linux.open(cstr(file), {})
+	fd, e := linux.open(cstr(file), {.CLOEXEC}) // not inherited by a program that Iris starts
 	if e != .NONE do return z, "the download cannot be opened"
 	z.fd = fd
 	st: linux.Stat

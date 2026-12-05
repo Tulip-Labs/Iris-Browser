@@ -66,7 +66,7 @@ list_dir :: proc(p: string, allocator := context.temp_allocator) -> []string {
 }
 
 read_text :: proc(p: string, allocator := context.temp_allocator) -> (string, bool) {
-	fd, err := linux.open(cstr(p), {})
+	fd, err := linux.open(cstr(p), {.CLOEXEC})
 	if err != .NONE do return "", false
 	defer linux.close(fd)
 	buf := make([dynamic]u8, 0, 4096, allocator)
@@ -83,7 +83,7 @@ read_text :: proc(p: string, allocator := context.temp_allocator) -> (string, bo
 /// a small file written whole through a temporary one that reaches the disk first
 write_text :: proc(p: string, text: string) -> bool {
 	tmp := strings.concatenate({p, ".tmp"}, context.temp_allocator)
-	fd, err := linux.open(cstr(tmp), {.WRONLY, .CREAT, .TRUNC}, {.IRUSR, .IWUSR})
+	fd, err := linux.open(cstr(tmp), {.WRONLY, .CREAT, .TRUNC, .CLOEXEC}, {.IRUSR, .IWUSR})
 	if err != .NONE do return false
 	data := transmute([]u8)text
 	at := 0
@@ -149,7 +149,7 @@ free_bytes :: proc(p: string) -> i64 {
 
 /// the lock of a folder's installs: held until closed; false when another process has it
 lock_dir :: proc(p: string) -> (fd: linux.Fd, ok: bool) {
-	f, err := linux.open(cstr(p), {.RDWR, .CREAT}, {.IRUSR, .IWUSR})
+	f, err := linux.open(cstr(p), {.RDWR, .CREAT, .CLOEXEC}, {.IRUSR, .IWUSR})
 	if err != .NONE do return -1, false
 	if linux.flock(f, {.EX, .NB}) != .NONE {
 		linux.close(f)
@@ -164,7 +164,7 @@ unlock :: proc(fd: linux.Fd) {
 
 /// a file for writing a download or an extracted file: created or truncated, readable by you alone until it is finished
 create_file :: proc(p: string, append_to := false) -> (linux.Fd, bool) {
-	flags := linux.Open_Flags{.WRONLY, .CREAT}
+	flags := linux.Open_Flags{.WRONLY, .CREAT, .CLOEXEC}
 	if !append_to do flags += {.TRUNC}
 	fd, err := linux.open(cstr(p), flags, {.IRUSR, .IWUSR})
 	if err != .NONE do return -1, false
