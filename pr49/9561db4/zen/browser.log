@@ -1,0 +1,24 @@
+JavaScript warning: moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs, line 443: unreachable code after return statement
+1796478029176	Marionette	INFO	Listening on port 42671
+[Parent 2592, Main Thread] WARNING: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+: 'glib warning', file toolkit/xre/nsSigHandlers.cpp:244
+
+** (zen:2592): WARNING **: 13:40:29.182: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+
+JavaScript warning: chrome://browser/content/tabbrowser/drag-and-drop.js, line 1488: unreachable code after return statement
+JavaScript warning: moz-src:///browser/components/tabbrowser/Tabbrowser.sys.mjs, line 551: unreachable code after return statement
+JavaScript warning: chrome://browser/content/tabbrowser/tabs.mjs, line 1077: unreachable code after return statement
+JavaScript warning: moz-src:///browser/components/urlbar/UrlbarMuxerStandard.sys.mjs, line 966: unreachable code after return statement
+JavaScript error: resource://gre/modules/BrowserTelemetryUtils.sys.mjs, line 40: TypeError: can't access property "browsingContext", browser is null
+JavaScript error: resource://gre/modules/BrowserTelemetryUtils.sys.mjs, line 40: TypeError: can't access property "browsingContext", browser is null
+JavaScript error: resource://gre/modules/BrowserTelemetryUtils.sys.mjs, line 40: TypeError: can't access property "browsingContext", browser is null
+JavaScript error: resource://gre/modules/BrowserTelemetryUtils.sys.mjs, line 40: TypeError: can't access property "browsingContext", browser is null
+JavaScript warning: http://127.0.0.1:8099/scroll.html, line 18: Script terminated by timeout at:
+tick@http://127.0.0.1:8099/scroll.html:18:3
+
+JavaScript error: resource://gre/modules/BrowserTelemetryUtils.sys.mjs, line 40: TypeError: can't access property "browsingContext", browser is null
+JavaScript error: resource://gre/modules/BrowserTelemetryUtils.sys.mjs, line 40: TypeError: can't access property "browsingContext", browser is null
+JavaScript error: resource://gre/modules/BrowserTelemetryUtils.sys.mjs, line 40: TypeError: can't access property "browsingContext", browser is null
+JavaScript error: resource://gre/modules/BrowserTelemetryUtils.sys.mjs, line 40: TypeError: can't access property "browsingContext", browser is null
+JavaScript error: resource://gre/modules/BrowserTelemetryUtils.sys.mjs, line 40: TypeError: can't access property "browsingContext", browser is null
+JavaScript error: resource://gre/modules/BrowserTelemetryUtils.sys.mjs, line 40: TypeError: can't access property "browsingContext", browser is null
