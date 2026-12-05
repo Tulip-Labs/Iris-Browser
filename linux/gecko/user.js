@@ -15,6 +15,8 @@ user_pref("browser.tabs.closeWindowWithLastTab", false);
 user_pref("browser.tabs.warnOnClose", false);
 user_pref("browser.warnOnQuit", false);
 user_pref("browser.sessionstore.resume_from_crash", false);
+user_pref("browser.sessionstore.interval", 600000);
+user_pref("browser.sessionstore.privacy_level", 2);
 user_pref("browser.link.open_newwindow", 3);
 user_pref("browser.link.open_newwindow.restriction", 0);
 user_pref("browser.fullscreen.autohide", false);

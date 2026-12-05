@@ -599,10 +599,26 @@ jobs:
           shot window-final
           say "peak memory of the stack:"; ps -eo rss,comm --sort=-rss | head -8 | tee -a $RESULTS
 
+          # ---- P. a private tab: open when Iris quits, it must leave nothing in the browser's profile
+          PRIVMARK=irisprivmark$RANDOM$RANDOM
+          PROFILE=$XDG_DATA_HOME/iris/gecko/profile
+          mark
+          V key ctrl+shift+n , sleep 600 , key ctrl+l , sleep 300 , type http://127.0.0.1:8099/next.html?$PRIVMARK , key enter
+          check "P1. a private tab loaded its page" waitfor 30 ev_since 'loaded=next'
+          sleep 3
+          say "tabs now: $(tabs_line)"
+
           # ---- 9. no zombies: a quit, and a kill -9
           V key ctrl+q
           check "9a. Iris exits on ctrl+q" waitfor 20 bash -c "! kill -0 $IRIS 2>/dev/null"
           sleep 2
+          say "private at the quit: $(grep 'private ended' $GKLOG | tail -1)"
+          hits=$(grep -rla "$PRIVMARK" $PROFILE 2>/dev/null | sed "s|$PROFILE/||" | tr '\n' ' ')
+          say "  files of the browser's profile that name the private page: ${hits:-none}"
+          others=$(grep -rla "$PRIVMARK" $HOME 2>/dev/null | grep -v "^$PROFILE/" | tr '\n' ' ')
+          say "  (informational) other files under HOME that name it: ${others:-none}"
+          check "P2. the private page is nowhere in the browser's profile after the quit (history, icons, session files, cache)" test -z "$hits"
+          check "P3. the browser's own session files are gone after the quit (Iris keeps its tabs itself)" bash -c "! ls -d $PROFILE/sessionstore.jsonlz4 $PROFILE/sessionstore-backups 2>/dev/null"
           say "after a quit:"; ps -eo pid,ppid,stat,args | grep -E 'linux/iris( |$)|iris-gecko|sway|browser|zen|firefox' | grep -v -E 'grep|outer.conf' | tee -a $RESULTS
           check "9b. nothing of Iris's stack is left after the quit (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|linux/iris( |$)|iris-gecko|/opt/browser' | grep -v grep"
           check "9c. the private folder is gone" bash -c "! ls -d $XDG_RUNTIME_DIR/iris-gecko-* 2>/dev/null"

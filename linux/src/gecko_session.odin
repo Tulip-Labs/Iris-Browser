@@ -17,6 +17,7 @@ import "core:fmt"
 import "core:os"
 import "core:strings"
 import "core:sys/linux"
+import "core:testing"
 
 
 Spawn_Setup :: struct {
@@ -127,9 +128,9 @@ gecko_guard_main :: proc() {
 			if len(s) >= 1 {
 				arg := len(s) > 2 ? s[2:] : ""
 				switch s[0] {
-				case 'g': if v, ok := parse_i32(arg); ok do append(&groups, v)
-				case 'p': if v, ok := parse_i32(arg); ok do append(&pids, v)
-				case 'd': append(&dirs, strings.clone(arg))
+				case 'g': if v, ok := parse_i32(arg); ok && guard_target_ok(v) do append(&groups, v)
+				case 'p': if v, ok := parse_i32(arg); ok && guard_target_ok(v) do append(&pids, v)
+				case 'd': if guard_dir_ok(arg) do append(&dirs, strings.clone(arg))
 				case 'x': clean = true
 				}
 			}
@@ -143,6 +144,26 @@ gecko_guard_main :: proc() {
 	// let the dying finish before the folders go
 	linux.nanosleep(&linux.Time_Spec{time_sec = 0, time_nsec = 200_000_000}, nil)
 	for d in dirs do os.remove_all(d)
+}
+
+/// a process or group the guardian may end: never 0 (its own group), 1 (init)
+/// or a negative number (kill(-1) is every process of the user), whatever the
+/// line said
+guard_target_ok :: proc(id: i32) -> bool {
+	return id > 1
+}
+
+/// a folder the guardian may remove: only Iris's own private folder
+/// (an absolute path ending in iris-gecko-PID), never a parent or the home
+guard_dir_ok :: proc(d: string) -> bool {
+	if len(d) < 2 || d[0] != '/' do return false
+	if strings.contains(d, "/../") || strings.has_suffix(d, "/..") || strings.contains(d, "/./") do return false
+	base := d[strings.last_index_byte(d, '/') + 1:]
+	if !strings.has_prefix(base, "iris-gecko-") do return false
+	pid := base[len("iris-gecko-"):]
+	if len(pid) == 0 do return false
+	for c in transmute([]u8)pid do if c < '0' || c > '9' do return false
+	return true
 }
 
 @(private="file") parse_i32 :: proc(s: string) -> (v: i32, ok: bool) {
@@ -205,7 +226,7 @@ gecko_guard_release :: proc() {
 
 /// SIGTERM (or SIGKILL), then reap: no zombie is left behind
 gecko_kill_wait :: proc(pid: i32, hard := false) {
-	if pid <= 0 do return
+	if !guard_target_ok(pid) do return
 	linux.kill(linux.Pid(pid), hard ? .SIGKILL : .SIGTERM)
 	for i in 0 ..< 200 { // 2 seconds
 		st: u32
@@ -225,10 +246,21 @@ gecko_kill_group :: proc(pgid: i32) {
 
 /// true while the process has not ended (and reaps it when it has)
 gecko_alive :: proc(pid: i32) -> bool {
-	if pid <= 0 do return false
+	if !guard_target_ok(pid) do return false
 	st: u32
 	r, err := linux.wait4(linux.Pid(pid), &st, {.WNOHANG}, nil)
 	if err != nil do return false
 	return r == 0
 }
 
+
+@(test) test_guard_targets :: proc(t: ^testing.T) {
+	// a line that went wrong must never reach init, the guardian's own group or every process
+	for bad in ([?]i32{-1, 0, 1, -42}) do testing.expect(t, !guard_target_ok(bad))
+	testing.expect(t, guard_target_ok(2) && guard_target_ok(43210))
+	testing.expect(t, guard_dir_ok("/run/user/1000/iris-gecko-4242"))
+	testing.expect(t, guard_dir_ok("/tmp/iris-gecko-1"))
+	for bad in ([?]string{"", "/", "/home/me", "iris-gecko-12", "/tmp/iris-gecko-", "/tmp/iris-gecko-12/..", "/tmp/iris-gecko-x", "/run/user/1000/iris-gecko-1/../../..", "/home/me/iris-gecko-12abc"}) {
+		testing.expectf(t, !guard_dir_ok(bad), "%q must not be removed", bad)
+	}
+}

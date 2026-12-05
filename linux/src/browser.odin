@@ -839,7 +839,8 @@ browser_context_menu_at :: proc(t: ^Tab, x, y: f32, info: Context_Info) {
 	delete(ci.image)
 	delete(ci.media)
 	ci^ = {editable = info.editable, selection = info.selection}
-	if !strings.has_prefix(info.link, "javascript:") do ci.link = strings.clone(info.link)
+	// only a link Iris would open (not javascript:, in any case or spacing)
+	if engine_url_allowed(info.link) do ci.link = strings.clone(info.link)
 	ci.image = strings.clone(info.image)
 	ci.media = strings.clone(info.media)
 	b.context_tab = t

@@ -52,6 +52,8 @@ let always = Group(name: "always", why: "every start: no first-run pages, no upd
   P("browser.tabs.warnOnClose", "false"),
   P("browser.warnOnQuit", "false"),
   P("browser.sessionstore.resume_from_crash", "false"),
+  P("browser.sessionstore.interval", "600000"),
+  P("browser.sessionstore.privacy_level", "2"),
   P("browser.link.open_newwindow", "3"),
   P("browser.link.open_newwindow.restriction", "0"),
   P("browser.fullscreen.autohide", "false"),

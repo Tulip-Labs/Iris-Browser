@@ -24,6 +24,7 @@ import "core:path/filepath"
 import "core:strconv"
 import "core:strings"
 import "core:sys/linux"
+import "core:testing"
 import plat "../plat"
 import ring "../gecko/ring"
 
@@ -399,6 +400,7 @@ gecko_nested_gone :: proc(why: string) {
 	// the profile: one for Iris, kept (sign-ins, cookies), prefs rewritten each start
 	gk.profile = len(env("IRIS_GECKO_PROFILE")) > 0 ? strings.clone(env("IRIS_GECKO_PROFILE")) : strings.clone(data_path("gecko/profile"))
 	make_dirs(join({gk.profile, "chrome"}, context.temp_allocator))
+	gecko_forget_session_files()
 	write_file(join({gk.profile, "user.js"}, context.temp_allocator), transmute([]u8)gecko_prefs())
 	write_file(join({gk.profile, "chrome", "userChrome.css"}, context.temp_allocator), transmute([]u8)string(GECKO_USER_CHROME))
 	env_add := make([dynamic]string, context.temp_allocator)
@@ -558,6 +560,12 @@ engine_stop :: proc() {
 	// the browser first, asked to quit so its profile is saved, then sway; then
 	// whatever is left of the group
 	if mn.connected && mn.open {
+		// private browsing ends with Iris: its cookies, storage and any history it left
+		// go before the browser quits (a second at most: quitting does not wait longer)
+		if gk.state == .Ready {
+			end_private()
+			mn_wait(mn.next_id, 1500)
+		}
 		mn_command("Marionette:Quit", `{"flags":["eForceQuit"]}`)
 		for _ in 0 ..< 100 {
 			if !gecko_alive(gk.ff_pid) do break
@@ -574,6 +582,18 @@ engine_stop :: proc() {
 	gecko_guard_release()
 	gecko_state(.Stopped)
 	if len(gk.dir) > 0 do os.remove_all(gk.dir)
+	gecko_forget_session_files()
+}
+
+/// the browser's own session files: Iris keeps its tabs itself and never
+/// restores the browser's, but Firefox writes every open tab (private ones too,
+/// with their form data) there every few seconds and at its end. They go when
+/// Iris ends and before the browser starts (after a crash).
+gecko_forget_session_files :: proc() {
+	// only in Iris's own profile: one named by IRIS_GECKO_PROFILE may be a person's Firefox
+	if len(gk.profile) == 0 || len(env("IRIS_GECKO_PROFILE")) > 0 do return
+	os.remove(join({gk.profile, "sessionstore.jsonlz4"}, context.temp_allocator))
+	if d := join({gk.profile, "sessionstore-backups"}, context.temp_allocator); os.is_dir(d) do os.remove_all(d)
 }
 
 // ---------------------------------------------------------------- engine_api: the small calls
@@ -584,7 +604,9 @@ browser_reapply_shields :: proc() {}
 tab_shields_apply :: proc(t: ^Tab, host: string) {}
 end_private :: proc() {
 	if gk.state != .Ready do return
-	mn_script(GECKO_END_PRIVATE_JS, "[]")
+	mn_script(GECKO_END_PRIVATE_JS, "[]", proc(r: ^Mn_Reply, data: rawptr) {
+		gecko_log("private ended: its data wiped, %s addresses out of the history", mn_string(r))
+	}, async = true)
 }
 engine_forget_container :: proc(id: string) {
 	if gk.state != .Ready do return
@@ -622,6 +644,36 @@ internal_url :: proc(u: string) -> bool {
 		if j := strings.index_any(rest, "?#"); j >= 0 do rest = rest[:j]
 		rest = strings.to_lower(rest, context.temp_allocator)
 		return rest != "blank" && rest != "srcdoc"
+	}
+	return false
+}
+
+/// the scheme of an address, lower case ("" when it has none)
+url_scheme :: proc(u: string) -> string {
+	i := strings.index_byte(u, ':')
+	if i <= 0 do return ""
+	return strings.to_lower(u[:i], context.temp_allocator)
+}
+
+/// what tab_load may give the browser. Iris loads with the system principal
+/// (the browser's own chrome asks), so a scheme that runs code or reaches the
+/// browser's insides (javascript:, data:, blob:, chrome:, resource:) must
+/// never get there, whoever asked: a page's link, a planner's call, a saved
+/// session, another program. Control characters are refused outright: a URL
+/// parser drops a tab or a newline ("java\tscript:") and the scheme would be
+/// another than the one checked here.
+engine_url_allowed :: proc(u: string) -> bool {
+	if len(u) == 0 || len(u) > 1 << 20 do return false
+	for i in 0 ..< len(u) {
+		c := u[i]
+		if c <= 0x20 && (i == 0 || c != ' ') do return false // leading space, tabs, newlines, NUL
+		if c == 0x7f do return false
+	}
+	switch url_scheme(u) {
+	case "http", "https", "file", "mailto", "tel", "sip", "sms", "magnet":
+		return true
+	case "about":
+		return !internal_url(u)
 	}
 	return false
 }
@@ -710,6 +762,11 @@ tab_load :: proc(t: ^Tab, u0: string) {
 		return
 	}
 	u := shields_clean_url(https_first(t, u0))
+	if !engine_url_allowed(u0) || !engine_url_allowed(u) {
+		gecko_log("tab_load refused an address with scheme %q", url_scheme(u0))
+		browser_toast("Iris opens web addresses and files, not this kind of link")
+		return
+	}
 	g := tab_ensure_web(t)
 	set_str(&t.url, u)
 	t.dialogs_blocked, t.dialogs_n = false, 0
@@ -740,8 +797,19 @@ if (cid) {
     ctx = ident.userContextId;
   } catch (e) { ctx = 0; }
 }
-const tab = gBrowser.addTab(url || 'about:blank', { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(), userContextId: ctx, skipAnimation: true });
+const SYSP = Services.scriptSecurityManager.getSystemPrincipal();
+const priv = cid === 'private';
+// a private tab starts blank, is kept out of the browser's history, then goes to its address
+const tab = gBrowser.addTab(priv ? 'about:blank' : (url || 'about:blank'), { triggeringPrincipal: SYSP, userContextId: ctx, skipAnimation: true });
 tab.setAttribute('iris-id', String(id));
+if (priv) {
+  const br = tab.linkedBrowser;
+  try { if (br && br.browsingContext) br.browsingContext.useGlobalHistory = false; } catch (e) {}
+  if (url && url !== 'about:blank') {
+    const p = { triggeringPrincipal: SYSP };
+    if (br && br.fixupAndLoadURIString) br.fixupAndLoadURIString(url, p); else gBrowser.loadURI(url, p);
+  }
+}
 return 1;`
 
 @(private="file") gecko_create_tab :: proc(t: ^Tab, url: string) {
@@ -820,9 +888,23 @@ tab_edit :: proc(t: ^Tab, cmd: string) {
 }
 
 tab_download :: proc(t: ^Tab, url: string) {
+	// only what is on the web: the download runs with the browser's own privileges
+	if sc := url_scheme(url); sc != "http" && sc != "https" do return
 	gecko_tab_script(t, `const url = arguments[1];
 const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
-Downloads.createDownload({ source: url, target: PathUtils.join(Services.prefs.getStringPref('browser.download.dir'), url.split('/').pop().split('?')[0] || 'download') }).then(d => { Downloads.getList(Downloads.ALL).then(l => l.add(d)); d.start(); });
+const dir = Services.prefs.getStringPref('browser.download.dir');
+// the file's name from the address, never a folder ('..', '.') or a hidden file, never one that is there already
+let name = '';
+try { name = decodeURIComponent(new URL(url).pathname.split('/').pop()); } catch (e) {}
+name = name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').replace(/^[.\s]+/, '').slice(0, 200) || 'download';
+(async () => {
+  let target = PathUtils.join(dir, name);
+  const dot = name.lastIndexOf('.'), stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+  for (let k = 1; k < 1000 && await IOUtils.exists(target); k++) target = PathUtils.join(dir, stem + ' (' + k + ')' + ext);
+  const d = await Downloads.createDownload({ source: url, target });
+  (await Downloads.getList(Downloads.ALL)).add(d);
+  d.start();
+})();
 return 1;`, fmt.tprintf("[%s]", json_str(url, context.temp_allocator)))
 }
 
@@ -1250,14 +1332,26 @@ gecko_marionette_open :: proc() {
 }
 
 GECKO_POLL_JS :: `const out = [];
+let CIS;
+const ctxName = n => { try { if (CIS === undefined) CIS = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService; const i = CIS.getPublicIdentityFromId(n); return i ? (i.name || '') : ''; } catch (e) { return ''; } };
+// an icon is a data: address of several kB: its length and samples tell a change
+const iconKey = s => s.length <= 160 ? s : s.length + ':' + s.slice(0, 48) + s.slice(s.length >> 1, (s.length >> 1) + 32) + s.slice(-80);
 for (const t of Array.from(gBrowser.tabs)) {
   const br = t.linkedBrowser;
+  const ctx = t.userContextId | 0;
+  const cn = ctx ? ctxName(ctx) : '';
   let url = '', back = false, fwd = false, bc = '', zoom = 1;
   try { url = br.currentURI ? br.currentURI.spec : ''; } catch (e) {}
   try { back = !!br.canGoBack; fwd = !!br.canGoForward; } catch (e) {}
   try { bc = br.browsingContext ? String(br.browsingContext.id) : ''; } catch (e) {}
   try { zoom = ZoomManager.getZoomForBrowser(br); } catch (e) {}
-  out.push({ id: t.getAttribute('iris-id') || '', bc, url, title: t.label || '', busy: t.hasAttribute('busy'), back, fwd, sel: !!t.selected, snd: !!t.soundPlaying, mute: !!t.muted, icon: t.getAttribute('image') || '', ctx: t.userContextId | 0, pin: !!t.pinned, zoom });
+  if (cn === 'iris-private') {
+    // a private tab (a page's pop-up too) stays out of the history; what it showed is
+    // removed from it when private browsing ends, should the browser have kept any
+    try { const c = br.browsingContext; if (c && c.useGlobalHistory) c.useGlobalHistory = false; } catch (e) {}
+    if (/^(https?|file):/.test(url)) { const seen = window.__irisPrivSeen || (window.__irisPrivSeen = new Set()); if (seen.size < 5000) seen.add(url); }
+  }
+  out.push({ id: t.getAttribute('iris-id') || '', bc, url, title: t.label || '', busy: t.hasAttribute('busy'), back, fwd, sel: !!t.selected, snd: !!t.soundPlaying, mute: !!t.muted, icon: iconKey(t.getAttribute('image') || ''), ctx, cn, pin: !!t.pinned, zoom });
 }
 return JSON.stringify(out);`
 
@@ -1377,12 +1471,18 @@ env_poll_ms: int
 	icon := jv_str(e, "icon")
 	if icon != g.icon {
 		set_str(&g.icon, icon)
-		if len(icon) > 0 do gecko_fetch_icon(t, icon)
+		if len(icon) > 0 do gecko_fetch_icon(t)
 	}
 	if changed do browser_tab_changed(t)
 }
 
 @(private="file") GECKO_ICON_JS :: `const done = arguments[arguments.length - 1];
+const tab = Array.from(gBrowser.tabs).find(x => x.getAttribute('iris-id') === arguments[0]);
+const src = tab ? (tab.getAttribute('image') || '') : '';
+// this image loads in the browser's chrome, with its privileges: a data: icon
+// (what Firefox makes of a page's), or the browser's own, never a file or a
+// request outside the tab's container
+if (!/^(data:image\/|chrome:|moz-icon:|cached-favicon:|page-icon:|moz-remote-image:)/i.test(src)) { done(''); return; }
 const NS = 'http://www.w3.org/1999/xhtml';
 const img = document.createElementNS(NS, 'img');
 img.onload = () => {
@@ -1395,17 +1495,15 @@ img.onload = () => {
   } catch (e) { done(''); }
 };
 img.onerror = () => done('');
-img.src = arguments[0];`
+img.src = src;`
 
-@(private="file") gecko_fetch_icon :: proc(t: ^Tab, url: string) {
-	id := fmt.tprintf("%d", t.id)
-	_ = id
+@(private="file") gecko_fetch_icon :: proc(t: ^Tab) {
 	Icon :: struct {
 		tab: int,
 	}
 	ic := new(Icon)
 	ic.tab = t.id
-	mn_script(GECKO_ICON_JS, fmt.tprintf("[%s]", json_str(url, context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
+	mn_script(GECKO_ICON_JS, fmt.tprintf("[\"%d\"]", t.id), proc(r: ^Mn_Reply, data: rawptr) {
 		ic := cast(^Icon)data
 		defer free(ic)
 		s := mn_string(r)
@@ -1436,7 +1534,7 @@ img.src = arguments[0];`
 /// a Firefox tab a page opened: an Iris tab takes it over
 @(private="file") gecko_adopt :: proc(e: json.Object) {
 	url := jv_str(e, "url")
-	t := browser_new_tab({url = "", select = false})
+	t := browser_new_tab({url = "", select = false, container = gecko_container_of(jv_str(e, "cn"))})
 	if t == nil do return
 	g := tab_ensure_web(t)
 	g.created, g.seen = true, true
@@ -1449,6 +1547,17 @@ img.src = arguments[0];`
 	gecko_log("adopted a tab the page opened: %s", url)
 	if jv_bool(e, "sel") do browser_select(t)
 	browser_tab_changed(t)
+}
+
+/// the Iris container of a Firefox container's name ("iris-private", "iris-<id>"):
+/// a tab a page opened is in its opener's container, and Iris must know it as
+/// such (a private page's pop-up is private: never saved, wiped at the end)
+gecko_container_of :: proc(name: string) -> string {
+	if !strings.has_prefix(name, "iris-") do return ""
+	id := name[len("iris-"):]
+	if id == "private" do return PRIVATE_ID
+	if _, ok := container_get(id); ok do return id
+	return ""
 }
 
 @(private="file") gecko_log_tabs :: proc() {
@@ -1545,10 +1654,24 @@ img.src = arguments[0];`
 
 // ---------------------------------------------------------------- scripts for containers
 
-GECKO_END_PRIVATE_JS :: `const S = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService;
-const i = S.getPublicIdentities().find(x => x.name === 'iris-private');
-if (i) { Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: i.userContextId }); }
-return 1;`
+GECKO_END_PRIVATE_JS :: `const done = arguments[arguments.length - 1];
+(async () => {
+  try {
+    const S = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService;
+    const i = S.getPublicIdentities().find(x => x.name === 'iris-private');
+    if (i) await Promise.race([new Promise(res => Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: i.userContextId }, res)), new Promise(res => setTimeout(res, 1000))]);
+  } catch (e) {}
+  // what private tabs showed, out of the history and its icons, should any of it have been kept
+  const seen = Array.from(window.__irisPrivSeen || []);
+  window.__irisPrivSeen = new Set();
+  let removed = 0;
+  try {
+    const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
+    const urls = seen.filter(u => { try { new URL(u); return true; } catch (e) { return false; } });
+    for (let k = 0; k < urls.length; k += 200) { await PlacesUtils.history.remove(urls.slice(k, k + 200)); removed += Math.min(200, urls.length - k); }
+  } catch (e) {}
+  done(String(removed));
+})();`
 
 GECKO_FORGET_JS :: `const S = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService;
 const i = S.getPublicIdentities().find(x => x.name === 'iris-' + arguments[0]);
@@ -1556,3 +1679,17 @@ if (i) { for (const t of Array.from(gBrowser.tabs)) if (t.userContextId === i.us
   Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: i.userContextId }); S.remove(i.userContextId); }
 return 1;`
 
+
+@(test) test_engine_url_allowed :: proc(t: ^testing.T) {
+	for u in ([?]string{"https://example.com/", "http://127.0.0.1:8099/index.html", "file:///home/me/a.html", "about:blank", "mailto:a@b.c", "HTTPS://EXAMPLE.COM", "magnet:?xt=urn:btih:abc", "https://x.test/a b"}) {
+		testing.expectf(t, engine_url_allowed(u), "%q must open", u)
+	}
+	// what would run with the browser's own privileges, or reach its insides
+	for u in ([?]string{"javascript:alert(1)", "JavaScript:alert(1)", " javascript:alert(1)", "java\tscript:alert(1)", "\x01javascript:alert(1)", "data:text/html,<script>alert(1)</script>",
+	                    "blob:https://evil.test/1234", "chrome://browser/content/browser.xhtml", "resource://gre/modules/x.mjs", "about:config", "about:preferences", "moz-extension://x/y",
+	                    "view-source:https://x.test", "jar:file:///a.zip!/b", "", "example.com", "https://x.test/\nfoo", "vbscript:x", "ftp://x.test/"}) {
+		testing.expectf(t, !engine_url_allowed(u), "%q must not open", u)
+	}
+	testing.expect_value(t, url_scheme("HTTPS://x"), "https")
+	testing.expect_value(t, url_scheme("no scheme"), "")
+}

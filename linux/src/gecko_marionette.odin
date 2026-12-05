@@ -49,7 +49,12 @@ Marionette :: struct {
 	sent, received: int,
 	/// longest and total round trip of a poll-free command (ms)
 	on_close: proc(),
+	/// one more for each connection: a callback that reconnected is told apart
+	generation: int,
 }
+
+/// the largest message Iris takes from the browser (a tab list, a page's text)
+MN_FRAME_MAX :: 64 << 20
 
 mn: Marionette
 
@@ -69,6 +74,7 @@ mn_connect :: proc(port: int) -> bool {
 	linux.setsockopt(fd, linux.SOL_TCP, .NODELAY, &one)
 	linux.fcntl_setfl(fd, .SETFL, {.NONBLOCK})
 	mn.fd = fd
+	mn.generation += 1
 	mn.connected = true
 	mn.open = false
 	clear(&mn.rbuf)
@@ -138,11 +144,22 @@ mn_close :: proc() {
 		if colon < 0 do return
 		n := 0
 		for c in data[:colon] do n = n * 10 + int(c - '0')
+		if n > MN_FRAME_MAX {
+			// no answer of Iris's is this large: the stream is lost, and waiting for
+			// the rest would only grow the buffer
+			gecko_log("marionette: a frame of %d bytes, the connection is dropped", n)
+			mn_close()
+			if mn.on_close != nil do mn.on_close()
+			return
+		}
 		if len(data) < colon + 1 + n do return
 		body := data[colon + 1:colon + 1 + n]
+		gen := mn.generation
 		mn_message(body)
+		// an answer's callback may have closed the connection, or opened a new one
+		// (whose buffer is new): this frame is no longer in the buffer then
+		if !mn.connected || mn.generation != gen do return
 		remove_range(&mn.rbuf, 0, colon + 1 + n)
-		if !mn.connected do return
 	}
 }
 
@@ -213,6 +230,23 @@ mn_command :: proc(name, params: string, done: Mn_Done = nil, data: rawptr = nil
 		}
 		remove_range(&mn.wbuf, 0, n)
 	}
+}
+
+/// waits up to ms for the answer to command id, reading the socket here: for
+/// the moments the main loop does not run (the engine's stop). The answer's
+/// callback runs as it would from the loop. False when none came in time.
+mn_wait :: proc(id: int, ms: int) -> bool {
+	deadline := mono_s() + f64(ms) / 1000
+	for mn.connected && id in mn.pending {
+		left := deadline - mono_s()
+		if left <= 0 do return false
+		fds := [1]linux.Poll_Fd{{fd = mn.fd, events = {.IN}}}
+		n, err := linux.poll(fds[:], i32(left * 1000) + 1)
+		if err == .EINTR do continue
+		if err != nil do return false
+		if n > 0 && !mn_readable(0) do break
+	}
+	return !(id in mn.pending)
 }
 
 /// a script in the browser's chrome (or, after a context switch, content)
