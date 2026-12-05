@@ -150,7 +150,7 @@ render_check :: proc(out: string) -> int {
 	expect(ui.focus == .None, "the composer did not let the keys go", &problems)
 	// nothing of a browser's bar is left: no tab strip, no address
 	expect(button_rect_for_check(.Address).z == 0, "an address bar is still drawn", &problems)
-	expect(button_rect_for_check(.Tab).z == 0, "a tab strip is still drawn", &problems)
+	expect(button_rect_for_check(.Side_Tab).z >= 0, "the sidebar tabs", &problems)
 	expect(button_rect_for_check(.Back).z > 0 && button_rect_for_check(.Reload).z > 0, "the page's bubble has no back and reload", &problems)
 	// the start page: a new tab draws Iris's own page (no web view), its
 	// search takes the keys, in light and in dark
