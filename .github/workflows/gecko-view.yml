@@ -490,8 +490,12 @@ jobs:
           cmd=(move $((PX + PW / 2)) $((PY + PH / 2)))
           for i in $(seq 1 150); do cmd+=(, scroll 1 , sleep 12); done
           T0=$SECONDS
+          $BIN/geckocheck cpu $IRIS 4 $OUTER > $OUT/scroll-cpu.txt 2>&1 &
+          SCPU=$!
           V "${cmd[@]}"
           say "scrolling test lasted $((SECONDS - T0)) s"
+          wait $SCPU
+          say "  CPU during the first 4 s of the scroll, per process (one core is 100%), on $(nproc) cores:"; sed 's/^/    /' $OUT/scroll-cpu.txt | tee -a $RESULTS
           w=$(window); say "6a. scrolling page (150 wheel steps): $w"; metric "scroll $w"
           check "6a. frames reached Iris while scrolling (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
           sraf=$(tail -n +$((MARK + 1)) $EV | grep 'sraf=' | sed 's/.*sraf=//' | awk '{ s += $1; n++ } END { if (n) printf "%.1f", s / n }')
