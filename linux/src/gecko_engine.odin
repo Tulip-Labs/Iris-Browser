@@ -799,7 +799,7 @@ if (cid) {
 }
 const SYSP = Services.scriptSecurityManager.getSystemPrincipal();
 const priv = cid === 'private';
-// a private tab starts blank, is kept out of the browser's history, then goes to its address
+/* a private tab starts blank, is kept out of the browser's history, then goes to its address */
 const tab = gBrowser.addTab(priv ? 'about:blank' : (url || 'about:blank'), { triggeringPrincipal: SYSP, userContextId: ctx, skipAnimation: true });
 tab.setAttribute('iris-id', String(id));
 if (priv) {
@@ -893,7 +893,7 @@ tab_download :: proc(t: ^Tab, url: string) {
 	gecko_tab_script(t, `const url = arguments[1];
 const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
 const dir = Services.prefs.getStringPref('browser.download.dir');
-// the file's name from the address, never a folder ('..', '.') or a hidden file, never one that is there already
+/* the file's name from the address, never a folder ('..', '.') or a hidden file, never one that is there already */
 let name = '';
 try { name = decodeURIComponent(new URL(url).pathname.split('/').pop()); } catch (e) {}
 name = name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').replace(/^[.\s]+/, '').slice(0, 200) || 'download';
@@ -1334,7 +1334,7 @@ gecko_marionette_open :: proc() {
 GECKO_POLL_JS :: `const out = [];
 let CIS;
 const ctxName = n => { try { if (CIS === undefined) CIS = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService; const i = CIS.getPublicIdentityFromId(n); return i ? (i.name || '') : ''; } catch (e) { return ''; } };
-// an icon is a data: address of several kB: its length and samples tell a change
+/* an icon is a data: address of several kB: its length and samples tell a change */
 const iconKey = s => s.length <= 160 ? s : s.length + ':' + s.slice(0, 48) + s.slice(s.length >> 1, (s.length >> 1) + 32) + s.slice(-80);
 for (const t of Array.from(gBrowser.tabs)) {
   const br = t.linkedBrowser;
@@ -1346,8 +1346,8 @@ for (const t of Array.from(gBrowser.tabs)) {
   try { bc = br.browsingContext ? String(br.browsingContext.id) : ''; } catch (e) {}
   try { zoom = ZoomManager.getZoomForBrowser(br); } catch (e) {}
   if (cn === 'iris-private') {
-    // a private tab (a page's pop-up too) stays out of the history; what it showed is
-    // removed from it when private browsing ends, should the browser have kept any
+    /* a private tab (a page's pop-up too) stays out of the history; what it showed is */
+    /* removed from it when private browsing ends, should the browser have kept any */
     try { const c = br.browsingContext; if (c && c.useGlobalHistory) c.useGlobalHistory = false; } catch (e) {}
     if (/^(https?|file):/.test(url)) { const seen = window.__irisPrivSeen || (window.__irisPrivSeen = new Set()); if (seen.size < 5000) seen.add(url); }
   }
@@ -1479,9 +1479,9 @@ env_poll_ms: int
 @(private="file") GECKO_ICON_JS :: `const done = arguments[arguments.length - 1];
 const tab = Array.from(gBrowser.tabs).find(x => x.getAttribute('iris-id') === arguments[0]);
 const src = tab ? (tab.getAttribute('image') || '') : '';
-// this image loads in the browser's chrome, with its privileges: a data: icon
-// (what Firefox makes of a page's), or the browser's own, never a file or a
-// request outside the tab's container
+/* this image loads in the browser's chrome, with its privileges: a data: icon */
+/* (what Firefox makes of a page's), or the browser's own, never a file or a */
+/* request outside the tab's container */
 if (!/^(data:image\/|chrome:|moz-icon:|cached-favicon:|page-icon:|moz-remote-image:)/i.test(src)) { done(''); return; }
 const NS = 'http://www.w3.org/1999/xhtml';
 const img = document.createElementNS(NS, 'img');
@@ -1661,7 +1661,7 @@ GECKO_END_PRIVATE_JS :: `const done = arguments[arguments.length - 1];
     const i = S.getPublicIdentities().find(x => x.name === 'iris-private');
     if (i) await Promise.race([new Promise(res => Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: i.userContextId }, res)), new Promise(res => setTimeout(res, 1000))]);
   } catch (e) {}
-  // what private tabs showed, out of the history and its icons, should any of it have been kept
+  /* what private tabs showed, out of the history and its icons, should any of it have been kept */
   const seen = Array.from(window.__irisPrivSeen || []);
   window.__irisPrivSeen = new Set();
   let removed = 0;
@@ -1692,4 +1692,16 @@ return 1;`
 	}
 	testing.expect_value(t, url_scheme("HTTPS://x"), "https")
 	testing.expect_value(t, url_scheme("no scheme"), "")
+}
+
+@(test) test_gecko_scripts_survive_one_line :: proc(t: ^testing.T) {
+	// json_str sends a script's newlines as spaces: a // comment would swallow
+	// the rest of the script (a SyntaxError in the browser, and nothing works)
+	scripts := [?]string{GECKO_TAB_PRELUDE, GECKO_NAV_JS, GECKO_NEW_TAB_JS, GECKO_DROP_INITIAL_JS, GECKO_HOVER_JS, GECKO_READ_CLIPBOARD_JS, GECKO_POLL_JS, GECKO_ICON_JS, GECKO_END_PRIVATE_JS, GECKO_FORGET_JS}
+	for s, i in scripts {
+		for line in strings.split_lines(s, context.temp_allocator) {
+			l := strings.trim_space(line)
+			testing.expectf(t, !strings.has_prefix(l, "//") && !strings.contains(l, " // "), "script %d has a line comment: %s", i, l)
+		}
+	}
 }
