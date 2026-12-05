@@ -1,0 +1,282 @@
+[   0.001] engine: Chromium 158.0.8127.107 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.002] state: Compositor
+[   0.070] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.107] keymap from Iris's window: 35758 bytes
+[   0.316] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.316] compositor socket: /tmp/xdg/iris-engine-2143/wayland-1
+[   0.316] flags: --remote-debugging-pipe --ozone-platform=wayland --kiosk --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.318] state: Session
+[   0.337] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.342] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.342] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.342] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.352] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.366] output: 995x594 scale 1
+[   0.391] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.392] output: 995x576 scale 1
+[   0.392] tabs: *[1] "" "http://127.0.0.1:8099/index.html"
+[   0.669] parking page: E4C9BB9D4FE71DA6354CC3854B101758
+[   0.683] state: Ready
+[   0.683] ready: Chromium 158.0.8127.107 (pid 2167)
+[   0.683] target for tab 1 is being made
+[   0.689] browser: Chrome/158.0.8127.107, protocol 1.3
+[   0.701] attached: tab 1 session 007452FB1E46852AACC9E44DFCB0C596
+[   0.991] tabs: *[1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/index.html"
+[   5.308] tabs: *[1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html"
+[   9.709] print to PDF: /tmp/gk/test.pdf, 6869 bytes (true)
+[   9.709] test hook: print to PDF /tmp/gk/test.pdf: true
+[  15.288] key to the nested keyboard: code=43 pressed=true (vkbd=true keymap_sent=true)
+[  15.301] key to the nested keyboard: code=43 pressed=false (vkbd=true keymap_sent=true)
+[  15.313] key to the nested keyboard: code=26 pressed=true (vkbd=true keymap_sent=true)
+[  15.325] key to the nested keyboard: code=26 pressed=false (vkbd=true keymap_sent=true)
+[  15.337] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[  15.349] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[  15.361] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[  15.373] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[  15.386] key to the nested keyboard: code=32 pressed=true (vkbd=true keymap_sent=true)
+[  15.398] key to the nested keyboard: code=32 pressed=false (vkbd=true keymap_sent=true)
+[  15.410] key to the nested keyboard: code=65 pressed=true (vkbd=true keymap_sent=true)
+[  15.423] key to the nested keyboard: code=65 pressed=false (vkbd=true keymap_sent=true)
+[  15.437] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[  15.456] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[  15.460] key to the nested keyboard: code=27 pressed=true (vkbd=true keymap_sent=true)
+[  15.472] key to the nested keyboard: code=27 pressed=false (vkbd=true keymap_sent=true)
+[  15.489] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[  15.506] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[  15.511] key to the nested keyboard: code=39 pressed=true (vkbd=true keymap_sent=true)
+[  15.523] key to the nested keyboard: code=39 pressed=false (vkbd=true keymap_sent=true)
+[  46.526] idle: Chromium was asked to give memory back
+[  59.578] target for tab 2 is being made
+[  59.583] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  59.590] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  59.590] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  59.600] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  59.600] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | *[2] "" "http://127.0.0.1:8099/shield.html"
+[  59.609] attached: tab 2 session 24EEC85D15D8ABBCD3B5C09AAA2455F4
+[  59.678] shield blocked: http://ads.pubmatic.com:8099/ad.js (Script)
+[  59.678] shield blocked: http://ads.pubmatic.com:8099/pixel.png (Image)
+[  59.700] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | *[2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html" loading
+[  61.704] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html" | *[3] "" ""
+[  62.959] target for tab 4 is being made
+[  62.970] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  62.970] private ended: 0 addresses forgotten
+[  62.970] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  62.973] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  62.979] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  62.979] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html" | *[4] "" "http://127.0.0.1:8099/scroll.html"
+[  62.987] attached: tab 4 session 9C6A296D3D6D5BB20E296FB08CFD2AD1
+[  63.057] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html" | *[4] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html"
+[  65.230] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  65.242] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  65.261] tabs: *[1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html" | [4] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html"
+[  68.350] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  68.363] key to the nested keyboard: code=11 pressed=false (vkbd=true keymap_sent=true)
+[  68.381] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | *[2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html" | [4] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html"
+[  88.068] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  88.083] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  88.083] tabs: *[1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html" | [4] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html"
+[  95.330] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  95.342] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  95.342] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html" | *[4] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html"
+[ 104.457] page rect: x=74.5 y=90.0 w=1182 h=576 scale=1.000
+[ 104.466] sidebar: mode=Strip cols=6 first_row=7 new_row=36 close_col=3 fold_col=3 tabs=3
+[ 104.520] capture: path=shm buffer 1182 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[ 104.520] output: 1182x576 scale 1
+[ 106.640] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 106.646] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[ 106.684] page rect: x=260.6 y=90.0 w=679 h=468 scale=1.000
+[ 106.689] sidebar: mode=Wide cols=26 first_row=7 new_row=30 close_col=23 fold_col=22 tabs=3
+[ 106.746] capture: path=shm buffer 679 x 468, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[ 106.746] output: 679x468 scale 1
+[ 112.748] page rect: x=74.5 y=90.0 w=660 h=378 scale=1.000
+[ 112.751] sidebar: mode=Strip cols=6 first_row=7 new_row=25 close_col=3 fold_col=3 tabs=3
+[ 112.810] capture: path=shm buffer 660 x 378, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[ 112.810] output: 660x378 scale 1
+[ 115.381] idle: Chromium was asked to give memory back
+[ 118.809] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 118.815] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[ 118.871] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[ 118.871] output: 995x576 scale 1
+[ 122.125] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 122.125] private ended: 0 addresses forgotten
+[ 122.130] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[ 122.139] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | *[2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html"
+[ 124.438] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html" | *[5] "" ""
+[ 126.482] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 126.482] private ended: 0 addresses forgotten
+[ 126.494] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[ 126.494] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | *[2] "127.0.0.1:8099/shield.html" "http://127.0.0.1:8099/shield.html"
+[ 128.557] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 128.557] private ended: 0 addresses forgotten
+[ 128.558] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[ 128.563] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[ 128.570] tabs: *[1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html"
+[ 131.828] target for tab 6 is being made
+[ 131.833] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[ 131.839] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 131.839] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 131.850] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 131.850] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | *[6] "" "http://127.0.0.1:8099/scroll.html"
+[ 131.861] attached: tab 6 session 92255038882C86F8FC290F887ACDF232
+[ 131.967] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | *[6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html"
+[ 141.305] target for tab 7 is being made
+[ 141.310] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[ 141.317] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 141.317] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 141.327] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 141.327] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | *[7] "" "http://127.0.0.1:8099/anim.html"
+[ 141.334] attached: tab 7 session 12926B5996B95EF1DB76D809CC3A3A3B
+[ 141.407] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | *[7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html"
+[ 153.837] target for tab 8 is being made
+[ 153.837] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 153.837] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 153.838] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | *[8] "" "http://127.0.0.1:8099/video.html"
+[ 153.843] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 153.853] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[ 153.875] attached: tab 8 session 66159F4E230289055B3E06805CE88D62
+[ 153.964] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | *[8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" loading
+[ 173.400] target for tab 9 is being made
+[ 173.400] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 173.400] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 173.401] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | *[9] "" "http://127.0.0.1:8099/slow.html"
+[ 173.419] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=5
+[ 173.430] attached: tab 9 session 9F79CE048A39271CB7563AE7543CEEA5
+[ 173.430] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 179.536] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | *[9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html"
+[ 180.922] target for tab 10 is being made
+[ 180.927] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=6
+[ 180.934] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 180.934] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 180.935] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 180.945] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | *[10] "" "http://127.0.0.1:8099/index.html"
+[ 180.950] attached: tab 10 session 26F76984CC055069588F783017B2139C
+[ 180.998] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | *[10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/index.html"
+[ 184.279] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | *[10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html"
+[ 185.255] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 185.267] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 185.681] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 185.693] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 186.108] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 186.120] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 186.535] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 186.547] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 186.962] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 191.861] tab 1 frozen (out of sight)
+[ 193.566] target for tab 11 is being made
+[ 193.571] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=7
+[ 193.577] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 193.577] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 193.588] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | *[11] "" "http://127.0.0.1:8099/next.html"
+[ 193.596] attached: tab 11 session 0AEBB85F849A90FA38655C208BFAC90F
+[ 193.712] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | *[11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html"
+[ 201.338] tab 6 frozen (out of sight)
+[ 213.646] idle: Chromium was asked to give memory back
+[ 213.859] tab 7 frozen (out of sight)
+[ 218.249] target for tab 12 is being made
+[ 218.253] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=8
+[ 218.260] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 218.260] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 218.270] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | *[12] "" "http://127.0.0.1:8099/dialog.html"
+[ 218.281] attached: tab 12 session 635DD17133BBE3294507BFD707F5A7A7
+[ 218.354] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | *[12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html"
+[ 219.130] dialog asked: confirm "Keep going?"
+[ 219.301] dialog answered: true
+[ 219.315] dialog asked: prompt "Your name?"
+[ 219.478] dialog answered: true
+[ 219.492] dialog asked: alert "All done"
+[ 219.650] dialog answered: true
+[ 220.927] target for tab 13 is being made
+[ 220.931] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=9
+[ 220.938] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 220.938] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 220.948] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | *[13] "" "http://127.0.0.1:8099/perm.html"
+[ 220.954] attached: tab 13 session 163EF7920D97A2D60C4E9910A0EE2580
+[ 221.024] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | *[13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html"
+[ 221.805] permission asked: geolocation for http://127.0.0.1:8099
+[ 221.818] permission asked: notifications for http://127.0.0.1:8099
+[ 221.968] permission geolocation for http://127.0.0.1:8099: allowed
+[ 221.968] permission notifications for http://127.0.0.1:8099: allowed
+[ 221.970] notification from 127.0.0.1: Hello from the page: it works
+[ 233.421] tab 8 frozen (out of sight)
+[ 240.955] tab 9 frozen (out of sight)
+[ 241.003] idle: Chromium was asked to give memory back
+[ 253.599] tab 10 frozen (out of sight)
+[ 278.281] tab 11 frozen (out of sight)
+[ 280.960] tab 12 frozen (out of sight)
+[ 308.087] target for tab 14 is being made
+[ 308.092] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=10
+[ 308.098] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 308.098] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 308.109] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | *[14] "" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home"
+[ 308.118] attached: tab 14 session 2D0F3493DB0839B6849AE45C1C1A3C41
+[ 308.194] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | *[14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home"
+[ 328.160] idle: Chromium was asked to give memory back
+[ 330.043] target for tab 15 is being made
+[ 330.048] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=11
+[ 330.055] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 330.055] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 330.065] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | *[15] "" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work"
+[ 330.077] attached: tab 15 session BCEFF0AAB14909A7FA385FDD2120F310
+[ 330.153] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | *[15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work"
+[ 350.107] idle: Chromium was asked to give memory back
+[ 360.304] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | [15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" | *[16] "" ""
+[ 362.618] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 362.618] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 362.621] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[ 362.628] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | [15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" | *[17] "" "http://127.0.0.1:8099/iso.html?tag=private"
+[ 362.631] browser context for private tabs: 14CF430B8EEF5FC40676D44EF815EA3A
+[ 362.631] target for tab 17 is being made in its context
+[ 362.678] attached: tab 17 session 2CBA03DF981D3CE2C0CF95C53CDFD395
+[ 362.837] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | [15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" | *[17] "127.0.0.1:8099/iso.html?tag=private" "http://127.0.0.1:8099/iso.html?tag=private"
+[ 362.907] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | [15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" | [17] "127.0.0.1:8099/iso.html?tag=private" "http://127.0.0.1:8099/iso.html?tag=private" | *[18] "" ""
+[ 365.140] target for tab 19 is being made in its context
+[ 365.151] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 365.151] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 365.154] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[ 365.160] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | [15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" | [17] "127.0.0.1:8099/iso.html?tag=private" "http://127.0.0.1:8099/iso.html?tag=private" | *[19] "" "http://127.0.0.1:8099/iso.html?tag=home2"
+[ 365.167] attached: tab 19 session 23FDE6FFF0347B2128D3E6B7F9110298
+[ 365.258] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | [15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" | [17] "127.0.0.1:8099/iso.html?tag=private" "http://127.0.0.1:8099/iso.html?tag=private" | *[19] "127.0.0.1:8099/iso.html?tag=home2" "http://127.0.0.1:8099/iso.html?tag=home2"
+[ 368.120] tab 13 frozen (out of sight)
+[ 385.218] idle: Chromium was asked to give memory back
+[ 390.077] tab 14 frozen (out of sight)
+[ 395.616] target for tab 20 is being made in its context
+[ 395.621] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[ 395.628] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 395.628] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 395.638] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | [15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" | [17] "127.0.0.1:8099/iso.html?tag=private" "http://127.0.0.1:8099/iso.html?tag=private" | [19] "127.0.0.1:8099/iso.html?tag=home2" "http://127.0.0.1:8099/iso.html?tag=home2" | *[20] "" "https://127.0.0.1:8443/index.html"
+[ 395.644] attached: tab 20 session E94AFBBAF5363EFD67CB0EBE1720C8DA
+[ 395.684] certificate error for https://127.0.0.1:8443/index.html (ERR_CERT_AUTHORITY_INVALID): blocked, Iris's page
+[ 395.698] navigation to https://127.0.0.1:8443/index.html failed: net::ERR_ABORTED
+[ 396.399] test hook: Show anyway pressed
+[ 396.400] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 396.425] browser context for space iris-sandbox: DF6915DAE7E89EE8296A9969E283F3B7
+[ 396.425] target for tab 20 is being made in its context
+[ 396.473] attached: tab 20 session 83B7E31023BC1C6E5EAFD14E4551A145
+[ 396.533] certificate error for https://127.0.0.1:8443/index.html (ERR_CERT_AUTHORITY_INVALID): let through, by your choice in this sandboxed tab
+[ 396.578] navigation to https://127.0.0.1:8443/index.html failed: net::ERR_INVALID_HTTP_RESPONSE
+[ 396.578] load failed: https://127.0.0.1:8443/index.html (net::ERR_INVALID_HTTP_RESPONSE)
+[ 397.605] certificate error for https://127.0.0.1:8443/index.html (ERR_CERT_AUTHORITY_INVALID): let through, by your choice in this sandboxed tab
+[ 402.640] certificate error for https://127.0.0.1:8443/index.html (ERR_CERT_AUTHORITY_INVALID): let through, by your choice in this sandboxed tab
+[ 416.523] idle: Chromium was asked to give memory back
+[ 420.313] tab 15 frozen (out of sight)
+[ 422.895] tab 17 frozen (out of sight)
+[ 426.609] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | [15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" | [17] "127.0.0.1:8099/iso.html?tag=private" "http://127.0.0.1:8099/iso.html?tag=private" | [19] "127.0.0.1:8099/iso.html?tag=home2" "http://127.0.0.1:8099/iso.html?tag=home2" | [20] "" "https://127.0.0.1:8443/index.html" | *[21] "" ""
+[ 428.955] target for tab 22 is being made in its context
+[ 428.969] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 428.969] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 428.972] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[ 428.981] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | [15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" | [17] "127.0.0.1:8099/iso.html?tag=private" "http://127.0.0.1:8099/iso.html?tag=private" | [19] "127.0.0.1:8099/iso.html?tag=home2" "http://127.0.0.1:8099/iso.html?tag=home2" | [20] "" "https://127.0.0.1:8443/index.html" | *[22] "" "http://127.0.0.1:8099/next.html?irisprivmark18244340"
+[ 428.991] attached: tab 22 session CB844400D1DF809045B735B9FEC74066
+[ 429.084] tabs: [1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" | [7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" | [8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" | [9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" | [10] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/next.html" | [11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" | [12] "127.0.0.1:8099/dialog.html" "http://127.0.0.1:8099/dialog.html" | [13] "127.0.0.1:8099/perm.html" "http://127.0.0.1:8099/perm.html" | [14] "127.0.0.1:8099/iso.html?set=HOMEtag=home" "http://127.0.0.1:8099/iso.html?set=HOMEtag=home" | [15] "127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" "http://127.0.0.1:8099/hook.html?container=Workto=http://127.0.0.1:8099/iso.html?tag=work" | [17] "127.0.0.1:8099/iso.html?tag=private" "http://127.0.0.1:8099/iso.html?tag=private" | [19] "127.0.0.1:8099/iso.html?tag=home2" "http://127.0.0.1:8099/iso.html?tag=home2" | [20] "" "https://127.0.0.1:8443/index.html" | *[22] "127.0.0.1:8099/next.html?irisprivmark18244340" "http://127.0.0.1:8099/next.html?irisprivmark18244340"
+[ 432.220] Iris ends: Iris quits (the window was closed, or the quit command)
+[ 432.220] Iris ends: the main loop ended
+[ 432.221] engine: stopping
+[ 432.221] stat final: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=27 shield_seen=209 shield_blocked=2 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[ 432.221] private ended: 3 addresses forgotten
+[ 432.221] browser context 14CF430B8EEF5FC40676D44EF815EA3A ends (private browsing ended)
+[ 432.254] target E735AE1AD9AD238D93521BF15D32BC42 is gone: closing tab 22
+[ 432.254] target ED4B359C8FF34D78503832C022D0A751 is gone: closing tab 19
+[ 432.254] target AC629E3B3646B9A011ABFA315B432A2A is gone: closing tab 17
+[ 432.254] browser context disposed: true
+[ 432.385] state: Stopped

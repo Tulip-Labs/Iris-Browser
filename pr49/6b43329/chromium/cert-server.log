@@ -1,0 +1,13 @@
+Using default temp DH parameters
+ACCEPT
+40F7A7E46F7F0000:error:0A000416:SSL routines:ssl3_read_bytes:tls alert certificate unknown:ssl/record/rec_layer_s3.c:921:SSL alert number 46
+40F7A7E46F7F0000:error:0A000416:SSL routines:ssl3_read_bytes:tls alert certificate unknown:ssl/record/rec_layer_s3.c:921:SSL alert number 46
+40F7A7E46F7F0000:error:0A000416:SSL routines:ssl3_read_bytes:tls alert certificate unknown:ssl/record/rec_layer_s3.c:921:SSL alert number 46
+40F7A7E46F7F0000:error:0A000416:SSL routines:ssl3_read_bytes:tls alert certificate unknown:ssl/record/rec_layer_s3.c:921:SSL alert number 46
+FILE:index.html
+40F7A7E46F7F0000:error:0A000416:SSL routines:ssl3_read_bytes:tls alert certificate unknown:ssl/record/rec_layer_s3.c:921:SSL alert number 46
+40F7A7E46F7F0000:error:0A000416:SSL routines:ssl3_read_bytes:tls alert certificate unknown:ssl/record/rec_layer_s3.c:921:SSL alert number 46
+FILE:index.html
+40F7A7E46F7F0000:error:0A000416:SSL routines:ssl3_read_bytes:tls alert certificate unknown:ssl/record/rec_layer_s3.c:921:SSL alert number 46
+40F7A7E46F7F0000:error:0A000416:SSL routines:ssl3_read_bytes:tls alert certificate unknown:ssl/record/rec_layer_s3.c:921:SSL alert number 46
+FILE:index.html
