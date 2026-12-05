@@ -117,6 +117,7 @@ Gecko :: struct {
 	out_scale:   f64,
 	out_timer:   u32,
 	out_applied: [3]f64,
+	out_asked:   [3]f64,
 
 	// the tabs
 	initial_pending: bool, // Firefox's own first tab goes when Iris has its own
@@ -248,7 +249,10 @@ engine_start :: proc() -> bool {
 	software := env("IRIS_GECKO_SOFTWARE") == "1"
 	env_add := make([dynamic]string, context.temp_allocator)
 	append(&env_add, fmt.tprintf("XDG_RUNTIME_DIR=%s", gk.dir), "WLR_BACKENDS=headless", "WLR_LIBINPUT_NO_DEVICES=1", "WLR_HEADLESS_OUTPUTS=1")
-	if software do append(&env_add, "WLR_RENDERER=pixman")
+	if wr := env("IRIS_GECKO_WLR_RENDERER"); len(wr) > 0 {
+		// a try of another renderer (gles2 may be able to hand out DMA-BUFs); software GL needs the allowance
+		append(&env_add, fmt.tprintf("WLR_RENDERER=%s", wr), "WLR_RENDERER_ALLOW_SOFTWARE=1")
+	} else if software do append(&env_add, "WLR_RENDERER=pixman")
 	pid, ok := spawn_process({gk.sway_bin, "-c", conf}, gecko_env(env_add[:]), fmt.tprintf("%s/sway.log", gk.dir), {guard_fd = -1, new_group = true, die_with_parent = true})
 	if !ok {
 		fmt.eprintln("Iris (Gecko) could not start sway")
@@ -261,7 +265,10 @@ engine_start :: proc() -> bool {
 	gecko_state(.Compositor)
 	gk.tick = g_timeout_add_full(G_PRIORITY_DEFAULT, 40, proc "c" (d: rawptr) -> gboolean {
 		context = main_context
-		return gecko_tick() ? 1 : 0
+		m := ui_busy_start()
+		r := gecko_tick()
+		ui_busy_stop(.Tick, m)
+		return r ? 1 : 0
 	}, nil, nil)
 	if env("IRIS_GECKO_STATS") == "1" do gecko_stats_start()
 	return true
@@ -443,7 +450,9 @@ gecko_nested_gone :: proc(why: string) {
 	if gk.events_on {
 		gk.events_timer = g_timeout_add_full(G_PRIORITY_DEFAULT, 250, proc "c" (d: rawptr) -> gboolean {
 			context = main_context
+			m := ui_busy_start()
 			gecko_events_drain()
+			ui_busy_stop(.Events, m)
 			return 1
 		}, nil, nil)
 	}
@@ -478,6 +487,8 @@ gecko_nested_gone :: proc(why: string) {
 	pref(&b, "marionette.port", fmt.tprintf("%d", gk.port))
 	pref(&b, "layout.css.prefers-color-scheme.content-override", theme.dark ? "0" : "1")
 	pref(&b, "browser.download.dir", json_str(downloads_dir(), context.temp_allocator))
+	// Zen frames the page in a card with a gap (harmless in Firefox: nothing reads it)
+	pref(&b, "zen.theme.content-element-separation", "0")
 	// no GPU: after the rest, so these win
 	if env("IRIS_GECKO_SOFTWARE") == "1" do strings.write_string(&b, GECKO_USER_SOFTWARE_JS)
 	return strings.to_string(b)
@@ -910,11 +921,13 @@ page_place :: proc(p: ^Page, x, y, w, h: f64, scale: f64) {
 	if want == gk.out_applied || gk.out_w < 16 || gk.out_h < 16 do return
 	// sway sets the output's mode in physical pixels; logical = physical / scale
 	cmd := fmt.tprintf("output * resolution %dx%d scale %v", gk.out_w, gk.out_h, gk.out_scale)
-	if gecko_sway_command(gk.ipc, cmd) {
-		gk.out_applied = want
-		gecko_log("output: %dx%d scale %v", gk.out_w, gk.out_h, gk.out_scale)
+	gk.out_asked = want
+	gecko_sway_command(gk.ipc, cmd, proc(ok: bool) {
+		if !ok do return
+		gk.out_applied = gk.out_asked
+		gecko_log("output: %dx%d scale %v", int(gk.out_asked[0]), int(gk.out_asked[1]), gk.out_asked[2])
 		gw_want_full()
-	}
+	})
 }
 
 page_set_visible :: proc(p: ^Page, on: bool) {
@@ -1162,6 +1175,17 @@ gecko_marionette_open :: proc() {
 				gk.initial_pending = true
 				gecko_state(.Ready)
 				gecko_log("ready: %s", gk.bin)
+				// a script of the tests (the layout of the browser's own chrome, its prefs): run in the browser's chrome
+				// a few seconds in, when the page is up, and written to probe.json in the private folder
+				if f := env("IRIS_GECKO_PROBE_JS"); len(f) > 0 {
+					after(6000, proc(_: rawptr) {
+						src, err := os.read_entire_file(env("IRIS_GECKO_PROBE_JS"), context.temp_allocator)
+						if err != nil || gk.state != .Ready do return
+						mn_script(string(src), fmt.tprintf("[%s]", json_str(fmt.tprintf("%s/probe.json", gk.dir), context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
+							gecko_log("probe script: %s", r.ok ? "done" : r.message)
+						})
+					}, nil)
+				}
 				gecko_flush_pending()
 				gecko_output_wanted_any()
 				gecko_poll_soon(300)
@@ -1500,7 +1524,7 @@ img.src = arguments[0];`
 		clear(&gw.latencies) // each line is its own second
 	}
 	ui_probe_follow()
-	lat = strings.concatenate({lat, ui_probe_take()}, context.temp_allocator)
+	lat = strings.concatenate({lat, ui_probe_take(), ui_busy_take(), gecko_capture_take()}, context.temp_allocator)
 	gecko_log("stat %s: capture_frames=%d uploads=%d upload_px=%d marionette_cmds=%d full_uploads=%d polls=%d filter_blocked=%d%s", what, d[0], d[1], d[2], d[3], gw.full_uploads, gk.polls, gk.filter_blocked, lat)
 }
 

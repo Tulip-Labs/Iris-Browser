@@ -263,13 +263,33 @@ jobs:
             tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "uploads") u += a[2]; if (a[1] == "capture_frames") f += a[2]; if (a[1] == "upload_px") p += a[2]; if (a[1] == "latency_ms_avg") { la += a[2]; ln++ } if (a[1] == "latency_ms_max" && a[2] + 0 > lm) lm = a[2] + 0 } n++ }
               END { if (n == 0) { print "no_stat_lines"; exit } printf "seconds=%d uploads_per_s=%.1f capture_frames_per_s=%.1f upload_mpx_per_s=%.2f latency_ms_avg=%.1f latency_ms_max=%.1f\n", n, u / n, f / n, p / n / 1e6, (ln ? la / ln : 0), lm }'
           }
+          timings() { # where the time goes: the capture loop and the window thread, from the 1 s lines since gkmark
+            tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '
+              { for (i = 1; i <= NF; i++) { split($i, a, "="); v = a[2] + 0
+                  if (a[1] == "cap_wait_ms_avg") { cw += v; cwn++ }
+                  if (a[1] == "cap_up_ms_avg") { cu += v; cun++ }
+                  if (a[1] == "cap_up_ms_max" && v > cum) cum = v
+                  if (a[1] == "cap_present_wait_ms_avg") { pw += v; pwn++ }
+                  if (a[1] == "cap_px_per_frame") { px += v; pxn++ }
+                  if (a[1] == "busy_draw_n") { dn += v; dnn++ }
+                  if (a[1] == "busy_draw_ms_avg") { da += v; dan++ }
+                  if (a[1] == "busy_draw_ms_max" && v > dm) dm = v
+                  if (a[1] == "busy_draw_cpu_ms_max" && v > dc) dc = v
+                  if (a[1] == "busy_capture_ms_max" && v > cm) cm = v
+                  if (a[1] == "busy_mn_ms_max" && v > mm) mm = v
+                  if (a[1] == "busy_events_ms_max" && v > em) em = v
+                  if (a[1] == "busy_tick_ms_max" && v > tm) tm = v } n++ }
+              END { if (n == 0) { print "no_stat_lines"; exit }
+                printf "cap_wait_ms_avg=%.1f cap_upload_ms_avg=%.2f cap_upload_ms_max=%.1f present_wait_ms_avg=%.1f px_per_frame=%d iris_draws_per_s=%.1f draw_ms_avg=%.1f draw_ms_max=%.1f draw_cpu_ms_max=%.1f capture_work_ms_max=%.1f marionette_work_ms_max=%.1f events_work_ms_max=%.1f tick_work_ms_max=%.1f\n",
+                  (cwn ? cw / cwn : 0), (cun ? cu / cun : 0), cum, (pwn ? pw / pwn : 0), (pxn ? px / pxn : 0), dn / n, (dan ? da / dan : 0), dm, dc, cm, mm, em, tm }'
+          }
           ui_stall() { # the probe's numbers from the 1 s lines since gkmark
             tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "ui_stall_ms_max" && a[2] + 0 > m) m = a[2] + 0; if (a[1] == "ui_stalls_over_16ms") o += a[2]; if (a[1] == "ui_ticks") t += a[2] } } END { printf "ui_stall_ms_max=%.1f stalls_over_16ms=%d ticks=%d\n", m, o, t }'
           }
           startiris() {
             : > $GKLOG
             IRIS_GECKO_BRIDGE=/opt/gt/ipc_bridge IRIS_GECKO_FILTERS=$OUT/filters.txt \
-            IRIS_GECKO_BIN=$BROWSER_BIN IRIS_GECKO_LOG=$GKLOG IRIS_GECKO_STATS=1 IRIS_GECKO_SOFTWARE=1 IRIS_GECKO_NOSANDBOX=1 LIBGL_ALWAYS_SOFTWARE=1 \
+            IRIS_GECKO_BIN=$BROWSER_BIN IRIS_GECKO_LOG=$GKLOG IRIS_GECKO_PROBE_JS=$PWD/linux/testdata/gecko/zen_probe.js IRIS_GECKO_STATS=1 IRIS_GECKO_SOFTWARE=1 IRIS_GECKO_NOSANDBOX=1 LIBGL_ALWAYS_SOFTWARE=1 \
               linux/iris-gecko "$@" > $OUT/iris.log 2>&1 &
             IRIS=$!
           }
@@ -289,6 +309,14 @@ jobs:
           tabs_count() { tabs_line | sed 's/.*tabs: //' | awk -F' [|] ' '{ print NF }'; }
           tabs_gt() { [ "$(tabs_count)" -gt "$1" ]; }
           tab_pos() { tabs_line | sed 's/.*tabs: //' | awk -F' [|] ' -v n="$1" '{ for (i = 1; i <= NF; i++) if (index($i, n)) { print i; exit } }'; }
+          sb() { grep 'sidebar:' $GKLOG | tail -1; }
+          sbf() { sb | sed -n "s/.* $1=\([A-Za-z0-9]*\).*/\1/p"; }
+          sb_mode() { sb | grep -q "mode=$1"; }
+          cellx() { awk -v c="$1" 'BEGIN { printf "%d", (c + 0.5) * 9.3077 }'; }
+          celly() { echo $(($1 * 18 + 9)); }
+          tab_selected() { tabs_line | grep -q "[*]\[[0-9]*\] \"$1\""; }
+          tabs_lt() { [ "$(tabs_count)" -lt "$1" ]; }
+          swaycmd() { swaymsg -s $XDG_RUNTIME_DIR/sway-ipc.$(id -u).$OUTER.sock "$@" > /dev/null; }
           num_ge() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 >= b + 0) }'; }
           num_le() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 <= b + 0) }'; }
           field() { echo "$1" | tr ' ' '\n' | sed -n "s/^$2=//p" | head -1; }
@@ -399,6 +427,53 @@ jobs:
           check "5b. and the new position is drawn (the page's pixels changed)" num_ge "${chv:-0}" 0.2
           say "scrollY events: $(grep scrollY $EV | tail -1)"
 
+          # ---- 5s. the tab sidebar: its layout, a click on each part, and three window sizes
+          rect
+          say "sidebar: $(sb)"
+          say "page rect with the sidebar: x=$PX y=$PY w=$PW h=$PH"
+          check "S1. a wide window (1280 px) shows the expanded sidebar" sb_mode Wide
+          check "S2. the page starts right of the sidebar (x >= 200)" num_ge "$PX" 200
+          shot sb-wide-1280
+          SBN=$(sbf tabs); SBF=$(sbf first_row); SBNEW=$(sbf new_row); SBCLOSE=$(sbf close_col); SBFOLD=$(sbf fold_col)
+          say "  sidebar rows: tabs=$SBN first_row=$SBF new_row=$SBNEW close_col=$SBCLOSE fold_col=$SBFOLD"
+          V click $(cellx 10) $(celly $SBF)
+          check "S3. a click on the first row in the sidebar switches to that tab" waitfor 8 tab_selected iris-next
+          V click $(cellx 10) $(celly $((SBF + 2)))
+          check "S4. a click on the third row switches to the scroll tab" waitfor 8 tab_selected iris-scroll
+          sleep 1; shot sb-wide-select
+          V click $(cellx $((SBFOLD + 1))) $(celly 5)
+          check "S5. the fold button collapses the list to a strip" waitfor 8 sb_mode Strip
+          sleep 2; rect; say "page rect with the strip: x=$PX w=$PW"
+          check "S6. the page grows into the room (x < 100)" num_le "$PX" 100
+          shot sb-strip-1280
+          ch=$($BIN/geckocheck changed $OUT/sb-wide-1280.ppm $OUT/sb-strip-1280.ppm 0 90 240 560); say "  sidebar area, wide against strip: $ch"
+          check "S7. the sidebar area looks different folded (the list is drawn)" num_ge "$(field "$ch" changed)" 0.02
+          V click $(cellx 3) $(celly 5)
+          check "S8. the strip's button expands it again" waitfor 8 sb_mode Wide
+          for sz in 960x700 760x600; do
+            swaycmd output HEADLESS-1 resolution $sz
+            sleep 4
+            case $sz in 960x700) want=Wide;; *) want=Strip;; esac
+            check "S9. at $sz the sidebar is $want (by width)" waitfor 15 sb_mode $want
+            sleep 2; rect; say "  $sz: $(sb)  page rect x=$PX w=$PW"
+            shot sb-$sz
+          done
+          swaycmd output HEADLESS-1 resolution 1280x800
+          check "S10. back at 1280x800 the sidebar is expanded again" waitfor 15 sb_mode Wide
+          sleep 3; rect
+          SBCLOSE=$(sbf close_col); SBNEW=$(sbf new_row)
+          n3=$(tabs_count)
+          V click $(cellx $SBCLOSE) $(celly $((SBF + 2)))
+          check "S11. the close mark on a row closes that tab" waitfor 8 tabs_lt $n3
+          sleep 2
+          n2=$(tabs_count)
+          V click $(cellx 6) $(celly $SBNEW)
+          check "S12. the new tab row opens a tab" waitfor 8 tabs_gt $n2
+          sleep 2
+          V key ctrl+w
+          sleep 2
+          rect
+
           # ---- 6. frame rate and latency (software GL: these are not a GPU's numbers)
           V key ctrl+w
           sleep 2
@@ -416,6 +491,7 @@ jobs:
           say "scrolling test lasted $((SECONDS - T0)) s"
           w=$(window); say "6a. scrolling page (150 wheel steps): $w"; metric "scroll $w"
           check "6a. frames reached Iris while scrolling (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
+          say "  where the time goes: $(timings)"; metric "scroll_timings $(timings)"
           mark
           V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/anim.html , key enter
           waitfor 30 ev_since 'loaded=anim'
@@ -426,6 +502,8 @@ jobs:
           raf=$(tail -n +$((MARK + 1)) $EV | grep 'raf=' | sed 's/.*raf=//' | awk '{ s += $1; n++ } END { if (n) printf "%.1f", s / n }')
           say "  the page itself drew $raf frames/s (software WebRender in the nested compositor)"; metric "anim_page_raf_fps=$raf"
           check "6b. the animation reaches Iris (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
+          say "  where the time goes: $(timings)"; metric "anim_timings $(timings)"
+          say "INFO  animation: $(field "$w" uploads_per_s) uploads/s into Iris, the page drew ${raf:-0} frames/s (target 55)"
           mark
           V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/video.html , key enter
           waitfor 30 ev_since 'loaded=video'
@@ -436,6 +514,7 @@ jobs:
           w=$(window); say "6c. video (VP9 webm, 30 fps, 640x360): $w"; metric "video $w"
           say "  video events: $(tail -n +$((MARK + 1)) $EV | grep videoframes | tail -1)"
           check "6c. the video plays and reaches Iris (uploads_per_s >= 3)" num_ge "$(field "$w" uploads_per_s)" 3
+          say "  where the time goes: $(timings)"; metric "video_timings $(timings)"
           shot window-video
 
           # ---- 6d. the window stays free during a slow navigation (a page that answers after 6 s)
@@ -444,12 +523,14 @@ jobs:
           gkmark
           sleep 4
           base=$(ui_stall); say "6d. UI loop stalls, a still window for 4 s: $base"
+          say "  what the thread was doing: $(timings)"
           gkmark; mark
           V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/slow.html , key enter
           # the window is used while the page is on its way
           V key ctrl+l , type typing while the page loads , move 400 300 , move 500 350 , move 600 400 , key escape
           sleep 4
           slow=$(ui_stall); say "6d. UI loop stalls, during the 6 s navigation and typing in the address field: $slow"
+          say "  what the thread was doing: $(timings)"; metric "ui_stall_navigating_work $(timings)"
           metric "ui_stall_still $base"; metric "ui_stall_navigating $slow"
           check "6d. the slow page loaded in the end" waitfor 30 ev_since 'loaded=slow'
           sm=$(echo "$slow" | sed -n 's/.*ui_stall_ms_max=\([0-9.]*\).*/\1/p')
@@ -492,6 +573,7 @@ jobs:
           check "8c. the whole stack (Iris, both swaybs, the browser) under 15% of one core while still" num_le "${tot:-99}" 15
 
           # ---- copy the nested compositor's and the browser's logs while they exist
+          cp $NESTED/probe.json $OUT/probe.json 2>/dev/null
           cp $NESTED/sway.log $OUT/nested-sway.log 2>/dev/null
           cp $NESTED/browser.log $OUT/browser.log 2>/dev/null
           shot window-final
@@ -516,6 +598,21 @@ jobs:
           say "after kill -9:"; ps -eo pid,ppid,stat,args | grep -E 'iris-gecko|browser|zen|firefox|sway' | grep -v -E 'grep|outer.conf' | tee -a $RESULTS
           check "9d. nothing of Iris's stack is left after kill -9 (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|iris-gecko|/opt/browser' | grep -v grep"
           check "9e. the private folder is gone after kill -9" bash -c "! ls -d $XDG_RUNTIME_DIR/iris-gecko-* 2>/dev/null"
+
+
+          # ---- 10. informational: another renderer in the nested compositor, to see whether it can hand out DMA-BUFs
+          export IRIS_GECKO_WLR_RENDERER=gles2
+          startiris http://127.0.0.1:8099/index.html
+          waitfor 60 bash -c "grep -q 'capture: path=' $GKLOG || grep -q 'FAILED' $GKLOG"
+          sleep 2
+          say "INFO  wlroots gles2 in the nested compositor: $(grep 'capture: path=' $GKLOG | head -1 | cut -c1-260)"
+          say "INFO  $(grep 'FAILED' $GKLOG | head -1)"
+          WD=$XDG_RUNTIME_DIR/iris-gecko-$IRIS
+          grep -iE 'renderer|gles|egl|dmabuf|drm|pixman|software' $WD/sway.log 2>/dev/null | head -8 | sed 's/^/INFO  sway: /' | tee -a $RESULTS
+          cp $WD/sway.log $OUT/nested-sway-gles2.log 2>/dev/null
+          kill -9 $IRIS 2>/dev/null
+          unset IRIS_GECKO_WLR_RENDERER
+          sleep 3
 
           dumpimg window-next; dumpimg window-video; dumpimg window-final
           kill $OUTER 2>/dev/null
@@ -546,8 +643,9 @@ jobs:
           mkdir -p $dest
           cp /tmp/gk/*.png /tmp/gk/results.txt /tmp/gk/events.log $dest/ 2>/dev/null
           cp /tmp/gk/events.run1.log $dest/ 2>/dev/null
+          cp /tmp/gk/probe.json $dest/ 2>/dev/null
           [ -f /tmp/gk/iris-gecko.run1.log ] && { grep -v 'stat 1s' /tmp/gk/iris-gecko.run1.log | tail -n 500 > $dest/iris-gecko.run1.log; grep 'stat 1s' /tmp/gk/iris-gecko.run1.log > $dest/stats.run1.log; }
-          for f in /tmp/gk/iris-gecko.final.log /tmp/gk/nested-sway.log /tmp/gk/browser.log /tmp/gk/iris.log /tmp/gk/outer-sway.log; do
+          for f in /tmp/gk/iris-gecko.final.log /tmp/gk/nested-sway-gles2.log /tmp/gk/nested-sway.log /tmp/gk/browser.log /tmp/gk/iris.log /tmp/gk/outer-sway.log; do
             [ -f $f ] && grep -v 'stat 1s' $f | tail -n 400 > $dest/$(basename $f)
           done
           [ -f /tmp/gk/iris-gecko.final.log ] && grep 'stat 1s' /tmp/gk/iris-gecko.final.log | tail -n 300 > $dest/stats.log

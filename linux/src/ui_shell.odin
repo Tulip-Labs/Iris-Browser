@@ -26,6 +26,8 @@ package iris
 
 import "core:fmt"
 import "core:os"
+import "core:sys/linux"
+import gl "vendor:OpenGL"
 
 when ENGINE_GECKO {
 
@@ -68,6 +70,66 @@ ui_probe_take :: proc() -> string {
 	if ui_probe.timer == 0 do return ""
 	s := fmt.tprintf(" ui_stall_ms_max=%.1f ui_stalls_over_16ms=%d ui_ticks=%d", ui_probe.max_ms, ui_probe.late16, ui_probe.ticks)
 	ui_probe.max_ms, ui_probe.late16, ui_probe.ticks = 0, 0, 0
+	return s
+}
+
+// ---------------------------------------------------------------- what keeps the thread busy
+// Every piece of work the window thread does (a draw, the capture's wayland
+// events with their upload, the browser's answers, the bridge's events, the
+// 40 ms tick) is timed in wall time and in the thread's own CPU time. A
+// stall with wall far above cpu is the thread not being scheduled (the machine
+// is busy); a stall with cpu near wall is the thread's own work. The longest
+// of each kind goes into the statistics line, so a late timer can be pinned
+// on something.
+
+Ui_Kind :: enum { Draw, Capture, Marionette, Events, Tick }
+
+Ui_Busy :: struct {
+	n:                int,
+	sum_ms:           f64,
+	max_ms, max_cpu:  f64,
+}
+
+ui_busy: [Ui_Kind]Ui_Busy
+
+Ui_Mark :: struct { wall, cpu: f64 }
+
+@(private="file") thread_cpu_s :: proc() -> f64 {
+	ts, _ := linux.clock_gettime(.THREAD_CPUTIME_ID)
+	return f64(ts.time_sec) + f64(ts.time_nsec) / 1e9
+}
+
+ui_busy_start :: proc() -> Ui_Mark {
+	return {mono_s(), thread_cpu_s()}
+}
+
+ui_busy_stop :: proc(k: Ui_Kind, m: Ui_Mark) {
+	w := (mono_s() - m.wall) * 1000
+	c := (thread_cpu_s() - m.cpu) * 1000
+	e := &ui_busy[k]
+	e.n += 1
+	e.sum_ms += w
+	if w > e.max_ms do e.max_ms = w
+	if c > e.max_cpu do e.max_cpu = c
+}
+
+/// a draw is over: while measuring, wait for the GL work too, so a software
+/// renderer's drawing is in the number
+ui_draw_done :: proc(m: Ui_Mark) {
+	if gk.stats_timer != 0 do gl.Finish()
+	ui_busy_stop(.Draw, m)
+}
+
+/// the second's busy times, as a piece of the statistics line
+ui_busy_take :: proc() -> string {
+	s := ""
+	names := [Ui_Kind]string{.Draw = "draw", .Capture = "capture", .Marionette = "mn", .Events = "events", .Tick = "tick"}
+	for k in Ui_Kind {
+		e := ui_busy[k]
+		if e.n == 0 do continue
+		s = fmt.tprintf("%s busy_%s_n=%d busy_%s_ms_avg=%.1f busy_%s_ms_max=%.1f busy_%s_cpu_ms_max=%.1f", s, names[k], e.n, names[k], e.sum_ms / f64(e.n), names[k], e.max_ms, names[k], e.max_cpu)
+		ui_busy[k] = {}
+	}
 	return s
 }
 

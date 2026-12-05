@@ -469,7 +469,7 @@ chat_space_removed :: proc(id: string) {
 
 // ---------------------------------------------------------------- what a click does
 
-Chat_Op :: enum u8 { Space, Space_Add, Example, Send, Open_Url, Open_Tab, Row, New_Chat, Palette, Downloads, To_Chat, Finish_Page }
+Chat_Op :: enum u8 { Space, Space_Add, Example, Send, Open_Url, Open_Tab, Row, New_Chat, Palette, Downloads, To_Chat, Finish_Page, Side_Toggle, Side_Close, Side_Pin }
 
 @(private="file") act_of :: proc(op: Chat_Op, n := 0, s := "") -> Action {
 	return {op = .Chat, n = int(op), n2 = n, s = len(s) > 0 ? keep(s) : ""}
@@ -522,6 +522,11 @@ chat_act :: proc(a: Action) {
 	case .To_Chat: shell_set_chat(true)
 	case .Finish_Page:
 		if t := b.current; t != nil do browser_close(t)
+	case .Side_Toggle: side_toggle()
+	case .Side_Close:
+		if t := tab_by_id(a.n2); t != nil do browser_close(t)
+	case .Side_Pin:
+		if t := tab_by_id(a.n2); t != nil do tab_set_pinned(t, !t.pinned)
 	}
 	chrome_push()
 }

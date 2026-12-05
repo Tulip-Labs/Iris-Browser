@@ -7,6 +7,7 @@ package iris
 
 import "core:fmt"
 import "core:math"
+import "core:strconv"
 import "core:strings"
 import plat "../plat"
 
@@ -97,6 +98,16 @@ browser_quit :: proc() {
 // ---------------------------------------------------------------- drawing
 
 browser_draw :: proc(w: ^plat.Window) {
+	when ENGINE_GECKO {
+		m := ui_busy_start()
+		browser_draw_frame(w)
+		ui_draw_done(m)
+	} else {
+		browser_draw_frame(w)
+	}
+}
+
+browser_draw_frame :: proc(w: ^plat.Window) {
 	frame_begin(w.pixel_w, w.pixel_h, w.scale)
 	draw_dawn()
 	// the pages in the scene, so the glass bends them: the tab on screen, or
@@ -177,10 +188,24 @@ screen_tabs :: proc() -> []^Tab {
 /// draws in software (a CPU-drawn glass window at 60 fps is every core)
 SOFT_DRAW_FPS :: 15.0
 
+/// the cap in use: 15 for a CPU-drawn window; the Gecko engine's page is
+/// what you watch, so it is allowed 60 (IRIS_SOFT_FPS sets either)
+soft_draw_fps :: proc() -> f64 {
+	@(static) cached: f64
+	if cached == 0 {
+		cached = SOFT_DRAW_FPS
+		when ENGINE_GECKO do cached = 60
+		if v := env("IRIS_SOFT_FPS"); len(v) > 0 {
+			if f, ok := strconv.parse_f64(v); ok && f > 0 do cached = f
+		}
+	}
+	return cached
+}
+
 browser_page_frame :: proc(t: ^Tab) {
 	if tab_on_screen(t) {
 		if rnd_software {
-			wait := 1 / SOFT_DRAW_FPS - (now_s() - page_draw_at)
+			wait := 1 / soft_draw_fps() - (now_s() - page_draw_at)
 			if wait > 0 {
 				if !page_draw_queued {
 					page_draw_queued = true

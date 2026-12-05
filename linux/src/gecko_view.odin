@@ -68,6 +68,16 @@ Gecko_Wl :: struct {
 	have_keymap: bool,
 	keymap:   []u8,
 	keymap_sent: bool,
+	// what the capture loop costs (the statistics line, gecko_capture_take)
+	req_t, ready_t:     f64,
+	cap_wait_sum:       f64, // ms from asking for a frame to its arrival
+	cap_wait_max:       f64,
+	cap_n:              int,
+	up_sum, up_max:     f64, // ms the upload took (the changed rectangles)
+	pres_sum:           f64, // ms from a frame arriving to Iris having drawn it
+	pres_n:             int,
+	rects, rect_px:     int, // damage rectangles and their pixels, over the frames of the second
+	unpresented:        int, // frames uploaded since Iris last drew
 	mods:     [4]u32,
 	dmabuf_device:  bool,
 	keys_seen:      int,
@@ -162,6 +172,8 @@ gecko_wl_connect :: proc(socket: string) -> bool {
 		gecko_nested_gone("the nested compositor closed its socket")
 		return false
 	}
+	m := ui_busy_start()
+	defer ui_busy_stop(.Capture, m)
 	for wl.display_prepare_read(gw.display) != 0 {
 		if wl.display_dispatch_pending(gw.display) < 0 do break
 	}
@@ -280,6 +292,7 @@ gw_capture_request :: proc() {
 		gw.need_full = false
 	}
 	wl.ext_image_copy_capture_frame_v1_capture(f)
+	gw.req_t = mono_s()
 	gw.frame = f
 	wl.display_flush(gw.display)
 }
@@ -312,8 +325,15 @@ gw_capture_request :: proc() {
 	wl.ext_image_copy_capture_frame_v1_destroy(f)
 	gw.frame = nil
 	gw.frames += 1
+	now := mono_s()
+	if gw.req_t > 0 {
+		w := (now - gw.req_t) * 1000
+		gw.cap_wait_sum += w
+		gw.cap_wait_max = max(gw.cap_wait_max, w)
+		gw.cap_n += 1
+	}
 	if gw.input_t0 > 0 {
-		append(&gw.latencies, (mono_s() - gw.input_t0) * 1000)
+		append(&gw.latencies, (now - gw.input_t0) * 1000)
 		gw.input_t0 = 0
 	}
 	p := gw_target()
@@ -321,26 +341,45 @@ gw_capture_request :: proc() {
 		clear(&gw.damage)
 		return
 	}
+	gw.rects += len(gw.damage)
+	for r in gw.damage do gw.rect_px += int(r[2]) * int(r[3])
 	gw_upload(p)
 	clear(&gw.damage)
-	// the next capture waits until Iris has drawn this one (flush_rendered)
-	gw.wait_present = true
-	if gw.wait_timer == 0 {
-		// a window that is not drawing (hidden) never presents: the capture
-		// must not stop for good
-		gw.wait_timer = after(250, proc(_: rawptr) {
-			gw.wait_timer = 0
-			if gw.wait_present {
-				gw.wait_present = false
-				gw_capture_request()
-			}
-		}, nil)
+	t1 := mono_s()
+	gw.up_sum += (t1 - now) * 1000
+	gw.up_max = max(gw.up_max, (t1 - now) * 1000)
+	if gw.unpresented == 0 do gw.ready_t = t1
+	gw.unpresented += 1
+	if gw.unpresented >= 2 {
+		// Iris has two frames it has not drawn: the capture waits for it
+		// (frames nobody sees are not worth the copies)
+		gw.wait_present = true
+		if gw.wait_timer == 0 {
+			// a window that is not drawing (hidden) never presents: the capture
+			// must not stop for good
+			gw.wait_timer = after(250, proc(_: rawptr) {
+				gw.wait_timer = 0
+				if gw.wait_present {
+					gw.wait_present = false
+					gw.unpresented = 0
+					gw_capture_request()
+				}
+			}, nil)
+		}
 	}
+	// (one frame ahead of the drawing: the next is asked for now, so the
+	// compositor, the copy and Iris's drawing overlap instead of taking turns)
 	if p.on_frame != nil do p.on_frame(p)
+	if !gw.wait_present do gw_capture_request()
 }
 
 /// Iris drew a frame: the capture may go on
 gw_presented :: proc() {
+	if gw.unpresented > 0 {
+		gw.pres_sum += (mono_s() - gw.ready_t) * 1000
+		gw.pres_n += 1
+	}
+	gw.unpresented = 0
 	if !gw.wait_present do return
 	gw.wait_present = false
 	if gw.wait_timer != 0 {
@@ -348,6 +387,18 @@ gw_presented :: proc() {
 		gw.wait_timer = 0
 	}
 	gw_capture_request()
+}
+
+/// the second's cost of the capture loop, as a piece of the statistics line
+gecko_capture_take :: proc() -> string {
+	s := ""
+	if gw.cap_n > 0 {
+		s = fmt.tprintf(" cap_wait_ms_avg=%.1f cap_wait_ms_max=%.1f cap_up_ms_avg=%.2f cap_up_ms_max=%.2f cap_present_wait_ms_avg=%.1f cap_rects_per_frame=%.1f cap_px_per_frame=%d",
+			gw.cap_wait_sum / f64(gw.cap_n), gw.cap_wait_max, gw.up_sum / f64(gw.cap_n), gw.up_max,
+			gw.pres_n > 0 ? gw.pres_sum / f64(gw.pres_n) : 0, f64(gw.rects) / f64(gw.cap_n), gw.rect_px / gw.cap_n)
+	}
+	gw.cap_wait_sum, gw.cap_wait_max, gw.cap_n, gw.up_sum, gw.up_max, gw.pres_sum, gw.pres_n, gw.rects, gw.rect_px = 0, 0, 0, 0, 0, 0, 0, 0, 0
+	return s
 }
 
 /// the buffer's changed rectangles (or all of it) into the page's texture
@@ -499,17 +550,30 @@ gw_key :: proc(code: u32, pressed: bool) {
 
 // ---------------------------------------------------------------- sway's own control socket
 
-/// a command for the nested sway (i3's IPC: "i3-ipc", length, type 0, text)
-gecko_sway_command :: proc(path, command: string) -> bool {
+/// a command for the nested sway (i3's IPC: "i3-ipc", length, type 0, text).
+/// It is sent at once and the answer comes later, from the loop: the window
+/// thread never waits for the compositor (which may be busy drawing a page).
+/// done is told whether sway said it worked (after the answer, or 2 s).
+Sway_Req :: struct {
+	fd:      linux.Fd,
+	command: string,
+	src:     u32,
+	timer:   u32,
+	done:    proc(ok: bool),
+}
+
+gecko_sway_command :: proc(path, command: string, done: proc(ok: bool) = nil) -> bool {
 	if len(path) == 0 do return false
 	addr: linux.Sock_Addr_Un
 	if len(path) >= len(addr.sun_path) do return false
 	addr.sun_family = .UNIX
 	copy(addr.sun_path[:], path)
-	fd, err := linux.socket(.UNIX, .STREAM, {.CLOEXEC}, .UNSPECIFIED)
+	fd, err := linux.socket(.UNIX, .STREAM, {.CLOEXEC, .NONBLOCK}, .UNSPECIFIED)
 	if err != nil do return false
-	defer linux.close(fd)
-	if linux.connect(fd, &addr) != nil do return false
+	if linux.connect(fd, &addr) != nil {
+		linux.close(fd)
+		return false
+	}
 	hdr: [14]u8
 	copy(hdr[:6], "i3-ipc")
 	(cast(^u32)&hdr[6])^ = u32(len(command))
@@ -517,26 +581,51 @@ gecko_sway_command :: proc(path, command: string) -> bool {
 	msg := make([]u8, 14 + len(command), context.temp_allocator)
 	copy(msg, hdr[:])
 	copy(msg[14:], command)
-	b := msg
-	for len(b) > 0 {
-		n, werr := linux.write(fd, b)
-		if werr == .EINTR do continue
-		if werr != nil || n <= 0 do return false
-		b = b[n:]
+	// one small write on a fresh socket
+	n, werr := linux.write(fd, msg)
+	if werr != nil || n != len(msg) {
+		linux.close(fd)
+		return false
 	}
-	// the answer: a header and a JSON array (what to say if it failed)
-	pfd := [1]linux.Poll_Fd{{fd = fd, events = {.IN}}}
-	if n, _ := linux.poll(pfd[:], 1000); n <= 0 do return false
-	rh: [14]u8
-	got, rerr := linux.read(fd, rh[:])
-	if rerr != nil || got < 14 do return false
-	rlen := int((cast(^u32)&rh[6])^)
-	body := make([]u8, min(rlen, 1 << 16), context.temp_allocator)
-	got2, _ := linux.read(fd, body)
-	text := string(body[:max(got2, 0)])
-	ok := strings.contains(text, `"success":true`) || strings.contains(text, `"success": true`)
-	if !ok do gecko_log("sway: %s -> %s", command, text)
-	return ok
+	r := new(Sway_Req)
+	r^ = {fd = fd, command = strings.clone(command), done = done}
+	r.src = g_unix_fd_add_full(G_PRIORITY_DEFAULT, i32(fd), G_IO_IN | G_IO_HUP | G_IO_ERR, proc "c" (fd: i32, cond: u32, data: rawptr) -> gboolean {
+		context = main_context
+		r := cast(^Sway_Req)data
+		r.src = 0 // returning 0 removes it
+		sway_answer(r)
+		return 0
+	}, r, nil)
+	r.timer = g_timeout_add_full(G_PRIORITY_DEFAULT, 2000, proc "c" (d: rawptr) -> gboolean {
+		context = main_context
+		r := cast(^Sway_Req)d
+		r.timer = 0
+		gecko_log("sway: no answer to %s", r.command)
+		sway_finish(r, false)
+		return 0
+	}, r, nil)
+	return true
+}
+
+@(private="file") sway_answer :: proc(r: ^Sway_Req) {
+	buf: [4096]u8
+	got, rerr := linux.read(r.fd, buf[:])
+	ok := false
+	if rerr == nil && got > 14 {
+		text := string(buf[14:got])
+		ok = strings.contains(text, `"success":true`) || strings.contains(text, `"success": true`)
+		if !ok do gecko_log("sway: %s -> %s", r.command, text)
+	}
+	sway_finish(r, ok)
+}
+
+@(private="file") sway_finish :: proc(r: ^Sway_Req, ok: bool) {
+	if r.src != 0 do g_source_remove(r.src)
+	if r.timer != 0 do g_source_remove(r.timer)
+	linux.close(r.fd)
+	if r.done != nil do r.done(ok)
+	delete(r.command)
+	free(r)
 }
 
 } // when ENGINE_GECKO

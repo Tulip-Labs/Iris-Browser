@@ -25,6 +25,8 @@ Wid :: enum u16 {
 	Cert_Card, Cert_Proceed,
 	// the chat (chat.odin)
 	Chat_Space, Chat_Space_Add, Chat_Chip, Chat_Send, Chat_Open, Chat_Row, Chat_New_Chat, Chat_Tab, Chat_Palette, Chat_Downloads, Chat_Util,
+	// the tab sidebar (sidebar.odin)
+	Side_Tab, Side_Close, Side_Pin, Side_New, Side_Toggle,
 }
 
 Id :: distinct u64

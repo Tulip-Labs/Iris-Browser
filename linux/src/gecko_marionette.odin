@@ -76,7 +76,10 @@ mn_connect :: proc(port: int) -> bool {
 	clear(&mn.wbuf)
 	mn.source = g_unix_fd_add_full(G_PRIORITY_DEFAULT, i32(fd), G_IO_IN | G_IO_HUP | G_IO_ERR, proc "c" (fd: i32, cond: u32, data: rawptr) -> gboolean {
 		context = main_context
-		return mn_readable(cond) ? 1 : 0
+		m := ui_busy_start()
+		r := mn_readable(cond)
+		ui_busy_stop(.Marionette, m)
+		return r ? 1 : 0
 	}, nil, nil)
 	return true
 }
