@@ -95,7 +95,7 @@ cert_clear :: proc(t: ^Tab) {
 }
 
 /// a page committed in the tab: one that is not the failing one (the
-/// engine's own error page for it, in CEF) ends Iris's page
+/// engine's own error page for it) ends Iris's page
 cert_committed :: proc(t: ^Tab, uri: string) {
 	c := t.cert_error
 	if c == nil || uri == c.url || strings.has_prefix(uri, "chrome-error:") do return
@@ -108,7 +108,6 @@ cert_go_back :: proc(t: ^Tab) {
 	c := t.cert_error
 	if c == nil do return
 	// nothing committed since the failure: the page before is still there
-	// (CEF commits its error page in its place, so back is back)
 	stayed := tab_has_view(t) && len(c.back_url) > 0 && c.back_url != "about:blank" && c.back_url != c.url && t.committed_url == c.back_url
 	if stayed do set_str(&t.url, c.back_url)
 	cert_clear(t)
@@ -186,28 +185,6 @@ tls_flags_text :: proc(flags: u32) -> (reason, code: string) {
 	case flags & 32 != 0: return "Its certificate uses weak cryptography.", "G_TLS_CERTIFICATE_INSECURE"
 	}
 	return "Its certificate could not be checked.", "G_TLS_CERTIFICATE_GENERIC_ERROR"
-}
-
-/// what Chromium's certificate error says, in words, and its name
-cef_cert_error_text :: proc(code: i32) -> (reason, name: string) {
-	switch code {
-	case -200: return "Its certificate belongs to another site.", "ERR_CERT_COMMON_NAME_INVALID"
-	case -201: return "Its certificate has expired or is not valid yet.", "ERR_CERT_DATE_INVALID"
-	case -202: return "Its certificate is not from an authority Iris trusts.", "ERR_CERT_AUTHORITY_INVALID"
-	case -203: return "Its certificate has errors.", "ERR_CERT_CONTAINS_ERRORS"
-	case -205: return "Its certificate could not be checked for revocation.", "ERR_CERT_UNABLE_TO_CHECK_REVOCATION"
-	case -206: return "Its certificate was revoked.", "ERR_CERT_REVOKED"
-	case -207: return "Its certificate is not valid.", "ERR_CERT_INVALID"
-	case -208: return "Its certificate is signed with a weak algorithm.", "ERR_CERT_WEAK_SIGNATURE_ALGORITHM"
-	case -210: return "Its certificate is for a name that is not unique.", "ERR_CERT_NON_UNIQUE_NAME"
-	case -211: return "Its certificate has a weak key.", "ERR_CERT_WEAK_KEY"
-	case -212: return "Its certificate breaks its authority's limits.", "ERR_CERT_NAME_CONSTRAINT_VIOLATION"
-	case -213: return "Its certificate is valid for too long.", "ERR_CERT_VALIDITY_TOO_LONG"
-	case -214: return "Its certificate was not made public as required.", "ERR_CERTIFICATE_TRANSPARENCY_REQUIRED"
-	case -215: return "Its certificate is from an authority no longer trusted.", "ERR_CERT_SYMANTEC_LEGACY"
-	case -217: return "Its certificate is known to be used for interception.", "ERR_CERT_KNOWN_INTERCEPTION_BLOCKED"
-	}
-	return "Its certificate could not be checked.", fmt.aprintf("ERR_CERT (%d)", code, allocator = context.temp_allocator)
 }
 
 // ---------------------------------------------------------------- drawing
@@ -318,8 +295,4 @@ draw_interstitial :: proc(t: ^Tab, r: [4]f32, dt: f32, opaque := false) {
 	testing.expect_value(t, c, "G_TLS_CERTIFICATE_BAD_IDENTITY")
 	_, c = tls_flags_text(0)
 	testing.expect_value(t, c, "G_TLS_CERTIFICATE_GENERIC_ERROR")
-	_, c = cef_cert_error_text(-202)
-	testing.expect_value(t, c, "ERR_CERT_AUTHORITY_INVALID")
-	_, c = cef_cert_error_text(-299)
-	testing.expect_value(t, c, "ERR_CERT (-299)")
 }

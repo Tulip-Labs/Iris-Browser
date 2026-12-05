@@ -1,6 +1,6 @@
 // The script Iris runs on YouTube: JavaScript, kept as text in this file (a raw
 // string) so that the repository holds no JavaScript files. It is run by
-// cef_view.odin in the page's own world, at document start.
+// the engine in the page's own world, at document start.
 package iris
 
 YOUTUBE :: `// Iris on YouTube: no ads, and nothing for YouTube to notice. Runs at document start in

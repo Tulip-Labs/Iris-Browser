@@ -33,7 +33,7 @@ proc header(up, current: string): string =
     "<li><a href=\"" & href & "\"" & (if key == current: " aria-current=\"page\"" else: "") & ">" & name & "</a></li>\n"
   "<header class=\"top\">\n<div class=\"wrap\">\n" &
   "<a class=\"brand\" href=\"" & up & "index.html\" aria-label=\"Iris, home\"><img src=\"" & up & "assets/iris.svg\" alt=\"\">IRIS <small>ΑΓΓΕΛΟΣ</small></a>\n<ul class=\"nav\">\n" &
-  (if current == "home": item("#window", "Window", "") & item("#say", "Say it", "") & item("#rest", "Rest", "") & item("#install", "Install", "") else: "") &
+  (if current == "home": item("#window", "Window", "") & item("#say", "Say it", "") & item("#rest", "Tabs", "") & item("#install", "Install", "") else: "") &
   item(up & "docs/index.html", "Docs", "docs") & item(Repo, "GitHub", "") &
   "</ul>\n<button class=\"theme\" type=\"button\" aria-label=\"Switch between day and night\">[ Night ]</button>\n</div>\n</header>\n"
 
@@ -139,10 +139,10 @@ proc home(): string =
 </section>
 
 <section class="s" id="rest">
-<h2><b>Δ</b>Rest</h2>
+<h2><b>Δ</b>Tabs</h2>
 <div>
-<h3>Leaving a page rests it. It does not close it.</h3>
-<p>A tab stays until you finish it. When you leave a video, the video ends its view at once and remembers the second; other pages wait a short while, then rest. Come back and the page returns to where you were, scroll and all.</p>
+<h3>Leaving a page does not close it.</h3>
+<p>A tab stays until you finish it, and every tab stays awake. Your tabs are a list at the left of the page (pinned first), which folds to a strip in a narrow window. Tabs do not sleep yet.</p>
 </div>
 </section>
 
@@ -150,8 +150,8 @@ proc home(): string =
 <h2><b>Ε</b>Privacy</h2>
 <div>
 <ul class="plain">
-<li><strong>Ads and trackers are blocked inside the engine</strong> with Brave's adblock-rust and uBlock Origin's lists, before a request leaves.</li>
-<li><strong>No history, no bookmarks, no add-ons.</strong> The one thing Iris keeps is your chats, in one file on your computer.</li>
+<li><strong>Ads and trackers are blocked</strong> in Firefox, through a small add-on Iris installs, with Brave's adblock-rust and uBlock Origin's lists, before a request leaves.</li>
+<li><strong>No history, no bookmarks, no add-ons of yours.</strong> The one thing Iris keeps is your chats, in one file on your computer.</li>
 <li><strong>No account, no telemetry.</strong> The only thing Iris asks GitHub for is the newest release, once a day. <a href="""" & Repo & """/blob/main/PRIVACY.md">The privacy page</a> says the rest.</li>
 </ul>
 </div>
@@ -161,16 +161,16 @@ proc home(): string =
 <h2><b>Ϛ</b>Install</h2>
 <div>
 <h3>Linux, as a Flatpak.</h3>
-<p>Download <code>Iris-Cef-x86_64.flatpak</code> from the newest Chromium release on the <a href="""" & Repo & """/releases">releases page</a>, then:</p>
+<p>Download <code>Iris-Cef-x86_64.flatpak</code> from the newest release on the <a href="""" & Repo & """/releases">releases page</a>, then:</p>
 <pre><code>flatpak install --user Iris-Cef-x86_64.flatpak
-flatpak run io.github.tulip_labs.Iris</code></pre>
+flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
 <p class="fine">It needs the GNOME 50 runtime and a Wayland session. There is no X11 and no GTK. <a href="docs/index.html#build">Build it from source</a>, or read <a href="docs/index.html">the docs</a>.</p>
 </div>
 </section>
 
 """ & footer("", "<span>Portrait animation: p5.js, LGPL-2.1.</span>\n") & "</main>\n" & P5Scripts
   page("Iris: a browser you talk to",
-       "Iris is a chat-style browser for Linux. Say where to go or what to find; Iris plans it, checks it, and does it. Odin, Wayland and Chromium, drawn in characters.",
+       "Iris is a chat-style browser for Linux. Say where to go or what to find; Iris plans it, checks it, and does it. Odin, Wayland and Firefox, drawn in characters.",
        "", "", b)
 
 proc docs(): string =
@@ -185,7 +185,7 @@ proc docs(): string =
 <a href="#think">How it thinks</a>
 <a href="#model">The model</a>
 <a href="#spaces">Spaces</a>
-<a href="#rest">Resting tabs</a>
+<a href="#rest">Tabs</a>
 <a href="#dates">Dates</a>
 <a href="#shields">Shields</a>
 <a href="#look">The look</a>
@@ -195,13 +195,13 @@ proc docs(): string =
 
 <main id="main" class="prose">
 <h1>Docs</h1>
-<p>Iris is a browser for Linux made of characters: Odin, Wayland and Chromium (CEF), with no GTK and no X11. Its core is Rust, its tools are Mojo and Nim. These pages say how to install it, how its chat works, and how to build it.</p>
+<p>Iris is a browser for Linux made of characters: Odin, Wayland and Firefox, with no GTK and no X11. Its core is Rust, its tools are Mojo and Nim. These pages say how to install it, how its chat works, and how to build it.</p>
 
 <h2 id="install"><span class="l">Α</span>Install</h2>
-<p>Download <code>Iris-Cef-x86_64.flatpak</code> from the newest Chromium release on the <a href=""" & "\"" & Repo & """/releases">releases page</a>:</p>
+<p>Download <code>Iris-Cef-x86_64.flatpak</code> from the newest release on the <a href=""" & "\"" & Repo & """/releases">releases page</a>:</p>
 <pre><code>flatpak install --user Iris-Cef-x86_64.flatpak
-flatpak run io.github.tulip_labs.Iris</code></pre>
-<p>It needs the GNOME 50 runtime and a Wayland session. Once a day Iris asks GitHub for the newest release and tells you when there is one; it never installs anything by itself. On niri 26.04 and newer the blur behind the window comes on by itself.</p>
+flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
+<p>The file name and the app id keep the first engine's name so that installed copies find their updates. It carries Firefox and a private copy of sway, which Iris runs and ends with itself. It needs the GNOME 50 runtime and a Wayland session. Once a day Iris asks GitHub for the newest release and tells you when there is one; it never installs anything by itself. On niri 26.04 and newer the blur behind the window comes on by itself.</p>
 
 <h2 id="chat"><span class="l">Β</span>The chat</h2>
 <p>A new tab opens a conversation. What you type goes on the right. What Iris does comes back as a few steps, and what it found as a card with one button: <strong>Open</strong>, or <strong>Resume</strong> for a tab that was resting. A page has its own header with <code>[&lt;] [&gt;] [↻]</code>, <code>[DONE]</code> (finish this tab) and <code>[CHAT]</code> (back to the conversation).</p>
@@ -258,8 +258,8 @@ flatpak run io.github.tulip_labs.Iris</code></pre>
 <h2 id="spaces"><span class="l">Ζ</span>Spaces</h2>
 <p>A space is a world apart: its tabs, cookies, storage, cache and sign-ins are its own. The strip above the input lists them; <code>+ SPACE</code> makes one, and there is no limit. Opening a space's dropdown shows its tabs (A) and its chats (B). The space of the conversation decides where a page opens. <strong>Private</strong> keeps nothing once its last tab is finished. There is no close button on a tab or a chat: a tab ends when you say so, and a chat stays.</p>
 
-<h2 id="rest"><span class="l">Η</span>Resting tabs</h2>
-<p>Leaving a page does not close it. A video, music or call site ends its view at once (the sound stops, the position is kept to the second). Other pages are frozen, and rest after 30 seconds if they are light, or after 10 minutes whatever they are. A resting tab costs no memory of its page. Coming back loads it again at its scroll position, and a video seeks to where it was. The tab stays until you finish it.</p>
+<h2 id="rest"><span class="l">Η</span>Tabs</h2>
+<p>Leaving a page does not close it: a tab stays in its space until you finish it, and it keeps running. When a page is in front, the tabs of its space are a list at its left: pinned ones first, one row each with the site's letter, a close button and a pin; <strong>New tab</strong> is the last row. At 100 characters of width or more the list is open, in a narrower window it is a strip, and the button at its top flips that for the window. Tabs do not rest yet: each one keeps the memory of its page.</p>
 
 <h2 id="dates"><span class="l">Θ</span>Dates</h2>
 <p>Every message, tab and chat has a time. The chat shows a separator for each day (TODAY, YESTERDAY, WED 25 NOV, 25 NOV 2025) and the time of each message. Sentences can use them: <code>yesterday</code>, <code>last week</code>, <code>3 days ago</code>, a weekday. Dates are read in your time zone.</p>
@@ -271,9 +271,8 @@ flatpak run io.github.tulip_labs.Iris</code></pre>
 <p>The window is a grid of characters on a Swiss layout: a label column beside a content column, hairline rules, lettered steps. It is light by default (Sanguine: cream, crimson and gold). The palette button goes to Sanguine night and on through the other palettes.</p>
 
 <h2 id="build"><span class="l">Λ</span>Build</h2>
-<p>You need Odin (dev-2026-11 or newer), a C compiler to link with, Rust (cargo, for the core in <code>core/</code>), Nim (for the build programs), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, and a CEF binary distribution.</p>
-<pre><code>export CEF_DIR=/path/to/cef_binary
-nim r linux/build.nim check-types   # type-check, no libraries needed
+<p>You need Odin (dev-2026-11 or newer), a C compiler to link with, Rust (cargo, for the core in <code>core/</code>), Nim (for the build programs), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, and a Firefox (or Zen) and sway to run against.</p>
+<pre><code>nim r linux/build.nim check-types   # type-check, no libraries needed
 nim r linux/build.nim test          # the tests
 nim r linux/build.nim               # a quick build to work on
 nim r linux/build.nim release       # the optimised build
@@ -281,13 +280,13 @@ linux/iris</code></pre>
 <p>Or the Flatpak, as CI builds it:</p>
 <pre><code>flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml</code></pre>
 <p><code>iris --render-check frame.ppm</code> draws the interface off screen into image files, with no window, and checks that it answers clicks and keys.</p>
-<p>The repository holds four languages. <strong>Odin</strong>: the browser, the shell and the terminal. <strong>Rust</strong>: the core (ad blocking and the chat store). <strong>Nim</strong>: the build and release programs, the binding generators, the ABI checks, the CEF updater and this website. <strong>Mojo</strong>: the format-string check.</p>
+<p>The repository holds four languages. <strong>Odin</strong>: the browser, the shell and the terminal. <strong>Rust</strong>: the core (ad blocking and the chat store). <strong>Nim</strong>: the build and release programs, the binding generators, the ABI checks, the Firefox updater and this website. <strong>Mojo</strong>: the format-string check.</p>
 
 <h2 id="trouble"><span class="l">Μ</span>When something is wrong</h2>
 <ul>
 <li><strong>Iris closed on its own.</strong> <code>crash.log</code> in the data folder says how every run ended, and why.</li>
 <li><strong>It uses a lot of processor.</strong> Run <code>iris --perf</code> (or set <code>IRIS_PERF=1</code>): every five seconds it prints the frames per second, whether the GPU or the CPU draws, and the processor use.</li>
-<li><strong>Protected video does not play.</strong> Iris borrows the Widevine module of a browser you have installed (Chrome, Chromium, Brave or Edge); without one, DRM video stays off.</li>
+<li><strong>Protected video does not play.</strong> Iris no longer borrows another browser's Widevine module. Firefox's own switch for it is on only on a machine with a GPU, and is not tested; without it, DRM video stays off.</li>
 <li><strong>Anything else:</strong> <a href="""" & Repo & """/issues">open an issue</a>.</li>
 </ul>
 </main>

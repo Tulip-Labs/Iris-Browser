@@ -54,6 +54,8 @@ Handler :: struct {
 	focus:     proc(w: ^Window, on: bool),
 	/// the compositor's keymap (fd stays open until this returns)
 	keymap:    proc(w: ^Window, format: u32, fd: i32, size: u32),
+	/// the compositor's modifier state as it sent it (xkb masks and group)
+	modifiers: proc(w: ^Window, depressed, latched, locked, group: u32),
 	close:     proc(w: ^Window),
 	/// the last frame drawn is on screen
 	presented: proc(w: ^Window),
@@ -126,6 +128,8 @@ Window :: struct {
 	clicks:         int,
 	xkb_ctx:        ^Xkb_Context,
 	xkb_keymap:     ^Xkb_Keymap,
+	/// the compositor's keymap text, kept for a consumer that starts later
+	keymap_raw:     []u8,
 	xkb_state:      ^Xkb_State,
 	mods:           Mods,
 	repeat_rate:    i32,
@@ -637,6 +641,11 @@ set_title :: proc(w: ^Window, title: string) {
 		m, err := linux.mmap(0, uint(size), {.READ}, {.PRIVATE}, linux.Fd(fd), 0)
 		if err != .NONE do return
 		defer linux.munmap(m, uint(size))
+		if size > 0 && size <= 1 << 22 {
+			delete(w.keymap_raw)
+			w.keymap_raw = make([]u8, size)
+			copy(w.keymap_raw, (cast([^]u8)m)[:size])
+		}
 		if w.xkb_ctx == nil do w.xkb_ctx = xkb_context_new(0)
 		km := xkb_keymap_new_from_string(w.xkb_ctx, cstring(m), XKB_KEYMAP_FORMAT_TEXT_V1, 0)
 		if km == nil do return
@@ -679,6 +688,10 @@ set_title :: proc(w: ^Window, title: string) {
 		if xkb_state_mod_name_is_active(w.xkb_state, XKB_MOD_NAME_CTRL, XKB_STATE_MODS_EFFECTIVE) > 0 do w.mods += {.Ctrl}
 		if xkb_state_mod_name_is_active(w.xkb_state, XKB_MOD_NAME_ALT, XKB_STATE_MODS_EFFECTIVE) > 0 do w.mods += {.Alt}
 		if xkb_state_mod_name_is_active(w.xkb_state, XKB_MOD_NAME_LOGO, XKB_STATE_MODS_EFFECTIVE) > 0 do w.mods += {.Logo}
+		if w.modifiers != nil {
+			context = w.ctx
+			w.modifiers(w, depressed, latched, locked, group)
+		}
 	},
 	repeat_info = proc "c" (data: rawptr, k: ^wl.Wl_Keyboard, rate, delay: i32) {
 		w := cast(^Window)data

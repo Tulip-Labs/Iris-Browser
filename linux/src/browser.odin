@@ -7,6 +7,7 @@ package iris
 
 import "core:fmt"
 import "core:math"
+import "core:strconv"
 import "core:strings"
 import plat "../plat"
 
@@ -67,6 +68,8 @@ browser_start :: proc() -> bool {
 	text_init()
 	clipboard_init(w)
 	w.keymap = proc(w: ^plat.Window, format: u32, fd: i32, size: u32) { set_keymap(format, fd, size) }
+	gecko_set_keymap_bytes(w.keymap_raw)
+	w.modifiers = proc(w: ^plat.Window, depressed, latched, locked, group: u32) { set_modifiers(depressed, latched, locked, group) }
 	w.pointer = proc(w: ^plat.Window, e: plat.Pointer_Event) { browser_pointer(e) }
 	w.key = proc(w: ^plat.Window, e: plat.Key_Event) { browser_key(e) }
 	w.focus = proc(w: ^plat.Window, on: bool) {
@@ -84,7 +87,7 @@ browser_start :: proc() -> bool {
 }
 
 browser_quit :: proc() {
-	cef_diag_exit("Iris quits (the window was closed, or the quit command)")
+	diag_exit("Iris quits (the window was closed, or the quit command)")
 	browser_save_session()
 	privacy_flush()
 	clear_on_exit()
@@ -96,6 +99,12 @@ browser_quit :: proc() {
 // ---------------------------------------------------------------- drawing
 
 browser_draw :: proc(w: ^plat.Window) {
+	m := ui_busy_start()
+	browser_draw_frame(w)
+	ui_draw_done(m)
+}
+
+browser_draw_frame :: proc(w: ^plat.Window) {
 	frame_begin(w.pixel_w, w.pixel_h, w.scale)
 	draw_dawn()
 	// the pages in the scene, so the glass bends them: the tab on screen, or
@@ -176,10 +185,23 @@ screen_tabs :: proc() -> []^Tab {
 /// draws in software (a CPU-drawn glass window at 60 fps is every core)
 SOFT_DRAW_FPS :: 15.0
 
+/// the most window draws a second on a CPU-drawn window: 60 (IRIS_SOFT_FPS sets it)
+soft_draw_fps :: proc() -> f64 {
+	@(static) cached: f64
+	if cached == 0 {
+		cached = SOFT_DRAW_FPS
+		cached = 60 // the page is what you watch; the 15 of a CPU-drawn window would halve it
+		if v := env("IRIS_SOFT_FPS"); len(v) > 0 {
+			if f, ok := strconv.parse_f64(v); ok && f > 0 do cached = f
+		}
+	}
+	return cached
+}
+
 browser_page_frame :: proc(t: ^Tab) {
 	if tab_on_screen(t) {
 		if rnd_software {
-			wait := 1 / SOFT_DRAW_FPS - (now_s() - page_draw_at)
+			wait := 1 / soft_draw_fps() - (now_s() - page_draw_at)
 			if wait > 0 {
 				if !page_draw_queued {
 					page_draw_queued = true
@@ -310,9 +332,8 @@ browser_select :: proc(t: ^Tab) {
 	if split_on() && !split_has(t) do split_end()
 	shell.chat = false
 	t.seen = now_seconds()
-	// (CEF engine agent) the new tab is current before the old one is
-	// hidden: the engine may freeze or put to sleep the tab you left, and
-	// must not take it for the current one
+	// the new tab is current before the old one is hidden: the engine
+	// must not take the tab you left for the current one
 	b.current = t
 	if old != nil && old.page != nil {
 		page_set_visible(old.page, false)

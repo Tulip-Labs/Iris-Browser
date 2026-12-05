@@ -1,6 +1,6 @@
-// What both engines share around the pages: the containers' list, the
-// scripts pages get, and the downloads' list (the engines' own parts:
-// cef_engine.odin).
+// What the engine and the rest of Iris share around the pages: the containers' list, the
+// scripts pages get, and the downloads' list (the engine's own part:
+// gecko_engine.odin).
 package iris
 
 import "core:fmt"
@@ -164,7 +164,7 @@ container_remove :: proc(id: string) {
 // ---------------------------------------------------------------- downloads
 
 Download :: struct {
-	/// the engine's handle on it (cef_engine.odin)
+	/// the engine's handle on it (gecko_engine.odin)
 	using engine: Download_Engine,
 	id:        int,
 	name:      string,

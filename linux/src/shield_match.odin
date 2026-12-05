@@ -8,7 +8,7 @@
 // and by four bytes of literal text in their url-filter (the rest), whose
 // regular expression is compiled the first time a URL gets that far.
 //
-// A Matcher is only read once made, so any thread (CEF's IO thread) may
+// A Matcher is only read once made, so any thread may
 // match against it (a regex compiled late is made under a lock). Matching
 // uses the calling thread's temporary allocator inside a guard: what the
 // caller has there stays.
@@ -654,7 +654,7 @@ matcher_css :: proc(m: ^Matcher, page_url, page_host: string, allocator := conte
 		{"www.youtube.com", "https://yt3.ggpht.com/ytc/AIdro_abc=s88-c-k-c0x00ffffff-no-rj", .image},
 		{"www.youtube.com", "https://www.youtube.com/generate_204?cpn=abc", .image},
 		{"www.youtube.com", "https://www.youtube.com/api/stats/qoe?fmt=248&cpn=abc&el=detailpage&ns=yt", .fetch},
-		// YouTube in another site's page (CEF: a cross-site frame has no
+		// YouTube in another site's page (a cross-site frame has no
 		// first party, so its requests count as their own host's page)
 		{"news.example.org", "https://www.youtube.com/s/player/1f8ae8e5/player_ias.vflset/en_US/base.js", .script},
 		{"news.example.org", "https://rr3---sn-4g5e6nzz.googlevideo.com/videoplayback?expire=1764100000&itag=248&source=youtube", .fetch},
@@ -705,7 +705,7 @@ matcher_css :: proc(m: ^Matcher, page_url, page_host: string, allocator := conte
 	testing.expect(t, strings.contains(other, ".cookie-banner") && strings.contains(other, ".ad-slot"))
 }
 
-/// the CEF engine's request types as the rules name them: XHR and fetch are
+/// the engine's request types as the rules name them: XHR and fetch are
 /// both "fetch" (the lists' $xhr), media is media, a frame is a document
 @(test) test_media_types :: proc(t: ^testing.T) {
 	arena: virtual.Arena

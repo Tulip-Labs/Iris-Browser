@@ -1,6 +1,7 @@
-// Iris for Linux: Odin, Wayland, EGL/GLES and CEF (Chromium). No GTK, no X11.
+// Iris for Linux: Odin, Wayland, EGL/GLES, with Firefox (or Zen) as its page
+// engine, hidden in a private compositor. No GTK, no X11.
 //
-// One loop runs everything: GLib's (CEF's work is pumped from it). The compositor's
+// One loop runs everything: GLib's (the engine's sockets are sources of it). The compositor's
 // socket and the key-repeat timer are two of its sources, and just before
 // GLib sleeps, Iris reads what the compositor already sent and sends what
 // it has written (its poll function wraps GLib's).
@@ -58,7 +59,7 @@ USAGE :: `Iris: a browser you talk to (build %s).
 
 main :: proc() {
 	main_context = context
-	// CEF runs this same binary for its renderers and helpers: they stop here
+	// the engine runs this same binary as the guardian of its processes: it stops here
 	if code, sub := engine_subprocess(); sub do os.exit(code)
 	args := os.args[1:]
 	if len(args) > 0 {
@@ -93,14 +94,14 @@ main :: proc() {
 	clear_on_start()
 	containers_ensure()
 	if !engine_start() {
-		fmt.eprintln("Iris could not start its page engine (Chromium)")
-		cef_diag_exit("the page engine did not start")
+		fmt.eprintln("Iris could not start its page engine (", engine_name(), ")", sep = "")
+		diag_exit("the page engine did not start")
 		os.exit(1)
 	}
 
 	if !browser_start() {
 		fmt.eprintln("Iris needs a Wayland session (WAYLAND_DISPLAY), with EGL and OpenGL ES 3.")
-		cef_diag_exit("no Wayland session, EGL or OpenGL ES 3")
+		diag_exit("no Wayland session, EGL or OpenGL ES 3")
 		os.exit(1)
 	}
 	// Google and YouTube's names looked up while the first page loads
@@ -110,7 +111,7 @@ main :: proc() {
 	g_unix_fd_add_full(G_PRIORITY_DEFAULT, i32(display_fd), G_IO_IN | G_IO_HUP | G_IO_ERR, proc "c" (fd: i32, cond: u32, d: rawptr) -> gboolean {
 		context = main_context
 		if !plat.pump(&b.win) || b.win.closed {
-			if !b.win.closed do cef_diag_exit("the Wayland connection ended (the compositor closed it or went away)")
+			if !b.win.closed do diag_exit("the Wayland connection ended (the compositor closed it or went away)")
 			g_main_loop_quit(main_loop)
 			return 0
 		}
@@ -136,7 +137,7 @@ main :: proc() {
 	after(3000, proc(_: rawptr) { updates_check() }, nil)
 
 	g_main_loop_run(main_loop)
-	cef_diag_exit("the main loop ended")
+	diag_exit("the main loop ended")
 	instance_close()
 	browser_save_session()
 	lib_close()

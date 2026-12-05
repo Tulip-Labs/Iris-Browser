@@ -2,7 +2,7 @@
 //!
 //! A *builder* collects filter lists and resources; `iris_adblock_build`
 //! turns it into an *engine*, which is immutable and can be asked from any
-//! thread (CEF's IO threads) at once. A new list means a new engine; the
+//! thread (the bridge's threads) at once. A new list means a new engine; the
 //! caller swaps pointers and destroys the old one later.
 
 use crate::{from_c, from_raw, to_buf, to_c};

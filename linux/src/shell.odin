@@ -52,7 +52,8 @@ shell_set_chat :: proc(on: bool) {
 /// where a page goes: inside its frame, between the header and the strip
 shell_page_rect :: proc(w, h: f32) -> [4]f32 {
 	nc, nr := int(w / CW), int(h / CH)
-	return {2 * CW, 5 * CH, f32(max(0, nc - 4)) * CW, f32(max(0, nr - 12)) * CH}
+	sc := side_cols(nc) // the tab sidebar, left of the frame (sidebar.odin)
+	return {f32(2 + sc) * CW, 5 * CH, f32(max(0, nc - 4 - sc)) * CW, f32(max(0, nr - 12)) * CH}
 }
 
 GREEK := [?]string{"Α", "Β", "Γ", "Δ", "Ε", "Ζ", "Η", "Θ"}
@@ -776,8 +777,10 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		n := int(f32(nc - 2) * f32(max(0.08, page.progress)))
 		hline(1, 3, n, tk.a500, "━")
 	}
-	// the page is drawn by the scene, inside this frame
-	box(1, 4, nc - 2, nr - 10, tk.edge)
+	// the page is drawn by the scene, inside this frame (right of the tab sidebar)
+	sc := side_cols(nc)
+	box(1 + sc, 4, nc - 2 - sc, nr - 10, tk.edge)
+	draw_sidebar(nc, nr, page, live)
 }
 
 

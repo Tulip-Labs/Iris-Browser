@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-anim</title>
+<style>html, body { margin: 0; overflow: hidden; background: #000; } canvas { display: block; }</style></head>
+<body><canvas id="c" width="640" height="360"></canvas>
+<script>
+var c = document.getElementById('c').getContext('2d');
+var n = 0, t0 = performance.now(), frames = 0;
+function draw(t) {
+  c.fillStyle = '#101010'; c.fillRect(0, 0, 640, 360);
+  for (var i = 0; i < 16; i++) {
+    c.fillStyle = 'hsl(' + ((i * 22 + t / 8) % 360) + ',80%,55%)';
+    c.fillRect(((t / 4 + i * 40) % 680) - 40, i * 22, 80, 18);
+  }
+  frames++;
+  if (t - t0 >= 1000) { fetch('/ev?raf=' + frames).catch(function () {}); frames = 0; t0 = t; }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+fetch('/ev?loaded=anim').catch(function () {});
+</script></body></html>

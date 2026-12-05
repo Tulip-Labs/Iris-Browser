@@ -1,9 +1,10 @@
-# Iris (Chromium) for Linux: builds the Odin app (linux/) against CEF and the
-# Rust core, checks every hand-written C binding against the real headers,
-# runs the tests, draws one frame offscreen, and builds the Flatpak bundle
-# (CEF is downloaded, not built). release-cef.yml (tags cef-v*) calls this
-# too and publishes the bundle. The bench job compares Iris with Google
-# Chrome on Speedometer; releases skip it.
+# Iris for Linux: builds the Odin app (linux/) and the Rust core, checks every
+# hand-written C binding against the real headers, runs the tests, draws one
+# frame offscreen, builds the Flatpak bundle (Firefox and sway inside), and
+# measures Speedometer in Firefox. gecko-view.yml runs Iris itself on a
+# headless compositor. release-cef.yml (tags cef-v*: the tag keeps its first
+# name) calls this too and publishes the bundle. The bench job is
+# informational; releases skip it.
 name: Linux
 
 on:
@@ -23,9 +24,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The CEF build is the one in packaging/cef_version.lock,
-  # which .github/workflows/cef-update.yml keeps current; the jobs read it
-  # with tools/repocheck.nim (CEF_TARBALL and the checksums)
   # Odin dev-2026-11a, pinned by checksum
   ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
   ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
@@ -33,7 +31,7 @@ env:
 jobs:
   # The static embedding model (minishlab/potion-base-8M, at a pinned revision)
   # and what the model2vec package makes of a set of texts: token ids, vectors,
-  # and the ids of every character on its own. The Odin tests (odin-cef) compare
+  # and the ids of every character on its own. The Odin tests (odin) compare
   # linux/src/embed.odin with it. Python is here and only here, only to make
   # reference data and to read the model's files from Hugging Face: nothing in
   # the repository is Python, and the app downloads nothing.
@@ -136,11 +134,10 @@ jobs:
           path: embed
           retention-days: 7
 
-  # The Odin app built and linked against the CEF distribution, every C
-  # binding checked against the real headers (CEF's own among them), and
-  # the binary started once (it loads libcef, registers the C API version
-  # and answers --version).
-  odin-cef:
+  # The Odin app built and linked, every C binding checked against the real
+  # headers, the tests, and the binary started once (it answers --version and
+  # draws a frame offscreen).
+  odin:
     runs-on: ubuntu-24.04
     needs: embed-ref
     container:
@@ -152,10 +149,9 @@ jobs:
         with:
           name: embed-ref
           path: /opt/embed
-      - name: Wayland, EGL, the tools, and what libcef.so links to
+      - name: Wayland, EGL and the tools
         run: |
           pacman -Syu --noconfirm --needed libsoup3 harfbuzz fontconfig wayland wayland-protocols libxkbcommon mesa libdrm \
-            nss alsa-lib at-spi2-core libcups libxcomposite libxdamage libxrandr libxfixes pango cairo dbus expat \
             pkgconf clang gcc nim python diffutils git rust > /dev/null
       - name: Mojo (the format-string check; Python only installs it)
         run: python -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo
@@ -176,60 +172,31 @@ jobs:
         run: |
           nim r tools/abi_rust.nim core/src linux/src/core_ffi.odin
           cd core && cargo test --locked && cargo build --release --locked
-      - name: The CEF build to use (packaging/cef_version.lock)
-        run: nim r tools/repocheck.nim cef-pin
-      - name: "The CEF updater's own tests (cef-update.yml runs them only when Chromium moves)"
-        run: nim r -d:ssl packaging/check/cef_update_test.nim
-      - uses: actions/cache@v4
-        with:
-          path: /opt/cef.tar.bz2
-          key: cef-${{ env.CEF_TARBALL }}
-      - name: CEF
-        run: |
-          [ -f /opt/cef.tar.bz2 ] || curl -sSfL "https://cef-builds.spotifycdn.com/$CEF_TARBALL.tar.bz2" -o /opt/cef.tar.bz2
-          sha256sum /opt/cef.tar.bz2
-          nim r tools/repocheck.nim cef-pin --verify /opt/cef.tar.bz2
-          tar -xjf /opt/cef.tar.bz2 -C /opt --no-same-owner
-          # CEF reads its ICU data and resources from libcef.so's folder
-          cp /opt/$CEF_TARBALL/Resources/icudtl.dat /opt/$CEF_TARBALL/Resources/*.pak /opt/$CEF_TARBALL/Release/
-          cp -r /opt/$CEF_TARBALL/Resources/locales /opt/$CEF_TARBALL/Release/
-          echo CEF_DIR=/opt/$CEF_TARBALL >> $GITHUB_ENV
-      - name: The Chromium build's own version (version_cef.odin, release-notes-cef.md)
-        run: nim r tools/repocheck.nim versions-cef
-      - name: Every C binding against the real headers (CEF's among them)
+      - name: The build's own version (version.odin, release-notes-linux.md)
+        run: nim r tools/repocheck.nim versions-linux
+      - name: Every C binding against the real headers
         run: nim r linux/build.nim check
       - name: No format string turns a page script into a syntax error
         run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo linux/src linux/voice
-      - name: The CEF bindings are what linux/build.nim bind makes
-        run: |
-          # the checkout may have no .git here, so compare against copies
-          cp linux/src/cef_capi.odin /tmp/cef_capi.odin
-          cp linux/src/cef_gen.odin /tmp/cef_gen.odin
-          nim r linux/build.nim bind
-          diff -u /tmp/cef_capi.odin linux/src/cef_capi.odin
-          diff -u /tmp/cef_gen.odin linux/src/cef_gen.odin
-      - name: "Tests (CEF engine: adblock-rust and the chat store through the FFI, DRM staging; embed.odin against the real model and model2vec's reference)"
+      - name: "Tests (adblock-rust and the chat store through the FFI; embed.odin against the real model and model2vec's reference)"
         run: |
           export IRIS_EMBED_MODEL=/opt/embed/model IRIS_EMBED_REF_DIR=/opt/embed/ref IRIS_EMBED_REQUIRED=1
-          CORE_PREBUILT=1 CEF_RPATH=$CEF_DIR/Release nim r linux/build.nim test
+          CORE_PREBUILT=1 nim r linux/build.nim test
       - name: "Embedding speed, optimised (the tests above are -o:none)"
         run: |
           export IRIS_EMBED_MODEL=/opt/embed/model IRIS_EMBED_REQUIRED=1
-          IRIS_TEST_FLAGS="-o:speed -define:ODIN_TEST_NAMES=iris.test_embed_speed" CORE_PREBUILT=1 CEF_RPATH=$CEF_DIR/Release nim r linux/build.nim test
-      - name: Build (optimised, CEF engine)
-        run: CORE_PREBUILT=1 CEF_RPATH=$CEF_DIR/Release nim r linux/build.nim release
-      - name: It starts (libcef loads, the API version is accepted)
-        run: |
-          IRIS_CEF_DIR=$CEF_DIR/Release linux/iris --version
-          ldd linux/iris | grep libcef
+          IRIS_TEST_FLAGS="-o:speed -define:ODIN_TEST_NAMES=iris.test_embed_speed" CORE_PREBUILT=1 nim r linux/build.nim test
+      - name: Build (optimised)
+        run: CORE_PREBUILT=1 nim r linux/build.nim release
+      - name: It starts
+        run: linux/iris --version
       - name: The chrome offscreen (every shader compiles, the glass and text draw, clicks and keys work)
-        run: |
-          export IRIS_CEF_DIR=$CEF_DIR/Release
-          LIBGL_ALWAYS_SOFTWARE=1 linux/iris --render-check /tmp/iris-render.ppm
+        run: LIBGL_ALWAYS_SOFTWARE=1 linux/iris --render-check /tmp/iris-render.ppm
 
-  # The CEF build as its own Flatpak (io.github.tulip_labs.Iris.Cef): CEF is
-  # downloaded, not built, so this takes minutes, not hours.
-  flatpak-cef:
+  # Iris as a Flatpak (io.github.tulip_labs.Iris.Cef, the first app id), with Firefox
+  # and sway inside: Firefox is downloaded (Mozilla's build), sway and
+  # wlroots are built from source (a few minutes).
+  flatpak:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -246,18 +213,27 @@ jobs:
           apt_get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold flatpak flatpak-builder elfutils librsvg2-common desktop-file-utils optipng weston dbus-user-session procps
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-      - name: The CEF pin (packaging/cef_version.lock)
-        run: nim r tools/repocheck.nim cef-pin
-      - name: The CEF tarball's checksum into the manifest (while it is a placeholder)
+      - name: "Checksums still a placeholder in the manifest (sources whose sum is not pinned yet): fetched, printed, filled in for this build"
         run: |
           m=packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml
-          if grep -q 'sha256: 0\{64\}' $m; then
-            curl -sSfL "https://cef-builds.spotifycdn.com/$CEF_TARBALL.tar.bz2" -o /tmp/cef.tar.bz2
-            nim r tools/repocheck.nim cef-pin --verify /tmp/cef.tar.bz2
-            sum=$(sha256sum /tmp/cef.tar.bz2 | cut -d' ' -f1)
-            echo "::warning::CEF tarball sha256 is $sum: pin it in $m"
-            sed -i "s/sha256: 0\{64\}/sha256: $sum/" $m
-          fi
+          Z=$(printf '0%.0s' $(seq 1 64))
+          awk -v z="$Z" '$1 == "url:" { u = $2 } $1 == "sha256:" && $2 == z { print u }' $m | while read -r url; do
+            curl -sSfL "$url" -o /tmp/src.bin
+            sum=$(sha256sum /tmp/src.bin | cut -d' ' -f1)
+            echo "::warning::pin this in $m: $url $sum"
+            awk -v u="$url" -v s="$sum" -v z="$Z" '$1 == "url:" && $2 == u { f = 1 } f && $1 == "sha256:" && $2 == z { sub(z, s); f = 0 } { print }' $m > /tmp/m.yml && cp /tmp/m.yml $m
+          done
+          grep -c "sha256: $Z" $m || true
+      - name: The Firefox pin (packaging/firefox.lock) is the one the manifest names
+        run: nim r tools/repocheck.nim firefox-pin
+      - name: The pinned Firefox checksum is the one Mozilla lists (SHA256SUMS)
+        run: |
+          v=$(sed -n 's/^firefox_version=//p' packaging/firefox.lock)
+          want=$(sed -n 's/^sha256=//p' packaging/firefox.lock)
+          curl -sSfL https://ftp.mozilla.org/pub/firefox/releases/$v/SHA256SUMS -o /tmp/SHA256SUMS
+          got=$(awk -v f="linux-x86_64/en-US/firefox-$v.tar.xz" '$2 == f { print $1 }' /tmp/SHA256SUMS)
+          echo "lock $want"; echo "mozilla ${got:-none}"
+          [ -n "$got" ] && [ "$got" = "$want" ]
       - name: Build the bundle
         run: |
           flatpak-builder --user --install-deps-from=flathub --force-clean --repo=repo --default-branch=stable \
@@ -267,9 +243,9 @@ jobs:
           mkdir -p art && cp Iris-Cef-x86_64.flatpak art/ && ls -l art
       - uses: actions/upload-artifact@v4
         with:
-          name: linux-cef
+          name: linux-flatpak
           path: art/Iris-Cef-x86_64.flatpak
-      - name: Install the bundle and start Iris (CEF) on Wayland
+      - name: Install the bundle and start Iris on Wayland (the browser comes up inside it)
         run: |
           flatpak install --user -y --noninteractive ./Iris-Cef-x86_64.flatpak
           export XDG_RUNTIME_DIR=$(mktemp -d)
@@ -277,25 +253,28 @@ jobs:
           weston --backend=headless --socket=wayland-1 --width=1280 --height=800 > /tmp/weston.txt 2>&1 &
           for i in $(seq 1 50); do [ -S $XDG_RUNTIME_DIR/wayland-1 ] && break; sleep 0.2; done
           export WAYLAND_DISPLAY=wayland-1
-          dbus-run-session -- flatpak run --user --env=LIBGL_ALWAYS_SOFTWARE=1 io.github.tulip_labs.Iris.Cef https://example.org > /tmp/log.txt 2>&1 &
-          sleep 40
+          mkdir -p /tmp/fpk
+          dbus-run-session -- flatpak run --user --filesystem=/tmp/fpk --env=IRIS_GECKO_SOFTWARE=1 --env=IRIS_GECKO_LOG=/tmp/fpk/gecko.log --env=IRIS_NO_UPDATE_CHECK=1 \
+            io.github.tulip_labs.Iris.Cef https://example.org > /tmp/log.txt 2>&1 &
+          for i in $(seq 1 90); do grep -q 'ready:' /tmp/fpk/gecko.log 2>/dev/null && break; sleep 1; done
           alive=0; pgrep -f /app/libexec/iris >/dev/null && alive=1
-          grep -v dbus /tmp/log.txt | tail -60
+          grep -v dbus /tmp/log.txt | tail -40
+          echo "--- the engine's log"; tail -60 /tmp/fpk/gecko.log 2>/dev/null || true
           flatpak kill io.github.tulip_labs.Iris.Cef 2>/dev/null || true
-          [ $alive = 1 ] || { echo "Iris (CEF) from the Flatpak exited before 40 seconds"; exit 1; }
-          echo "Iris (CEF) from the Flatpak ran for 40 seconds on Wayland."
+          [ $alive = 1 ] || { echo "Iris from the Flatpak is not running"; exit 1; }
+          grep -q 'ready:' /tmp/fpk/gecko.log || { echo "the browser did not come up inside the Flatpak"; exit 1; }
+          echo "Iris from the Flatpak: the private compositor, Firefox and Marionette came up on Wayland."
 
-  # Speedometer 3.1 in Iris (CEF, the Flatpak above) and in Google Chrome
-  # stable, one after the other on the same runner. Runners have no GPU, so
-  # both draw with software GL: the ratio is Iris's overhead next to Chrome,
-  # not a real-world score. Informational for now: it never fails the run.
+  # Speedometer 3.1 in Firefox, headless, on the same runner: the browser Iris
+  # runs, on its own. Runners have no GPU, so software GL: not a real-world
+  # score. What Iris's window adds is measured by gecko-view.yml (frame rate,
+  # latency, the window thread's stalls). Informational: it never fails the run.
   bench:
-    needs: flatpak-cef
-    # not for a release, and not for a run started by hand (the updater's)
+    # not for a release, and not for a run started by hand
     if: ${{ github.event_name != 'workflow_dispatch' && !inputs.release }}
     continue-on-error: true
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 90
     env:
       # WebKit/Speedometer has no tags: the head of its release/3.1 branch
       SPEEDOMETER_REF: 1386415be8fef2f6b6bbdbe1828872471c5d802a
@@ -307,81 +286,44 @@ jobs:
         with:
           nim-version: stable
           repo-token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: linux-cef
-          path: art
-      - name: Flatpak, Weston and the GNOME 50 runtime
+      - name: Firefox (Mozilla's release build)
         run: |
-          sudo rm -f /var/lib/man-db/auto-update
-          apt_get() { timeout 600 sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "$@" || { sleep 30; timeout 600 sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "$@"; }; }
-          apt_get update
-          apt_get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold flatpak weston dbus-user-session procps
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y --noninteractive ./art/Iris-Cef-x86_64.flatpak
-          google-chrome --version
+          mkdir -p /opt/ff && curl -sSfL "https://download.mozilla.org/?product=firefox-latest&os=linux64&lang=en-US" -o /tmp/ff.tar.xz
+          tar -xf /tmp/ff.tar.xz -C /opt/ff
+          /opt/ff/firefox/firefox --version
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6 > /dev/null || true
       - name: Speedometer, served on localhost
         run: |
           mkdir -p /tmp/speedometer && cd /tmp/speedometer
           git init -q && git fetch -q --depth 1 https://github.com/WebKit/Speedometer "$SPEEDOMETER_REF" && git checkout -q FETCH_HEAD
+          cd $GITHUB_WORKSPACE
           nim c -d:release -o:/tmp/serve tools/serve.nim && /tmp/serve /tmp/speedometer 8000 > /tmp/http.log 2>&1 &
           for i in $(seq 1 50); do curl -sf http://127.0.0.1:8000/index.html >/dev/null && break; sleep 0.2; done
           echo "BENCH_URL=http://127.0.0.1:8000/index.html?iterationCount=$BENCH_ITERATIONS&startAutomatically=true" >> $GITHUB_ENV
-      - name: Google Chrome (headless, DevTools protocol)
-        timeout-minutes: 45
-        run: |
-          nim r -d:ssl packaging/check/speedometer_chrome.nim "$BENCH_URL" google-chrome | tee /tmp/chrome.txt
-          score=$(sed -n 's/^SPEEDOMETER \([0-9.]*\)$/\1/p' /tmp/chrome.txt | tail -1)
-          [ -n "$score" ] || { echo "no score from Chrome"; exit 1; }
-          echo "CHROME_SCORE=$score" >> $GITHUB_ENV
-      # IRIS_CEF_BENCH_URL: Iris loads the page, waits for Speedometer to
-      # finish, prints SPEEDOMETER <score> and exits
-      - name: Iris (CEF) under headless Weston
+      - name: Firefox (headless, Marionette)
         timeout-minutes: 60
         run: |
-          export XDG_RUNTIME_DIR=$(mktemp -d)
-          chmod 700 $XDG_RUNTIME_DIR
-          weston --backend=headless --socket=wayland-1 --width=1600 --height=1000 > /tmp/weston.txt 2>&1 &
-          for i in $(seq 1 50); do [ -S $XDG_RUNTIME_DIR/wayland-1 ] && break; sleep 0.2; done
-          [ -S $XDG_RUNTIME_DIR/wayland-1 ] || { cat /tmp/weston.txt; exit 1; }
-          export WAYLAND_DISPLAY=wayland-1
-          rc=0
-          timeout 3300 dbus-run-session -- flatpak run --user --env=LIBGL_ALWAYS_SOFTWARE=1 --env=IRIS_CEF_BENCH_URL="$BENCH_URL" --env=IRIS_CEF_BENCH_TIMEOUT=900 \
-            io.github.tulip_labs.Iris.Cef > /tmp/iris-bench.txt 2>&1 || rc=$?
-          flatpak kill io.github.tulip_labs.Iris.Cef 2>/dev/null || true
-          # (anywhere on a line: CEF's own logging may share the output)
-          # Iris prints "IRIS_CEF_BENCH score=<n> seconds=<s> gpu_frames=<f>"
-          score=$(tr -d '\r' < /tmp/iris-bench.txt | sed -n -e 's/.*IRIS_CEF_BENCH score=\([0-9][0-9.]*\).*/\1/p' -e 's/.*SPEEDOMETER \([0-9][0-9.]*\).*/\1/p' | tail -1)
-          if [ -z "$score" ]; then
-            echo "no score from Iris (exit $rc)"; grep IRIS_CEF_BENCH /tmp/iris-bench.txt; grep -v -e dbus -e IRIS_CEF_BENCH /tmp/iris-bench.txt | tail -60; exit 1
-          fi
-          echo "SPEEDOMETER $score"
-          echo "IRIS_SCORE=$score" >> $GITHUB_ENV
-      - name: The scores, in the job summary
+          nim c -d:release -o:/tmp/spf packaging/check/speedometer_firefox.nim
+          MOZ_DISABLE_CONTENT_SANDBOX=1 LIBGL_ALWAYS_SOFTWARE=1 /tmp/spf "$BENCH_URL" /opt/ff/firefox/firefox | tee /tmp/firefox.txt
+          score=$(sed -n 's/^SPEEDOMETER \([0-9.]*\)$/\1/p' /tmp/firefox.txt | tail -1)
+          [ -n "$score" ] || { echo "no score from Firefox"; exit 1; }
+          echo "FIREFOX_SCORE=$score" >> $GITHUB_ENV
+      - name: The score, in the job summary
         if: always()
         run: |
-          ratio=""
-          if [ -n "${IRIS_SCORE:-}" ] && [ -n "${CHROME_SCORE:-}" ]; then
-            ratio=$(awk -v a="$IRIS_SCORE" -v b="$CHROME_SCORE" 'BEGIN { if (b > 0) printf "%.2f", a / b }')
-          fi
           {
             echo "### Speedometer 3.1 ($BENCH_ITERATIONS iterations, software GL, no GPU)"
             echo
             echo "| Browser | Score |"
             echo "| --- | --- |"
-            echo "| Iris (Chromium, CEF) | ${IRIS_SCORE:-no score} |"
-            echo "| Google Chrome stable, headless | ${CHROME_SCORE:-no score} |"
+            echo "| Firefox (Mozilla's release build, headless) | ${FIREFOX_SCORE:-no score} |"
             echo
-            echo "Iris / Chrome: **${ratio:-n/a}** (1.00 means no overhead; runners have no GPU, so this is Iris's overhead next to Chrome, not a real-world score)"
+            echo "Runners have no GPU: this is the browser Iris runs, in software, not a real-world score."
           } >> $GITHUB_STEP_SUMMARY
           cat $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: linux-bench
-          path: |
-            /tmp/iris-bench.txt
-            /tmp/chrome.txt
-            /tmp/weston.txt
+          path: /tmp/firefox.txt
           if-no-files-found: ignore

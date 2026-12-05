@@ -24,7 +24,7 @@ import plat "../plat"
 @(private="file") clip: Clip
 
 /// the text on the clipboard (the desktop's, or what Iris copied), for the
-/// chrome's fields (and, in the CEF engine, what a page pastes)
+/// chrome's fields
 clipboard_text: string
 
 /// the most text taken from the desktop's clipboard (16 MiB)
