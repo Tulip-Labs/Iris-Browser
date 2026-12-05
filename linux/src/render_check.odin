@@ -217,6 +217,31 @@ render_check :: proc(out: string) -> int {
 	expect(button_rect_for_check(.Chat_Space_Add).z > 0, "the strip has no way to add a space", &problems)
 	expect(button_rect_for_check(.Chat_Palette).z > 0 && button_rect_for_check(.Chat_Downloads).z > 0, "the palette and downloads are not beside the input", &problems)
 	expect(button_rect_for_check(.Chat_Row).z == 0, "a list is open that nobody opened", &problems)
+	// the mic and the speaker are in the same row of the same grid, in the same hit registry, over nothing else
+	expect(button_rect_for_check(.Chat_Mic).z > 0 && button_rect_for_check(.Chat_Speaker).z > 0, "the mic and the speaker are not beside the input", &problems)
+	row_buttons := [?]Wid{.Chat_Send, .Chat_Mic, .Chat_Speaker, .Chat_Palette, .Chat_Downloads}
+	for ka, i in row_buttons {
+		ra := button_rect_for_check(ka)
+		for kb, j in row_buttons do if j > i {
+			rb := button_rect_for_check(kb)
+			expect(ra.y == rb.y && ra.w == rb.w || ka == .Chat_Send || kb == .Chat_Send, "the buttons beside the input are not in one row", &problems)
+			expect(ra.x + ra.z <= rb.x || rb.x + rb.z <= ra.x, "two buttons beside the input overlap", &problems)
+		}
+	}
+	// the mic, pressed and let go with nothing installed: it says how to install, and listens to nothing
+	voice_dir := join({os.get_env("TMPDIR", context.temp_allocator) != "" ? os.get_env("TMPDIR", context.temp_allocator) : "/tmp", "iris-render-check-no-voice"}, context.temp_allocator)
+	make_dirs(voice_dir)
+	os.set_env("IRIS_VOICE_DIR", voice_dir)
+	expect(click(.Chat_Mic), "no mic button to press", &problems)
+	redraw(W, H, lw, lh)
+	vlabel, vtext := voice_line()
+	expect(vlabel == "VOICE" && strings.contains(vtext, "voice_models.nim"), "the mic did not say how to install voice", &problems)
+	expect(voice.mic == .Idle && voice.e.session == nil, "the mic listened with nothing installed", &problems)
+	expect(click(.Chat_Speaker) && !settings().speakReplies, "the speaker turned on with no voice installed", &problems)
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-voice-note.ppm"}, context.temp_allocator)) do return 1
+	os.unset_env("IRIS_VOICE_DIR")
+	voice_clear_note()
+	redraw(W, H, lw, lh)
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-empty.ppm"}, context.temp_allocator)) do return 1
 	theme.dark = true
 	palette_apply()

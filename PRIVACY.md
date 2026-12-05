@@ -22,6 +22,7 @@ behalf. Tulipan Labs runs no servers for Iris.
   beyond your network address.
 - **The web engine** is Firefox (or Zen, if you point Iris at it), run by Iris with its profile in Iris's own folder. Iris turns off Firefox's telemetry, health report, updater, add-on update checks, first-run pages, captive-portal and connectivity checks, and recommendations. Firefox's other background services (for example Safe Browsing lists and its security-settings updates from Mozilla, and, only if a site asks for protected video, its Widevine module from Google) are not turned off in this version, and Iris has not yet measured exactly what they send. Mozilla's and Google's privacy terms apply to those.
 - **The planner** runs on your computer. If you install a model file, Iris runs it locally through llama.cpp; no sentence you type is sent anywhere to be planned.
+- **Voice** runs on your computer, if you install it. What the microphone hears is recognised there and kept nowhere (only the text you send enters a chat); Iris's replies are spoken there. The microphone is open only while you hold the mic button, or from a tap until the next tap. Iris itself downloads nothing for voice: you fetch the models once with `tools/voice_models.nim`, which contacts GitHub and download.moonshine.ai when you run it, and never otherwise.
 
 ## Contact
 

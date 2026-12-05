@@ -44,7 +44,7 @@ finish-args:
   - --share=ipc # the browser's shared memory (/dev/shm)
   - --share=network
   - --socket=wayland # Iris is Wayland only (no X11)
-  - --socket=pulseaudio
+  - --socket=pulseaudio # sound for pages, and Iris's optional voice: the microphone and speakers through libpulse-simple (linux/voice/pulse.odin); no other permission, and nothing of voice is on unless you install it
   - --device=dri # the GPU, when there is one
   - --filesystem=xdg-run/pipewire-0
   - --filesystem=xdg-download
@@ -201,7 +201,6 @@ modules:
       - cd core && cargo build --release --locked --bin ipc_bridge && install -Dm755 target/release/ipc_bridge /app/libexec/ipc_bridge
       - install -Dm755 iris.sh /app/bin/iris
       - install -Dm644 linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg /app/share/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg
-      - install -Dm644 linux/resources/icons/hicolor/256x256/apps/io.github.tulip_labs.Iris.png /app/share/icons/hicolor/256x256/apps/io.github.tulip_labs.Iris.png
       # the desktop entry and metainfo, with the app id this Flatpak keeps
       # (the rename-* keys above move them to io.github.tulip_labs.Iris.Cef)
       - sed -e 's/^StartupWMClass=.*/StartupWMClass=io.github.tulip_labs.Iris.Cef/' desktop/io.github.tulip_labs.Iris.desktop > iris.desktop

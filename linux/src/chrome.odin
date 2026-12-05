@@ -27,6 +27,8 @@ Wid :: enum u16 {
 	Chat_Space, Chat_Space_Add, Chat_Chip, Chat_Send, Chat_Open, Chat_Row, Chat_New_Chat, Chat_Tab, Chat_Palette, Chat_Downloads, Chat_Util,
 	// the tab sidebar (sidebar.odin)
 	Side_Tab, Side_Close, Side_Pin, Side_New, Side_Toggle,
+	// voice (voice.odin): the mic is held while you speak, the speaker is a toggle
+	Chat_Mic, Chat_Speaker,
 }
 
 Id :: distinct u64
@@ -746,6 +748,10 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 		focus_field(.Start)
 		warm_for_search()
 		field_press(&ui.start, start_field_rect(h.r), p, e.clicks, 16)
+	case .Chat_Mic:
+		// push to talk: listening begins when the button goes down, and ends where it comes up
+		if e.button == 1 do voice_mic_press()
+		else do ui.pressed = 0
 	case:
 		if ui.focus == .Address && k != .Suggest do chrome_set_focus(false)
 	}
@@ -769,6 +775,11 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 			chrome_push()
 			return
 		}
+	}
+	// the mic ends where the press does, over the button or not
+	if wid_of(pressed) == .Chat_Mic {
+		voice_mic_release()
+		return
 	}
 	if pressed == 0 || !over || h.id != pressed do return
 	if e.button != 1 do return
@@ -864,6 +875,8 @@ chrome_key :: proc(e: plat.Key_Event) -> bool {
 		chrome_push()
 		return true
 	}
+	// Esc stops listening or speaking before it does anything else
+	if e.sym == plat.KEY_Escape && voice_escape() do return true
 	// a menu: the arrows move, Enter chooses, Escape closes
 	if ui.panel != .None && ui.focus != .Name {
 		n := len(ui.rows)

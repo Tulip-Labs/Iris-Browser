@@ -284,6 +284,7 @@ chat_submit :: proc(text0: string) {
 	if len(text) == 0 do return
 	c := chat_cur()
 	push(c, {kind = .User, text = strings.clone(text)})
+	asked := len(c.msgs)
 	chat_ui.scroll = 0
 	w := world_now()
 	o := harness_think(&w, text)
@@ -299,6 +300,7 @@ chat_submit :: proc(text0: string) {
 	if len(nodes) > 0 do push(c, {kind = .Nodes, nodes = nodes[:]})
 	if len(o.say) > 0 do say(c, o.say)
 	for m in after do push(c, m)
+	voice_after_reply(c, asked) // with the speaker on, the answer is read aloud
 	chat_save()
 	chrome_push()
 }
@@ -469,7 +471,7 @@ chat_space_removed :: proc(id: string) {
 
 // ---------------------------------------------------------------- what a click does
 
-Chat_Op :: enum u8 { Space, Space_Add, Example, Send, Open_Url, Open_Tab, Row, New_Chat, Palette, Downloads, To_Chat, Finish_Page, Side_Toggle, Side_Close, Side_Pin }
+Chat_Op :: enum u8 { Space, Space_Add, Example, Send, Open_Url, Open_Tab, Row, New_Chat, Palette, Downloads, To_Chat, Finish_Page, Side_Toggle, Side_Close, Side_Pin, Mic, Speaker }
 
 @(private="file") act_of :: proc(op: Chat_Op, n := 0, s := "") -> Action {
 	return {op = .Chat, n = int(op), n2 = n, s = len(s) > 0 ? keep(s) : ""}
@@ -519,6 +521,8 @@ chat_act :: proc(a: Action) {
 		chat_save()
 	case .Palette: palette_next()
 	case .Downloads: chrome_open_downloads()
+	case .Mic: // held, not clicked: chrome.odin presses and releases it
+	case .Speaker: voice_speaker_toggle()
 	case .To_Chat: shell_set_chat(true)
 	case .Finish_Page:
 		if t := b.current; t != nil do browser_close(t)

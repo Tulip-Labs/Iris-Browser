@@ -177,7 +177,7 @@ jobs:
       - name: Every C binding against the real headers
         run: nim r linux/build.nim check
       - name: No format string turns a page script into a syntax error
-        run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo
+        run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo linux/src linux/voice
       - name: "Tests (adblock-rust and the chat store through the FFI; embed.odin against the real model and model2vec's reference)"
         run: |
           export IRIS_EMBED_MODEL=/opt/embed/model IRIS_EMBED_REF_DIR=/opt/embed/ref IRIS_EMBED_REQUIRED=1

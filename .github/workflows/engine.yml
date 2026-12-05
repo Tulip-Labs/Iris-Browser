@@ -1,0 +1,606 @@
+# Engine (engine/): a scraping/automation engine that drives Zen Browser (or Firefox)
+# over Marionette. Odin runs the browser processes, Rust holds the socket, Mojo parses
+# the frames, Nim runs the tab pool, the supervisor and the CLI.
+#
+# EVERYTHING here runs against pages served by this workflow on 127.0.0.1 (pagesrv).
+# Nothing in this repository's workflows fetches or scrapes a third party's website:
+# GitHub's terms limit Actions to building and testing the project. Real scraping belongs
+# on your own machine or a self-hosted runner (see engine-selfhosted.yml, off by default).
+name: Engine
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "engine/**"
+      - ".github/workflows/engine*.yml"
+      - ".github/actions/engine-browser/**"
+  pull_request:
+    paths:
+      - "engine/**"
+      - ".github/workflows/engine*.yml"
+      - ".github/actions/engine-browser/**"
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: "zen or firefox"
+        default: "zen"
+  workflow_call:
+    inputs:
+      nightly:
+        type: boolean
+        default: false
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: engine-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Odin dev-2026-11a, pinned by checksum (as linux.yml)
+  ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
+  ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+  PREFER_BROWSER: ${{ inputs.browser || 'zen' }}
+  LD_LIBRARY_PATH: /opt/engine
+
+jobs:
+  odin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Odin
+        run: |
+          sudo apt-get install -y -qq clang > /dev/null
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - name: Check (with vet) and build the shared library
+        run: |
+          odin check engine -vet -no-entry-point
+          odin build engine -build-mode:shared -out:/tmp/libprocman.so -vet
+          nm -D /tmp/libprocman.so | grep ' T pm_'
+
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: cargo build --release --locked --manifest-path engine/gateway/Cargo.toml
+      - name: Clippy
+        run: cargo clippy --release --all-targets --manifest-path engine/gateway/Cargo.toml -- -D warnings
+      - name: Tests with a fake Marionette server (partial and split frames, 64 MiB, a burst of 10k), and fuzzing
+        env:
+          FUZZ_SECONDS: "20"
+        run: cargo test --release --manifest-path engine/gateway/Cargo.toml -- --nocapture
+      - name: The lock file, printed too (artifacts cannot always be downloaded)
+        run: |
+          echo '-----BEGIN CARGO LOCK-----'
+          cat engine/gateway/Cargo.lock
+          echo '-----END CARGO LOCK-----'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gateway-lock
+          path: engine/gateway/Cargo.lock
+
+  # Miri and AddressSanitizer need nightly. Miri cannot run sockets, so it runs the frame
+  # splitter (the code that handles untrusted bytes); the sanitizer runs everything.
+  rust-sanitize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nightly with miri
+        run: rustup toolchain install nightly --profile minimal --component miri,rust-src
+      - name: Miri on the frame splitter (unit tests and the fuzz test, short)
+        env:
+          FUZZ_SECONDS: "1"
+          MIRIFLAGS: "-Zmiri-disable-isolation"
+        run: |
+          cd engine/gateway
+          cargo +nightly miri test --lib -- --skip ring::
+          cargo +nightly miri test --test fuzz huge_lengths
+      - name: AddressSanitizer on the whole suite
+        env:
+          RUSTFLAGS: "-Zsanitizer=address"
+          FUZZ_SECONDS: "10"
+        run: |
+          cd engine/gateway
+          cargo +nightly test --target x86_64-unknown-linux-gnu -Zbuild-std --test fuzz --test fake_marionette -- --nocapture
+
+  mojo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mojo (Python only installs it)
+        run: python3 -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo && /opt/mojo/bin/mojo --version
+      - name: Build the parser
+        run: /opt/mojo/bin/mojo build --target-cpu x86-64-v2 engine/parser.mojo -o /tmp/engine-parser
+      - name: Tests (golden frames, escapes, nesting, unicode, truncation, deep nesting, 1 MB)
+        run: /tmp/engine-parser test
+      - name: Throughput
+        run: |
+          /tmp/engine-parser bench 32 | tee /tmp/bench.txt
+          { echo '### Mojo parser throughput'; echo; echo '```'; cat /tmp/bench.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build with bounds checks on, and fuzz it (30 s)
+        run: |
+          /opt/mojo/bin/mojo build --target-cpu x86-64-v2 -D ASSERT=all engine/parser.mojo -o /tmp/engine-parser-checked
+          /tmp/engine-parser-checked test
+          /tmp/engine-parser-checked fuzz 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-parser
+          path: /tmp/engine-parser
+
+  nim-unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: archlinux:latest
+      options: --init
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nim
+        run: pacman -Syu --noconfirm --needed nim gcc git > /dev/null && nim --version | head -1
+      - name: Type-check every module
+        run: |
+          for f in main config marionette tab_pool jobqueue jobfile supervisor metrics measure procman gateway parserclient; do
+            nim check --hints:off --threads:on --mm:orc engine/$f.nim
+          done
+      - name: Unit tests (the pool from 16 threads against a fake browser, the queue, the job file)
+        run: |
+          nim c --hints:off --warnings:off --threads:on --mm:orc -r -o:/tmp/pool_test engine/tests/pool_test.nim
+          nim c --hints:off --warnings:off --threads:on --mm:orc -r -o:/tmp/queue_test engine/tests/queue_test.nim
+
+  # Builds all four parts and runs them against a real browser: Marionette, the pool, the
+  # scrub, the cold and reused timing, and the kill tests.
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container:
+      image: archlinux:latest
+      options: --init --privileged --shm-size=2g
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchains
+        run: |
+          pacman -Syu --noconfirm --needed nim rust clang gcc python git curl jq procps-ng > /dev/null
+          python -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+          echo /opt/mojo/bin >> $GITHUB_PATH
+      - name: Build libprocman (Odin), libgateway (Rust), engine-parser (Mojo), the engine (Nim) and the test programs
+        run: nim c --hints:off --warnings:off -r engine/build.nim all
+      - name: The browser
+        uses: ./.github/actions/engine-browser
+        with:
+          prefer: ${{ env.PREFER_BROWSER }}
+      - name: Test pages (pagesrv on 127.0.0.1)
+        run: |
+          nohup engine/out/pagesrv 9101 9102 9103 9104 > /tmp/pagesrv.log 2>&1 &
+          sleep 1; curl -sf http://127.0.0.1:9101/ping
+      - name: Launch flags, probed (the owner's list, and what Firefox really needs)
+        run: |
+          mkdir -p /tmp/probe
+          for v in "" "--safe-mode" "--safe-mode --private" "--private" "--no-system-access"; do
+            echo "== engine probe $v"
+            engine/out/engine probe --zen "$BROWSER_BIN" --profile-root /tmp/probe --log-dir /tmp/probe --port 2910 $v | tee -a /tmp/probe/results.jsonl || true
+          done
+          { echo '### Launch flags probed'; echo; echo '```'; cat /tmp/probe/results.jsonl; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fetch a page (Marionette end to end, parser cross-checked against std/json on every frame)
+        run: |
+          engine/out/engine fetch http://127.0.0.1:9101/fast "http://127.0.0.1:9102/redirect?n=3" "http://127.0.0.1:9103/big?kb=300" --zen "$BROWSER_BIN" --parser engine/out/engine-parser --verify --profile-root /tmp/prof --log-dir /tmp --port 2920 | tee /tmp/fetch.out
+          test "$(grep -c '"ok":true' /tmp/fetch.out)" -ge 3
+      - name: Fetch with std/json only (no Mojo worker)
+        run: engine/out/engine fetch http://127.0.0.1:9101/fast --zen "$BROWSER_BIN" --profile-root /tmp/prof --log-dir /tmp --port 2920 | tee /tmp/fetch2.out && grep -q '"ok":true' /tmp/fetch2.out
+      - name: Scrub test (a cookie, localStorage, sessionStorage and IndexedDB are gone after the tab is recycled)
+        run: |
+          for level in content full; do
+            engine/out/engine scrubtest http://127.0.0.1:9101 --scrub $level --zen "$BROWSER_BIN" --parser engine/out/engine-parser --profile-root /tmp/prof --log-dir /tmp --port 2920 | tee /tmp/scrub-$level.json
+          done
+      - name: Timing, 50 fetches of one domain (cold, reused tab, a new tab each time)
+        run: |
+          engine/out/engine bench http://127.0.0.1:9101/fast 50 --zen "$BROWSER_BIN" --parser engine/out/engine-parser --profile-root /tmp/prof --log-dir /tmp --port 2920 > /tmp/bench.json
+          engine/out/engine bench http://127.0.0.1:9101/fast 50 --zen "$BROWSER_BIN" --profile-root /tmp/prof --log-dir /tmp --port 2920 > /tmp/bench-nomojo.json
+          { cat /tmp/bench.json /tmp/bench-nomojo.json; echo; echo '### Cold vs reused tab, with the Mojo parser'; echo; engine/out/report bench /tmp/bench.json; echo; echo '### The same with std/json'; echo; engine/out/report bench /tmp/bench-nomojo.json; echo; echo '### Scrub test'; echo '```'; cat /tmp/scrub-*.json; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: No browser outlives the engine (normal exit, kill -9, a failed batch, panics, SIGTERM)
+        run: |
+          engine/out/harness engine/out/engine "$BROWSER_DIR" http://127.0.0.1:9101 engine/out/engine-parser | tee /tmp/harness.out
+          { echo '### Zombie and dangling-process tests'; echo; sed -n '1,/^no browser/p' /tmp/harness.out | grep '^|'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the binaries for the load jobs
+        run: |
+          mkdir -p /tmp/pack && cp engine/out/engine engine/out/engine-parser engine/out/libprocman.so engine/out/libgateway.so engine/out/pagesrv engine/out/sink engine/out/report engine/out/harness engine/out/ringbench engine/out/ring_writer engine/out/ring_reader /tmp/pack/
+          # the Mojo binary needs the Mojo runtime libraries: take them along (the jobs set LD_LIBRARY_PATH=/opt/engine)
+          ldd engine/out/engine-parser | tee /tmp/ldd.txt
+          for l in $(awk '/\/opt\/mojo/ {print $3}' /tmp/ldd.txt); do cp -L "$l" /tmp/pack/; done
+          ls -la /tmp/pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-out
+          path: /tmp/pack
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-logs
+          path: |
+            /tmp/*.log
+            /tmp/*.out
+            /tmp/*.json
+            /tmp/probe
+            /tmp/engine-harness/*.log
+            /tmp/engine-harness/*.md
+            /tmp/prof/*/user.js
+          if-no-files-found: ignore
+
+  # Load tests: N instances and a tab pool of M tabs per instance, on a mix of fast and slow
+  # pages, redirects, big pages, and pages that hang or crash the tab. A zombie census after each.
+  load:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        instances: [1, 2, 4, 8]
+        tabs: [2, 8]
+    container:
+      image: archlinux:latest
+      options: --init --privileged --shm-size=2g
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine-out
+          path: /opt/engine
+      - name: The browser
+        uses: ./.github/actions/engine-browser
+        with:
+          prefer: ${{ env.PREFER_BROWSER }}
+      - name: Run
+        run: |
+          chmod +x /opt/engine/*
+          nohup /opt/engine/pagesrv 9101 9102 9103 9104 > /tmp/pagesrv.log 2>&1 &
+          sleep 1
+          mkdir -p /tmp/out
+          /opt/engine/engine run engine/jobs/load.cfg --zen "$BROWSER_BIN" --parser /opt/engine/engine-parser \
+            --instances ${{ matrix.instances }} --tabs ${{ matrix.tabs }} --profile-root /tmp/prof --log-dir /tmp/out \
+            --metrics /tmp/out/metrics.jsonl --results /tmp/out/results.jsonl --dead /tmp/out/dead.jsonl --quiet --interval 10 > /tmp/out/summary.json || echo "exit $?"
+          cat /tmp/out/summary.json
+          cp /tmp/out/summary.json "/tmp/out/load-i${{ matrix.instances }}-t${{ matrix.tabs }}.json"
+      - name: Gate (clean exit of every browser, no zombies, most jobs done)
+        run: |
+          jq -e '.left_after_kill == 0 and .own_zombies_end == 0 and .ok > 1500' /tmp/out/summary.json
+          echo "browser processes left: $(pgrep -f "$BROWSER_DIR" | wc -l)"
+          test "$(pgrep -f "$BROWSER_DIR" | wc -l)" = 0
+      - name: Table
+        if: always()
+        run: |
+          { echo "### load: ${{ matrix.instances }} instances, ${{ matrix.tabs }} tabs each"; echo; /opt/engine/report load "/tmp/out/load-i${{ matrix.instances }}-t${{ matrix.tabs }}.json"; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-i${{ matrix.instances }}-t${{ matrix.tabs }}
+          path: |
+            /tmp/out/*.json
+            /tmp/out/*.jsonl
+            /tmp/out/*.log
+          if-no-files-found: ignore
+
+  soak:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        policy: [none, recycle]
+    container:
+      image: archlinux:latest
+      options: --init --privileged --shm-size=2g
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine-out
+          path: /opt/engine
+      - name: The browser
+        uses: ./.github/actions/engine-browser
+        with:
+          prefer: ${{ env.PREFER_BROWSER }}
+      - name: Soak, 4 minutes, 4 instances, policy ${{ matrix.policy }} (memory over time, restarts, zombies)
+        env:
+          POLICY: ${{ matrix.policy }}
+        run: |
+          EXTRA=""
+          if [ "$POLICY" = recycle ]; then EXTRA="--minimize-every 25 --recycle-mb 1000 --recycle-jobs 700"; fi
+          chmod +x /opt/engine/*
+          nohup /opt/engine/pagesrv 9101 9102 9103 9104 > /tmp/pagesrv.log 2>&1 &
+          sleep 1
+          mkdir -p /tmp/out
+          /opt/engine/engine run engine/jobs/soak.cfg --zen "$BROWSER_BIN" --parser /opt/engine/engine-parser --duration 240 $EXTRA \
+            --instances 4 --tabs 4 --profile-root /tmp/prof --log-dir /tmp/out --metrics /tmp/out/metrics.jsonl \
+            --results /tmp/out/results.jsonl --quiet --interval 10 > /tmp/out/summary.json || echo "exit $?"
+          cat /tmp/out/summary.json
+      - name: Memory over time, and the gate
+        run: |
+          jq -c 'select(.type=="tick") | {t, jobs_per_s, pss_mb: (.pss_total_kb/1024|floor), zombies: .own_zombies}' /tmp/out/metrics.jsonl | tee /tmp/out/ticks.txt | tail -30
+          first=$(jq -s '[.[]|select(.type=="tick" and .t>30)][0].pss_total_kb' /tmp/out/metrics.jsonl)
+          last=$(jq -s '[.[]|select(.type=="tick")][-1].pss_total_kb' /tmp/out/metrics.jsonl)
+          {
+            echo "### Soak, 240 s, 4 instances x 4 tabs, policy: ${{ matrix.policy }}"; echo
+            /opt/engine/report load /tmp/out/summary.json; echo
+            echo "Total PSS of the browsers after 30 s: $((first/1024)) MB; at the end: $((last/1024)) MB."
+            echo; echo '```'; tail -25 /tmp/out/ticks.txt; echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -e '.left_after_kill == 0 and .own_zombies_end == 0 and .zombie_peak <= 1' /tmp/out/summary.json
+          test "$(pgrep -f "$BROWSER_DIR" | wc -l)" = 0
+          if [ "${{ matrix.policy }}" = recycle ]; then
+            jq -e '.pss_peak_total_kb < 4900000 and ([.instances[].recycles] | add) > 0' /tmp/out/summary.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-${{ matrix.policy }}
+          path: /tmp/out
+          if-no-files-found: ignore
+
+  # The shared-memory ring against a pipe and loopback TCP (no browser needed).
+  ring:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container:
+      image: archlinux:latest
+      options: --init --privileged --shm-size=2g
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine-out
+          path: /opt/engine
+      - name: Ring, pipe and TCP, one frame size after the other
+        run: |
+          chmod +x /opt/engine/*
+          nproc || true; grep MemTotal /proc/meminfo || true
+          cd /tmp
+          R=/opt/engine/ringbench
+          : > /tmp/ring.jsonl
+          run() { echo "+ $*"; "$@" | tee -a /tmp/ring.jsonl; }
+          # throughput: as fast as the transport takes frames; the consumer checks the ends of each frame
+          for spec in "256 1000000" "4096 200000" "65536 20000" "1048576 1500"; do
+            set -- $spec
+            for t in ring pipe tcp; do RINGBENCH_SCAN=light run $R run $t $2 $1 0; done
+          done
+          # latency: a fixed rate, so no queue builds up
+          for spec in "256 10000 40000" "4096 10000 40000" "65536 2000 8000" "1048576 200 800"; do
+            set -- $spec
+            for t in ring pipe tcp; do RINGBENCH_SCAN=light run $R run $t $3 $1 $2; done
+          done
+          # the consumer reads every byte (as a tokenizer does): the transport is no longer the only cost
+          for spec in "4096 100000" "65536 8000"; do
+            set -- $spec
+            for t in ring pipe tcp; do RINGBENCH_SCAN=full run $R run $t $2 $1 0 | sed 's/"mode":"saturated"/"mode":"saturated, full scan"/'; done
+          done
+      - name: The same frames into the Mojo parser (tokenized in place from the ring, or read from a pipe)
+        run: |
+          R=/opt/engine/ringbench
+          for spec in "256 300000" "4096 100000" "65536 8000"; do
+            set -- $spec
+            for k in ring pipe; do echo "+ mojo $k $1"; $R mojo $k /opt/engine/engine-parser $2 $1 | tee -a /tmp/ring.jsonl; done
+          done
+      - name: Four languages on one ring (an Odin writer; Rust, Nim and Mojo readers; wraps and full waits, no torn frame)
+        run: |
+          : > /tmp/four.txt
+          for reader in rust nim mojo; do
+            rm -f /dev/shm/four
+            /opt/engine/ring_writer /dev/shm/four 600000 65536 > /tmp/writer.out &
+            W=$!
+            sleep 0.3
+            case $reader in
+              rust) out=$(/opt/engine/ringbench consume ring /dev/shm/four) ;;
+              nim) out=$(/opt/engine/ring_reader /dev/shm/four) ;;
+              mojo) out=$(/opt/engine/engine-parser ring /dev/shm/four) ;;
+            esac
+            wait $W
+            echo "odin writer: $(cat /tmp/writer.out) -> $reader reader: $out" | tee -a /tmp/four.txt
+          done
+          { echo '### One Odin writer, three readers (600000 frames of 60 to 1460 bytes through a 64 KiB ring)'; echo; echo '```'; cat /tmp/four.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          # every reader saw every frame and none was torn
+          test "$(grep -c '"bad":0' /tmp/four.txt)" = 2
+          grep -q 'errors=0 ' /tmp/four.txt
+          test "$(grep -o '600000' /tmp/four.txt | wc -l)" -ge 6
+      - name: Tables
+        if: always()
+        run: |
+          { echo '### Ring vs pipe vs loopback TCP'; echo; echo "$(nproc) CPUs on the runner. Frames are Marionette-shaped (\`<len>:[1,id,null,{...}]\`)."; echo; /opt/engine/ringbench table /tmp/ring.jsonl; } | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -c '"ok":false' /tmp/ring.jsonl || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ring
+          path: /tmp/ring.jsonl
+          if-no-files-found: ignore
+
+  # The claims about the profile, each as a measurement: memory and process count by pref group,
+  # what stops working at each cap.
+  measure-memory:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    container:
+      image: archlinux:latest
+      options: --init --privileged --shm-size=2g
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine-out
+          path: /opt/engine
+      - name: The browser
+        uses: ./.github/actions/engine-browser
+        with:
+          prefer: ${{ env.PREFER_BROWSER }}
+      - name: The prefs of the table, as the running browser has them
+        run: |
+          chmod +x /opt/engine/*
+          nohup /opt/engine/pagesrv 9101 > /tmp/pagesrv0.log 2>&1 &
+          sleep 1
+          /opt/engine/engine measure applied --zen "$BROWSER_BIN" --profile-root /tmp/prof-applied --log-dir /tmp --port 2960 | tee /tmp/applied.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Memory by pref group (PSS summed over every process of the browser)
+        run: |
+          chmod +x /opt/engine/*
+          nohup /opt/engine/pagesrv 9101 9102 9103 9104 > /tmp/pagesrv.log 2>&1 &
+          sleep 1
+          mkdir -p /tmp/out
+          /opt/engine/engine measure memory --pages http://127.0.0.1:9101 --zen "$BROWSER_BIN" --profile-root /tmp/prof --log-dir /tmp/out \
+            --port 2930 --markdown --out /tmp/out/memory.json > /tmp/out/memory.md
+          { echo '## Memory and processes by pref group'; echo; echo "Browser: $BROWSER_NAME $BROWSER_VERSION"; echo; cat /tmp/out/memory.md; } | tee -a "$GITHUB_STEP_SUMMARY"
+          cat /tmp/out/memory.md
+      - name: Memory between jobs (memory-pressure after every 10 jobs, in chrome context) against none
+        run: |
+          for m in 0 10; do
+            /opt/engine/engine run engine/jobs/load.cfg --zen "$BROWSER_BIN" --instances 1 --tabs 4 --minimize-every $m --duration 60 --profile-root /tmp/prof \
+              --log-dir /tmp/out --metrics /tmp/out/min$m.jsonl --quiet --interval 5 > /tmp/out/min$m.json || true
+          done
+          {
+            echo '### memory-pressure between jobs (1 instance, 60 s of the load mix)'; echo
+            echo '| minimize every | jobs/s | p50 ms | p95 ms | PSS peak MB | browser CPU ms per job |'; echo '|---|---|---|---|---|---|'
+            for m in 0 10; do jq -r --arg m "$m" '"| \($m) | \(.jobs_per_s) | \(.latency_ms.p50) | \(.latency_ms.p95) | \(.pss_peak_total_kb/1024|floor) | \(.cpu_ms_per_ok_job) |"' /tmp/out/min$m.json; done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: measure-memory
+          path: /tmp/out
+          if-no-files-found: ignore
+
+  # Does it phone home? The browser runs in a network namespace with no route out: a DNS sink
+  # answers every name, a TCP sink takes every connection, tcpdump sees every SYN. Once with the
+  # browser's default prefs and once with the engine's profile.
+  phone-home:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: archlinux:latest
+      options: --init --privileged --shm-size=2g
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine-out
+          path: /opt/engine
+      - name: The browser
+        uses: ./.github/actions/engine-browser
+        with:
+          prefer: ${{ env.PREFER_BROWSER }}
+      - name: Startup, the page set and 60 s idle, inside a namespace with a sink
+        run: |
+          chmod +x /opt/engine/*
+          mkdir -p /tmp/out
+          cat > /tmp/inner.sh <<'EOS'
+          set -u
+          ip link set lo up
+          ip route add local 0.0.0.0/0 dev lo || echo "no catch-all route: only names and the sink's ports are seen"
+          printf 'nameserver 127.0.0.1\n' > /tmp/resolv.conf
+          mount --bind /tmp/resolv.conf /etc/resolv.conf
+          rm -f "$OUT/syn-$NAME.txt" "$OUT/sink-$NAME.jsonl"
+          tcpdump -n -l -i lo 'tcp[tcpflags] & tcp-syn != 0 and tcp[tcpflags] & tcp-ack == 0' > "$OUT/syn-$NAME.txt" 2>/dev/null &
+          TD=$!
+          /opt/engine/sink "$OUT/sink-$NAME.jsonl" > /dev/null &
+          SK=$!
+          /opt/engine/pagesrv 9101 > /dev/null &
+          PS=$!
+          sleep 2
+          /opt/engine/engine measure idle --pages http://127.0.0.1:9101 --idle 60 --zen "$BROWSER_BIN" $GRP --profile-root /tmp/pp-$NAME --log-dir "$OUT" --port 2940 > "$OUT/idle-$NAME.log" 2>&1 || cat "$OUT/idle-$NAME.log"
+          sleep 1
+          kill $TD $SK $PS 2>/dev/null
+          EOS
+          export OUT=/tmp/out BROWSER_BIN
+          NAME=defaults GRP="--groups required" unshare --net --mount --fork bash /tmp/inner.sh
+          NAME=engine GRP="" unshare --net --mount --fork bash /tmp/inner.sh
+      - name: What it tried to reach
+        run: |
+          {
+            echo '## Does the browser phone home?'; echo
+            echo "Browser: $BROWSER_NAME $BROWSER_VERSION. The namespace has no route out; every name resolves to a sink. Startup, 5 local pages, 60 s idle."; echo
+            for n in defaults engine; do
+              if [ $n = defaults ]; then echo "### Default prefs (headless, only Marionette's port set)"; else echo "### The engine's profile"; fi
+              echo; /opt/engine/report phone /tmp/out/sink-$n.jsonl /tmp/out/syn-$n.txt; echo
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          cat /tmp/out/sink-defaults.jsonl | head -50
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-home
+          path: /tmp/out
+          if-no-files-found: ignore
+
+  # Nightly (and by hand): a fixed benchmark compared with the last nightly one.
+  bench:
+    if: ${{ inputs.nightly == true }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    container:
+      image: archlinux:latest
+      options: --init --privileged --shm-size=2g
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine-out
+          path: /opt/engine
+      - name: The browser
+        uses: ./.github/actions/engine-browser
+        with:
+          prefer: ${{ env.PREFER_BROWSER }}
+      - name: Benchmark (4 instances, 4 tabs, the load mix) and the cold/reused timing
+        run: |
+          chmod +x /opt/engine/*
+          nohup /opt/engine/pagesrv 9101 9102 9103 9104 > /tmp/pagesrv.log 2>&1 &
+          sleep 1
+          mkdir -p /tmp/out
+          /opt/engine/engine run engine/jobs/load.cfg --zen "$BROWSER_BIN" --parser /opt/engine/engine-parser --instances 4 --tabs 4 \
+            --profile-root /tmp/prof --log-dir /tmp/out --quiet --interval 10 > /tmp/out/current.json || true
+          /opt/engine/engine bench http://127.0.0.1:9101/fast 50 --zen "$BROWSER_BIN" --parser /opt/engine/engine-parser --profile-root /tmp/prof --log-dir /tmp/out --port 2950 > /tmp/out/bench.json
+      - name: The previous nightly result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(curl -sf -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/artifacts?name=bench-baseline&per_page=1" | jq -r '.artifacts[0].id // empty')
+          if [ -n "$id" ]; then
+            curl -sfL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$id/zip" -o /tmp/prev.zip && unzip -q /tmp/prev.zip -d /tmp/prev && ls /tmp/prev
+          else
+            echo "no earlier nightly result"
+          fi
+      - name: Compare (fails on more than 30 percent worse)
+        run: |
+          { echo '### Nightly benchmark'; echo; /opt/engine/report load /tmp/out/current.json; echo; /opt/engine/report bench /tmp/out/bench.json; } | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -f /tmp/prev/current.json ]; then
+            { echo; echo '### Against the previous nightly'; echo; /opt/engine/report compare /tmp/prev/current.json /tmp/out/current.json 30; } | tee -a $GITHUB_STEP_SUMMARY
+            /opt/engine/report compare /tmp/prev/current.json /tmp/out/current.json 30 > /dev/null
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-baseline
+          path: |
+            /tmp/out/current.json
+            /tmp/out/bench.json
+          retention-days: 30

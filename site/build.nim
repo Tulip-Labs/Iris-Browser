@@ -1,5 +1,5 @@
-## The website: Nim writes every page, the stylesheet and the theme script
-## (nim js). Nothing it makes is committed; CI builds it and publishes it.
+## The website: Nim writes every page and the stylesheet, and compiles the theme script
+## and the portrait (nim js). Nothing it makes is committed; CI builds it and publishes it.
 ##   nim r site/build.nim [OUT]        (default: site/_site)
 import std/[os, osproc, strutils]
 import style
@@ -17,7 +17,7 @@ const Head = """<!DOCTYPE html>
 <meta name="theme-color" content="#F8F3E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#110607" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://tulip-labs.github.io/Iris-Browser/@PATH@">
-<link rel="icon" type="image/png" href="@UP@assets/iris.png">
+<link rel="icon" type="image/svg+xml" href="@UP@assets/iris.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="@TITLE@">
 <meta property="og:description" content="@DESC@">
@@ -32,7 +32,7 @@ proc header(up, current: string): string =
   proc item(href, name, key: string): string =
     "<li><a href=\"" & href & "\"" & (if key == current: " aria-current=\"page\"" else: "") & ">" & name & "</a></li>\n"
   "<header class=\"top\">\n<div class=\"wrap\">\n" &
-  "<a class=\"brand\" href=\"" & up & "index.html\" aria-label=\"Iris, home\"><img src=\"" & up & "assets/iris.png\" alt=\"\">IRIS <small>ΑΓΓΕΛΟΣ</small></a>\n<ul class=\"nav\">\n" &
+  "<a class=\"brand\" href=\"" & up & "index.html\" aria-label=\"Iris, home\"><img src=\"" & up & "assets/iris.svg\" alt=\"\">IRIS <small>ΑΓΓΕΛΟΣ</small></a>\n<ul class=\"nav\">\n" &
   (if current == "home": item("#window", "Window", "") & item("#say", "Say it", "") & item("#rest", "Tabs", "") & item("#install", "Install", "") else: "") &
   item(up & "docs/index.html", "Docs", "docs") & item(Repo, "GitHub", "") &
   "</ul>\n<button class=\"theme\" type=\"button\" aria-label=\"Switch between day and night\">[ Night ]</button>\n</div>\n</header>\n"
@@ -59,6 +59,11 @@ const Sample = """<pre class="sample" aria-label="A conversation: the question, 
 <i>&gt;</i> Say where to go, or what you want to find   <b>[ SEND ↵ ]</b> [■] [↓]</pre>
 """
 
+## p5.js from a CDN, pinned by its hash (a changed file does not run), then the portrait
+const P5Scripts = """<script src="https://cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js" integrity="sha384-fN6ZTti0XTr3VpiB6wpl+XOK8SAd8oa3WaMuDrOIQh7x1KuAXYjsp8nQag3IQ5xR" crossorigin="anonymous"></script>
+<script src="assets/portrait.js"></script>
+"""
+
 proc home(): string =
   var b = header("", "home")
   b.add """
@@ -73,9 +78,15 @@ proc home(): string =
 <a class="btn" href="""" & Repo & """">Source</a>
 </div>
 </div>
-<div>
+<div class="art">
+<figure class="portrait">
+<div id="portrait" role="img" aria-label="Iris, the messenger of the gods, drawn in characters"></div>
+<p class="cap"><span>move the pointer, click</span><span>Iris, in characters</span></p>
+</figure>
+<figure class="window">
 """ & Sample & """
 <p class="cap"><span>what the window looks like</span><span>drawn in characters</span></p>
+</figure>
 </div>
 </section>
 
@@ -123,7 +134,7 @@ proc home(): string =
 <div><h3>Plan</h3><p>A small local model (FunctionGemma) turns the sentence into tool calls. Without the model file, plain rules do it.</p></div>
 <div><h3>Check and repair</h3><p>Each call must fit its schema and what is true: the tab exists, the name is unique, the address opens. If not, the plan is repaired, up to three times, with the reason.</p></div>
 </div>
-<p class="fine">The model is optional and runs on your computer. Voice and embeddings are not built yet.</p>
+<p class="fine">The model is optional and runs on your computer. Voice is optional too (see below); embeddings are not built yet.</p>
 </div>
 </section>
 
@@ -157,7 +168,7 @@ flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
 </div>
 </section>
 
-""" & footer("") & "</main>\n"
+""" & footer("", "<span>Portrait animation: p5.js, LGPL-2.1.</span>\n") & "</main>\n" & P5Scripts
   page("Iris: a browser you talk to",
        "Iris is a chat-style browser for Linux. Say where to go or what to find; Iris plans it, checks it, and does it. Odin, Wayland and Firefox, drawn in characters.",
        "", "", b)
@@ -229,10 +240,20 @@ flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
 <p>The planner can use FunctionGemma 270M through llama.cpp. Iris does not ship the weights.</p>
 <ul>
 <li>Put <code>functiongemma-270m-it-Q8_0.gguf</code> in the <code>models</code> folder of Iris's data folder, or set <code>IRIS_MODEL</code> to its path.</li>
-<li>Iris runs <code>llama-cli</code> from your path, or the one in <code>IRIS_LLAMA</code>, with the temperature at 0.</li>
+<li>Iris runs llama.cpp's <code>llama-completion</code> (an older build has only <code>llama-cli</code>, which Iris tries next) from your path, or the program in <code>IRIS_LLAMA</code>, with the temperature at 0. It keeps what the model worked out for the tool list in a cache file of about 12 MB in its cache folder, so a plan takes about a second.</li>
 <li>Without the file, the rules planner runs and the chat says so in the PLAN step.</li>
 </ul>
-<p>Whatever the model plans is checked like any other plan. Embeddings for recall (potion-base) and voice (Moonshine in, Kokoro out) are not built yet.</p>
+<p>Whatever the model plans is checked like any other plan. Embeddings for recall (potion-base) are not built yet.</p>
+
+<h3 id="voice">Voice</h3>
+<p>Optional, local, off until you use it. Beside the input are a mic and a speaker.</p>
+<ul>
+<li>Hold the mic and speak; let go, and what Moonshine (tiny, streaming) heard goes into the input. You read it and send it: it never runs by itself. A tap keeps it listening until the next tap.</li>
+<li>The speaker reads each reply of Iris aloud, with Kokoro (82M). Esc stops it.</li>
+<li>Without the models the buttons say how to install them: <code>nim r tools/voice_models.nim</code> fetches about 180 MB into <code>models/voice</code> in the data folder. Iris itself downloads nothing.</li>
+<li>Both models run on your computer. Nothing is sent anywhere.</li>
+</ul>
+<p>CI checks it with the real models: a recorded voice is heard, Kokoro's speech is sound and the right length, and it works with the network cut off. Nobody has yet tried it with a real microphone and speakers. English only.</p>
 
 <h2 id="spaces"><span class="l">Ζ</span>Spaces</h2>
 <p>A space is a world apart: its tabs, cookies, storage, cache and sign-ins are its own. The strip above the input lists them; <code>+ SPACE</code> makes one, and there is no limit. Opening a space's dropdown shows its tabs (A) and its chats (B). The space of the conversation decides where a page opens. <strong>Private</strong> keeps nothing once its last tab is finished. There is no close button on a tab or a chat: a tab ends when you say so, and a chat stays.</p>
@@ -295,10 +316,14 @@ proc main() =
   writeFile(outDir / "docs/index.html", docs())
   writeFile(outDir / "404.html", notFound())
   writeFile(outDir / "style.css", Css)
-  copyFile(here.parentDir / "linux/resources/icons/hicolor/128x128/apps/io.github.tulip_labs.Iris.png", outDir / "assets/iris.png")
-  let code = execCmd("nim js --hints:off --warnings:off -d:release --nimcache:" & quoteShell(getTempDir() / "iris-site-js") &
-                     " -o:" & quoteShell(outDir / "assets/site.js") & " " & quoteShell(here / "theme.nim"))
-  if code != 0: quit("the theme script did not compile", code)
+  # the one icon: the vector eye in characters that the Flatpak installs
+  copyFile(here.parentDir / "linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg", outDir / "assets/iris.svg")
+  for (src, dst) in [("theme.nim", "site.js"), ("portrait.nim", "portrait.js")]:
+    let code = execCmd("nim js --hints:off --warnings:off -d:release --nimcache:" & quoteShell(getTempDir() / ("iris-site-" & dst)) &
+                       " -o:" & quoteShell(outDir / "assets" / dst) & " " & quoteShell(here / src))
+    if code != 0: quit(src & " did not compile", code)
+    if not fileExists(outDir / "assets" / dst) or getFileSize(outDir / "assets" / dst) == 0:
+      quit(dst & " is missing or empty")
   echo "site written to ", outDir
 
 main()

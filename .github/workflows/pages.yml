@@ -11,8 +11,8 @@ on:
     branches: [main]
     paths:
       - "site/**"
-      - "assets/icon/**"
       - "linux/resources/icons/**"
+      - "linux/resources/ascii-hero-*"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -40,6 +40,9 @@ jobs:
       - name: Build the site
         run: nim r src/site/build.nim "$PWD/built"
 
+      - name: Check the build (the script is there and the page uses it)
+        run: nim r src/site/check.nim "$PWD/built"
+
       - name: Check out gh-pages
         uses: actions/checkout@v4
         with:
@@ -55,7 +58,7 @@ jobs:
         # so what the site no longer has is removed here, by name
         working-directory: pages
         run: |
-          rm -f assets/iris-art.js assets/iris-portrait.js assets/iris.svg main.js assets/iris-48.png assets/iris-64.png assets/iris-128.png assets/iris-256.png assets/iris-512.png
+          rm -f assets/iris-art.js assets/iris-portrait.js main.js assets/iris.png assets/iris-48.png assets/iris-64.png assets/iris-128.png assets/iris-256.png assets/iris-512.png
           rm -f docs/building.html docs/contributing.html docs/privacy.html docs/shields.html docs/shortcuts.html docs/troubleshooting.html docs/using.html
 
       - name: Commit and push

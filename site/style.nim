@@ -3,7 +3,8 @@
 
 const Css* = """/* Iris: the website, in characters. Cream and crimson by day, black and crimson and gold by night.
    One monospace face (the visitor's own: DejaVu Sans Mono, Menlo, Consolas), a grid of cells,
-   rules made of lines. No images but the icon. */
+   rules made of lines. No pictures but the icon (an SVG of characters) and the portrait
+   (characters on a canvas, drawn by portrait.nim). */
 :root {
   --paper: #F8F3E8; --paper2: #F0E8D8; --ink: #3B0409; --ink2: #6B3A3F; --ink3: #9A7B7E;
   --red: #9A0A20; --red2: #C4141F; --gold: #A9761F; --edge: #CDB9A8;
@@ -30,10 +31,11 @@ pre code { background: none; border: 0; padding: 0; }
 
 /* the frame */
 .wrap { width: min(100% - 6ch, 118ch); margin: 0 auto; }
+@media (min-width: 1500px) { .wrap { width: min(100% - 10ch, 150ch); } }
 .top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 94%, transparent); border-bottom: 1px solid var(--edge); backdrop-filter: blur(6px); }
 .top .wrap { display: flex; align-items: center; gap: 3ch; height: 56px; }
 .brand { display: flex; align-items: center; gap: 1.4ch; border: 0; color: var(--ink); font-weight: 700; letter-spacing: .3em; }
-.brand img { width: 30px; height: 30px; border-radius: 7px; }
+.brand img { width: 30px; height: 30px; display: block; }
 .brand small { color: var(--gold); letter-spacing: .12em; font-weight: 400; }
 .nav { display: flex; gap: 3ch; margin: 0 0 0 auto; padding: 0; list-style: none; font-size: 13px; }
 .nav a { color: var(--ink2); border: 0; text-transform: uppercase; letter-spacing: .08em; }
@@ -44,6 +46,12 @@ pre code { background: none; border: 0; padding: 0; }
 /* the first screen */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 5ch; align-items: center; padding: 56px 0 40px; }
 .hero > div { min-width: 0; }
+.art { display: grid; gap: 28px; }
+.art figure { margin: 0; min-width: 0; }
+/* the portrait is as wide as its column allows, and no taller than about 70% of the window */
+#portrait { position: relative; width: 100%; max-width: min(100%, 67vh); margin: 0 auto; min-height: 160px; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+#portrait canvas { display: block; width: 100% !important; height: auto !important; }
+figure.portrait .cap { max-width: min(100%, 67vh); margin-left: auto; margin-right: auto; }
 .eyebrow { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; display: flex; gap: 2ch; align-items: center; }
 .eyebrow::after { content: ""; flex: 1; border-top: 1px dotted var(--edge); }
 h1.banner { font: 700 clamp(44px, 8.4vw, 104px)/.95 var(--mono); letter-spacing: -.04em; margin: .35em 0 .3em; color: var(--ink); }
