@@ -145,7 +145,7 @@ side_tabs :: proc(page: ^Tab) -> []^Tab {
 	if s == side.last do return
 	delete(side.last)
 	side.last = strings.clone(s)
-	gecko_log("sidebar: %s", s)
+	engine_log("sidebar: %s", s)
 }
 
 /// draws the sidebar and its hit areas for a window of nc x nr cells, left of

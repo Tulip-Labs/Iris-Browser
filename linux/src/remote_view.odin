@@ -1,5 +1,5 @@
-// The Gecko engine's window on the page: Iris is a Wayland client of its own
-// private nested compositor (headless sway), and Firefox or Zen is another.
+// The engine's window on the page (shared by what runs the browser): Iris is a Wayland
+// client of its own private nested compositor (headless sway), and the browser is another.
 //
 // Pixels. ext-image-copy-capture-v1 on the nested output: the compositor
 // writes into one shared-memory buffer only when something on the output
@@ -27,7 +27,7 @@ import gl "vendor:OpenGL"
 import wl "../wl"
 
 
-Gecko_Wl :: struct {
+Remote_Wl :: struct {
 	display:  ^wl.Wl_Display,
 	registry: ^wl.Wl_Registry,
 	shm:      ^wl.Wl_Shm,
@@ -67,7 +67,7 @@ Gecko_Wl :: struct {
 	have_keymap: bool,
 	keymap:   []u8,
 	keymap_sent: bool,
-	// what the capture loop costs (the statistics line, gecko_capture_take)
+	// what the capture loop costs (the statistics line, rv_capture_take)
 	req_t, ready_t:     f64,
 	cap_wait_sum:       f64, // ms from asking for a frame to its arrival
 	cap_wait_max:       f64,
@@ -82,7 +82,7 @@ Gecko_Wl :: struct {
 	keys_seen:      int,
 	dmabuf_formats: int,
 
-	// numbers for CI (IRIS_GECKO_STATS)
+	// numbers for CI (IRIS_ENGINE_STATS)
 	frames, uploads: int,
 	upload_px: int,
 	full_uploads: int,
@@ -91,7 +91,7 @@ Gecko_Wl :: struct {
 	t_start: f64,
 }
 
-gw: Gecko_Wl
+gw: Remote_Wl
 
 @(private="file") now_ms :: proc() -> u32 {
 	ts, _ := linux.clock_gettime(.MONOTONIC)
@@ -131,7 +131,7 @@ mono_s :: proc() -> f64 {
 
 /// connects to the nested compositor's socket (an absolute path) and sets
 /// up capture and input; false (with the reason logged) when it cannot
-gecko_wl_connect :: proc(socket: string) -> bool {
+rv_connect :: proc(socket: string) -> bool {
 	gw.display = wl.display_connect(strings.clone_to_cstring(socket, context.temp_allocator))
 	if gw.display == nil do return false
 	gw.registry = wl.wl_display_get_registry(gw.display)
@@ -146,7 +146,7 @@ gecko_wl_connect :: proc(socket: string) -> bool {
 	if gw.vptr_mgr == nil do append(&missing, "zwlr_virtual_pointer_manager_v1")
 	if gw.vkbd_mgr == nil do append(&missing, "zwp_virtual_keyboard_manager_v1")
 	if len(missing) > 0 {
-		gecko_log("the nested compositor lacks: %s", strings.join(missing[:], ", ", context.temp_allocator))
+		engine_log("the nested compositor lacks: %s", strings.join(missing[:], ", ", context.temp_allocator))
 		return false
 	}
 	gw.vptr = wl.zwlr_virtual_pointer_manager_v1_create_virtual_pointer(gw.vptr_mgr, gw.seat)
@@ -168,7 +168,7 @@ gecko_wl_connect :: proc(socket: string) -> bool {
 @(private="file") gw_pump :: proc(cond: u32) -> bool {
 	if gw.display == nil do return false
 	if cond & (G_IO_HUP | G_IO_ERR) != 0 && cond & G_IO_IN == 0 {
-		gecko_nested_gone("the nested compositor closed its socket")
+		remote_nested_gone("the nested compositor closed its socket")
 		return false
 	}
 	m := ui_busy_start()
@@ -177,18 +177,18 @@ gecko_wl_connect :: proc(socket: string) -> bool {
 		if wl.display_dispatch_pending(gw.display) < 0 do break
 	}
 	if wl.display_read_events(gw.display) < 0 {
-		gecko_nested_gone("reading from the nested compositor failed")
+		remote_nested_gone("reading from the nested compositor failed")
 		return false
 	}
 	if wl.display_dispatch_pending(gw.display) < 0 {
-		gecko_nested_gone("the nested compositor sent something wrong")
+		remote_nested_gone("the nested compositor sent something wrong")
 		return false
 	}
 	wl.display_flush(gw.display)
 	return true
 }
 
-gecko_wl_close :: proc() {
+rv_close :: proc() {
 	if gw.display == nil do return
 	if gw.glib_src != 0 do g_source_remove(gw.glib_src)
 	if gw.wait_timer != 0 do g_source_remove(gw.wait_timer)
@@ -225,13 +225,13 @@ gecko_wl_close :: proc() {
 	stopped = proc "c" (data: rawptr, s: ^wl.Ext_Image_Copy_Capture_Session_V1) {
 		context = main_context
 		gw.stopped = true
-		gecko_log("capture: the session stopped")
+		engine_log("capture: the session stopped")
 	},
 }
 
 @(private="file") gw_constraints :: proc() {
 	if !gw.have_fmt || gw.want_w == 0 || gw.want_h == 0 {
-		gecko_log("capture: no usable shared-memory format (%d x %d)", gw.want_w, gw.want_h)
+		engine_log("capture: no usable shared-memory format (%d x %d)", gw.want_w, gw.want_h)
 		return
 	}
 	if gw.buffer == nil || gw.bw != i32(gw.want_w) || gw.bh != i32(gw.want_h) || gw.format != gw.want_fmt {
@@ -250,7 +250,7 @@ gecko_wl_close :: proc() {
 	w, h := i32(gw.want_w), i32(gw.want_h)
 	stride := w * 4
 	size := uint(stride) * uint(h)
-	fd, err := linux.memfd_create("iris-gecko-frame", {.CLOEXEC})
+	fd, err := linux.memfd_create("iris-frame", {.CLOEXEC})
 	if err != nil do return
 	defer linux.close(fd)
 	if linux.ftruncate(fd, i64(size)) != nil do return
@@ -268,12 +268,12 @@ gecko_wl_close :: proc() {
 	// with EGL_EXT_image_dma_buf_import: no copy at all) needs a compositor that can
 	// allocate one, which a headless sway on the software renderer cannot; it is not
 	// written, because it could not be tested here. The log says what the compositor offers.
-	gecko_log("capture: path=shm buffer %d x %d, format %s; the compositor offers dmabuf: device=%v formats=%d (not used)", w, h, gw.format == wl.WL_SHM_FORMAT_XRGB8888 ? "XRGB8888" : "ARGB8888", gw.dmabuf_device, gw.dmabuf_formats)
+	engine_log("capture: path=shm buffer %d x %d, format %s; the compositor offers dmabuf: device=%v formats=%d (not used)", w, h, gw.format == wl.WL_SHM_FORMAT_XRGB8888 ? "XRGB8888" : "ARGB8888", gw.dmabuf_device, gw.dmabuf_formats)
 }
 
 /// the page that shows what the nested compositor shows (the tab on screen)
 @(private="file") gw_target :: proc() -> ^Page {
-	return gecko_shown_page()
+	return remote_shown_page()
 }
 
 /// asks for the next frame when there is a page to show it in and Iris is
@@ -389,7 +389,7 @@ gw_presented :: proc() {
 }
 
 /// the second's cost of the capture loop, as a piece of the statistics line
-gecko_capture_take :: proc() -> string {
+rv_capture_take :: proc() -> string {
 	s := ""
 	if gw.cap_n > 0 {
 		s = fmt.tprintf(" cap_wait_ms_avg=%.1f cap_wait_ms_max=%.1f cap_up_ms_avg=%.2f cap_up_ms_max=%.2f cap_present_wait_ms_avg=%.1f cap_rects_per_frame=%.1f cap_px_per_frame=%d",
@@ -443,7 +443,7 @@ gw_want_full :: proc() {
 // ---------------------------------------------------------------- input
 
 /// a pointer position in the page: device pixels from its top left corner
-gw_pointer_to :: proc(x, y: f64) {
+rv_pointer_to :: proc(x, y: f64) {
 	if gw.vptr == nil || gw.bw <= 0 do return
 	px := u32(clamp(i32(math.round(x)), 0, gw.bw - 1))
 	py := u32(clamp(i32(math.round(y)), 0, gw.bh - 1))
@@ -453,7 +453,7 @@ gw_pointer_to :: proc(x, y: f64) {
 }
 
 /// a button (1 left, 2 middle, 3 right) pressed or let go
-gw_pointer_button :: proc(button: u32, pressed: bool) {
+rv_pointer_button :: proc(button: u32, pressed: bool) {
 	if gw.vptr == nil do return
 	code := u32(0x110) // BTN_LEFT
 	switch button {
@@ -470,7 +470,7 @@ gw_pointer_button :: proc(button: u32, pressed: bool) {
 
 /// scrolling: dx, dy in logical pixels (down and right positive); a wheel
 /// gives whole notches too, a touchpad (precise) smooth values and an end
-gw_pointer_scroll :: proc(dx, dy: f64, precise: bool, stop: bool) {
+rv_pointer_scroll :: proc(dx, dy: f64, precise: bool, stop: bool) {
 	if gw.vptr == nil do return
 	t := now_ms()
 	wl.zwlr_virtual_pointer_v1_axis_source(gw.vptr, precise ? wl.ZWLR_VIRTUAL_POINTER_V1_AXIS_SOURCE_FINGER : wl.ZWLR_VIRTUAL_POINTER_V1_AXIS_SOURCE_WHEEL)
@@ -494,30 +494,30 @@ gw_pointer_scroll :: proc(dx, dy: f64, precise: bool, stop: bool) {
 
 /// Iris's keymap (the compositor's, as plat read it) becomes the nested
 /// keyboard's: the same keys give the same letters
-gecko_set_keymap :: proc(format: u32, fd: i32, size: u32) {
+rv_set_keymap :: proc(format: u32, fd: i32, size: u32) {
 	if size == 0 || size > 1 << 22 do return
 	mem, err := linux.mmap(0, uint(size), {.READ}, {.PRIVATE}, linux.Fd(fd), 0)
 	if err != nil do return
-	gecko_set_keymap_bytes((cast([^]u8)mem)[:size])
+	rv_set_keymap_bytes((cast([^]u8)mem)[:size])
 	linux.munmap(mem, uint(size))
 }
 
 /// the same, from text plat kept: Iris's window gets its keymap while it
 /// opens, before the engine can ask for it
-gecko_set_keymap_bytes :: proc(text: []u8) {
+rv_set_keymap_bytes :: proc(text: []u8) {
 	if len(text) == 0 do return
 	delete(gw.keymap)
 	gw.keymap = make([]u8, len(text))
 	copy(gw.keymap, text)
 	gw.have_keymap = true
 	gw.keymap_sent = false
-	gecko_log("keymap from Iris's window: %d bytes", len(text))
+	engine_log("keymap from Iris's window: %d bytes", len(text))
 	gw_send_keymap()
 }
 
 @(private="file") gw_send_keymap :: proc() {
 	if gw.vkbd == nil || !gw.have_keymap || gw.keymap_sent do return
-	fd, err := linux.memfd_create("iris-gecko-keymap", {.CLOEXEC})
+	fd, err := linux.memfd_create("iris-keymap", {.CLOEXEC})
 	if err != nil do return
 	defer linux.close(fd)
 	if linux.ftruncate(fd, i64(len(gw.keymap))) != nil do return
@@ -530,7 +530,7 @@ gecko_set_keymap_bytes :: proc(text: []u8) {
 }
 
 /// the modifier state Iris got from its own compositor
-gecko_set_modifiers :: proc(dep, lat, lock, group: u32) {
+rv_set_modifiers :: proc(dep, lat, lock, group: u32) {
 	gw.mods = {dep, lat, lock, group}
 	if gw.vkbd == nil || !gw.keymap_sent do return
 	wl.zwp_virtual_keyboard_v1_modifiers(gw.vkbd, dep, lat, lock, group)
@@ -538,9 +538,9 @@ gecko_set_modifiers :: proc(dep, lat, lock, group: u32) {
 }
 
 /// a key by its xkb keycode (evdev's + 8)
-gw_key :: proc(code: u32, pressed: bool) {
+rv_key :: proc(code: u32, pressed: bool) {
 	gw.keys_seen += 1
-	if gw.keys_seen <= 40 do gecko_log("key to the nested keyboard: code=%d pressed=%v (vkbd=%v keymap_sent=%v)", code, pressed, gw.vkbd != nil, gw.keymap_sent)
+	if gw.keys_seen <= 40 do engine_log("key to the nested keyboard: code=%d pressed=%v (vkbd=%v keymap_sent=%v)", code, pressed, gw.vkbd != nil, gw.keymap_sent)
 	if gw.vkbd == nil || !gw.keymap_sent || code < 8 do return
 	wl.zwp_virtual_keyboard_v1_key(gw.vkbd, now_ms(), code - 8, pressed ? 1 : 0)
 	wl.display_flush(gw.display)
@@ -561,7 +561,7 @@ Sway_Req :: struct {
 	done:    proc(ok: bool),
 }
 
-gecko_sway_command :: proc(path, command: string, done: proc(ok: bool) = nil) -> bool {
+rv_sway_command :: proc(path, command: string, done: proc(ok: bool) = nil) -> bool {
 	if len(path) == 0 do return false
 	addr: linux.Sock_Addr_Un
 	if len(path) >= len(addr.sun_path) do return false
@@ -599,7 +599,7 @@ gecko_sway_command :: proc(path, command: string, done: proc(ok: bool) = nil) ->
 		context = main_context
 		r := cast(^Sway_Req)d
 		r.timer = 0
-		gecko_log("sway: no answer to %s", r.command)
+		engine_log("sway: no answer to %s", r.command)
 		sway_finish(r, false)
 		return 0
 	}, r, nil)
@@ -613,7 +613,7 @@ gecko_sway_command :: proc(path, command: string, done: proc(ok: bool) = nil) ->
 	if rerr == nil && got > 14 {
 		text := string(buf[14:got])
 		ok = strings.contains(text, `"success":true`) || strings.contains(text, `"success": true`)
-		if !ok do gecko_log("sway: %s -> %s", r.command, text)
+		if !ok do engine_log("sway: %s -> %s", r.command, text)
 	}
 	sway_finish(r, ok)
 }

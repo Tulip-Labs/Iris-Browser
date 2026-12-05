@@ -164,7 +164,7 @@ container_remove :: proc(id: string) {
 // ---------------------------------------------------------------- downloads
 
 Download :: struct {
-	/// the engine's handle on it (gecko_engine.odin)
+	/// the engine's handle on it (chromium_engine.odin)
 	using engine: Download_Engine,
 	id:        int,
 	name:      string,

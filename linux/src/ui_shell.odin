@@ -1,21 +1,21 @@
-// ui_shell: the window shell of the Gecko build, as the owner's spec names it.
+// ui_shell: the window shell of the remote-view build, as the owner's spec names it.
 //
 // The window, the renderer (GLES, text, the Swiss ASCII style), back, forward,
 // the address field, the tabs and spaces are Iris's own (browser.odin, chrome.odin,
 // render.odin, layout.odin): this build does not replace them with Raylib or SDL3,
 // because Iris already owns the Wayland window, EGL, the layer-shell, text-input
 // and clipboard code, and those would have to be written again for no gain.
-// What the Gecko build adds around them is here:
+// What the remote-view build adds around them is here:
 //
-//   - the viewport is the page rect that gecko_view.odin fills with the nested
+//   - the viewport is the page rect that remote_view.odin fills with the nested
 //     compositor's frames (not an embedded window: Wayland cannot reparent another
-//     client's toplevel, and Gecko has no embedding API, so the browser runs as a
+//     client's toplevel, and Chromium has no embedding API of the kind Iris wants (no CEF, no Electron), so the browser runs as a
 //     client of a compositor Iris owns, and Iris shows that compositor's output);
-//   - the browser is a child that cannot outlive Iris: gecko_session.odin (a
+//   - the browser is a child that cannot outlive Iris: remote_session.odin (a
 //     guardian on a pipe, PDEATHSIG, SIGKILL to the process group);
-//   - typing an address never blocks the window: the Marionette connection is a
-//     non-blocking socket in the GLib loop, and with the bridge (ipc_bridge.rs) it
-//     is another process altogether. The probe below measures that claim.
+//   - typing an address never blocks the window: the DevTools connection is a
+//     pair of non-blocking pipes in the GLib loop, answered from the loop, never waited for.
+//     The probe below measures that claim.
 //
 // The probe: a 4 ms timer notes how late it fires. A window thread that waits
 // on the network or on the browser fires it late; one that is free does not.
@@ -44,7 +44,7 @@ UI_PROBE_MS :: 4
 
 /// called each second (by the statistics line): follows the PROBE file
 ui_probe_follow :: proc() {
-	want := os.exists(fmt.tprintf("%s/PROBE", gk.dir))
+	want := os.exists(fmt.tprintf("%s/PROBE", ce.dir))
 	if want && ui_probe.timer == 0 {
 		ui_probe = {}
 		ui_probe.last = mono_s()
@@ -81,7 +81,7 @@ ui_probe_take :: proc() -> string {
 // of each kind goes into the statistics line, so a late timer can be pinned
 // on something.
 
-Ui_Kind :: enum { Draw, Capture, Marionette, Events, Tick }
+Ui_Kind :: enum { Draw, Capture, Cdp, Events, Tick }
 
 Ui_Busy :: struct {
 	n:                int,
@@ -115,14 +115,14 @@ ui_busy_stop :: proc(k: Ui_Kind, m: Ui_Mark) {
 /// a draw is over: while measuring, wait for the GL work too, so a software
 /// renderer's drawing is in the number
 ui_draw_done :: proc(m: Ui_Mark) {
-	if gk.stats_timer != 0 do gl.Finish()
+	if ce.stats_timer != 0 do gl.Finish()
 	ui_busy_stop(.Draw, m)
 }
 
 /// the second's busy times, as a piece of the statistics line
 ui_busy_take :: proc() -> string {
 	s := ""
-	names := [Ui_Kind]string{.Draw = "draw", .Capture = "capture", .Marionette = "mn", .Events = "events", .Tick = "tick"}
+	names := [Ui_Kind]string{.Draw = "draw", .Capture = "capture", .Cdp = "cdp", .Events = "events", .Tick = "tick"}
 	for k in Ui_Kind {
 		e := ui_busy[k]
 		if e.n == 0 do continue

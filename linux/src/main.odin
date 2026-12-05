@@ -1,4 +1,4 @@
-// Iris for Linux: Odin, Wayland, EGL/GLES, with Firefox (or Zen) as its page
+// Iris for Linux: Odin, Wayland, EGL/GLES, with Chromium as its page
 // engine, hidden in a private compositor. No GTK, no X11.
 //
 // One loop runs everything: GLib's (the engine's sockets are sources of it). The compositor's

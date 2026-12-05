@@ -1,5 +1,6 @@
-// The page engine: Firefox (or Zen), run hidden in a private compositor and shown by
-// Iris (gecko_*.odin). It is the only engine.
+// The page engine: Chromium (Chrome for Testing, fetched on first run), run hidden in a
+// private compositor and shown by Iris (chromium_*.odin, remote_*.odin), driven through its
+// DevTools Protocol over a pipe that Iris speaks itself. It is the only engine.
 //
 // Everything else in linux/src (the chrome, the tabs' list, history,
 // containers' data, downloads' list, Shields' lists) calls only the
@@ -10,6 +11,11 @@
 //   engine_subprocess() -> (code, is_sub)  first thing in main (the engine runs
 //                                          the binary again as its guardian)
 //   engine_start() -> bool, engine_stop()  around the main loop
+//   chromium_ensure() -> (path, version, ok), chromium_update_check_async()
+//                                          where the browser is (fetch agent's file)
+//   engine_apply_options(opts) -> restart  the options (options.odin) applied; engine_clear_data,
+//                                          engine_print_pdf, engine_save_page, tab_view_source,
+//                                          engine_devtools_toggle: what a browser does on request
 //   engine_shields_level_changed(), engine_shields_ready() -> bool,
 //   browser_reapply_shields(), tab_shields_apply(t, host)
 //   engine_forget_container(id), end_private()

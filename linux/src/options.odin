@@ -55,13 +55,14 @@ Engine_Options :: struct {
 	homepage:          string,
 
 	// ---- pages
-	/// the zoom a site opens at, 1 = 100% (restart: the profile's default zoom level)
+	/// the zoom a new tab opens at, 1 = 100% (live: the same CSS zoom as Ctrl+plus, chromium_page.odin)
 	default_zoom:      f64,
 	/// font sizes in CSS px; 0 leaves Chromium's own (restart: Preferences)
 	font_size:         int,
 	fixed_font_size:   int,
 	min_font_size:     int,
-	/// text only larger or smaller, 1 = as the page says (js: a style on the root, per page)
+	/// text only larger or smaller, 1 = as the page says. NOT applied by the Chromium engine (a gap:
+	/// the page zoom and the font sizes below are what it offers)
 	text_scale:        f64,
 	/// open pages in caret browsing (F7 in Chromium; restart: Preferences)
 	caret_browsing:    bool,
@@ -188,7 +189,7 @@ options_languages_ok :: proc(s: string) -> bool {
 
 /// whether going from a to b needs the engine to be started again (the fields marked restart above)
 engine_options_restart :: proc(a, b: Engine_Options) -> bool {
-	return a.default_zoom != b.default_zoom || a.font_size != b.font_size || a.fixed_font_size != b.fixed_font_size ||
+	return a.font_size != b.font_size || a.fixed_font_size != b.fixed_font_size ||
 		a.min_font_size != b.min_font_size || a.caret_browsing != b.caret_browsing || a.force_dark_pages != b.force_dark_pages ||
 		a.spellcheck != b.spellcheck || a.translate != b.translate || a.cookies != b.cookies || a.do_not_track != b.do_not_track ||
 		a.perm_geolocation != b.perm_geolocation || a.perm_notifications != b.perm_notifications ||

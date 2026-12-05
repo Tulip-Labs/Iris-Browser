@@ -4,7 +4,7 @@ package iris
 // `iris URL` in a terminal, the launcher clicked again) hands its addresses
 // to the Iris already running, which opens them as tabs, and exits. Without
 // this a second Iris would start a second browser on the same profile, which
-// Firefox refuses (one process per profile).
+// Chromium refuses (one process per profile).
 //
 // The socket lives in $XDG_RUNTIME_DIR/app/<APP_ID>/, which Flatpak shares
 // between instances of the same app (and nothing else), or in
