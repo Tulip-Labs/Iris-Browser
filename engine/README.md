@@ -157,25 +157,27 @@ dead-letter file, in every run (that is the point of those 5 pages). The runner 
 
 | instances | tabs | jobs/s | p50 ms | p95 ms | p99 ms | reuse hit rate | PSS peak, all browsers (MB) | PSS per instance, max (MB) | browser CPU ms per job |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 2 | 17.1 | 13 | 135 | 151 | 0.90 | 999 | 999 | 39 |
-| 1 | 8 | 15.7 | 20 | 141 | 152 | 0.96 | 967 | 976 | 53 |
-| 2 | 2 | 26.6 | 21 | 140 | 175 | 0.68 | 1502 | 1025 | 64 |
-| 2 | 8 | 22.2 | 37 | 156 | 253 | 0.85 | 1427 | 782 | 89 |
-| 4 | 2 | 26.8 | 69 | 223 | 484 | 0.83 | 2340 | 674 | 114 |
-| 4 | 8 | 30.1 | 62 | 206 | 367 | 0.95 | 2179 | 643 | 95 |
-| 8 | 2 | 30.5 | 142 | 376 | 641 | 0.81 | 3749 | 556 | 125 |
-| 8 | 8 | 26.2 | 172 | 415 | 739 | 0.95 | 3701 | 594 | 145 |
+| 1 | 2 | 14.5 | 17 | 138 | 163 | 0.91 | 923 | 923 | 65 |
+| 1 | 8 | 15.6 | 20 | 140 | 153 | 0.96 | 965 | 965 | 55 |
+| 2 | 2 | 27.5 | 21 | 141 | 164 | 0.57 | 1699 | 1043 | 56 |
+| 2 | 8 | 27.8 | 22 | 141 | 185 | 0.85 | 1745 | 976 | 52 |
+| 4 | 2 | 34.0 | 51 | 183 | 281 | 0.80 | 2264 | 711 | 77 |
+| 4 | 8 | 35.4 | 51 | 185 | 266 | 0.94 | 2275 | 691 | 88 |
+| 8 | 2 | 23.5 | 189 | 493 | 841 | 0.83 | 3608 | 561 | 163 |
+| 8 | 8 | 28.8 | 143 | 378 | 688 | 0.96 | 3916 | 587 | 135 |
 
 What this says, honestly:
 
-* **Scaling stops at about 2 to 4 instances on 4 vCPUs.** 1 -> 2 instances gives about 1.5x jobs/s;
-  2 -> 8 adds almost nothing while p50 latency goes from 21 ms to 142 ms. The browsers are CPU
-  bound (the CPU time per job rises from 39 to 125 ms because the instances compete for the cores).
-  More cores would move that point; this runner cannot show it.
+* **Scaling stops at 4 instances on 4 vCPUs.** 1 -> 2 instances gives about 1.8x jobs/s (15 -> 28), 2 -> 4 a
+  little more (35 at best, 2.3x of one instance), and 8 instances are *slower* (24 to 29 jobs/s) with p50
+  latency of 140 to 190 ms against 21 to 51 ms. The browsers are CPU bound; the CPU time per job rises
+  from 55 to 160 ms as the instances compete for the cores. More cores would move that point; this runner
+  cannot show it. (An earlier run of the same matrix gave 17, 27, 30 and 30 jobs/s at 1, 2, 4 and 8
+  instances: the shape is the same, the numbers move by 10 to 30 percent between runs on shared runners.)
 * The tab pool size does not matter much for throughput here: a browser runs one command at a time
   per connection, so tabs are for reuse (a warm tab per domain), not for concurrency. More tabs
   raise the reuse hit rate (0.68 -> 0.85 at 2 instances) because a domain keeps its tab.
-* Memory is 0.55 to 1.0 GB of PSS per instance (peak), summed over all of its processes. A
+* Memory is 0.56 to 1.04 GB of PSS per instance (peak), summed over all of its processes. A
   browser's first start takes 2.3 s alone, and up to about 12 s when 8 start at once on 4 cores (seen in an earlier run).
 
 ### Soak: 4 minutes, 4 instances, and what memory does
@@ -184,14 +186,14 @@ The same kind of pages for 240 s with 4 instances x 4 tabs, with the memory poli
 
 | policy | jobs ok | jobs/s | PSS total after 30 s | PSS total at 240 s | failures |
 |---|---|---|---|---|---|
-| none | 8713 | 35.7 | 2563 MB | **7683 MB** | 0 |
-| `--minimize-every 25 --recycle-mb 1000 --recycle-jobs 700` | 8247 | 33.7 | 1554 MB | **1502 MB** | 0 |
+| none | 10244 | 42.0 | 2669 MB | **8927 MB** | 0 |
+| `--minimize-every 25 --recycle-mb 1000 --recycle-jobs 700` | 9260 | 38.1 | 1652 MB | **1514 MB** | 0 |
 
-**Without a policy the browsers grow without bound** (about 24 MB a second over the four, 6 MB a second
-each; 1.9 GB per instance after 4 minutes, still rising): a heavy page leaves memory behind that is not returned. With the
+**Without a policy the browsers grow without bound** (about 30 MB a second over the four;
+2.2 GB per instance after 4 minutes, still rising): a heavy page leaves memory behind that is not returned. With the
 memory-pressure notification every 25 jobs the total stays flat at about 1.5 to 1.8 GB, for a
-throughput cost of about 6 percent here. In that run the recycle path (replace a browser after 700
-jobs, or when its PSS stays above the cap after a memory-pressure) fired 9 times, with no failed job.
+throughput cost of about 9 percent here (an earlier run: 6 percent). In that run the recycle path (replace a
+browser after 700 jobs, or when its PSS stays above the cap after a memory-pressure) fired 12 times, with no failed job.
 Zombies: 0 throughout. So long runs need `--minimize-every`; `--recycle-*` is the second line.
 
 ### The profile against default headless (extension 2)
@@ -249,7 +251,7 @@ faster; the engine's bench measures 2.3 s from spawn to a new session (it also s
 (cold 81 ms, reused 17 ms, new tab each time 32 ms).
 
 **The prefs the browser really has**: `engine measure applied` reads every pref of the table from the running browser (chrome context) and
-compares. **158 of 160 have the value of the table.** The two that do not: `toolkit.telemetry.server` is
+compares. **177 of 179 have the value of the table.** The two that do not: `toolkit.telemetry.server` is
 locked by Zen to `data:,` (no server either way), and `media.utility-process.enabled` is locked to `true`
 (so the utility process stays; it is the 4th process of the 4). Nothing else was ignored or overridden.
 
@@ -259,13 +261,26 @@ A network namespace with no route out; every DNS name resolves to a sink on 127.
 name, and a catch-all route sends every TCP SYN to a listener that logs the destination. The browser
 starts, loads the 5 local pages and stays idle for 60 s. Names the browser looked up:
 
-@@PHONE@@
+| | default headless | the engine's profile |
+|---|---|---|
+| DNS names looked up | `firefox.settings.services.mozilla.com` (2.6 s), `aus5.mozilla.org` (22 s, update check), `update.googleapis.com` (42 s), `ciscobinary.openh264.org` (52 s, plugin download), `edgedl.me.gvt1.com` (60 s, Widevine), `www.google.com` (64 s) | **`firefox.settings.services.mozilla.com`** (2.6 s), nothing else |
+| TCP connections that reached the sink | 154 | 40 (all retries of the one name, over about 15 s) |
+| TLS handshakes with a name (SNI) | `aus5.mozilla.org`, `www.google.com` | none |
+
+So the profile silences update checks, plugin downloads and the Google lookups, but **not Remote Settings**: the browser
+still resolves `firefox.settings.services.mozilla.com` 2.6 s after start and keeps trying to connect (40 attempts in
+about 15 s) even though `services.settings.server` was pointed at a closed local port and the check
+`engine measure applied` confirms that pref has that value. What asks for it was not found. With the
+first profile of this work (before the prefs for the plugin manager and system add-on updates) `update.googleapis.com`
+was still looked up too; those prefs silenced it. Nothing is sent to it in these runs (the sink does not answer a TLS
+handshake), so what the browser would have sent is not known. If you need a hard guarantee, block the name in
+the firewall or `/etc/hosts`; the prefs are not enough.
 
 ### CPU time per job
 
 Browser CPU (user + system, from `/proc` over the process group) per successful job, from the load
-runs: 39 ms (1 instance) to 145 ms (8 instances competing for 4 cores); the soak with the policy off:
-103 ms, on: 106 ms. Per page load in `measure memory`: 85 ms (defaults) down to 52 ms (all groups).
+runs: 52 ms (1 instance) to 163 ms (8 instances competing for 4 cores); the soak with the policy off:
+89 ms, on: 90 ms. Per page load in `measure memory`: 85 ms (defaults) down to 52 ms (all groups).
 These are measured values, never a claim of "zero".
 
 ### Fuzzing, sanitizers, lints
@@ -359,8 +374,9 @@ What this shows, and what it does not:
   0.2 to 0.35 M (TCP) for 256-byte frames, 1 copy against 2, p50 latency at a paced 10k frames/s of 0.4 to 0.6 us
   against 7 to 9 us (pipe) and 12 to 15 us (TCP). Large frames: 22 to 45 GB/s through the ring (it stays in
   cache), 3 to 8 GB/s through the kernel.
-* **End to end into the Mojo parser the win is small**: 9 to 21 percent more frames/s over two runs, because
-  tokenizing, not moving bytes, is the cost (125 to 600 MB/s against GB/s for the hand-off).
+* **End to end into the Mojo parser the win is small and not steady**: over three runs the ring gave +4 to +19
+  percent frames/s at 256 B, +12 to +21 percent at 4 KiB, and from -30 to +15 percent at 64 KiB (in the last run the
+  pipe was faster there). Tokenizing, not moving bytes, is the cost (125 to 600 MB/s against GB/s for the hand-off).
 * **It costs a CPU while waiting.** The consumer spins, yields, then sleeps in 50 us steps, and in the
   paced runs it used a full core (about 3.9 s of CPU in a 4 s run) where the pipe reader used 0.09 to
   0.3 s. A pipe reader blocks and costs nothing while idle.
@@ -405,6 +421,11 @@ What this shows, and what it does not:
   the Nim/Mojo boundary of the default path.
 * **The ring is not in the default path** (see above): it won the micro-benchmark and not enough
   end to end, and it costs a CPU while waiting.
+* **The Mojo worker is built for a baseline x86-64 CPU** (`--target-cpu x86-64-v2`). Built for the host CPU, it died at its first
+  frame on CI runners whose CPU differed from the build runner's (the runners are a mix of AMD EPYC 7763 without
+  AVX-512 and Intel/AMD with it); the engine now retries once and falls back to `std/json`, and counts both in the
+  summary (`parser_restarts`, `parser_fallbacks`: 0 in the final run). The cause (an illegal instruction) is inferred from
+  the pattern, not from a core dump.
 * **Cargo.lock** was generated by CI (no registry access from the dev sandbox) and committed from the CI
   log; `cargo build --locked` is used from then on.
 * **The Mojo, Nim and Odin code was written without a local Nim or Mojo toolchain** (only Odin and Rust
@@ -416,5 +437,5 @@ What this shows, and what it does not:
   detection, TLS, large cookies, logins (only local pages were tested); aarch64.
 * **The nightly benchmark** (`bench` job) is configured and was run manually (skipped in normal runs);
   its regression comparison needs a previous nightly result to exist, so the first run only stores one.
-* **Unknown**: `update.googleapis.com` is still looked up 22 s after start with the engine's profile;
-  which component asks for it, and which pref silences it, was not found.
+* **Unknown**: what asks for `firefox.settings.services.mozilla.com` at startup with the engine's profile (see the
+  phone-home table); Zen locks two prefs of the table (`toolkit.telemetry.server`, `media.utility-process.enabled`).
