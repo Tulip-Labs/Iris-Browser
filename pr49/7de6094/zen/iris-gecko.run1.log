@@ -1,0 +1,136 @@
+[   0.000] engine: /opt/browser/zen/zen, compositor /usr/sbin/sway
+[   0.001] state: Compositor
+[   0.052] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.090] keymap from Iris's window: 35758 bytes
+[   0.310] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.311] compositor socket: /tmp/xdg/iris-gecko-2185/wayland-1
+[   0.314] bridge: /opt/gt/ipc_bridge (port 45759, 1 filter lists, ring true)
+[   0.316] state: Browser
+[   0.332] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.339] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.339] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.339] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.353] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.364] output: 995x594 scale 1
+[   0.365] state: Session
+[   0.379] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.379] output: 995x576 scale 1
+[   0.725] marionette: greeting {"applicationType":"gecko","marionetteProtocol":3}
+[   2.149] state: Ready
+[   2.149] ready: /opt/browser/zen/zen
+[   8.154] marionette: WebDriver:ExecuteScript failed: javascript error: TypeError: can't access property "innerWidth", win is undefined
+[   8.154] probe script: TypeError: can't access property "innerWidth", win is undefined
+[  76.245] key to the nested keyboard: code=43 pressed=true (vkbd=true keymap_sent=true)
+[  76.257] key to the nested keyboard: code=43 pressed=false (vkbd=true keymap_sent=true)
+[  76.269] key to the nested keyboard: code=26 pressed=true (vkbd=true keymap_sent=true)
+[  76.281] key to the nested keyboard: code=26 pressed=false (vkbd=true keymap_sent=true)
+[  76.293] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[  76.305] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[  76.317] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[  76.329] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[  76.342] key to the nested keyboard: code=32 pressed=true (vkbd=true keymap_sent=true)
+[  76.354] key to the nested keyboard: code=32 pressed=false (vkbd=true keymap_sent=true)
+[  76.366] key to the nested keyboard: code=65 pressed=true (vkbd=true keymap_sent=true)
+[  76.378] key to the nested keyboard: code=65 pressed=false (vkbd=true keymap_sent=true)
+[  76.390] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[  76.402] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[  76.414] key to the nested keyboard: code=27 pressed=true (vkbd=true keymap_sent=true)
+[  76.427] key to the nested keyboard: code=27 pressed=false (vkbd=true keymap_sent=true)
+[  76.439] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[  76.451] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[  76.463] key to the nested keyboard: code=39 pressed=true (vkbd=true keymap_sent=true)
+[  76.475] key to the nested keyboard: code=39 pressed=false (vkbd=true keymap_sent=true)
+[ 120.581] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[ 120.589] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 120.589] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 120.590] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 151.595] filter blocked: http://x.test/adtest/ad_x.js
+[ 172.548] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 172.548] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 172.553] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[ 172.559] marionette: WebDriver:ExecuteAsyncScript failed: javascript error: SyntaxError: missing } after function body
+[ 172.559] private ended: its data wiped,  addresses out of the history
+[ 172.559] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 204.434] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 204.448] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[ 207.554] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 207.576] key to the nested keyboard: code=11 pressed=false (vkbd=true keymap_sent=true)
+[ 227.085] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 227.098] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 234.354] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 234.365] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 243.482] page rect: x=74.5 y=90.0 w=1182 h=576 scale=1.000
+[ 243.489] sidebar: mode=Strip cols=6 first_row=7 new_row=36 close_col=3 fold_col=3 tabs=3
+[ 243.545] capture: path=shm buffer 1182 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[ 243.545] output: 1182x576 scale 1
+[ 245.662] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 245.667] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[ 245.707] page rect: x=260.6 y=90.0 w=679 h=468 scale=1.000
+[ 245.713] sidebar: mode=Wide cols=26 first_row=7 new_row=30 close_col=23 fold_col=22 tabs=3
+[ 245.768] capture: path=shm buffer 679 x 468, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[ 245.768] output: 679x468 scale 1
+[ 251.770] page rect: x=74.5 y=90.0 w=660 h=378 scale=1.000
+[ 251.774] sidebar: mode=Strip cols=6 first_row=7 new_row=25 close_col=3 fold_col=3 tabs=3
+[ 251.832] capture: path=shm buffer 660 x 378, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[ 251.832] output: 660x378 scale 1
+[ 257.830] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 257.841] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[ 257.893] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[ 257.893] output: 995x576 scale 1
+[ 261.146] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 261.152] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[ 261.162] marionette: WebDriver:ExecuteAsyncScript failed: javascript error: SyntaxError: missing } after function body
+[ 261.162] private ended: its data wiped,  addresses out of the history
+[ 280.329] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 280.340] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[ 280.340] marionette: WebDriver:ExecuteAsyncScript failed: javascript error: SyntaxError: missing } after function body
+[ 280.340] private ended: its data wiped,  addresses out of the history
+[ 282.402] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 282.408] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[ 282.415] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[ 282.415] marionette: WebDriver:ExecuteAsyncScript failed: javascript error: SyntaxError: missing } after function body
+[ 282.415] private ended: its data wiped,  addresses out of the history
+[ 285.677] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[ 285.684] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 285.684] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 285.684] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 324.493] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[ 324.500] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 324.500] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 324.510] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 366.600] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[ 366.607] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 366.607] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 366.618] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 435.550] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 435.550] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 435.554] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=5
+[ 435.561] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 471.678] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=6
+[ 471.684] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 471.684] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 471.696] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 505.421] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 505.433] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 505.848] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 505.860] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 506.276] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 506.288] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 506.702] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 506.715] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 507.129] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 513.738] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=7
+[ 513.745] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 513.745] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 568.918] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 568.918] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 568.923] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=8
+[ 568.929] marionette: WebDriver:ExecuteAsyncScript failed: javascript error: SyntaxError: missing } after function body
+[ 568.929] private ended: its data wiped,  addresses out of the history
+[ 601.390] Iris ends: Iris quits (the window was closed, or the quit command)
+[ 601.390] Iris ends: the main loop ended
+[ 601.391] engine: stopping
+[ 601.391] stat final: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=0 full_uploads=6 polls=585 filter_blocked=1
+[ 601.394] marionette: WebDriver:ExecuteAsyncScript failed: javascript error: SyntaxError: missing } after function body
+[ 601.394] private ended: its data wiped,  addresses out of the history
+[ 603.435] state: Stopped
