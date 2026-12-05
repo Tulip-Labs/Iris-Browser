@@ -1,0 +1,23 @@
+iris: Iris's own drawing runs on a SOFTWARE renderer (llvmpipe (LLVM 23.1.5, 256 bits)): the window will use a lot of CPU; the Flatpak needs --device=dri and the GL runtime for your GPU (flatpak info shows the runtime's GL extensions)
+render check: 1600×1000 frame, 2398 colours, written to /tmp/ui/sidebar-wide.ppm
+render check: 1600×1000 frame, 2223 colours, written to /tmp/ui/sidebar-narrow.ppm
+render check: 1600×1000 frame, 6608 colours, written to /tmp/ui/go-yt.ppm
+ui shots: the blur was made 1 more times with no new page frame
+ui shots: the backdrop was read again with nothing changed
+ui shots: a new page frame made 2 blurs, not one
+ui shots: idle check: 3 blur(s) in the first 14 frames, none in 30 frames without a page frame, 1 for the next page frame
+render check: 1600×1000 frame, 6628 colours, written to /tmp/ui/go-intent.ppm
+render check: 1600×1000 frame, 7213 colours, written to /tmp/ui/glass-frost.ppm
+render check: 1600×1000 frame, 6594 colours, written to /tmp/ui/glass-dusk.ppm
+render check: 1600×1000 frame, 6287 colours, written to /tmp/ui/glass-ink.ppm
+render check: 1600×1000 frame, 7444 colours, written to /tmp/ui/glass-full.ppm
+render check: 1600×1000 frame, 2416 colours, written to /tmp/ui/glass-off.ppm
+ui shots: cost per mode, this machine's GL (CI: Mesa software rendering, so an UPPER BOUND, not a GPU's time)
+ui shots: glass off  whole frame (page + chrome with the Go box open, a new page frame each): 25.71 ms; last blur's GL calls: 13747 us
+ui shots: glass low  whole frame (page + chrome with the Go box open, a new page frame each): 31.83 ms; last blur's GL calls: 10743 us
+ui shots: glass low  the blur alone, 1600x1000 scene: 4.71 ms
+ui shots: glass full whole frame (page + chrome with the Go box open, a new page frame each): 38.50 ms; last blur's GL calls: 13681 us
+ui shots: glass full the blur alone, 1600x1000 scene: 8.63 ms
+render check: 1600×1000 frame, 9681 colours, written to /tmp/ui/settings.ppm
+render check: 1600×1000 frame, 9366 colours, written to /tmp/ui/settings-search.ppm
+ui shots: 3 problem(s)
