@@ -615,9 +615,12 @@ jobs:
           say "private at the quit: $(grep 'private ended' $GKLOG | tail -1)"
           hits=$(grep -rla "$PRIVMARK" $PROFILE 2>/dev/null | sed "s|$PROFILE/||" | tr '\n' ' ')
           say "  files of the browser's profile that name the private page: ${hits:-none}"
-          others=$(grep -rla "$PRIVMARK" $HOME 2>/dev/null | grep -v "^$PROFILE/" | tr '\n' ' ')
+          own=$(grep -rla "$PRIVMARK" $XDG_DATA_HOME/iris 2>/dev/null | grep -v "^$PROFILE/" | tr '\n' ' ')
+          say "  Iris's own files that name it (chats, session, settings): ${own:-none}"
+          others=$(grep -rla "$PRIVMARK" $HOME 2>/dev/null | grep -v "^$XDG_DATA_HOME/iris/" | tr '\n' ' ')
           say "  (informational) other files under HOME that name it: ${others:-none}"
           check "P2. the private page is nowhere in the browser's profile after the quit (history, icons, session files, cache)" test -z "$hits"
+          check "P4. nor in Iris's own files (the chat it was typed into, the saved session)" test -z "$own"
           check "P3. the browser's own session files are gone after the quit (Iris keeps its tabs itself)" bash -c "! ls -d $PROFILE/sessionstore.jsonlz4 $PROFILE/sessionstore-backups 2>/dev/null"
           say "after a quit:"; ps -eo pid,ppid,stat,args | grep -E 'linux/iris( |$)|iris-gecko|sway|browser|zen|firefox' | grep -v -E 'grep|outer.conf' | tee -a $RESULTS
           check "9b. nothing of Iris's stack is left after the quit (no browser, no nested sway, no guardian, no zombie)" bash -c "! ps -eo stat,args | grep -E '^Z|linux/iris( |$)|iris-gecko|/opt/browser' | grep -v grep"

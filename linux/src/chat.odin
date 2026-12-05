@@ -152,6 +152,8 @@ CHAT_VIEW_MSGS :: 200
 	if i < 0 || i >= len(chats.chats) do return
 	c := &chats.chats[i]
 	if len(c.msgs) == 0 do return
+	// private keeps nothing: its chat lives in memory only
+	if c.space == PRIVATE_ID do return
 	if c.id == 0 do c.id = lib_chat_new()
 	if c.id == 0 do return
 	lib_chat_save(c.id, chat_title(c), chat_json(c))
@@ -282,6 +284,10 @@ world_now :: proc() -> World {
 chat_submit :: proc(text0: string) {
 	text := strings.trim_space(text0)
 	if len(text) == 0 do return
+	// a line typed with a private tab in front belongs to the private chat: it is
+	// never kept, and what it opens stays private (it went to the space's chat,
+	// whose pages open in a normal tab, and was saved)
+	if b.current != nil && tab_is_private(b.current) && chat_cur().space != PRIVATE_ID do chat_select_space(PRIVATE_ID)
 	c := chat_cur()
 	push(c, {kind = .User, text = strings.clone(text)})
 	asked := len(c.msgs)
@@ -312,10 +318,13 @@ chat_submit :: proc(text0: string) {
 	return tab_by_id(id)
 }
 
-/// goes to a page in a tab of the chat's space, in front
+/// goes to a page in a tab of the chat's space, in front (a private one when
+/// a private tab is in front)
 chat_open :: proc(c: ^Chat, url: string) -> ^Tab {
 	cur := b.current
-	nt := browser_new_tab({url = url, container = c.space, select = true})
+	container := c.space
+	if cur != nil && tab_is_private(cur) do container = PRIVATE_ID
+	nt := browser_new_tab({url = url, container = container, select = true})
 	if cur != nil && nt != cur && tab_is_start(cur) do browser_close(cur)
 	chrome_set_focus(false)
 	shell_set_chat(false)
@@ -439,6 +448,15 @@ ordered_remove_range :: proc(a: ^[dynamic]Chat_Msg, from, to: int) {
 
 /// into a space: its latest chat, or a new one; the chat comes to the front
 chat_goto_space :: proc(id: string) {
+	chat_select_space(id)
+	chat_ui.scroll = 0
+	chat_ui.open = false
+	shell_set_chat(true)
+	chat_save()
+}
+
+/// the space's latest chat (or a new one) becomes the current chat
+chat_select_space :: proc(id: string) {
 	chat_load()
 	pick := -1
 	best := i64(-1)
@@ -452,10 +470,6 @@ chat_goto_space :: proc(id: string) {
 		pick = len(chats.chats) - 1
 	}
 	chats.cur = pick
-	chat_ui.scroll = 0
-	chat_ui.open = false
-	shell_set_chat(true)
-	chat_save()
 }
 
 /// a space removed: its chats go to Home
