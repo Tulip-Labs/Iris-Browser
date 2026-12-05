@@ -9,12 +9,12 @@
 <p align="center">
   <b>A browser you talk to.</b><br>
   Say what you want, and Iris carries it to the web.<br>
-  Linux. Odin, Wayland and Firefox. No GTK, no X11. Drawn in characters.
+  Linux. Odin, Wayland and Chromium. No GTK, no X11. Drawn in characters.
 </p>
 
 <p align="center">
   <img alt="Odin" src="https://img.shields.io/badge/Odin-dev--2026--11-3882D2?style=flat-square">
-  <img alt="Firefox" src="https://img.shields.io/badge/Firefox-161-FF7139?style=flat-square">
+  <img alt="Chromium" src="https://img.shields.io/badge/Chromium-fetched%20at%20first%20start-4285F4?style=flat-square">
   <img alt="Wayland" src="https://img.shields.io/badge/Wayland-native-FFBC00?style=flat-square&logo=wayland&logoColor=black">
   <img alt="License: GPL 3.0" src="https://img.shields.io/badge/license-GPL%203.0-6B7280?style=flat-square">
 </p>
@@ -41,7 +41,7 @@ Iris is one window and one conversation. Your spaces sit in a strip above the in
 - **Tabs stay until you finish them.** A tab you leave is not closed, and every tab stays awake (resting tabs is not done yet).
 - **Models do the work, not slash commands.** What you type is turned into calls of a small tool table (open a page, search, resume or finish a tab, make or switch a space, recall, show downloads, change the palette). See [How a sentence becomes things done](#how-a-sentence-becomes-things-done).
 - **A library on your computer.** Chats are kept in one local SQLite file and searched with FTS5. Nothing leaves your machine.
-- **Shields built in.** Ads and trackers are blocked (Brave's adblock-rust and uBlock Origin's lists, applied to Firefox through a small add-on and Iris's Rust bridge), cookie banners are hidden, tracking parameters are stripped and http is tried over https first.
+- **Shields built in.** Ads and trackers are blocked (Brave's adblock-rust and uBlock Origin's lists, applied to the page engine), cookie banners are hidden, tracking parameters are stripped and http is tried over https first.
 - **In characters.** The whole interface is a grid of characters on a Swiss layout, in cream, crimson and gold by day and black, crimson and gold by night. Her eye, in few characters, is the icon. It scales from a wide screen to a phone-sized window.
 - **No account, no telemetry.** Once a day Iris asks GitHub for the newest release; that is all. See [PRIVACY.md](PRIVACY.md).
 
@@ -84,13 +84,17 @@ Download `Iris-Cef-x86_64.flatpak` from the newest release on the [releases](htt
     flatpak install --user Iris-Cef-x86_64.flatpak
     flatpak run io.github.tulip_labs.Iris.Cef
 
-The file name, the app id and the `cef-v` release tags keep the name of the first engine so that copies already installed find their updates; they will change only when the owner decides. The Flatpak carries Firefox, a private copy of sway and Iris. It needs the GNOME 50 runtime and a Wayland session. On niri 26.04 and newer the blur behind the window comes on by itself.
+The file name, the app id and the `cef-v` release tags keep the name of the first engine so that copies already installed find their updates; they will change only when the owner decides. The Flatpak carries a private copy of sway and Iris, and **not** the web engine: it needs the GNOME 50 runtime and a Wayland session.
 
-Iris runs the browser as a hidden client of a private compositor (a headless sway that Iris starts and ends with itself), shows what that draws inside its own window, sends it your keys and mouse, and controls it over Marionette. Zen works the same way: set `IRIS_GECKO_BIN` to its binary. Without the Flatpak, Iris looks for `firefox` or `zen` and `sway` on the path.
+**Desktops.** Iris works on any Wayland desktop (KDE Plasma, GNOME, niri, sway); X11 sessions are not supported. It uses the desktop only through Wayland and the freedesktop portals (file chooser, appearance, open with). On niri 26.04 and newer the blur behind the window comes on by itself. Iris Shell and Iris Terminal (below) are separate, optional programs for niri; Iris for Linux does not need them.
+
+**The engine is Chromium, downloaded when you first start Iris.** Iris fetches the latest Stable of [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/) (about 150 MB, needs network once), unpacks it into its own data folder, tries it with `--version`, and runs it from there, apart from everything else. About once a day it checks whether a newer Stable is out, downloads it in the background and switches at the next start, never under a running browser; the previous version is kept to go back to and older ones are deleted. Iris never redistributes Chromium: nothing of it is in the Flatpak, the releases or this repository. Chrome for Testing publishes no checksums or signatures, so what protects the download is HTTPS to `storage.googleapis.com`, and no more than that is claimed. `iris --chromium-fetch`, `--chromium-update` and `--chromium-status` do the first start, the manual check and a listing from a terminal; `IRIS_CHROMIUM_BIN=/path/to/chrome` uses a Chromium of your own and downloads nothing.
+
+Iris runs Chromium as a hidden Wayland client of a private compositor (a headless sway that Iris starts and ends with itself), shows what that draws inside its own window, sends it your keys and mouse, and drives it over the DevTools protocol on a pipe (`--remote-debugging-pipe`). Without the Flatpak, Iris needs `sway` on the path and fetches Chromium itself.
 
 ## Build
 
-You need Odin (dev-2026-11 or newer), a C compiler to link with (clang, or gcc through `ODIN_CLANG_PATH`), Rust (cargo, for Iris's core in `core/`), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, a Firefox (or Zen) and sway to run it against.
+You need Odin (dev-2026-11 or newer), a C compiler to link with (clang, or gcc through `ODIN_CLANG_PATH`), Rust (cargo, for Iris's core in `core/`), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, and sway to run it against (Iris fetches its own Chromium).
 
 You also need Nim 2 (every script in the repository is Nim; Mojo checks the brace style). Odin, Rust, Nim and Mojo are the only languages here.
 
@@ -131,11 +135,14 @@ linux/                      Iris for Linux (Odin; no GTK, no X11)
     render.odin             the OpenGL ES renderer
     chrome.odin             menus, dialogs; clicks and keys
     gecko_*.odin, sidebar.odin
-                            Firefox: the private sway, Marionette, the capture of its
+                            the engine's private sway and the capture of its
                             output into the page, input; the tab sidebar
+    chromium_fetch.odin     fetching and updating the web engine (Chrome for Testing), over libsoup
     shields.odin, rules.odin, shield_match.odin   the lists, turned into rules
     core_ffi.odin           bindings to the Rust core
   gecko/                    the browser's preferences, the shared-memory ring, its tests
+  cft/                      the engine's supply with no window or library in it: the list of
+                            versions, a streaming unzip, the install folders, links, updates; its tests
   resources/                fonts, the icon, the portrait as data
 core/                       the Rust core behind a flat C interface:
                             adblock-rust, the chat store (SQLite + FTS5), and ipc_bridge,

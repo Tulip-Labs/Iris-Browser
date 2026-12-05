@@ -150,9 +150,9 @@ proc home(): string =
 <h2><b>Ε</b>Privacy</h2>
 <div>
 <ul class="plain">
-<li><strong>Ads and trackers are blocked</strong> in Firefox, through a small add-on Iris installs, with Brave's adblock-rust and uBlock Origin's lists, before a request leaves.</li>
+<li><strong>Ads and trackers are blocked</strong> in the page engine, with Brave's adblock-rust and uBlock Origin's lists, before a request leaves.</li>
 <li><strong>No history, no bookmarks, no add-ons of yours.</strong> The one thing Iris keeps is your chats, in one file on your computer.</li>
-<li><strong>No account, no telemetry.</strong> The only thing Iris asks GitHub for is the newest release, once a day. <a href="""" & Repo & """/blob/main/PRIVACY.md">The privacy page</a> says the rest.</li>
+<li><strong>No account, no telemetry.</strong> The only things Iris asks for are the newest release of Iris from GitHub and the newest Stable of Chromium from Google, each at most once a day. <a href="""" & Repo & """/blob/main/PRIVACY.md">The privacy page</a> says the rest.</li>
 </ul>
 </div>
 </section>
@@ -170,7 +170,7 @@ flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
 
 """ & footer("", "<span>Portrait animation: p5.js, LGPL-2.1.</span>\n") & "</main>\n" & P5Scripts
   page("Iris: a browser you talk to",
-       "Iris is a chat-style browser for Linux. Say where to go or what to find; Iris plans it, checks it, and does it. Odin, Wayland and Firefox, drawn in characters.",
+       "Iris is a chat-style browser for Linux. Say where to go or what to find; Iris plans it, checks it, and does it. Odin, Wayland and Chromium, drawn in characters.",
        "", "", b)
 
 proc docs(): string =
@@ -195,13 +195,13 @@ proc docs(): string =
 
 <main id="main" class="prose">
 <h1>Docs</h1>
-<p>Iris is a browser for Linux made of characters: Odin, Wayland and Firefox, with no GTK and no X11. Its core is Rust, its tools are Mojo and Nim. These pages say how to install it, how its chat works, and how to build it.</p>
+<p>Iris is a browser for Linux made of characters: Odin, Wayland and Chromium, with no GTK and no X11. It works on any Wayland desktop (KDE Plasma, GNOME, niri, sway); X11 sessions are not supported. Its core is Rust, its tools are Mojo and Nim. These pages say how to install it, how its chat works, and how to build it.</p>
 
 <h2 id="install"><span class="l">Α</span>Install</h2>
 <p>Download <code>Iris-Cef-x86_64.flatpak</code> from the newest release on the <a href=""" & "\"" & Repo & """/releases">releases page</a>:</p>
 <pre><code>flatpak install --user Iris-Cef-x86_64.flatpak
 flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
-<p>The file name and the app id keep the first engine's name so that installed copies find their updates. It carries Firefox and a private copy of sway, which Iris runs and ends with itself. It needs the GNOME 50 runtime and a Wayland session. Once a day Iris asks GitHub for the newest release and tells you when there is one; it never installs anything by itself. On niri 26.04 and newer the blur behind the window comes on by itself.</p>
+<p>The file name and the app id keep the first engine's name so that installed copies find their updates. It carries a private copy of sway, which Iris runs and ends with itself, and not the web engine: the first time it starts, Iris downloads the latest Stable of Chrome for Testing (about 150 MB, so it needs network once), tries it and keeps it in its own folder, apart from everything else. About once a day it checks whether a newer Stable is out, downloads it in the background and switches at the next start, never under a running browser; the version before is kept to go back to. Iris never redistributes Chromium. Chrome for Testing publishes no checksums, so the download is protected by HTTPS to Google's host and by nothing more. It needs the GNOME 50 runtime and a Wayland session (any desktop: KDE Plasma, GNOME, niri, sway; not X11). Once a day Iris also asks GitHub for the newest release and tells you when there is one; it never installs Iris by itself. On niri 26.04 and newer the blur behind the window comes on by itself.</p>
 
 <h2 id="chat"><span class="l">Β</span>The chat</h2>
 <p>A new tab opens a conversation. What you type goes on the right. What Iris does comes back as a few steps, and what it found as a card with one button: <strong>Open</strong>, or <strong>Resume</strong> for a tab that was resting. A page has its own header with <code>[&lt;] [&gt;] [↻]</code>, <code>[DONE]</code> (finish this tab) and <code>[CHAT]</code> (back to the conversation).</p>
@@ -271,7 +271,7 @@ flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
 <p>The window is a grid of characters on a Swiss layout: a label column beside a content column, hairline rules, lettered steps. It is light by default (Sanguine: cream, crimson and gold). The palette button goes to Sanguine night and on through the other palettes.</p>
 
 <h2 id="build"><span class="l">Λ</span>Build</h2>
-<p>You need Odin (dev-2026-11 or newer), a C compiler to link with, Rust (cargo, for the core in <code>core/</code>), Nim (for the build programs), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, and a Firefox (or Zen) and sway to run against.</p>
+<p>You need Odin (dev-2026-11 or newer), a C compiler to link with, Rust (cargo, for the core in <code>core/</code>), Nim (for the build programs), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, and sway to run against (Iris fetches its own Chromium).</p>
 <pre><code>nim r linux/build.nim check-types   # type-check, no libraries needed
 nim r linux/build.nim test          # the tests
 nim r linux/build.nim               # a quick build to work on
@@ -280,13 +280,13 @@ linux/iris</code></pre>
 <p>Or the Flatpak, as CI builds it:</p>
 <pre><code>flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml</code></pre>
 <p><code>iris --render-check frame.ppm</code> draws the interface off screen into image files, with no window, and checks that it answers clicks and keys.</p>
-<p>The repository holds four languages. <strong>Odin</strong>: the browser, the shell and the terminal. <strong>Rust</strong>: the core (ad blocking and the chat store). <strong>Nim</strong>: the build and release programs, the binding generators, the ABI checks, the Firefox updater and this website. <strong>Mojo</strong>: the format-string check.</p>
+<p>The repository holds four languages. <strong>Odin</strong>: the browser, the shell and the terminal. <strong>Rust</strong>: the core (ad blocking and the chat store). <strong>Nim</strong>: the build and release programs, the binding generators, the ABI checks, the engine's fetcher test and this website. <strong>Mojo</strong>: the format-string check.</p>
 
 <h2 id="trouble"><span class="l">Μ</span>When something is wrong</h2>
 <ul>
 <li><strong>Iris closed on its own.</strong> <code>crash.log</code> in the data folder says how every run ended, and why.</li>
 <li><strong>It uses a lot of processor.</strong> Run <code>iris --perf</code> (or set <code>IRIS_PERF=1</code>): every five seconds it prints the frames per second, whether the GPU or the CPU draws, and the processor use.</li>
-<li><strong>Protected video does not play.</strong> Iris no longer borrows another browser's Widevine module. Firefox's own switch for it is on only on a machine with a GPU, and is not tested; without it, DRM video stays off.</li>
+<li><strong>Protected video does not play.</strong> Iris does not ship or borrow a Widevine module, so DRM video stays off. Which proprietary codecs (H.264, AAC) a Chrome for Testing build plays has not been checked here.</li>
 <li><strong>Anything else:</strong> <a href="""" & Repo & """/issues">open an issue</a>.</li>
 </ul>
 </main>

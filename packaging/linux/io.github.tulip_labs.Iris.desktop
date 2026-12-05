@@ -8,6 +8,6 @@ Icon=io.github.tulip_labs.Iris
 Terminal=false
 StartupNotify=true
 StartupWMClass=io.github.tulip_labs.Iris
-Categories=Network;WebBrowser;GTK;
+Categories=Network;WebBrowser;
 Keywords=web;browser;internet;iris;
 MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;

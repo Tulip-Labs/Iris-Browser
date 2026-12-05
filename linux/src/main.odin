@@ -55,6 +55,9 @@ USAGE :: `Iris: a browser you talk to (build %s).
   iris [ADDRESS...]                open Iris (with these pages)
   iris --perf                      every 5 s on stderr: frames/s, GPU or CPU path, CPU use
   iris --version
+  iris --chromium-fetch            fetch the web engine (Chromium) as the first start does, then print its path
+  iris --chromium-update           ask now whether a newer Stable is out and fetch it for the next start
+  iris --chromium-status           the engine versions on disk (current, previous, next)
 `
 
 main :: proc() {
@@ -70,6 +73,8 @@ main :: proc() {
 		case "--help", "-h":
 			fmt.printf(USAGE, BUILD_VERSION)
 			return
+		case "--chromium-fetch", "--chromium-update", "--chromium-status":
+			os.exit(chromium_fetch_cli(args[0]))
 		case "--render-check":
 			os.exit(render_check(len(args) > 1 ? args[1] : "iris-render.ppm"))
 		}

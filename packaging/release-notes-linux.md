@@ -1,3 +1,22 @@
+Iris 5.0.0: Chromium again, downloaded fresh and kept apart.
+
+- **The page engine is Chromium, as in 3.x, and it works as 4.0 did.** It runs hidden, as a Wayland client of the private compositor Iris owns, and Iris shows what it draws, takes your keys and mouse to it, and drives it over the DevTools protocol (a pipe, `--remote-debugging-pipe`). Firefox is no longer in Iris.
+- **Chromium is not in the app.** The first time Iris starts it needs network once: it downloads the latest Stable of Chrome for Testing (about 150 MB), unpacks it into its own folder (`~/.var/app/io.github.tulip_labs.Iris.Cef/data/iris/chromium/` in the Flatpak), tries it with `--version` and only then uses it. Iris never redistributes Chromium. If the network is down it says so and goes on from where it stopped the next time.
+- **It keeps itself current, quietly.** At most once a day (and when you ask) Iris looks at Chrome for Testing's Stable. A newer one is downloaded in the background and takes over the next time Iris starts, never under a running browser. The version before it is kept to go back to; older ones are deleted. A build that does not start on your machine is never switched to.
+- **What protects the download, plainly.** Chrome for Testing publishes no checksums or signatures. The download is HTTPS to `storage.googleapis.com` (the list of versions comes from `googlechromelabs.github.io`), and the zip's own CRC-32s catch damage. That is all: Iris does not claim more.
+- **Lighter than it sounds.** No extra background service and no polling: one look a day, one timer, and the list of versions is asked for with its ETag, so an unchanged answer costs a few hundred bytes. Nothing is unpacked into memory; a 400 MB engine is written straight to disk.
+- **Any Wayland desktop.** KDE Plasma, GNOME, niri and sway. X11 sessions are not supported: Iris needs a Wayland session.
+- **Chromium's own sandbox:** see "The sandbox" below.
+- **Cookies and sign-ins of Firefox (4.x) are not carried over.** Chromium keeps its own profile.
+
+**The sandbox**
+SANDBOX_STATUS_PLACEHOLDER
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris 4.0.1: spaces and private tabs really keep apart, Firefox's sandbox is back on, and safer links.
 
 - **Spaces keep their own sign-ins again.** In 4.0.0 every space, and private tabs, shared one set of cookies and sign-ins: the step that gives each space its own Firefox container never worked. Each space now has its own. If you signed in to a site in a space other than Home with 4.0.0, you may need to sign in there once more.

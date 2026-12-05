@@ -1,8 +1,9 @@
 # Iris for Linux: builds the Odin app (linux/) and the Rust core, checks every
 # hand-written C binding against the real headers, runs the tests, draws one
-# frame offscreen, builds the Flatpak bundle (Firefox and sway inside), and
-# measures Speedometer in Firefox. gecko-view.yml runs Iris itself on a
-# headless compositor. release-cef.yml (tags cef-v*: the tag keeps its first
+# frame offscreen, builds the Flatpak bundle (sway inside; the engine is not:
+# Chromium is downloaded by Iris, and CI fetches it for real to prove that, in
+# the Flatpak), and measures Speedometer in Firefox. gecko-view.yml runs Iris
+# itself on a headless compositor. release-cef.yml (tags cef-v*: the tag keeps its first
 # name) calls this too and publishes the bundle. The bench job is
 # informational; releases skip it.
 name: Linux
@@ -152,7 +153,7 @@ jobs:
       - name: Wayland, EGL and the tools
         run: |
           pacman -Syu --noconfirm --needed libsoup3 harfbuzz fontconfig wayland wayland-protocols libxkbcommon mesa libdrm \
-            pkgconf clang gcc nim python diffutils git rust > /dev/null
+            pkgconf clang gcc nim python diffutils git rust zip > /dev/null
       - name: Mojo (the format-string check; Python only installs it)
         run: python -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo
       - name: Odin
@@ -174,10 +175,16 @@ jobs:
           cd core && cargo test --locked && cargo build --release --locked
       - name: The build's own version (version.odin, release-notes-linux.md)
         run: nim r tools/repocheck.nim versions-linux
+      - name: No web engine in the packaging, no Chromium archive, the fetcher names only Chrome for Testing's hosts
+        run: |
+          nim r tools/repocheck.nim selftest
+          nim r tools/repocheck.nim engine-bundles
+          nim r tools/repocheck.nim packaging-tarball
+          nim r tools/repocheck.nim fetch-hosts
       - name: Every C binding against the real headers
         run: nim r linux/build.nim check
       - name: No format string turns a page script into a syntax error
-        run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo linux/src linux/voice
+        run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo linux/src linux/voice linux/cft
       - name: "Tests (adblock-rust and the chat store through the FFI; embed.odin against the real model and model2vec's reference)"
         run: |
           export IRIS_EMBED_MODEL=/opt/embed/model IRIS_EMBED_REF_DIR=/opt/embed/ref IRIS_EMBED_REQUIRED=1
@@ -190,6 +197,8 @@ jobs:
         run: CORE_PREBUILT=1 nim r linux/build.nim release
       - name: It starts
         run: linux/iris --version
+      - name: "The engine's fetcher against a Chrome for Testing look-alike on this machine (first fetch, resume, update, rollback of versions; no Internet)"
+        run: nim r linux/tools/cftcheck.nim "$PWD/linux/iris"
       - name: The chrome offscreen (every shader compiles, the glass and text draw, clicks and keys work)
         run: LIBGL_ALWAYS_SOFTWARE=1 linux/iris --render-check /tmp/iris-render.ppm
 
@@ -224,16 +233,20 @@ jobs:
             awk -v u="$url" -v s="$sum" -v z="$Z" '$1 == "url:" && $2 == u { f = 1 } f && $1 == "sha256:" && $2 == z { sub(z, s); f = 0 } { print }' $m > /tmp/m.yml && cp /tmp/m.yml $m
           done
           grep -c "sha256: $Z" $m || true
-      - name: The Firefox pin (packaging/firefox.lock) is the one the manifest names
-        run: nim r tools/repocheck.nim firefox-pin
-      - name: The pinned Firefox checksum is the one Mozilla lists (SHA256SUMS)
+      - name: "Git sources whose commit is still a placeholder: resolved from their newest tag for this build, printed (pin them in the manifest)"
         run: |
-          v=$(sed -n 's/^firefox_version=//p' packaging/firefox.lock)
-          want=$(sed -n 's/^sha256=//p' packaging/firefox.lock)
-          curl -sSfL https://ftp.mozilla.org/pub/firefox/releases/$v/SHA256SUMS -o /tmp/SHA256SUMS
-          got=$(awk -v f="linux-x86_64/en-US/firefox-$v.tar.xz" '$2 == f { print $1 }' /tmp/SHA256SUMS)
-          echo "lock $want"; echo "mozilla ${got:-none}"
-          [ -n "$got" ] && [ "$got" = "$want" ]
+          m=packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml
+          Z=$(printf '0%.0s' $(seq 1 40))
+          awk -v z="$Z" '$1 == "url:" { u = $2 } $1 == "commit:" && $2 == z { print u }' $m | while read -r url; do
+            tag=$(git ls-remote --tags --refs --sort=-v:refname "$url" 'v*' | head -1 | sed 's|.*refs/tags/||')
+            [ -n "$tag" ] || { echo "no tag found for $url"; exit 1; }
+            git clone -q --depth 1 --branch "$tag" "$url" /tmp/gitsrc
+            commit=$(git -C /tmp/gitsrc rev-parse HEAD)
+            rm -rf /tmp/gitsrc
+            echo "::warning::pin this in $m: $url tag $tag commit $commit"
+            awk -v u="$url" -v t="$tag" -v c="$commit" -v z="$Z" '$1 == "url:" && $2 == u { f = 1 } f && $1 == "tag:" { sub($2, t) } f && $1 == "commit:" && $2 == z { sub(z, c); f = 0 } { print }' $m > /tmp/m.yml && cp /tmp/m.yml $m
+          done
+          grep -n -B3 "commit:" $m
       - name: Build the bundle
         run: |
           flatpak-builder --user --install-deps-from=flathub --force-clean --repo=repo --default-branch=stable \
@@ -245,32 +258,83 @@ jobs:
         with:
           name: linux-flatpak
           path: art/Iris-Cef-x86_64.flatpak
-      - name: Install the bundle and start Iris on Wayland (the browser comes up inside it)
+      - name: Install the bundle, and Iris runs in it
         run: |
           flatpak install --user -y --noninteractive ./Iris-Cef-x86_64.flatpak
           export XDG_RUNTIME_DIR=$(mktemp -d)
           chmod 700 $XDG_RUNTIME_DIR
-          weston --backend=headless --socket=wayland-1 --width=1280 --height=800 > /tmp/weston.txt 2>&1 &
-          for i in $(seq 1 50); do [ -S $XDG_RUNTIME_DIR/wayland-1 ] && break; sleep 0.2; done
-          export WAYLAND_DISPLAY=wayland-1
-          mkdir -p /tmp/fpk /tmp/fpk-site
-          # a page on this machine, through Firefox's content sandbox (on inside the Flatpak)
-          printf '<!doctype html><title>iris-flatpak-page</title><p>Iris in its Flatpak.</p>\n' > /tmp/fpk-site/index.html
-          python3 -m http.server 8765 --bind 127.0.0.1 -d /tmp/fpk-site > /tmp/fpk-server.txt 2>&1 &
-          dbus-run-session -- flatpak run --user --filesystem=/tmp/fpk --env=IRIS_GECKO_SOFTWARE=1 --env=IRIS_GECKO_LOG=/tmp/fpk/gecko.log --env=IRIS_NO_UPDATE_CHECK=1 \
-            io.github.tulip_labs.Iris.Cef http://127.0.0.1:8765/index.html > /tmp/log.txt 2>&1 &
-          for i in $(seq 1 90); do grep -q 'ready:' /tmp/fpk/gecko.log 2>/dev/null && break; sleep 1; done
-          # the page drawn by a sandboxed content process: its title reaches Iris's tab list
-          for i in $(seq 1 60); do grep -q 'tabs: .*"iris-flatpak-page"' /tmp/fpk/gecko.log 2>/dev/null && break; sleep 1; done
-          alive=0; pgrep -f /app/libexec/iris >/dev/null && alive=1
-          grep -v dbus /tmp/log.txt | tail -40
-          echo "--- the engine's log"; tail -60 /tmp/fpk/gecko.log 2>/dev/null || true
-          flatpak kill io.github.tulip_labs.Iris.Cef 2>/dev/null || true
-          [ $alive = 1 ] || { echo "Iris from the Flatpak is not running"; exit 1; }
-          grep -q 'ready:' /tmp/fpk/gecko.log || { echo "the browser did not come up inside the Flatpak"; exit 1; }
-          grep -q 'tabs: .*"iris-flatpak-page"' /tmp/fpk/gecko.log || { echo "the page did not load inside the Flatpak (Firefox's content sandbox is on)"; grep -i 'sandbox\|crash' /tmp/log.txt | head -20; exit 1; }
-          ! grep -q 'tabcrashed' /tmp/fpk/gecko.log || { echo "a content process crashed inside the Flatpak"; exit 1; }
-          echo "Iris from the Flatpak: the private compositor, Firefox and Marionette came up on Wayland, and a page loaded with Firefox's content sandbox on."
+          dbus-run-session -- flatpak run --user io.github.tulip_labs.Iris.Cef --version
+          flatpak info --user --show-permissions io.github.tulip_labs.Iris.Cef
+          ls -l Iris-Cef-x86_64.flatpak
+          du -sh ~/.local/share/flatpak/app/io.github.tulip_labs.Iris.Cef 2>/dev/null || true
+          flatpak run --user --command=ls io.github.tulip_labs.Iris.Cef /app/bin /app/libexec | tee /tmp/app-files.txt
+          ! ls ~/.local/share/flatpak/app/io.github.tulip_labs.Iris.Cef/current/active/files/lib 2>/dev/null | grep -i -E 'firefox|chrom' || { echo "a web engine is in the bundle"; exit 1; }
+      - name: "First start in the Flatpak: Iris fetches the live Stable of Chrome for Testing into its own data folder (needs the Internet)"
+        run: |
+          export XDG_RUNTIME_DIR=$(mktemp -d); chmod 700 $XDG_RUNTIME_DIR
+          start=$(date +%s)
+          dbus-run-session -- flatpak run --user io.github.tulip_labs.Iris.Cef --chromium-fetch 2>&1 | tee /tmp/fetch.txt
+          secs=$(( $(date +%s) - start ))
+          data=~/.var/app/io.github.tulip_labs.Iris.Cef/data/iris/chromium
+          ls -l $data $data/downloads 2>/dev/null || true
+          ver=$(sed -n 's/^chromium //p' /tmp/fetch.txt | tail -1)
+          [ -n "$ver" ] || { echo "no engine came"; exit 1; }
+          {
+            echo "### Chromium fetched inside the Flatpak"
+            echo "- Stable: $ver"
+            echo "- time (download, unpack, try): ${secs} s"
+            echo "- unpacked: $(du -sm $data/$ver | cut -f1) MB"
+            echo "- Flatpak bundle: $(du -m Iris-Cef-x86_64.flatpak | cut -f1) MB"
+          } | tee -a $GITHUB_STEP_SUMMARY
+          echo "$ver" > /tmp/stable-version.txt
+      - name: A library the downloaded Chrome needs is missing from the runtime? (ldd, inside the Flatpak)
+        run: |
+          export XDG_RUNTIME_DIR=$(mktemp -d); chmod 700 $XDG_RUNTIME_DIR
+          dbus-run-session -- flatpak run --user --command=bash io.github.tulip_labs.Iris.Cef -c '
+            bin="$XDG_DATA_HOME/iris/chromium/current/chrome-linux64/chrome"
+            [ -x "$bin" ] || bin=$(ls -d "$XDG_DATA_HOME"/iris/chromium/current/chrome-*/chrome | head -1)
+            echo "ldd $bin"
+            ldd "$bin" > /tmp/ldd.txt 2>&1
+            grep "not found" /tmp/ldd.txt && { echo "MISSING LIBRARIES"; exit 1; }
+            echo "all $(grep -c "=>" /tmp/ldd.txt) libraries resolve"
+            "$bin" --version'
+      - name: "The sandbox, measured: can Chromium's own sandbox run inside the Flatpak? (probes, kept in the summary and an artifact)"
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/fpk
+          cat > /tmp/fpk/inner.sh <<'EOS'
+          #!/bin/bash
+          bin=$(ls -d "$XDG_DATA_HOME"/iris/chromium/current/chrome-*/chrome | head -1)
+          flags="--headless=new --disable-gpu --dump-dom about:blank"
+          case "$1" in
+            userns) unshare -U true; echo "unshare exit: $?" ;;
+            plain) "$bin" $flags ;;
+            zypak) /app/bin/zypak-wrapper "$bin" $flags ;;
+            nosandbox) "$bin" --no-sandbox $flags ;;
+          esac
+          EOS
+          chmod +x /tmp/fpk/inner.sh
+          : > /tmp/sandbox-probe.txt
+          probe() {
+            echo "=== $1" | tee -a /tmp/sandbox-probe.txt
+            export XDG_RUNTIME_DIR=$(mktemp -d); chmod 700 $XDG_RUNTIME_DIR
+            timeout 120 dbus-run-session -- flatpak run --user --filesystem=/tmp/fpk --command=bash io.github.tulip_labs.Iris.Cef /tmp/fpk/inner.sh "$2" > /tmp/probe-one.txt 2>&1
+            echo "exit status: $?" >> /tmp/probe-one.txt
+            head -c 2500 /tmp/probe-one.txt | tee -a /tmp/sandbox-probe.txt
+            echo | tee -a /tmp/sandbox-probe.txt
+          }
+          { echo "kernel: $(uname -r)"; echo "flatpak: $(flatpak --version)"; } | tee -a /tmp/sandbox-probe.txt
+          probe "P1: can a process in the Flatpak make a user namespace (unshare -U)?" userns
+          probe "P2: Chromium with its sandbox on, run directly" plain
+          probe "P3: Chromium with its sandbox on, through zypak-wrapper" zypak
+          probe "P4: the same with --no-sandbox (only to show the rest works; Iris never ships this silently)" nosandbox
+          { echo "### The sandbox, measured"; echo '```'; cat /tmp/sandbox-probe.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sandbox-probe
+          path: /tmp/sandbox-probe.txt
+          if-no-files-found: ignore
 
   # Speedometer 3.1 in Firefox, headless, on the same runner: the browser Iris
   # runs, on its own. Runners have no GPU, so software GL: not a real-world

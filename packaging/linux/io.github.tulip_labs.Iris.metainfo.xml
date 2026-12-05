@@ -9,7 +9,7 @@
     <name>Tulip Labs</name>
   </developer>
   <description>
-    <p>Iris is a browser you talk to. Say what you want, and Iris carries it to the web. It is written in Odin for Wayland, its pages are drawn by Firefox, and its whole interface is a grid of characters on a Swiss layout.</p>
+    <p>Iris is a browser you talk to. Say what you want, and Iris carries it to the web. It is written in Odin for Wayland, its pages are drawn by Chromium (Chrome for Testing, which Iris downloads the first time it starts and keeps updated, apart from the app), and its whole interface is a grid of characters on a Swiss layout.</p>
     <ul>
       <li>A chat is the window: no tab strip, no address bar; spaces drop down their tabs and chats, and the open page has a list of its tabs at its left</li>
       <li>A tab stays until you finish it</li>
@@ -17,6 +17,7 @@
       <li>A library on your computer: your chats in one file, searched on the device</li>
       <li>Spaces: as many as you like, each with its own cookies, storage and sign-ins, and a private one</li>
       <li>Iris Shields: ads and trackers blocked, cookie banners hidden, https first</li>
+      <li>Any Wayland desktop: KDE Plasma, GNOME, niri, sway (X11 sessions are not supported). The first start needs network once, to fetch the engine</li>
       <li>Light by default in cream and crimson, and a night palette in black, crimson and gold</li>
     </ul>
   </description>
@@ -28,7 +29,16 @@
     <category>Network</category>
     <category>WebBrowser</category>
   </categories>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
   <releases>
+    <release version="5.0.0" date="2026-12-05">
+      <description>
+        <p>Chromium again, downloaded fresh and kept apart. Iris fetches Chrome for Testing's Stable the first time it starts (about 150 MB, network needed once), updates it in the background and switches at the next start; it is never part of the app.</p>
+      </description>
+    </release>
     <release version="4.0.1" date="2026-12-05"/>
     <release version="4.0.0" date="2026-12-04"/>
     <release version="3.8.1" date="2026-12-04"/>

@@ -1,0 +1,65 @@
+# Watches Chrome for Testing's Stable. Daily (and by hand): reads the list of
+# versions; when Stable is a version this workflow has not looked at yet, it
+# runs the live fetch (chromium-fetch.yml: download, unpack, run, time it).
+# "Looked at" is remembered as a cache entry named after the version, so
+# nothing is written to the repository and an unchanged day costs one small
+# request. Unlike the Firefox updater this replaces, nothing is pinned: Iris
+# fetches whatever Stable is when it runs, so this only tells the team early
+# when a new Stable stops working with Iris's fetcher.
+name: Chromium Stable watch
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run the live fetch even if this Stable was seen"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      changed: ${{ steps.c.outputs.changed }}
+    steps:
+      - id: v
+        run: |
+          ver=$(curl -sSf https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json | jq -r .channels.Stable.version)
+          echo "Stable is $ver"
+          printf '%s' "$ver" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' > /dev/null || { echo "not a version: $ver"; exit 1; }
+          echo "version=$ver" >> $GITHUB_OUTPUT
+      - id: seen
+        uses: actions/cache/restore@v4
+        with:
+          path: seen.txt
+          key: cft-stable-${{ steps.v.outputs.version }}
+          lookup-only: true
+      - id: c
+        run: |
+          if [ "${{ steps.seen.outputs.cache-hit }}" = "true" ] && [ "${{ github.event.inputs.force }}" != "true" ]; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "Stable ${{ steps.v.outputs.version }} was seen before: nothing to run"
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
+
+  smoke:
+    needs: look
+    if: needs.look.outputs.changed == 'true'
+    uses: ./.github/workflows/chromium-fetch.yml
+
+  remember:
+    needs: [look, smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ needs.look.outputs.version }}" > seen.txt
+      - uses: actions/cache/save@v4
+        with:
+          path: seen.txt
+          key: cft-stable-${{ needs.look.outputs.version }}

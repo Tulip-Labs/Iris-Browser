@@ -3,30 +3,38 @@
 # bundle's file name: copies already installed look for updates by them, and
 # renaming would leave those copies behind. A decision for the owner.
 #
-# What is in it: the Odin app from linux/, Firefox (Mozilla's own release
-# build, unmodified: MPL-2.0) as the page engine, and sway with wlroots (MIT)
-# as the private compositor Iris keeps the browser in. Iris runs the browser
-# hidden, shows what it draws and controls it over Marionette.
+# What is in it: the Odin app from linux/ and sway with wlroots (MIT), the
+# private compositor Iris keeps the browser in. The page engine is NOT in it:
+# Chromium is downloaded by Iris the first time it starts (Chrome for Testing's
+# Stable, from storage.googleapis.com), kept current by Iris, and unpacked into
+# the app's own data folder, apart from everything else. Iris never
+# redistributes Chromium, and tools/repocheck.nim fails the build if a web
+# engine, or a Chromium archive, ever appears in this packaging.
 #
 # Worth knowing, plainly:
-# - Firefox's own content sandbox is on inside the Flatpak: without the user
-#   namespaces a Flatpak does not give, Firefox keeps its seccomp-bpf filter
-#   on every content process (as Mozilla's own Flatpak does), and Flatpak's
-#   sandbox is around all of it. CI loads a page through it (linux.yml).
-# - Firefox is the en-US build. The browser's own words in pages follow the
-#   desktop only for what a page asks; a language pack is not bundled.
-# - Codecs: Firefox plays H.264 and AAC through the system's libavcodec, which
-#   is not in the GNOME runtime. The org.freedesktop.Platform.ffmpeg-full
-#   extension is not added here yet (VP8, VP9, AV1, Opus and Vorbis play).
-# - DRM: Widevine is not shipped. On a machine with a GPU Firefox's own
-#   switch for it is on (it would fetch the module from Google when a site
-#   asks); that path is not tested here.
+# - The first start needs network once (about 150 MB). Without it Iris says so.
+# - Integrity: Chrome for Testing publishes no checksums. What protects the
+#   download is HTTPS to storage.googleapis.com. Nothing more is claimed.
+# - The downloaded Chrome runs on the GNOME runtime's libraries (nss, nspr,
+#   alsa, at-spi, cups, xkbcommon, mesa, fonts, dbus); CI runs ldd on it
+#   inside the Flatpak and fails on a missing one (linux.yml, job flatpak).
+# - Chromium's own sandbox needs user namespaces, which a Flatpak does not
+#   give (its seccomp filter blocks unshare, setns and clone with
+#   CLONE_NEWUSER). zypak, which Chrome's and Electron's Flatpaks use, is
+#   built into this app so that the sandbox can run through Flatpak's own
+#   sub-sandbox instead; whether it works with a Chromium that lives in the
+#   data folder is what CI measures (job flatpak, "The sandbox, measured";
+#   the result and the decision are in packaging/flatpak/README.md). Iris never
+#   runs Chromium without its sandbox unless the sandbox cannot work, and then
+#   it says so in the window (a visible state), never silently.
+# - Works on any Wayland desktop (KDE Plasma, GNOME, niri, sway): it talks to
+#   the desktop only through portals (file chooser, settings, open with) and
+#   the Wayland protocols; it needs a Wayland session, X11 is not supported.
+# - Codecs: which proprietary ones (H.264, AAC) a Chrome for Testing build
+#   plays has not been checked here; VP8, VP9, AV1, Opus and Vorbis are open.
+# - DRM: Widevine is not shipped.
 # - On a machine with a GPU (a render node) the private compositor and the
-#   browser use it; without one they draw on the CPU (IRIS_GECKO_SOFTWARE).
-#   What is verified is the CPU path in CI; the GPU path is not.
-# - Updates: packaging/firefox.lock holds the Firefox version this manifest
-#   pins, and .github/workflows/firefox-update.yml opens a pull request when
-#   Mozilla releases a newer one (checked against Mozilla's SHA256SUMS).
+#   browser use it; without one they draw on the CPU.
 app-id: io.github.tulip_labs.Iris.Cef
 runtime: org.gnome.Platform
 runtime-version: "50"
@@ -42,13 +50,16 @@ rename-appdata-file: io.github.tulip_labs.Iris.metainfo.xml
 
 finish-args:
   - --share=ipc # the browser's shared memory (/dev/shm)
-  - --share=network
+  - --share=network # the engine's download (Chrome for Testing), updates of it, and the web
   - --socket=wayland # Iris is Wayland only (no X11)
   - --socket=pulseaudio # sound for pages, and Iris's optional voice: the microphone and speakers through libpulse-simple (linux/voice/pulse.odin); no other permission, and nothing of voice is on unless you install it
   - --device=dri # the GPU, when there is one
   - --filesystem=xdg-run/pipewire-0
   - --filesystem=xdg-download
-  - --talk-name=org.freedesktop.FileManager1 # "show in folder" for downloads
+  - --talk-name=org.freedesktop.FileManager1 # "show in folder" for downloads (Dolphin, Nautilus and others answer it)
+  - --talk-name=org.freedesktop.Notifications # a page's notifications
+  # (no filesystem beyond downloads: the engine lives in the app's own data folder, ~/.var/app/<id>/data/iris/chromium,
+  # which a Flatpak always has and keeps across updates)
 
 cleanup:
   - /include
@@ -130,23 +141,24 @@ modules:
         url: https://github.com/swaywm/sway/releases/download/1.11/sway-1.11.tar.gz
         sha256: 0e37a55b7c3379230e97e1ad982542b75016a0c7d6676198604e557f9b373dae
 
-  # Mozilla's own build, as released (packaging/firefox.lock says which)
-  - name: firefox
+  # zypak (refi64/zypak): lets Chromium's own sandbox run through Flatpak's
+  # sub-sandbox, where user namespaces are not available. Built from a tag;
+  # the commit is pinned by CI the first time (see linux.yml: it prints
+  # "pin this" and fills it in for that build), then it is pinned here.
+  - name: zypak
     buildsystem: simple
-    build-options:
-      strip: false # already stripped
-      no-debuginfo: true
     sources:
-      - type: archive
-        url: https://ftp.mozilla.org/pub/firefox/releases/161.0.1/linux-x86_64/en-US/firefox-161.0.1.tar.xz
-        sha256: 9ea2b36e5d7e5d2b73893d632dee3a74a6d3f35216a2f609b938cb1a8f5f91e9
-        dest: firefox
-        only-arches: [x86_64]
+      - type: git
+        url: https://github.com/refi64/zypak.git
+        tag: v2025.09
+        commit: 0000000000000000000000000000000000000000
     build-commands:
-      - install -d /app/lib/firefox
-      - cp -a firefox/. /app/lib/firefox/
-      # the updater and the crash reporter do not run here
-      - rm -f /app/lib/firefox/updater /app/lib/firefox/crashreporter /app/lib/firefox/crashreporter.ini /app/lib/firefox/minidump-analyzer /app/lib/firefox/pingsender
+      - |
+        if [ -f meson.build ]; then
+          meson setup _build --prefix=/app --libdir=lib && ninja -C _build install
+        else
+          cmake -S . -B _build -G Ninja -DCMAKE_INSTALL_PREFIX=/app -DCMAKE_INSTALL_LIBDIR=lib && ninja -C _build install
+        fi
 
   - name: iris
     buildsystem: simple
@@ -191,12 +203,11 @@ modules:
         dest-filename: iris.sh
         commands:
           - export TMPDIR="$XDG_RUNTIME_DIR/app/$FLATPAK_ID"
-          - export IRIS_GECKO_BIN=/app/lib/firefox/firefox
-          - export IRIS_GECKO_BRIDGE=/app/libexec/ipc_bridge
+          - export IRIS_ZYPAK_WRAPPER=/app/bin/zypak-wrapper
           - exec /app/libexec/iris "$@"
     build-commands:
       - PATH="$PWD/odin:$PWD/nim/bin:$PATH" nim r linux/build.nim install /app
-      # the bridge (Marionette relay, content filter) is part of Iris's core
+      # the bridge (the content filter's relay) is part of Iris's core
       - cd core && cargo build --release --locked --bin ipc_bridge && install -Dm755 target/release/ipc_bridge /app/libexec/ipc_bridge
       - install -Dm755 iris.sh /app/bin/iris
       - install -Dm644 linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg /app/share/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg

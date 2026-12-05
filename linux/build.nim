@@ -1,7 +1,7 @@
 ## Iris for Linux: Odin, Wayland and EGL/GLES, with Firefox (or Zen) as the page engine (no GTK, no X11).
 ##   nim r linux/build.nim              a quick build for working on it: ./iris
 ##   nim r linux/build.nim release      the optimised build, as the Flatpak ships it
-##   nim r linux/build.nim test         the tests (src, and voice)
+##   nim r linux/build.nim test         the tests (src, voice, and cft: fetching the engine)
 ##                                      (IRIS_TEST_FLAGS: the flags for odin test, default -o:none)
 ##   nim r linux/build.nim check        the hand-written C bindings against the real headers
 ##   nim r linux/build.nim check-types  type-check (odin check, no libraries)
@@ -38,6 +38,8 @@ proc build(opt, outName: string, test = false) =
     sh("odin test src " & flags & " " & getEnv("IRIS_TEST_FLAGS", "-o:none"))
     # voice has no window or library in it (it loads its runtimes with dlopen): its own tests
     sh("odin test voice " & getEnv("IRIS_TEST_FLAGS", "-o:none"))
+    # cft (fetching the engine) has no window or library either: its own tests, with a fake server
+    sh("odin test cft " & getEnv("IRIS_TEST_FLAGS", "-o:none"))
   else: sh("odin build src " & flags & " " & opt & " -out:" & outName)
 
 proc checkAbi() =
@@ -69,6 +71,7 @@ of "check-types":
   sh("odin check src -collection:iris=.")
   sh("odin check tools/vinput -collection:iris=.")
   sh("odin check voice -no-entry-point")
+  sh("odin check cft -no-entry-point")
   sh("odin check voice/check")
 of "check":
   useGccIfNoClang()
