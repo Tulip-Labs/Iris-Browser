@@ -1,0 +1,74 @@
+name: Engine browser
+description: Install the libraries a headless Gecko browser needs (Arch), download Zen's Linux release (or Firefox), check that it starts with Marionette, and export BROWSER_DIR, BROWSER_BIN, BROWSER_NAME, BROWSER_VERSION.
+inputs:
+  prefer:
+    description: "zen or firefox"
+    default: "zen"
+runs:
+  using: composite
+  steps:
+    - name: Libraries
+      shell: bash
+      run: |
+        echo "CPU of this runner: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2) avx2=$(grep -c -m1 avx2 /proc/cpuinfo) avx512=$(grep -c -m1 avx512f /proc/cpuinfo)"
+        pacman -Syu --noconfirm --needed gtk3 dbus-glib alsa-lib libxt libxcb libx11 nss curl jq xz bzip2 tar procps-ng iproute2 util-linux tcpdump unzip > /dev/null
+    - name: Download the browser and check that Marionette answers
+      shell: bash
+      env:
+        PREFER: ${{ inputs.prefer }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -u
+        # Firefox refuses to run as root when HOME belongs to another user (the container's HOME is uid 1001's)
+        mkdir -p /root /opt/browser
+        export HOME=/root
+        echo "HOME=/root" >> "$GITHUB_ENV"
+        try_start() {   # $1 = binary; true if Marionette accepts a connection within 60 s
+          local bin="$1" prof; prof=$(mktemp -d)
+          printf 'user_pref("marionette.port", 2899);\n' > "$prof/user.js"
+          MOZ_CRASHREPORTER_DISABLE=1 "$bin" --headless --marionette --no-remote -profile "$prof" > /tmp/browser-smoke.log 2>&1 &
+          local pid=$!
+          for i in $(seq 1 120); do
+            if (exec 3<>/dev/tcp/127.0.0.1/2899) 2>/dev/null; then kill -9 $pid 2>/dev/null; pkill -9 -f "$(dirname "$bin")" 2>/dev/null; return 0; fi
+            kill -0 $pid 2>/dev/null || break
+            sleep 0.5
+          done
+          kill -9 $pid 2>/dev/null; pkill -9 -f "$(dirname "$bin")" 2>/dev/null
+          tail -20 /tmp/browser-smoke.log
+          return 1
+        }
+        get_zen() {
+          rm -rf /opt/browser/zen /opt/browser/zen.tar.xz
+          url=$(curl -sSf -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/zen-browser/desktop/releases/latest | jq -r '.assets[] | select(.name=="zen.linux-x86_64.tar.xz") | .browser_download_url') || return 1
+          [ -n "$url" ] || return 1
+          curl -sSfL "$url" -o /opt/browser/zen.tar.xz && tar -xJf /opt/browser/zen.tar.xz -C /opt/browser || return 1
+          echo "BROWSER_NAME=zen" >> "$GITHUB_ENV"
+          echo "BROWSER_DIR=/opt/browser/zen" >> "$GITHUB_ENV"
+          echo "BROWSER_BIN=/opt/browser/zen/zen" >> "$GITHUB_ENV"
+          echo "BROWSER_URL=$url" >> "$GITHUB_ENV"
+          B=/opt/browser/zen/zen
+        }
+        get_firefox() {
+          rm -rf /opt/browser/firefox /opt/browser/firefox.tar
+          curl -sSfL "https://download.mozilla.org/?product=firefox-latest&os=linux64&lang=en-US" -o /opt/browser/firefox.tar && tar -xf /opt/browser/firefox.tar -C /opt/browser || return 1
+          echo "BROWSER_NAME=firefox" >> "$GITHUB_ENV"
+          echo "BROWSER_DIR=/opt/browser/firefox" >> "$GITHUB_ENV"
+          echo "BROWSER_BIN=/opt/browser/firefox/firefox" >> "$GITHUB_ENV"
+          echo "BROWSER_URL=download.mozilla.org firefox-latest linux64" >> "$GITHUB_ENV"
+          B=/opt/browser/firefox/firefox
+        }
+        ok=0
+        if [ "$PREFER" = zen ]; then
+          if get_zen && try_start "$B"; then ok=1; else echo "::warning::Zen did not start with Marionette here; falling back to Firefox"; fi
+        fi
+        if [ $ok = 0 ]; then
+          get_firefox && try_start "$B" || { echo "::error::no browser started"; exit 1; }
+        fi
+        ver=$("$B" --version 2>/dev/null | tail -1 || true)
+        echo "BROWSER_VERSION=$ver" >> "$GITHUB_ENV"
+        echo "Browser that ran: $(grep BROWSER_NAME $GITHUB_ENV | tail -1) $ver"
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "Browser: **$(grep BROWSER_NAME $GITHUB_ENV | tail -1 | cut -d= -f2)** $ver" >> "$GITHUB_STEP_SUMMARY"; fi
+    - name: Test sites in /etc/hosts (all 127.0.0.1)
+      shell: bash
+      run: |
+        for i in $(seq 1 60); do echo "127.0.0.1 site$i.test"; done >> /etc/hosts

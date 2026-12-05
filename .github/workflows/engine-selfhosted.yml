@@ -1,0 +1,54 @@
+# Real scraping runs: on YOUR machine, started by hand. Off by default.
+#
+# GitHub's terms limit Actions to building and testing a project, so this repository does not
+# fetch other people's websites from GitHub-hosted runners, and this workflow refuses to run
+# on one. To use it:
+#   1. register a self-hosted runner (Settings > Actions > Runners) on a machine you own;
+#   2. install the toolchains and a browser there, and build once: `nim r engine/build.nim all`;
+#   3. set the repository variable ENGINE_SELFHOSTED to `enabled` (Settings > Variables);
+#   4. commit a job file under engine/jobs/ (see example.cfg) and start this workflow by hand.
+# Only fetch pages you are allowed to fetch, at a rate their owners accept (delayMs in the job file).
+name: Engine self-hosted run
+
+on:
+  workflow_dispatch:
+    inputs:
+      jobfile:
+        description: "path of a job file in the repository, under engine/jobs/"
+        required: true
+        default: "engine/jobs/example.cfg"
+      runner:
+        description: "runs-on labels as JSON"
+        default: '["self-hosted", "linux"]'
+      browser:
+        description: "path of the browser binary on that machine"
+        required: true
+      instances:
+        description: "browser instances"
+        default: "2"
+
+jobs:
+  run:
+    # off unless the owner turned it on; and never on a GitHub-hosted runner
+    if: ${{ vars.ENGINE_SELFHOSTED == 'enabled' && startsWith(inputs.jobfile, 'engine/jobs/') }}
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 720
+    steps:
+      - name: Refuse GitHub-hosted runners
+        run: |
+          if [ "${{ runner.environment }}" != "self-hosted" ]; then echo "::error::this workflow runs on self-hosted runners only"; exit 1; fi
+      - uses: actions/checkout@v4
+      - name: Run the job file
+        run: |
+          mkdir -p "$RUNNER_TEMP/engine-run"
+          engine/out/engine run "${{ inputs.jobfile }}" --zen "${{ inputs.browser }}" --parser engine/out/engine-parser \
+            --instances "${{ inputs.instances }}" --profile-root "$RUNNER_TEMP/engine-run/profiles" \
+            --metrics "$RUNNER_TEMP/engine-run/metrics.jsonl" --results "$RUNNER_TEMP/engine-run/results.jsonl" \
+            --dead "$RUNNER_TEMP/engine-run/dead.jsonl" --quiet > "$RUNNER_TEMP/engine-run/summary.json"
+          cat "$RUNNER_TEMP/engine-run/summary.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engine-run
+          path: ${{ runner.temp }}/engine-run
+          if-no-files-found: ignore
