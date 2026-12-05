@@ -237,7 +237,8 @@ mn_command :: proc(name, params: string, done: Mn_Done = nil, data: rawptr = nil
 /// callback runs as it would from the loop. False when none came in time.
 mn_wait :: proc(id: int, ms: int) -> bool {
 	deadline := mono_s() + f64(ms) / 1000
-	for mn.connected && id in mn.pending {
+	for {
+		if !mn.connected || id not_in mn.pending do break
 		left := deadline - mono_s()
 		if left <= 0 do return false
 		fds := [1]linux.Poll_Fd{{fd = mn.fd, events = {.IN}}}
@@ -246,7 +247,7 @@ mn_wait :: proc(id: int, ms: int) -> bool {
 		if err != nil do return false
 		if n > 0 && !mn_readable(0) do break
 	}
-	return !(id in mn.pending)
+	return id not_in mn.pending
 }
 
 /// a script in the browser's chrome (or, after a context switch, content)
