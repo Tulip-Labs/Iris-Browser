@@ -131,6 +131,8 @@ Gecko :: struct {
 	polls:       int,
 	active_until: f64, // input lately: poll faster
 	dl_known:    map[string]^Download,
+	/// the addresses private tabs showed: out of the browser's history when private ends
+	private_seen: [dynamic]string,
 
 	// hover (cursor shape and link under the pointer)
 	hover_busy:  bool,
@@ -604,7 +606,17 @@ browser_reapply_shields :: proc() {}
 tab_shields_apply :: proc(t: ^Tab, host: string) {}
 end_private :: proc() {
 	if gk.state != .Ready do return
-	mn_script(GECKO_END_PRIVATE_JS, "[]", proc(r: ^Mn_Reply, data: rawptr) {
+	// what private tabs showed (Iris saw each address in its polls)
+	sb := strings.builder_make(context.temp_allocator)
+	strings.write_string(&sb, "[[")
+	for u, i in gk.private_seen {
+		if i > 0 do strings.write_byte(&sb, ',')
+		strings.write_string(&sb, json_str(u, context.temp_allocator))
+		delete(u)
+	}
+	strings.write_string(&sb, "]]")
+	clear(&gk.private_seen)
+	mn_script(GECKO_END_PRIVATE_JS, strings.to_string(sb), proc(r: ^Mn_Reply, data: rawptr) {
 		gecko_log("private ended: its data wiped, %s addresses out of the history", mn_string(r))
 	}, async = true)
 }
@@ -809,6 +821,9 @@ if (priv) {
     const p = { triggeringPrincipal: SYSP };
     if (br && br.fixupAndLoadURIString) br.fixupAndLoadURIString(url, p); else gBrowser.loadURI(url, p);
   }
+  let g = 'no context';
+  try { g = String(br.browsingContext.useGlobalHistory); } catch (e) {}
+  return 'private tab: container ' + ctx + ', global history ' + g;
 }
 return 1;`
 
@@ -818,6 +833,7 @@ return 1;`
 	g.closing = false
 	cid := t.container == PRIVATE_ID ? "private" : t.container
 	mn_script(GECKO_NEW_TAB_JS, fmt.tprintf("[\"%d\",%s,%s]", t.id, json_str(url, context.temp_allocator), json_str(cid, context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
+		if said := mn_string(r); len(said) > 0 do gecko_log("%s", said)
 		if gk.shown != nil && gk.shown.gv != nil && gk.shown.gv.created do gecko_select_shown()
 		if gk.initial_pending {
 			// Iris has a tab in the browser: the one it started with can go
@@ -1332,8 +1348,8 @@ gecko_marionette_open :: proc() {
 }
 
 GECKO_POLL_JS :: `const out = [];
-let CIS;
-const ctxName = n => { try { if (CIS === undefined) CIS = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService; const i = CIS.getPublicIdentityFromId(n); return i ? (i.name || '') : ''; } catch (e) { return ''; } };
+let IDS;
+const ctxName = n => { try { if (IDS === undefined) IDS = ChromeUtils.importESModule('resource://gre/modules/ContextualIdentityService.sys.mjs').ContextualIdentityService.getPublicIdentities(); const i = IDS.find(x => x.userContextId === n); return i ? (i.name || '') : ''; } catch (e) { IDS = []; return ''; } };
 /* an icon is a data: address of several kB: its length and samples tell a change */
 const iconKey = s => s.length <= 160 ? s : s.length + ':' + s.slice(0, 48) + s.slice(s.length >> 1, (s.length >> 1) + 32) + s.slice(-80);
 for (const t of Array.from(gBrowser.tabs)) {
@@ -1349,7 +1365,6 @@ for (const t of Array.from(gBrowser.tabs)) {
     /* a private tab (a page's pop-up too) stays out of the history; what it showed is */
     /* removed from it when private browsing ends, should the browser have kept any */
     try { const c = br.browsingContext; if (c && c.useGlobalHistory) c.useGlobalHistory = false; } catch (e) {}
-    if (/^(https?|file):/.test(url)) { const seen = window.__irisPrivSeen || (window.__irisPrivSeen = new Set()); if (seen.size < 5000) seen.add(url); }
   }
   out.push({ id: t.getAttribute('iris-id') || '', bc, url, title: t.label || '', busy: t.hasAttribute('busy'), back, fwd, sel: !!t.selected, snd: !!t.soundPlaying, mute: !!t.muted, icon: iconKey(t.getAttribute('image') || ''), ctx, cn, pin: !!t.pinned, zoom });
 }
@@ -1448,6 +1463,7 @@ env_poll_ms: int
 			}
 		}
 		if real do browser_page_committed(t, url)
+		if real && tab_is_private(t) do gecko_private_saw(url)
 	}
 	title := jv_str(e, "title")
 	if title != t.title && !(title == url && len(t.title) > 0 && g.busy) {
@@ -1547,6 +1563,15 @@ img.src = src;`
 	gecko_log("adopted a tab the page opened: %s", url)
 	if jv_bool(e, "sel") do browser_select(t)
 	browser_tab_changed(t)
+}
+
+/// a private tab showed this address (kept until private ends, at most 5000)
+gecko_private_saw :: proc(url: string) {
+	sc := url_scheme(url)
+	if sc != "http" && sc != "https" && sc != "file" do return
+	if len(gk.private_seen) >= 5000 do return
+	for u in gk.private_seen do if u == url do return
+	append(&gk.private_seen, strings.clone(url))
 }
 
 /// the Iris container of a Firefox container's name ("iris-private", "iris-<id>"):
@@ -1662,8 +1687,7 @@ GECKO_END_PRIVATE_JS :: `const done = arguments[arguments.length - 1];
     if (i) await Promise.race([new Promise(res => Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: i.userContextId }, res)), new Promise(res => setTimeout(res, 1000))]);
   } catch (e) {}
   /* what private tabs showed, out of the history and its icons, should any of it have been kept */
-  const seen = Array.from(window.__irisPrivSeen || []);
-  window.__irisPrivSeen = new Set();
+  const seen = Array.isArray(arguments[0]) ? arguments[0] : [];
   let removed = 0;
   try {
     const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
