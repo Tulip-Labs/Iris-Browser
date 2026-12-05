@@ -12,7 +12,7 @@
 # engine, or a Chromium archive, ever appears in this packaging.
 #
 # Worth knowing, plainly:
-# - The first start needs network once (about 150 MB). Without it Iris says so.
+# - The first start needs network once (about 200 MB). Without it Iris says so.
 # - Integrity: Chrome for Testing publishes no checksums. What protects the
 #   download is HTTPS to storage.googleapis.com. Nothing more is claimed.
 # - The downloaded Chrome runs on the GNOME runtime's libraries (nss, nspr,
@@ -154,11 +154,14 @@ modules:
         commit: 0000000000000000000000000000000000000000
     build-commands:
       - |
-        if [ -f meson.build ]; then
+        if [ -f Makefile ]; then
+          make -j"$(nproc)" && make install PREFIX=/app
+        elif [ -f meson.build ]; then
           meson setup _build --prefix=/app --libdir=lib && ninja -C _build install
         else
           cmake -S . -B _build -G Ninja -DCMAKE_INSTALL_PREFIX=/app -DCMAKE_INSTALL_LIBDIR=lib && ninja -C _build install
         fi
+        ls -R /app/bin /app/lib 2>/dev/null | grep -i -B1 -A1 zypak || true
 
   - name: iris
     buildsystem: simple

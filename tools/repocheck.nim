@@ -112,9 +112,9 @@ proc tarballProblems*(name: string, size: int64, head: string): seq[string] =
 proc packagingTarball*(root: string): (bool, string) =
   var problems: seq[string]
   for f in walkDirRec(root / "packaging"):
-    var head = ""
+    var head = newString(4)
     let fh = open(f)
-    head = fh.readStr(4)
+    head.setLen(fh.readBuffer(addr head[0], 4))
     fh.close()
     problems.add tarballProblems(f.relativePath(root), getFileSize(f), head)
   if problems.len > 0: return (false, problems.join("\n") & "\n")

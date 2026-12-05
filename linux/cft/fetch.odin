@@ -331,8 +331,8 @@ resolve :: proc(f: ^Fetcher, etag := "") -> (s: Stable, new_etag: string, unchan
 	writeerr: bool,
 }
 
-/// how much room the unpacked build takes, as a multiple of the zip (Chrome's is about 3; this is on the safe side)
-UNPACK_FACTOR :: 4
+/// how much room the unpacked build takes, as a multiple of the zip (measured: 413 MB from a 198 MB zip, 2.1 times; this is on the safe side)
+UNPACK_FACTOR :: 3
 
 @(private) dl_head :: proc(user: rawptr, h: ^Head) -> bool {
 	d := cast(^Dl)user

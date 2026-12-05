@@ -36,7 +36,7 @@
   <releases>
     <release version="5.0.0" date="2026-12-05">
       <description>
-        <p>Chromium again, downloaded fresh and kept apart. Iris fetches Chrome for Testing's Stable the first time it starts (about 150 MB, network needed once), updates it in the background and switches at the next start; it is never part of the app.</p>
+        <p>Chromium again, downloaded fresh and kept apart. Iris fetches Chrome for Testing's Stable the first time it starts (about 200 MB, network needed once), updates it in the background and switches at the next start; it is never part of the app.</p>
       </description>
     </release>
     <release version="4.0.1" date="2026-12-05"/>
