@@ -331,6 +331,7 @@ jobs:
           metric "iris_vs_nested_mean_abs_diff=$md exactly_equal=$ee"
           check "2c. Iris's page rect equals the browser's own pixels (mean diff <= 1.5, 97% identical)" bash -c "awk -v a='${md:-99}' -v b='${ee:-0}' 'BEGIN { exit !(a + 0 <= 1.5 && b + 0 >= 0.97) }'"
 
+          memsnap "one tab, just started"
           # ---- 3. a click on a link, typing into a field
           X() { echo $((PX + $1)); }
           Y() { echo $((PY + $1)); }
@@ -367,6 +368,7 @@ jobs:
           say "  $(grep -oE 'shield_seen=[0-9]+ shield_blocked=[0-9]+' $GKLOG | tail -1) (requests Iris looked at, requests it stopped)"
           say "  $(grep -m3 'shield blocked' $GKLOG | cut -c1-200 | tr '\n' ' ')"
 
+          memsnap "after the click and typing"
           # ---- 4. tabs through the DevTools Protocol: list, new, switch, close
           say "tabs now: $(tabs_line)"
           check "4a. the tab list has the open tab (title and url)" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q 'iris-shield'"
@@ -401,6 +403,7 @@ jobs:
           check "5b. and the new position is drawn (the page's pixels changed)" num_ge "${chv:-0}" 0.2
           say "scrollY events: $(grep scrollY $EV | tail -1)"
 
+          memsnap "after tabs and the wheel"
           # ---- 5s. the tab sidebar: its layout, a click on each part, and three window sizes
           rect
           say "sidebar: $(sb)"
@@ -448,6 +451,7 @@ jobs:
           sleep 2
           rect
 
+          memsnap "after the sidebar and three window sizes"
           # ---- 6. frame rate and latency (software GL: these are not a GPU's numbers)
           V key ctrl+w
           sleep 2
@@ -529,6 +533,7 @@ jobs:
           check "6f. no glReadPixels call in the Chromium engine's sources" bash -c "! grep -nE 'ReadPixels *[(]' linux/src/chromium_*.odin linux/src/remote_*.odin"
           check "6g. the frames came by shared memory with damage (not the whole screen each time)" grep -q 'capture: path=shm' $GKLOG
 
+          memsnap "after the frame rate runs"
           # ---- 7. latency of input to pixels, Iris's own measure (input sent to the nested compositor -> frame uploaded)
           V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/index.html , key enter
           waitfor 30 ev_since 'loaded=index'
@@ -539,8 +544,6 @@ jobs:
           for i in $(seq 1 12); do V type "x" ; sleep 0.4; done
           sleep 2
           w=$(window); say "7. typing 12 characters, input to frame: $w"; metric "typing $w"
-          lat=$(grep -o 'latency_ms_avg=[0-9.]*' $GKLOG | tail -n +1 | awk -F= '{ if ($2 + 0 > 0) { s += $2; n++ } } END { if (n) printf "%.1f", s / n }')
-          metric "latency_ms_avg_over_all_stat_lines=$lat"
 
           # ---- 8. idle CPU on a static page
           V key ctrl+l , sleep 300 , type http://127.0.0.1:8099/next.html , key enter
@@ -582,8 +585,8 @@ jobs:
 
           # ---- L. a download: into Iris's Downloads folder, under its own name
           mark
-          loadurl http://127.0.0.1:8099/download.html
-          check "L0. the download page loaded" waitfor 30 ev_since 'loaded=download'
+          loadurl http://127.0.0.1:8099/getfile.html
+          check "L0. the page with the download link loaded" waitfor 30 ev_since 'loaded=getfile'
           sleep 1; rect
           V click $(X 150) $(Y 268)
           check "L1. the click was the page's" waitfor 10 ev_since 'dlclick=1'
@@ -629,7 +632,7 @@ jobs:
           cp $NESTED/browser.log $OUT/browser.log 2>/dev/null
           shot window-final
           memsnap "after the scenario"
-          say "the CDP traffic of this run: $(grep -o 'cdp_cmds=[0-9]* cdp_events_in=[0-9]* cdp_writes=[0-9]* cdp_reads=[0-9]* cdp_kb_out=[0-9.]* cdp_kb_in=[0-9.]* cdp_rtt_ms_avg=[0-9.]* cdp_rtt_ms_max=[0-9.]*' $GKLOG | tail -1)"
+          say "the CDP traffic of the whole run (summed over the one-second stat lines): $(grep 'stat 1s' $GKLOG | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] ~ /^cdp_(cmds|events_in|writes|reads|kb_out|kb_in)$/) s[a[1]] += a[2]; if (a[1] == "cdp_rtt_ms_max" && a[2] + 0 > m) m = a[2] + 0 } n++ } END { printf "seconds=%d cdp_cmds=%d cdp_events_in=%d cdp_writes=%d cdp_reads=%d cdp_kb_out=%.0f cdp_kb_in=%.0f cdp_rtt_ms_max=%.1f", n, s["cdp_cmds"], s["cdp_events_in"], s["cdp_writes"], s["cdp_reads"], s["cdp_kb_out"], s["cdp_kb_in"], m }')"
 
           # ---- P. a private tab: open when Iris quits, it must leave nothing in the browser's profile or cache
           PRIVMARK=irisprivmark$RANDOM$RANDOM
@@ -676,6 +679,7 @@ jobs:
           check "9e. the private folder is gone after kill -9" bash -c "! ls -d $XDG_RUNTIME_DIR/iris-engine-* 2>/dev/null"
 
           # ---- F. a tab out of sight: frozen, then discarded, then restored where it was (the times are shortened by the environment: 4 s and 14 s)
+          rm -f $XDG_DATA_HOME/iris/settings.json # (the tabs of the runs before would come back)
           export IRIS_ENGINE_FREEZE_S=4 IRIS_ENGINE_DISCARD_S=14
           : > $EV
           startiris http://127.0.0.1:8099/ticker.html
@@ -717,6 +721,7 @@ jobs:
           # ---- B. what the flags cost: the same three pages, with and without Chromium's low-end mode (informational: the default stays what it is unless this shows a clear gain)
           for mode in 0 1; do
             export IRIS_ENGINE_LOW_END=$mode
+            rm -f $XDG_DATA_HOME/iris/settings.json
             : > $EV; : > $OUT/mem.csv
             startiris http://127.0.0.1:8099/index.html
             waitfor 120 iris_up
@@ -733,7 +738,11 @@ jobs:
             memsnap "bench, low-end mode $mode, three tabs"
             V move 5 5
             cpu=$($BIN/geckocheck cpu $IRIS 8 $OUTER)
-            say "BENCH low_end_mode=$mode: $(echo "$cpu" | sed -n 's/.*total_cpu_percent=\([0-9.]*\).*/total_cpu_percent=\1/p') $(peaks)"
+            say "BENCH low_end_mode=$mode, the animation tab in front (a canvas drawing every frame, software GL): $(echo "$cpu" | sed -n 's/.*total_cpu_percent=\([0-9.]*\).*/total_cpu_percent=\1/p')"
+            V key ctrl+1
+            sleep 6
+            cpu=$($BIN/geckocheck cpu $IRIS 8 $OUTER)
+            say "BENCH low_end_mode=$mode, a still page in front, the animation tab behind it: $(echo "$cpu" | sed -n 's/.*total_cpu_percent=\([0-9.]*\).*/total_cpu_percent=\1/p') $(peaks)"
             kill $SAMPLER 2>/dev/null
             kill -9 $IRIS 2>/dev/null
             sleep 3

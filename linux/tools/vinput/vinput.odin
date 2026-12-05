@@ -112,6 +112,23 @@ key_of :: proc(c: u8) -> (k: Key, ok: bool) {
 	case '!': return {2, true}, true
 	case '@': return {3, true}, true
 	case '#': return {4, true}, true
+	case '$': return {5, true}, true
+	case '%': return {6, true}, true
+	case '^': return {7, true}, true
+	case '&': return {8, true}, true
+	case '*': return {9, true}, true
+	case '(': return {10, true}, true
+	case ')': return {11, true}, true
+	case '[': return {26, false}, true
+	case ']': return {27, false}, true
+	case '{': return {26, true}, true
+	case '}': return {27, true}, true
+	case '\\': return {43, false}, true
+	case '|': return {43, true}, true
+	case '`': return {41, false}, true
+	case '~': return {41, true}, true
+	case '<': return {51, true}, true
+	case '>': return {52, true}, true
 	}
 	return {}, false
 }

@@ -660,6 +660,7 @@ cr_live :: proc(t: ^Tab) -> ^Cr_Tab {
 	g.nav_n += 1
 	g.iso_ctx = 0
 	set_str(&g.cr_url, url)
+	g.shim_title = false // the new document tells its own
 	if len(unreachable) > 0 || strings.has_prefix(url, "chrome-error:") {
 		// Chromium's page for a load that failed: Iris keeps the address you asked for
 		failed := len(unreachable) > 0 ? unreachable : g.nav_url
@@ -721,8 +722,11 @@ cr_live :: proc(t: ^Tab) -> ^Cr_Tab {
 	title := jget_string(ti, "title")
 	url := jget_string(ti, "url")
 	if len(g.cr_url) == 0 || strings.has_prefix(g.cr_url, "chrome-error:") do return
-	// Chromium names a page by its address until the page has a title: that is no title
-	if title == url || strings.has_suffix(url, title) && strings.has_prefix(title, "127.") && len(t.title) > 0 && g.busy do return
+	// the page's own script says its title (chromium_shim.odin) and is the truth; Chromium's target
+	// title is for pages the script cannot see, and it names a page by its address until it has a
+	// title (and lags a navigation behind): an address is no title
+	if g.shim_title do return
+	if len(title) == 0 || title == url || strings.has_suffix(url, title) || strings.contains(url, title) && !strings.contains(title, " ") do return
 	if title != t.title {
 		set_str(&t.title, title)
 		browser_tab_changed(t)

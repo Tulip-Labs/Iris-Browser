@@ -82,6 +82,7 @@ dialog_opening :: proc(g: ^Cr_Tab, params: string) {
 			ui.dialog_open = false
 			b.dialog_tab = nil
 			engine_answer_dialog(h.id, h.yes, line_string(&ui.prompt))
+			chrome_set_focus(false) // (the prompt's field had the keys)
 			chrome_push()
 		}, h)
 	}
@@ -339,6 +340,15 @@ bridge_called :: proc(g: ^Cr_Tab, params: string) {
 		if p == nil do return
 		sc := p.scale > 0 ? p.scale : 1
 		browser_context_menu_at(t, f32(p.pointer[0] / sc), f32(p.pointer[1] / sc), info)
+	case "title":
+		// only the page's top frame sends it (the shim), and only the document now shown counts
+		g.shim_title = true
+		title := jget_string(payload, "t")
+		if title != t.title {
+			set_str(&t.title, title)
+			browser_tab_changed(t)
+			tabs_soon()
+		}
 	case "fs":
 		if p := t.page; p != nil && p.on_fullscreen != nil do p.on_fullscreen(p, jget_bool(payload, "on"))
 	case "audio":

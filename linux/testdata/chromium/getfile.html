@@ -3,5 +3,5 @@
 <style>html, body { margin: 0; background: #fff; font-family: sans-serif; }
 #dl { position: absolute; left: 40px; top: 240px; width: 220px; height: 56px; background: #1c7ed6; color: #fff; font-size: 24px; line-height: 56px; text-align: center; text-decoration: none; }</style></head>
 <body><a id="dl" href="/download.bin">download</a>
-<script>fetch('/ev?loaded=download').catch(function () {});
+<script>fetch('/ev?loaded=getfile').catch(function () {});
 document.getElementById('dl').addEventListener('click', function () { fetch('/ev?dlclick=1').catch(function () {}); });</script></body></html>

@@ -60,6 +60,7 @@ Cr_Tab :: struct {
 	/// the address to go to when the target is attached
 	pending_url: string,
 	cr_url:      string, // the address of the page last committed
+	shim_title:  bool,   // the page's own script reported its title (it is the truth; Chromium's target title lags and may be an address)
 	main_frame:  string,
 	/// an isolated world of Iris's own for this page (0: none yet), and the navigation it belongs to
 	iso_ctx:     int,
@@ -388,6 +389,11 @@ chromium_flags :: proc(sandbox: Sandbox_Status) -> []string {
 	add(&f, "--ozone-platform=wayland")
 	// fullscreen with no browser chrome (Iris draws the tabs, the address, the menus)
 	add(&f, "--kiosk")
+	// Chrome for Testing puts an infobar ("controlled by automated test software") over the page
+	// when it is driven over a DevTools pipe, which would push the page down by 40 px under Iris's
+	// own rectangle; Chromium's own code skips that bar for a GPU test run (--test-type=gpu), a mode
+	// that changes nothing else a person would see (it only quiets the warnings for unusual flags)
+	add(&f, "--test-type=gpu")
 	add(&f, fmt.tprintf("--user-data-dir=%s", ce.profile))
 	add(&f, fmt.tprintf("--disk-cache-dir=%s", join({cache_dir(), "chromium"}, context.temp_allocator)))
 

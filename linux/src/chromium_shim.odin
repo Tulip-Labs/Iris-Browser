@@ -106,6 +106,14 @@ W.addEventListener('contextmenu', (e) => {
   post({k: 'menu', link: a ? str(a.href) : '', image: im ? (im.currentSrc || im.src || '') : '', media: me ? (me.currentSrc || me.src || '') : '', ed, sel});
 }, false);
 
+if (W === W.top) {
+  let last = null, tm = 0;
+  const title = () => { tm = 0; const t = document.title || ''; if (t !== last) { last = t; post({k: 'title', t}); } };
+  const soon = () => { if (!tm) tm = setTimeout(title, 60); };
+  const start = () => { title(); new MutationObserver(soon).observe(document.head || document.documentElement, {childList: true, subtree: true, characterData: true}); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
+}
+
 document.addEventListener('fullscreenchange', () => post({k: 'fs', on: !!document.fullscreenElement}), true);
 
 if (@GPC@) { try { Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {get: () => true, configurable: true}); } catch (e) {} }
