@@ -9,10 +9,10 @@
 # hidden, shows what it draws and controls it over Marionette.
 #
 # Worth knowing, plainly:
-# - Firefox's own content sandbox is off inside the Flatpak
-#   (MOZ_DISABLE_CONTENT_SANDBOX: it needs user namespaces, which a Flatpak
-#   does not give); the browser runs inside Flatpak's sandbox only. This is
-#   the same stance the Chromium build had (no_sandbox).
+# - Firefox's own content sandbox is on inside the Flatpak: without the user
+#   namespaces a Flatpak does not give, Firefox keeps its seccomp-bpf filter
+#   on every content process (as Mozilla's own Flatpak does), and Flatpak's
+#   sandbox is around all of it. CI loads a page through it (linux.yml).
 # - Firefox is the en-US build. The browser's own words in pages follow the
 #   desktop only for what a page asks; a language pack is not bundled.
 # - Codecs: Firefox plays H.264 and AAC through the system's libavcodec, which
@@ -49,7 +49,6 @@ finish-args:
   - --filesystem=xdg-run/pipewire-0
   - --filesystem=xdg-download
   - --talk-name=org.freedesktop.FileManager1 # "show in folder" for downloads
-  - --env=MOZ_DISABLE_CONTENT_SANDBOX=1
 
 cleanup:
   - /include

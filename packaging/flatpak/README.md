@@ -61,10 +61,11 @@ That submission is for a person on the team to prepare.
 
 ## The page sandbox
 
-Pages run inside Flatpak's sandbox. Firefox's own content sandbox is off
-(`MOZ_DISABLE_CONTENT_SANDBOX=1`): it needs user namespaces, which a Flatpak
-does not give. A page that escapes Firefox's renderer is therefore stopped
-only by Flatpak's sandbox.
+Pages run inside two sandboxes. Firefox's own content sandbox is on: a
+Flatpak gives no user namespaces, so Firefox runs each content process under
+its seccomp-bpf filter without the namespace part, as Mozilla's own Flatpak
+does. Flatpak's sandbox is around the whole browser. (Until 4.0.0 the
+content sandbox was switched off here; CI now loads a page with it on.)
 
 ## Glass and the compositor
 
