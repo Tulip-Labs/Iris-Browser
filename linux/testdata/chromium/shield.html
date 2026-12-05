@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-shield</title>
+<style>html, body { margin: 0; background: #fff; } #keep { height: 80px; background: #1c7ed6; color: #fff; font: 24px sans-serif; }</style></head>
+<body>
+<div id="keep">content</div>
+<!-- ads.pubmatic.com is an alias for 127.0.0.1 (the scenario's /etc/hosts): Shields' own list blocks it -->
+<script src="http://ads.pubmatic.com:8099/ad.js"></script>
+<img src="http://ads.pubmatic.com:8099/pixel.png" width="1" height="1">
+<script src="/clean.js"></script>
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    fetch('/ev?shield=' + encodeURIComponent('adscript=' + (window.__adscript ? 1 : 0) + ',clean=' + (window.__clean ? 1 : 0))).catch(function () {});
+  }, 800);
+});
+</script></body></html>

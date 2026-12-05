@@ -693,6 +693,7 @@ remote_nested_gone :: proc(why: string) {
 		engine_flush_pending()
 		engine_output_wanted_any()
 		lite_start()
+		engine_test_ready()
 	}, nil)
 }
 

@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-perm</title></head>
+<body><h1>permissions</h1>
+<script>
+function ev(s) { return fetch('/ev?' + s).catch(function () {}); }
+ev('loaded=perm');
+async function run() {
+  navigator.geolocation.getCurrentPosition(function () { ev('geo=position'); }, function (e) { ev('geo=error' + e.code); });
+  var n = await Notification.requestPermission();
+  ev('notif=' + n);
+  if (n === 'granted') new Notification('Hello from the page', { body: 'it works' });
+  await new Promise(function (r) { setTimeout(r, 2500); });
+  var q = await navigator.permissions.query({ name: 'geolocation' });
+  ev('geoperm=' + q.state);
+  var q2 = await navigator.permissions.query({ name: 'notifications' });
+  ev('notifperm=' + q2.state);
+}
+setTimeout(run, 800);
+</script></body></html>

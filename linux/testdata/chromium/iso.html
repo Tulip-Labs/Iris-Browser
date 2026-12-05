@@ -1,0 +1,11 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-iso</title></head>
+<body><h1>isolation</h1>
+<script>
+var q = new URLSearchParams(location.search);
+if (q.get('set')) {
+  document.cookie = 'iris_iso=' + q.get('set') + '; path=/; max-age=3600';
+  localStorage.setItem('iris_iso', q.get('set'));
+}
+fetch('/ev?iso=' + encodeURIComponent((q.get('tag') || '') + ':cookie=' + document.cookie + ',ls=' + (localStorage.getItem('iris_iso') || ''))).catch(function () {});
+</script></body></html>

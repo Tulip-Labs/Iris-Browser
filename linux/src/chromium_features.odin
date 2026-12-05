@@ -81,7 +81,7 @@ dialog_opening :: proc(g: ^Cr_Tab, params: string) {
 			// the dialog of Iris's chrome closes as if its button was pressed
 			ui.dialog_open = false
 			b.dialog_tab = nil
-			engine_answer_dialog(h.id, h.yes, "")
+			engine_answer_dialog(h.id, h.yes, line_string(&ui.prompt))
 			chrome_push()
 		}, h)
 	}
@@ -471,7 +471,19 @@ cert_error_event :: proc(g: ^Cr_Tab, session, params: string) {
 	case .Block:
 		engine_log("certificate error for %s (%s): blocked%s", u, code, main ? ", Iris's page" : " (not the page itself)")
 		respond(session, eid, "cancel")
-		if main do cert_block(t, u, cert_words(code), code, nil)
+		if main {
+			cert_block(t, u, cert_words(code), code, nil)
+			if ce.test_hooks && env("IRIS_TEST_CERT") == "proceed" {
+				// a test hook: the "Show anyway" button pressed for you, so a scenario need not click the details open
+				after(700, proc(d: rawptr) {
+					id := int(uintptr(d))
+					for t in b.tabs do if t.id == id && t.cert_error != nil {
+						engine_log("test hook: Show anyway pressed")
+						cert_proceed(t)
+					}
+				}, rawptr(uintptr(t.id)))
+			}
+		}
 	}
 }
 

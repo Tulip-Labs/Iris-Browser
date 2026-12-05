@@ -16,18 +16,9 @@
 # scenario): Zen is a moving target and its release tarball is not pinned.
 name: Gecko view
 
+# (the Gecko engine is gone from the sources: this workflow only runs by hand, against an older
+# commit, until chromium-view.yml is green; then it is deleted)
 on:
-  push:
-    branches: ["**"]
-    paths:
-      - "linux/**"
-      - "core/**"
-      - ".github/workflows/gecko-view.yml"
-  pull_request:
-    paths:
-      - "linux/**"
-      - "core/**"
-      - ".github/workflows/gecko-view.yml"
   workflow_dispatch:
 
 concurrency:

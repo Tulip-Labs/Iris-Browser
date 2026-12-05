@@ -51,6 +51,30 @@ cdp_event :: proc(m: ^Cdp_Msg) {
 	}
 }
 
+// ---------------------------------------------------------------- the tabs, in the log (for tests and for people)
+
+@(private="file") tabs_pending: bool
+
+/// the list of tabs as Iris has it, once the turn is over (only where a log is kept)
+tabs_soon :: proc() {
+	if (ce.log_fd == 0 && !ce.debug) || tabs_pending do return
+	tabs_pending = true
+	idle(proc(_: rawptr) {
+		tabs_pending = false
+		@(static) last: string
+		sb := strings.builder_make(context.temp_allocator)
+		for t, i in b.tabs {
+			if i > 0 do strings.write_string(&sb, " | ")
+			fmt.sbprintf(&sb, "%s[%d] %q %q%s", t == b.current ? "*" : "", t.id, t.title, t.url, t.loading ? " loading" : "")
+		}
+		s := strings.to_string(sb)
+		if s == last do return
+		delete(last)
+		last = strings.clone(s)
+		engine_log("tabs: %s", s)
+	}, nil)
+}
+
 // ---------------------------------------------------------------- a tab's view
 
 tab_has_view :: proc(t: ^Tab) -> bool { return t.cv != nil }
@@ -67,6 +91,7 @@ tab_ensure_web :: proc(t: ^Tab, related: rawptr = nil) -> ^Cr_Tab {
 	t.cv = g
 	t.page = page_new(t)
 	browser_attach(t)
+	tabs_soon()
 	return g
 }
 
@@ -77,6 +102,7 @@ tab_release_web :: proc(t: ^Tab) {
 	asks_forget_tab(t.id)
 	browser_detach(t)
 	if ce.shown == t do ce.shown = nil
+	tabs_soon()
 	if g.created && !g.closing && len(g.target_id) > 0 && cdp.open {
 		g.closing = true
 		cdp_fire("", "Target.closeTarget", fmt.tprintf(`{{"targetId":"%s"}}`, g.target_id))
@@ -664,12 +690,14 @@ cr_live :: proc(t: ^Tab) -> ^Cr_Tab {
 		host, _ := host_of(url, context.temp_allocator)
 		tab_shields_apply(t, host)
 		features_committed(g, url)
+		engine_test_committed(url)
 		if t.held do popup_reveal(t)
 	}
 	// the reader's page goes into the blank page that its tab was sent to
 	if len(g.reader_html) > 0 && url == "about:blank" do reader_write(g)
 	history_ask(g)
 	browser_tab_changed(t)
+	tabs_soon()
 }
 
 @(private="file") on_same_document :: proc(g: ^Cr_Tab, params: string) {
@@ -698,6 +726,7 @@ cr_live :: proc(t: ^Tab) -> ^Cr_Tab {
 	if title != t.title {
 		set_str(&t.title, title)
 		browser_tab_changed(t)
+		tabs_soon()
 	}
 }
 
@@ -869,6 +898,7 @@ end_private :: proc() {
 	if ce.state != .Ready do return
 	// what private tabs showed goes with its context (Chromium keeps no history for one); the throwaway
 	// context is disposed: its cookies, storage and cache end with it
+	engine_log("private ended: %d addresses forgotten", len(ce.private_seen))
 	for u in ce.private_seen do delete(u)
 	clear(&ce.private_seen)
 	id, ok := ce.contexts[PRIVATE_ID]

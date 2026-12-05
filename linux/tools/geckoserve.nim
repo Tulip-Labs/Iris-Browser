@@ -1,7 +1,9 @@
 ## The Gecko CI's test server: serves a folder on 127.0.0.1 and writes what the
 ## pages report. A page calls /ev?name=value; the server appends one line
 ## "SECONDS.MILLIS name=value" (the wall clock) to the log file and answers 204.
-## /slow.html answers after 6 seconds (a slow navigation).
+## /slow.html answers after 6 seconds (a slow navigation). /download.bin answers as an
+## attachment (65536 bytes). A request that names a host other than 127.0.0.1 (an alias made in
+## /etc/hosts, to see whether a blocked request ever arrives) is logged as "reached=HOST/PATH".
 ##   geckoserve DIR PORT LOGFILE
 import std/[asyncdispatch, asynchttpserver, os, strutils, times, uri]
 
@@ -23,6 +25,15 @@ proc main() =
       await req.respond(Http204, "")
       return
     var rel = req.url.path
+    let host = (if req.headers.hasKey("host"): ($req.headers["host"]).split(':')[0] else: "")
+    if host.len > 0 and host != "127.0.0.1" and host != "localhost":
+      let f = open(logPath, fmAppend)
+      f.writeLine(formatFloat(epochTime(), ffDecimal, 3) & " reached=" & host & rel)
+      f.close()
+    if rel == "/download.bin":
+      await req.respond(Http200, 'A'.repeat(65536), newHttpHeaders({"Content-Type": "application/octet-stream",
+        "Content-Disposition": "attachment; filename=\"iris-test.bin\"", "Cache-Control": "no-store"}))
+      return
     if rel == "/slow.html":
       await sleepAsync(6000)
       rel = "/slow_page.html"

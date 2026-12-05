@@ -1,4 +1,4 @@
-## Iris for Linux: Odin, Wayland and EGL/GLES, with Firefox (or Zen) as the page engine (no GTK, no X11).
+## Iris for Linux: Odin, Wayland and EGL/GLES, with Chromium as the page engine (no GTK, no X11).
 ##   nim r linux/build.nim              a quick build for working on it: ./iris
 ##   nim r linux/build.nim release      the optimised build, as the Flatpak ships it
 ##   nim r linux/build.nim test         the tests (src, and voice)
@@ -14,7 +14,7 @@
 ## ODIN_CLANG_PATH picks it), Rust (cargo: ../core is built first, CORE_PREBUILT=1
 ## when it was), and the development files of libsoup 3, wayland, wayland-egl,
 ## xkbcommon, EGL and GLES. At run time: sway (the private compositor) and
-## Firefox or Zen (IRIS_GECKO_BIN names it; the Flatpak bundles both).
+## Chromium (IRIS_CHROMIUM_BIN names it; Iris fetches Chrome for Testing when it is not there).
 import std/[os, strutils]
 import ../tools/sh
 

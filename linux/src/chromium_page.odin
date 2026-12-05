@@ -17,6 +17,7 @@ page_set_visible :: proc(p: ^Page, on: bool) {
 	was := p.visible
 	p.visible = on
 	t := cast(^Tab)p.user
+	tabs_soon()
 	if on && !was {
 		ce.shown = t
 		p.full = true

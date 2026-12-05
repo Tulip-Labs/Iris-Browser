@@ -304,3 +304,36 @@ engine_devtools_toggle :: proc() {
 	testing.expect_value(t, d, json.Boolean(true))
 	testing.expect_value(t, e, json.String("x"))
 }
+
+/// A page of the scenario's server asks for a tab in a container by its address, once it has
+/// committed (a test hook, IRIS_ENGINE_TEST=1: Iris's container menus take a click on a chrome
+/// the scenario cannot place): /hook.html?container=NAME&to=ADDRESS opens ADDRESS in the container
+/// NAME (made if it is not there) and shows it
+engine_test_committed :: proc(url: string) {
+	if !ce.test_hooks do return
+	i := strings.index(url, "/hook.html?container=")
+	if i < 0 do return
+	rest := url[i + len("/hook.html?container="):]
+	amp := strings.index(rest, "&to=")
+	if amp < 0 do return
+	name, to := rest[:amp], rest[amp + len("&to="):]
+	id := ""
+	for k in containers do if k.name == name do id = k.id
+	if len(id) == 0 do id = container_add(name, "").id
+	engine_log("test hook: container %q (%s) opens %s", name, id, to)
+	browser_new_tab({url = strings.clone(to, context.temp_allocator), container = id, select = true})
+}
+
+/// what a test run asks for by environment (IRIS_ENGINE_TEST=1 turns the hooks on; they are for
+/// scenarios that cannot click Iris's chrome): a space made, a page printed
+engine_test_ready :: proc() {
+	if !ce.test_hooks do return
+	if p := env("IRIS_TEST_PDF"); len(p) > 0 {
+		after(9000, proc(d: rawptr) {
+			if b.current == nil do return
+			engine_print_pdf(b.current, string(cast(cstring)d), proc(path: string, ok: bool) {
+				engine_log("test hook: print to PDF %s: %v", path, ok)
+			})
+		}, rawptr(strings.clone_to_cstring(p)))
+	}
+}

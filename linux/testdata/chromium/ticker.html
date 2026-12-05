@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-ticker</title>
+<style>html, body { margin: 0; } body { height: 8000px; background: repeating-linear-gradient(180deg, #e03131 0 200px, #1971c2 200px 400px); }</style></head>
+<body>
+<script>
+var n = 0;
+setInterval(function () { n++; fetch('/ev?tick=' + n).catch(function () {}); }, 200);
+fetch('/ev?loaded=ticker').catch(function () {});
+window.addEventListener('load', function () {
+  setTimeout(function () { fetch('/ev?pos=' + Math.round(window.scrollY)).catch(function () {}); }, 1500);
+});
+</script></body></html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-index</title>
+<style>
+html, body { margin: 0; background: #fff; font-family: sans-serif; }
+.box { position: absolute; }
+#bar { left: 0; top: 0; width: 100%; height: 12px; background: #e8590c; }
+#hd { left: 40px; top: 24px; font-size: 48px; color: #000; margin: 0; }
+#stripes { left: 40px; top: 120px; width: 128px; height: 64px;
+  background: repeating-linear-gradient(90deg, #000 0 1px, #fff 1px 2px); }
+#sq { left: 200px; top: 120px; width: 64px; height: 64px; background: #000; }
+#go { left: 40px; top: 240px; width: 220px; height: 56px; background: #1c7ed6; color: #fff;
+  font-size: 24px; line-height: 56px; text-align: center; text-decoration: none; }
+#f { left: 40px; top: 320px; width: 400px; height: 44px; font-size: 24px; box-sizing: border-box; }
+#txt { left: 40px; top: 400px; width: 700px; font-size: 16px; line-height: 22px; color: #111; }
+</style></head>
+<body>
+<div id="bar" class="box"></div>
+<h1 id="hd" class="box">Iris on Chromium</h1>
+<div id="stripes" class="box"></div>
+<div id="sq" class="box"></div>
+<a id="go" class="box" href="next.html">go to next</a>
+<input id="f" class="box" type="text" autocomplete="off">
+<div id="txt" class="box">The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump. Sphinx of black quartz, judge my vow.</div>
+<script>
+function ev(s) { fetch('/ev?' + s).catch(function () {}); }
+f.addEventListener('focus', function () { ev('focus=1'); });
+f.addEventListener('input', function () { ev('typed=' + encodeURIComponent(f.value)); });
+document.addEventListener('mousedown', function (e) { ev('mousedown=' + e.clientX + ',' + e.clientY); });
+ev('loaded=index');
+</script>
+</body></html>

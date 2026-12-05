@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-dialog</title></head>
+<body><h1>dialogs</h1>
+<script>
+function ev(s) { return fetch('/ev?' + encodeURIComponent(s).replace(/%3D/g, '=')).catch(function () {}); }
+ev('loaded=dialog');
+setTimeout(function () {
+  var c = confirm('Keep going?');
+  ev('dialog=confirm:' + c);
+  var p = prompt('Your name?', 'iris');
+  ev('dialog=prompt:' + p);
+  alert('All done');
+  ev('dialog=alert-closed');
+}, 800);
+</script></body></html>

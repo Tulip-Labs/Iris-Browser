@@ -11,7 +11,7 @@
 //   scroll N          N wheel steps down (negative: up), one step is 15 units
 //   type TEXT         the keys of TEXT (US layout, ASCII)
 //   key NAME          one key: enter tab esc backspace up down left right
-//                     pageup pagedown home end space; ctrl+X and shift+X too
+//                     pageup pagedown home end space; ctrl+X, shift+X and alt+X too
 //   sleep MS          wait
 //
 //   vinput [-W w] [-H h] serve     keep the devices and read command lines from stdin, answering
@@ -140,10 +140,11 @@ named_key :: proc(n: string) -> (code: u32, ok: bool) {
 	return 0, false
 }
 
-set_mods :: proc(shift, ctrl: bool) {
+set_mods :: proc(shift, ctrl: bool, alt := false) {
 	m: u32 = 0
 	if shift do m |= 1 // Shift
 	if ctrl do m |= 4 // Control
+	if alt do m |= 8 // Mod1, Alt
 	wl.zwp_virtual_keyboard_v1_modifiers(vkbd, m, 0, 0, 0)
 	wl.display_flush(display)
 	pause(15)
@@ -154,15 +155,15 @@ pause :: proc(ms: int) {
 	time.sleep(time.Duration(ms) * time.Millisecond)
 }
 
-press :: proc(code: u32, shift, ctrl: bool) {
-	if shift || ctrl do set_mods(shift, ctrl)
+press :: proc(code: u32, shift, ctrl: bool, alt := false) {
+	if shift || ctrl || alt do set_mods(shift, ctrl, alt)
 	wl.zwp_virtual_keyboard_v1_key(vkbd, now_ms(), code, 1)
 	wl.display_flush(display)
 	pause(12)
 	wl.zwp_virtual_keyboard_v1_key(vkbd, now_ms(), code, 0)
 	wl.display_flush(display)
 	pause(12)
-	if shift || ctrl do set_mods(false, false)
+	if shift || ctrl || alt do set_mods(false, false)
 }
 
 pointer_to :: proc(x, y: int) {
@@ -235,11 +236,14 @@ run :: proc(c: []string) {
 	case "key":
 		if len(c) < 2 do return
 		name := c[1]
-		shift, ctrl := false, false
+		shift, ctrl, alt := false, false, false
 		for {
 			if strings.has_prefix(name, "ctrl+") {
 				ctrl = true
 				name = name[5:]
+			} else if strings.has_prefix(name, "alt+") {
+				alt = true
+				name = name[4:]
 			} else if strings.has_prefix(name, "shift+") {
 				shift = true
 				name = name[6:]
@@ -250,7 +254,7 @@ run :: proc(c: []string) {
 			fmt.eprintln("vinput: no such key:", name)
 			os.exit(2)
 		}
-		press(code, shift, ctrl)
+		press(code, shift, ctrl, alt)
 	case "sleep":
 		pause(arg_int(c, 1))
 	case:
