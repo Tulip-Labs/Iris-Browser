@@ -14,31 +14,31 @@ PASS  2b. a black square on white has no grey edge pixels (soft <= 4)
 METRIC iris_vs_nested_mean_abs_diff=0.000 exactly_equal=1.0000
 PASS  2c. Iris's page rect equals the browser's own pixels (mean diff <= 1.5, 97% identical)
 PASS  3a. a click into the field reaches the page (focus event)
-METRIC click_to_page_event_s=0.062
+METRIC click_to_page_event_s=0.061
 PASS  3b. typing reaches the field (the page saw: hello iris)
   the field's pixels in Iris's window before and after typing: changed=0.0906
 PASS  3c. the typed text is drawn in Iris's window (the field's pixels changed)
 PASS  3d. a click on the link navigates (the next page loaded)
-METRIC click_to_next_page_loaded_s=0.126
+METRIC click_to_next_page_loaded_s=0.128
 PASS  3e. the new page is drawn (green)
 PASS  3f. the filter test page loaded and reported
-  the page saw: 1796539523.696 filter=adscript=0,clean=1,adbanner_hidden=1
+  the page saw: 1796540247.383 filter=adscript=0,clean=1,adbanner_hidden=1
 PASS  3g. the add-on blocked the ad script (it never ran), the clean script ran
 PASS  3h. the add-on hid the ad banner (cosmetic filter)
 PASS  3i. the ad script never reached the server
 PASS  3j. Iris learned of the block through the shared-memory ring
-  the bridge's filter service: port 36453, {"asked":21,"blocked":1}
+  the bridge's filter service: port 44681, {"asked":21,"blocked":1}
 PASS  3k. the bridge answers a filter question directly (1 = block)
 bridge log:
 [bridge] filter engine: built
-[bridge] listening for Iris on 36559, filter service on 36453, browser on 35257
+[bridge] listening for Iris on 48311, filter service on 44681, browser on 49339
 [bridge] Marionette is up
 [bridge] Addon:Install ok
-tabs now: [  12.045] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+tabs now: [  11.870] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
 PASS  4a. the tab list has the open tab (title and url)
 PASS  4b. a new tab is listed
 PASS  4c. the new tab navigated (scroll.html loaded)
-tabs now: [  15.248] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+tabs now: [  15.074] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
 PASS  4d. both tabs are listed with their titles
 PASS  4e. switching to the first tab selects it (it is the current one in the list)
 PASS  4f. and the green page is what the window shows
@@ -47,8 +47,8 @@ PASS  4g. switching back shows the second tab's page (red band of scroll.html)
 PASS  5a. the wheel scrolls the page (the page reports scrollY > 0)
   page pixels before and after the wheel: changed=0.7357
 PASS  5b. and the new position is drawn (the page's pixels changed)
-scrollY events: 1796539535.430 scrollY=660
-sidebar: [  15.001] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+scrollY events: 1796540259.100 scrollY=660
+sidebar: [  14.810] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
 page rect with the sidebar: x=261 y=90 w=995 h=576
 PASS  S1. a wide window (1280 px) shows the expanded sidebar
 PASS  S2. the page starts right of the sidebar (x >= 200)
@@ -62,56 +62,56 @@ PASS  S6. the page grows into the room (x < 100)
 PASS  S7. the sidebar area looks different folded (the list is drawn)
 PASS  S8. the strip's button expands it again
 PASS  S9. at 960x700 the sidebar is Wide (by width)
-  960x700: [  29.441] sidebar: mode=Wide cols=26 first_row=7 new_row=30 close_col=23 fold_col=22 tabs=3  page rect x=261 w=679
+  960x700: [  29.249] sidebar: mode=Wide cols=26 first_row=7 new_row=30 close_col=23 fold_col=22 tabs=3  page rect x=261 w=679
 PASS  S9. at 760x600 the sidebar is Strip (by width)
-  760x600: [  35.504] sidebar: mode=Strip cols=6 first_row=7 new_row=25 close_col=3 fold_col=3 tabs=3  page rect x=75 w=660
+  760x600: [  35.311] sidebar: mode=Strip cols=6 first_row=7 new_row=25 close_col=3 fold_col=3 tabs=3  page rect x=75 w=660
 PASS  S10. back at 1280x800 the sidebar is expanded again
 PASS  S11. the close mark on a row closes that tab
 PASS  S12. the new tab row opens a tab
-tabs now: [  51.770] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
+tabs now: [  51.575] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
 PASS  4h. closing a tab removes it from the list
 scrolling test lasted 5 s
   CPU during the first 4 s of the scroll, per process (one core is 100%), on 4 cores:
-      212.0% iris(2577)
-      25.8% zen(2601)
-      3.2% sway(2583)
+      211.2% iris(2572)
+      25.8% zen(2597)
+      3.5% sway(2578)
       2.5% Isolated Web Co(2948)
-      1.2% WebExtensions(2703)
-      0.8% sway(2541)
-      0.2% ipc_bridge(2600)
-      0.0% forkserver(2676)
-    total_cpu_percent=245.75 over 4.0s, 16 processes
-6a. scrolling page (150 wheel steps): seconds=5 uploads_per_s=55.8 capture_frames_per_s=55.8 upload_mpx_per_s=31.98 latency_ms_avg=0.0 latency_ms_max=0.0
-METRIC scroll seconds=5 uploads_per_s=55.8 capture_frames_per_s=55.8 upload_mpx_per_s=31.98 latency_ms_avg=0.0 latency_ms_max=0.0
+      1.2% WebExtensions(2700)
+      0.8% sway(2536)
+      0.0% forkserver(2680)
+      0.0% Web Content(3753)
+    total_cpu_percent=245.00 over 4.0s, 16 processes
+6a. scrolling page (150 wheel steps): seconds=5 uploads_per_s=46.2 capture_frames_per_s=46.2 upload_mpx_per_s=26.48 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC scroll seconds=5 uploads_per_s=46.2 capture_frames_per_s=46.2 upload_mpx_per_s=26.48 latency_ms_avg=0.0 latency_ms_max=0.0
 PASS  6a. frames reached Iris while scrolling (uploads_per_s >= 3)
-  steady scrolling (without the first and last second of the window): 58.7 peak=59 lines=3 uploads/s into Iris (target 55)
-METRIC scroll_steady_uploads_per_s=58.7 peak=59 lines=3
+  steady scrolling (without the first and last second of the window): 57.3 peak=60 lines=3 uploads/s into Iris (target 55)
+METRIC scroll_steady_uploads_per_s=57.3 peak=60 lines=3
 PASS  6a2. steady scrolling reaches Iris at 40 uploads/s or more (the target is 55, reported above)
-  while scrolling, the page's own requestAnimationFrame ticked 62.0 times/s (the page's refresh rate under load; Iris got 55.8 uploads/s)
+  while scrolling, the page's own requestAnimationFrame ticked 62.0 times/s (the page's refresh rate under load; Iris got 46.2 uploads/s)
 METRIC scroll_page_raf_fps=62.0
-  where the time goes: cap_wait_ms_avg=23.3 cap_upload_ms_avg=0.20 cap_upload_ms_max=0.3 present_wait_ms_avg=9.8 px_per_frame=573120 iris_draws_per_s=55.4 draw_ms_avg=10.6 draw_ms_max=13.8 draw_cpu_ms_max=0.4 capture_work_ms_max=14.7 marionette_work_ms_max=0.5 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
-METRIC scroll_timings cap_wait_ms_avg=23.3 cap_upload_ms_avg=0.20 cap_upload_ms_max=0.3 present_wait_ms_avg=9.8 px_per_frame=573120 iris_draws_per_s=55.4 draw_ms_avg=10.6 draw_ms_max=13.8 draw_cpu_ms_max=0.4 capture_work_ms_max=14.7 marionette_work_ms_max=0.5 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
-6b. canvas animation (requestAnimationFrame): seconds=8 uploads_per_s=61.9 capture_frames_per_s=61.9 upload_mpx_per_s=14.26 latency_ms_avg=0.0 latency_ms_max=0.0
-METRIC anim seconds=8 uploads_per_s=61.9 capture_frames_per_s=61.9 upload_mpx_per_s=14.26 latency_ms_avg=0.0 latency_ms_max=0.0
-  the page itself drew 62.0 frames/s (software WebRender in the nested compositor)
-METRIC anim_page_raf_fps=62.0
+  where the time goes: cap_wait_ms_avg=22.1 cap_upload_ms_avg=0.22 cap_upload_ms_max=0.3 present_wait_ms_avg=8.4 px_per_frame=573120 iris_draws_per_s=47.8 draw_ms_avg=10.8 draw_ms_max=20.2 draw_cpu_ms_max=0.4 capture_work_ms_max=16.4 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC scroll_timings cap_wait_ms_avg=22.1 cap_upload_ms_avg=0.22 cap_upload_ms_max=0.3 present_wait_ms_avg=8.4 px_per_frame=573120 iris_draws_per_s=47.8 draw_ms_avg=10.8 draw_ms_max=20.2 draw_cpu_ms_max=0.4 capture_work_ms_max=16.4 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+6b. canvas animation (requestAnimationFrame): seconds=8 uploads_per_s=61.5 capture_frames_per_s=61.5 upload_mpx_per_s=14.17 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC anim seconds=8 uploads_per_s=61.5 capture_frames_per_s=61.5 upload_mpx_per_s=14.17 latency_ms_avg=0.0 latency_ms_max=0.0
+  the page itself drew 61.9 frames/s (software WebRender in the nested compositor)
+METRIC anim_page_raf_fps=61.9
 PASS  6b. the animation reaches Iris (uploads_per_s >= 3)
-  where the time goes: cap_wait_ms_avg=14.7 cap_upload_ms_avg=0.11 cap_upload_ms_max=0.2 present_wait_ms_avg=6.8 px_per_frame=230400 iris_draws_per_s=60.0 draw_ms_avg=10.5 draw_ms_max=17.4 draw_cpu_ms_max=0.3 capture_work_ms_max=13.2 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
-METRIC anim_timings cap_wait_ms_avg=14.7 cap_upload_ms_avg=0.11 cap_upload_ms_max=0.2 present_wait_ms_avg=6.8 px_per_frame=230400 iris_draws_per_s=60.0 draw_ms_avg=10.5 draw_ms_max=17.4 draw_cpu_ms_max=0.3 capture_work_ms_max=13.2 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
-INFO  animation: 61.9 uploads/s into Iris, the page drew 62.0 frames/s (target 55)
+  where the time goes: cap_wait_ms_avg=14.4 cap_upload_ms_avg=0.12 cap_upload_ms_max=0.2 present_wait_ms_avg=6.3 px_per_frame=230400 iris_draws_per_s=60.4 draw_ms_avg=10.5 draw_ms_max=17.9 draw_cpu_ms_max=0.3 capture_work_ms_max=18.7 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC anim_timings cap_wait_ms_avg=14.4 cap_upload_ms_avg=0.12 cap_upload_ms_max=0.2 present_wait_ms_avg=6.3 px_per_frame=230400 iris_draws_per_s=60.4 draw_ms_avg=10.5 draw_ms_max=17.9 draw_cpu_ms_max=0.3 capture_work_ms_max=18.7 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+INFO  animation: 61.5 uploads/s into Iris, the page drew 61.9 frames/s (target 55)
 6c. video (VP9 webm, 30 fps, 640x360): seconds=8 uploads_per_s=30.0 capture_frames_per_s=30.0 upload_mpx_per_s=6.91 latency_ms_avg=0.0 latency_ms_max=0.0
 METRIC video seconds=8 uploads_per_s=30.0 capture_frames_per_s=30.0 upload_mpx_per_s=6.91 latency_ms_avg=0.0 latency_ms_max=0.0
-  video events: 1796539599.467 videoframes=329&dropped=1&t=4.91
+  video events: 1796540323.138 videoframes=329&dropped=1&t=4.95
 PASS  6c. the video plays and reaches Iris (uploads_per_s >= 3)
-  where the time goes: cap_wait_ms_avg=22.0 cap_upload_ms_avg=0.13 cap_upload_ms_max=0.2 present_wait_ms_avg=11.3 px_per_frame=230400 iris_draws_per_s=30.0 draw_ms_avg=10.3 draw_ms_max=18.3 draw_cpu_ms_max=0.4 capture_work_ms_max=19.5 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
-METRIC video_timings cap_wait_ms_avg=22.0 cap_upload_ms_avg=0.13 cap_upload_ms_max=0.2 present_wait_ms_avg=11.3 px_per_frame=230400 iris_draws_per_s=30.0 draw_ms_avg=10.3 draw_ms_max=18.3 draw_cpu_ms_max=0.4 capture_work_ms_max=19.5 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
-6d. UI loop stalls, a still window for 4 s: ui_stall_ms_max=13.4 stalls_over_16ms=0 ticks=728
-  what the thread was doing: cap_wait_ms_avg=22.1 cap_upload_ms_avg=0.13 cap_upload_ms_max=0.2 present_wait_ms_avg=11.4 px_per_frame=230400 iris_draws_per_s=30.2 draw_ms_avg=10.4 draw_ms_max=14.3 draw_cpu_ms_max=0.4 capture_work_ms_max=15.5 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
-6d. UI loop stalls, during the 6 s navigation and typing in the address field: ui_stall_ms_max=32.8 stalls_over_16ms=3 ticks=674
-  what the thread was doing: cap_wait_ms_avg=17.5 cap_upload_ms_avg=0.10 cap_upload_ms_max=1.2 present_wait_ms_avg=6.9 px_per_frame=211156 iris_draws_per_s=57.8 draw_ms_avg=10.8 draw_ms_max=19.3 draw_cpu_ms_max=1.5 capture_work_ms_max=16.0 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
-METRIC ui_stall_navigating_work cap_wait_ms_avg=17.5 cap_upload_ms_avg=0.10 cap_upload_ms_max=1.2 present_wait_ms_avg=6.9 px_per_frame=211156 iris_draws_per_s=57.8 draw_ms_avg=10.8 draw_ms_max=19.3 draw_cpu_ms_max=1.5 capture_work_ms_max=16.0 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
-METRIC ui_stall_still ui_stall_ms_max=13.4 stalls_over_16ms=0 ticks=728
-METRIC ui_stall_navigating ui_stall_ms_max=32.8 stalls_over_16ms=3 ticks=674
+  where the time goes: cap_wait_ms_avg=22.1 cap_upload_ms_avg=0.14 cap_upload_ms_max=0.2 present_wait_ms_avg=11.2 px_per_frame=230400 iris_draws_per_s=30.0 draw_ms_avg=10.2 draw_ms_max=15.4 draw_cpu_ms_max=0.4 capture_work_ms_max=16.5 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC video_timings cap_wait_ms_avg=22.1 cap_upload_ms_avg=0.14 cap_upload_ms_max=0.2 present_wait_ms_avg=11.2 px_per_frame=230400 iris_draws_per_s=30.0 draw_ms_avg=10.2 draw_ms_max=15.4 draw_cpu_ms_max=0.4 capture_work_ms_max=16.5 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+6d. UI loop stalls, a still window for 4 s: ui_stall_ms_max=14.7 stalls_over_16ms=0 ticks=721
+  what the thread was doing: cap_wait_ms_avg=22.0 cap_upload_ms_avg=0.13 cap_upload_ms_max=0.2 present_wait_ms_avg=11.4 px_per_frame=230400 iris_draws_per_s=30.0 draw_ms_avg=10.4 draw_ms_max=17.0 draw_cpu_ms_max=0.4 capture_work_ms_max=18.0 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+6d. UI loop stalls, during the 6 s navigation and typing in the address field: ui_stall_ms_max=26.2 stalls_over_16ms=4 ticks=671
+  what the thread was doing: cap_wait_ms_avg=17.8 cap_upload_ms_avg=0.10 cap_upload_ms_max=1.2 present_wait_ms_avg=6.3 px_per_frame=224433 iris_draws_per_s=59.2 draw_ms_avg=10.6 draw_ms_max=15.7 draw_cpu_ms_max=1.5 capture_work_ms_max=12.9 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC ui_stall_navigating_work cap_wait_ms_avg=17.8 cap_upload_ms_avg=0.10 cap_upload_ms_max=1.2 present_wait_ms_avg=6.3 px_per_frame=224433 iris_draws_per_s=59.2 draw_ms_avg=10.6 draw_ms_max=15.7 draw_cpu_ms_max=1.5 capture_work_ms_max=12.9 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC ui_stall_still ui_stall_ms_max=14.7 stalls_over_16ms=0 ticks=721
+METRIC ui_stall_navigating ui_stall_ms_max=26.2 stalls_over_16ms=4 ticks=671
 PASS  6d. the slow page loaded in the end
 PASS  6e. the window thread was never held up for 100 ms or more by the navigation (max stall of a 4 ms timer)
   longest single piece of non-drawing work on the window thread (browser answers, bridge events, tick): 0.1 ms of CPU (0.1 ms of wall time, which includes the thread waiting for a core on a busy runner)
@@ -119,44 +119,44 @@ METRIC ui_nondraw_cpu_ms_max=0.1
 METRIC ui_nondraw_wall_ms_max=0.1
 PASS  6e2. the browser's answers, the bridge's events and the tick never take 5 ms of CPU on the window thread
 PASS  6e3. the window thread's timer is never late by more than three frames (50 ms) during the navigation (a draw on llvmpipe takes 11-20 ms and the stats run waits for it with glFinish)
-capture: [   0.353] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+capture: [   0.345] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
 PASS  6f. no glReadPixels call in the Gecko engine's sources
 PASS  6g. the frames came by shared memory with damage (not the whole screen each time)
-7. typing 12 characters, input to frame: seconds=7 uploads_per_s=1.9 capture_frames_per_s=1.9 upload_mpx_per_s=0.95 latency_ms_avg=17.7 latency_ms_max=18.2
-METRIC typing seconds=7 uploads_per_s=1.9 capture_frames_per_s=1.9 upload_mpx_per_s=0.95 latency_ms_avg=17.7 latency_ms_max=18.2
-METRIC latency_ms_avg_over_all_stat_lines=15.1
-  1.9% zen(2601)
-  1.3% Isolated Web Co(3272)
+7. typing 12 characters, input to frame: seconds=8 uploads_per_s=1.8 capture_frames_per_s=1.8 upload_mpx_per_s=0.90 latency_ms_avg=17.8 latency_ms_max=18.3
+METRIC typing seconds=8 uploads_per_s=1.8 capture_frames_per_s=1.8 upload_mpx_per_s=0.90 latency_ms_avg=17.8 latency_ms_max=18.3
+METRIC latency_ms_avg_over_all_stat_lines=16.3
+  2.1% zen(2597)
+  1.3% Isolated Web Co(3273)
+  0.2% iris(2572)
+  0.1% Isolated Web Co(3184)
   0.1% Isolated Web Co(2948)
-  0.1% WebExtensions(2703)
-  0.0% iris(2577)
-  0.0% forkserver(2676)
-  0.0% Web Content(3957)
-  0.0% Web Content(3858)
-total_cpu_percent=3.40 over 10.0s, 18 processes
+  0.1% WebExtensions(2700)
+  0.0% forkserver(2680)
+  0.0% Web Content(3955)
+total_cpu_percent=3.90 over 10.0s, 18 processes
 8. a static page for 10 s: seconds=10 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
 METRIC idle seconds=10 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
-METRIC idle_total_cpu_percent=3.40 (Iris, the outer sway, the nested sway, the browser's processes)
-METRIC idle_iris_process_cpu_percent=0.2
+METRIC idle_total_cpu_percent=3.90 (Iris, the outer sway, the nested sway, the browser's processes)
+METRIC idle_iris_process_cpu_percent=0.0
 PASS  8a. no frames are captured while the page is still (uploads_per_s <= 0.5)
 PASS  8b. Iris itself uses almost no CPU while the page is still (< 3%)
 PASS  8c. the whole stack (Iris, both swaybs, the browser) under 15% of one core while still
 peak memory of the stack:
   RSS COMMAND
-444148 zen
-200868 iris
-157616 WebExtensions
-154500 Isolated Web Co
-151164 Isolated Web Co
-147640 Isolated Web Co
-127616 Privileged Cont
+444188 zen
+200740 iris
+157672 WebExtensions
+156524 Isolated Web Co
+151296 Isolated Web Co
+150868 Isolated Web Co
+146868 Isolated Web Co
 PASS  P1. a private tab loaded its page
-  [ 142.507] private tab: container 6, global history false
+  [ 142.327] private tab: container 6, global history false
 PASS  P0. the private tab is in a container of its own (its cookies apart from the others)
 PASS  P0b. no container failed to be made
-tabs now: [ 142.754] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | *[13] "iris-next" "http://127.0.0.1:8099/next.html?irisprivmark1665222185"
+tabs now: [ 142.563] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | *[13] "iris-next" "http://127.0.0.1:8099/next.html?irisprivmark2364430277"
 PASS  9a. Iris exits on ctrl+q
-private at the quit: [ 145.773] private ended: its data wiped, 1 addresses out of the history
+private at the quit: [ 145.596] private ended: its data wiped, 1 addresses out of the history
   files of the browser's profile that name the private page: none
   Iris's own files that name it (chats, session, settings): none
   (informational) other files under HOME that name it: none
@@ -171,8 +171,8 @@ after kill -9:
 PASS  9d. nothing of Iris's stack is left after kill -9 (no browser, no nested sway, no guardian, no zombie)
 PASS  9e. the private folder is gone after kill -9
 INFO  wlroots gles2 in the nested compositor: 
-INFO  [   0.123] FAILED: sway (the private compositor) ended: see its log
-INFO  sway: 00:00:00.004 [ERROR] [wlr] [render/wlr_renderer.c:130] Failed to find any DRM render node
-INFO  sway: 00:00:00.004 [ERROR] [wlr] [render/wlr_renderer.c:199] Cannot create GLES2 renderer: no DRM FD available
-INFO  sway: 00:00:00.004 [ERROR] [wlr] [render/wlr_renderer.c:279] Could not initialize renderer
-INFO  sway: 00:00:00.004 [ERROR] [sway/server.c:278] Failed to create renderer
+INFO  [   0.118] FAILED: sway (the private compositor) ended: see its log
+INFO  sway: 00:00:00.006 [ERROR] [wlr] [render/wlr_renderer.c:130] Failed to find any DRM render node
+INFO  sway: 00:00:00.006 [ERROR] [wlr] [render/wlr_renderer.c:199] Cannot create GLES2 renderer: no DRM FD available
+INFO  sway: 00:00:00.006 [ERROR] [wlr] [render/wlr_renderer.c:279] Could not initialize renderer
+INFO  sway: 00:00:00.006 [ERROR] [sway/server.c:278] Failed to create renderer
