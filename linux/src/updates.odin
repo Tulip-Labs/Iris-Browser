@@ -73,9 +73,16 @@ release_pick :: proc(data: []u8) -> (version, link: string, ok: bool) {
 
 /// an https address of this repository's releases on github.com (a release
 /// page or one of its files): an answer can never send you to another
-/// project's download, even one on GitHub
+/// project's download, even one on GitHub. A percent sign is refused too: a
+/// browser reads "%2e%2e" as "..", which would climb out of the releases
+/// (no tag or file name of Iris's needs one), and so are control characters.
 @(private="file") from_github :: proc(u: string) -> bool {
-	return strings.has_prefix(u, RELEASES_PAGE + "/") && !strings.contains_any(u, " \r\n\t\\") && !strings.contains(u, "..")
+	if !strings.has_prefix(u, RELEASES_PAGE + "/") || strings.contains(u, "..") || len(u) > 1024 do return false
+	for i in 0 ..< len(u) {
+		c := u[i]
+		if c <= 0x20 || c == 0x7f || c == '%' || c == '\\' do return false
+	}
+	return true
 }
 
 @(private="file") update_session: ^SoupSession
@@ -145,6 +152,11 @@ test_release_pick :: proc(t: ^testing.T) {
 	// another project's file on GitHub, or a way out of this repository's releases: the releases page
 	_, link, ok = release_pick(transmute([]u8)string(`[{"tag_name": "cef-v9.0.0", "html_url": "https://github.com/someone/else/releases/tag/x",
 		"assets": [{"name": "Iris-Cef-x86_64.flatpak", "browser_download_url": "https://github.com/Tulip-Labs/Iris-Browser/releases/../../other/x.flatpak"}]}]`))
+	testing.expect(t, ok)
+	testing.expect_value(t, link, RELEASES_PAGE)
+	// "%2e%2e" is ".." to a browser: it would leave this repository's releases as well
+	_, link, ok = release_pick(transmute([]u8)string(`[{"tag_name": "cef-v9.0.0", "html_url": "https://github.com/Tulip-Labs/Iris-Browser/releases/%2e%2e/%2E%2E/someone/else",
+		"assets": [{"name": "Iris-Cef-x86_64.flatpak", "browser_download_url": "https://github.com/Tulip-Labs/Iris-Browser/releases/download/cef-v9.0.0/x%2f..%2f.flatpak"}]}]`))
 	testing.expect(t, ok)
 	testing.expect_value(t, link, RELEASES_PAGE)
 	// a pre-release only is no update

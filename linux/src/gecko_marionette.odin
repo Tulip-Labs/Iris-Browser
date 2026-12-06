@@ -91,7 +91,8 @@ mn_connect :: proc(port: int) -> bool {
 
 mn_close :: proc() {
 	if !mn.connected do return
-	g_source_remove(mn.source)
+	if mn.source != 0 do g_source_remove(mn.source)
+	mn.source = 0
 	linux.close(mn.fd)
 	mn.connected, mn.open = false, false
 	// whoever waits is told: no answer is coming
@@ -138,7 +139,11 @@ mn_close :: proc() {
 			}
 		}
 		if colon == -2 {
+			// the engine is told, as for any other end of the connection: closing
+			// quietly left it waiting on a browser it could no longer reach
+			gecko_log("marionette: the stream is not Marionette's, the connection is dropped")
 			mn_close()
+			if mn.on_close != nil do mn.on_close()
 			return
 		}
 		if colon < 0 do return
@@ -153,13 +158,16 @@ mn_close :: proc() {
 			return
 		}
 		if len(data) < colon + 1 + n do return
-		body := data[colon + 1:colon + 1 + n]
-		gen := mn.generation
-		mn_message(body)
-		// an answer's callback may have closed the connection, or opened a new one
-		// (whose buffer is new): this frame is no longer in the buffer then
-		if !mn.connected || mn.generation != gen do return
+		// the frame leaves the buffer before its answer is handled: a callback may
+		// read the socket again (mn_wait, while the engine stops), close the
+		// connection or open a new one, and none of that may see this frame
+		// again or cut the next one short
+		body := make([]u8, n)
+		copy(body, data[colon + 1:colon + 1 + n])
 		remove_range(&mn.rbuf, 0, colon + 1 + n)
+		mn_message(body)
+		delete(body)
+		if !mn.connected do return
 	}
 }
 
@@ -309,3 +317,50 @@ jv_bool :: proc(o: json.Object, key: string) -> bool {
 	return false
 }
 
+
+import "core:testing"
+
+@(private="file") test_mn_seen: [dynamic]int
+@(private="file") test_mn_told: bool
+
+@(test) test_mn_parse_frames :: proc(t: ^testing.T) {
+	// two answers in one read, the first of which reads the socket again (as
+	// mn_wait does while the engine stops): each is handled once, in order,
+	// and nothing of the second is lost
+	saved := mn
+	defer mn = saved
+	mn = {}
+	mn.fd = -1
+	mn.connected, mn.open = true, true
+	clear(&test_mn_seen)
+	done :: proc(r: ^Mn_Reply, data: rawptr) {
+		append(&test_mn_seen, int(uintptr(data)))
+		if int(uintptr(data)) == 1 do mn_parse()
+	}
+	mn.pending[1] = {done = done, data = rawptr(uintptr(1)), name = "a"}
+	mn.pending[2] = {done = done, data = rawptr(uintptr(2)), name = "b"}
+	a := `[1,1,null,{"value":1}]`
+	b := `[1,2,null,{"value":2}]`
+	frames := fmt.tprintf("%d:%s%d:%s", len(a), a, len(b), b)
+	append(&mn.rbuf, ..transmute([]u8)frames)
+	mn_parse()
+	testing.expect_value(t, len(test_mn_seen), 2)
+	if len(test_mn_seen) == 2 {
+		testing.expect_value(t, test_mn_seen[0], 1)
+		testing.expect_value(t, test_mn_seen[1], 2)
+	}
+	testing.expect_value(t, len(mn.rbuf), 0)
+	testing.expect_value(t, len(mn.pending), 0)
+
+	// a stream that is not Marionette's ends the connection, and the engine hears of it
+	test_mn_told = false
+	mn.on_close = proc() { test_mn_told = true }
+	append(&mn.rbuf, ..transmute([]u8)string("HTTP/1.1 400 Bad Request\r\n"))
+	mn_parse()
+	testing.expect(t, !mn.connected)
+	testing.expect(t, test_mn_told)
+	delete(mn.rbuf)
+	delete(mn.wbuf)
+	delete(mn.pending)
+	delete(test_mn_seen)
+}

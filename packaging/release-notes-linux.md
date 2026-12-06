@@ -1,3 +1,16 @@
+Iris 4.0.2: private downloads stay private, and a steadier link to the page engine.
+
+- **Downloads from a private tab stay private.** A link saved from a private tab was fetched with the cookies of your Home space, and stayed in the browser's download list and history. It is now downloaded privately: it carries no space's sign-ins and is never written to the list or the history on disk. When private browsing ends, the records of downloads that private pages started are cleared as well; the files you saved stay where you saved them.
+- **Saved links use their space.** A link saved from a tab of a space is fetched in that space's container where Firefox supports it, instead of always in Home's.
+- **A steadier link to the page engine.** When the browser's answers arrived in an unexpected order while Iris was closing, one could be read twice and the next cut short. Each answer is now taken out before it is handled. If the connection to the browser ever carries something that is not the browser's, Iris now says the engine stopped instead of waiting on it silently.
+- **Update notices only point to Iris.** An update link written with escaped dots (`%2e%2e`) could have led out of Iris's own releases page. Such links are refused and the releases page is offered instead.
+- **Small guardrails.** Settings and history files are always written fresh with permissions for your account alone, even after a crash left a temporary file behind. A program that opens many connections to Iris at once can no longer hold the window while Iris reads them.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris 4.0.1: spaces and private tabs really keep apart, Firefox's sandbox is back on, and safer links.
 
 - **Spaces keep their own sign-ins again.** In 4.0.0 every space, and private tabs, shared one set of cookies and sign-ins: the step that gives each space its own Firefox container never worked. Each space now has its own. If you signed in to a site in a space other than Home with 4.0.0, you may need to sign in there once more.

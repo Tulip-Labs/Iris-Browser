@@ -89,6 +89,9 @@ join :: proc(parts: []string, allocator := context.allocator) -> string {
 write_file :: proc(path: string, data: []u8) -> bool {
 	make_dirs(filepath.dir(path))
 	tmp := strings.concatenate({path, ".tmp"}, context.temp_allocator)
+	// one left by a crash goes first: opening it would keep its old permissions
+	// (which may not be yours alone), or follow it if it were a link
+	os.remove(tmp)
 	f, err := os.open(tmp, os.O_WRONLY | os.O_CREATE | os.O_TRUNC, {.Read_User, .Write_User})
 	if err != nil do return false
 	_, werr := os.write(f, data)

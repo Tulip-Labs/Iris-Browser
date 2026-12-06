@@ -89,7 +89,10 @@ instance_listen :: proc() {
 	instance_fd = fd
 	g_unix_fd_add_full(G_PRIORITY_DEFAULT, i32(fd), G_IO_IN, proc "c" (fd: i32, cond: u32, data: rawptr) -> gboolean {
 		context = main_context
-		for {
+		// launches waiting are taken in turn, but the window is not held for more
+		// than a moment: whatever is left is taken on the next pass of the loop
+		start := time.tick_now()
+		for time.tick_since(start) < 250 * time.Millisecond {
 			peer: linux.Sock_Addr_Un
 			c, err := linux.accept(linux.Fd(fd), &peer, {.CLOEXEC, .NONBLOCK})
 			if err != nil do break

@@ -918,11 +918,14 @@ name = name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').replace(/^[.\s]+/, '').slice(0,
   let target = PathUtils.join(dir, name);
   const dot = name.lastIndexOf('.'), stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
   for (let k = 1; k < 1000 && await IOUtils.exists(target); k++) target = PathUtils.join(dir, stem + ' (' + k + ')' + ext);
-  const d = await Downloads.createDownload({ source: url, target });
+  /* the link is fetched as the tab would: a private tab's download is private (kept off the list on disk and out of the history, and it carries no space's cookies), a space's tab uses its space's container */
+  const source = { url, isPrivate: arguments[2] === 1 };
+  try { if (t.userContextId) source.userContextId = t.userContextId; } catch (e) {}
+  const d = await Downloads.createDownload({ source, target });
   (await Downloads.getList(Downloads.ALL)).add(d);
   d.start();
 })();
-return 1;`, fmt.tprintf("[%s]", json_str(url, context.temp_allocator)))
+return 1;`, fmt.tprintf("[%s,%d]", json_str(url, context.temp_allocator), tab_is_private(t) ? 1 : 0))
 }
 
 /// a script in the page itself (Marionette's content context, in the tab's
@@ -1681,14 +1684,32 @@ gecko_container_of :: proc(name: string) -> string {
 // ---------------------------------------------------------------- scripts for containers
 
 GECKO_END_PRIVATE_JS :: `const done = arguments[arguments.length - 1];
+/* downloads that private tabs made, finished or stopped: their records leave the browser's lists (the files stay where they were saved), their addresses leave the history below */
+let extra = [];
+const forgetDownloads = async ctx => {
+  const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
+  const urls = [];
+  for (const kind of [Downloads.PUBLIC, Downloads.PRIVATE]) {
+    const list = await Downloads.getList(kind);
+    for (const d of await list.getAll()) {
+      let uc = 0;
+      try { uc = d.source.userContextId | 0; } catch (e) {}
+      if (!d.stopped || !(d.source.isPrivate || (ctx && uc === ctx))) continue;
+      urls.push(d.source.url);
+      try { await list.remove(d); } catch (e) {}
+    }
+  }
+  return urls;
+};
 (async () => {
   try {
     const S = (() => { if (typeof ContextualIdentityService !== 'undefined') return ContextualIdentityService; for (const u of ['resource://gre/modules/ContextualIdentityService.sys.mjs', 'resource:///modules/ContextualIdentityService.sys.mjs']) { try { return ChromeUtils.importESModule(u).ContextualIdentityService; } catch (e) {} } throw new Error('no ContextualIdentityService'); })();
     const i = S.getPublicIdentities().find(x => x.name === 'iris-private');
+    try { extra = await forgetDownloads(i ? i.userContextId : 0); } catch (e) {}
     if (i) await Promise.race([new Promise(res => Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: i.userContextId }, res)), new Promise(res => setTimeout(res, 1000))]);
   } catch (e) {}
   /* what private tabs showed, out of the history and its icons, should any of it have been kept */
-  const seen = Array.isArray(arguments[0]) ? arguments[0] : [];
+  const seen = (Array.isArray(arguments[0]) ? arguments[0] : []).concat(extra);
   let removed = 0;
   try {
     const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');
