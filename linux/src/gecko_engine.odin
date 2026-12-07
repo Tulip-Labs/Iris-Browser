@@ -46,7 +46,8 @@ Gecko_Tab :: struct {
 	closing:     bool,
 	pending_url: string,
 	ff_url:      string,
-	bc:          string, // its browsing context id: Marionette's handle
+	bc:          string, // its browsing context id
+	wh:          string, // Marionette's handle of its window (bc where none was read)
 	busy:        bool,
 	icon:        string,
 	had_real:    bool,
@@ -136,6 +137,7 @@ Gecko :: struct {
 
 	// hover (cursor shape and link under the pointer)
 	hover_busy:  bool,
+	hover_lost:  bool, // the switch to the shown tab failed: its answer is not its
 	hover_dirty: bool,
 	hover_at:    f64,
 	hover_link:  string,
@@ -742,6 +744,7 @@ tab_release_web :: proc(t: ^Tab) {
 	delete(g.pending_url)
 	delete(g.ff_url)
 	delete(g.bc)
+	delete(g.wh)
 	delete(g.icon)
 	free(g)
 	t.gv = nil
@@ -948,14 +951,20 @@ tab_run :: proc(t: ^Tab, js: string, done: proc(t: ^Tab, result: string)) {
 	Run :: struct {
 		id:   int,
 		done: proc(t: ^Tab, result: string),
+		lost: bool, // the switch to its tab failed: the script ran elsewhere
 	}
 	run := new(Run)
-	run^ = {t.id, done}
+	run^ = {t.id, done, false}
 	mn_command("Marionette:SetContext", `{"value":"content"}`)
-	mn_command("WebDriver:SwitchToWindow", fmt.tprintf(`{{"handle":"%s","focus":false}}`, g.bc))
+	// the answers come in order: the switch's before the script's. A switch that
+	// failed leaves Marionette in the tab it was in, and what the script read
+	// there (another tab's selection, maybe a private one's) is not used.
+	mn_command("WebDriver:SwitchToWindow", fmt.tprintf(`{{"handle":%s,"focus":false}}`, json_str(gecko_handle(g), context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
+		if !r.ok do (cast(^Run)data).lost = true
+	}, run)
 	mn_script(`const r = eval(arguments[0]); return (r === undefined || r === null) ? '' : (typeof r === 'string' ? r : JSON.stringify(r));`, fmt.tprintf("[%s]", json_str(js, context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
 		run := cast(^Run)data
-		result := mn_string(r)
+		result := run.lost ? "" : mn_string(r)
 		for t in b.tabs do if t.id == run.id {
 			run.done(t, result)
 			break
@@ -963,6 +972,11 @@ tab_run :: proc(t: ^Tab, js: string, done: proc(t: ^Tab, result: string)) {
 		free(run)
 	}, run)
 	mn_command("Marionette:SetContext", `{"value":"chrome"}`)
+}
+
+/// the handle Marionette knows a tab's window by
+@(private="file") gecko_handle :: proc(g: ^Gecko_Tab) -> string {
+	return len(g.wh) > 0 ? g.wh : g.bc
 }
 
 tab_run_isolated :: proc(t: ^Tab, js: string, done: proc(t: ^Tab, result: string)) {
@@ -1179,10 +1193,14 @@ return c + '|' + href;`
 	gk.hover_busy, gk.hover_dirty = true, false
 	gk.hover_at = mono_s()
 	mn_command("Marionette:SetContext", `{"value":"content"}`)
-	mn_command("WebDriver:SwitchToWindow", fmt.tprintf(`{{"handle":"%s","focus":false}}`, t.gv.bc))
+	gk.hover_lost = false
+	mn_command("WebDriver:SwitchToWindow", fmt.tprintf(`{{"handle":%s,"focus":false}}`, json_str(gecko_handle(t.gv), context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
+		if !r.ok do gk.hover_lost = true
+	})
 	mn_script(GECKO_HOVER_JS, fmt.tprintf("[%d,%d]", int(t.page.pointer.x), int(t.page.pointer.y)), proc(r: ^Mn_Reply, data: rawptr) {
 		gk.hover_busy = false
-		s := mn_string(r)
+		// another tab's link is not shown as this one's
+		s := gk.hover_lost ? "" : mn_string(r)
 		if bar := strings.index_byte(s, '|'); bar > 0 {
 			gecko_apply_hover(s[:bar], s[bar + 1:])
 		}
@@ -1378,6 +1396,9 @@ let IDS;
 const ctxName = n => { try { if (IDS === undefined) IDS = (() => { if (typeof ContextualIdentityService !== 'undefined') return ContextualIdentityService; for (const u of ['resource://gre/modules/ContextualIdentityService.sys.mjs', 'resource:///modules/ContextualIdentityService.sys.mjs']) { try { return ChromeUtils.importESModule(u).ContextualIdentityService; } catch (e) {} } throw new Error('no ContextualIdentityService'); })().getPublicIdentities(); const i = IDS.find(x => x.userContextId === n); return i ? (i.name || '') : ''; } catch (e) { IDS = []; return ''; } };
 /* an icon is a data: address of several kB: its length and samples tell a change */
 const iconKey = s => s.length <= 160 ? s : s.length + ':' + s.slice(0, 48) + s.slice(s.length >> 1, (s.length >> 1) + 32) + s.slice(-80);
+/* Marionette's own handle of a tab: a UUID in recent browsers, not the browsing context's id */
+let TM;
+const handleOf = br => { try { if (TM === undefined) TM = ChromeUtils.importESModule('chrome://remote/content/shared/TabManager.sys.mjs').TabManager; return String(TM.getIdForBrowser(br) || ''); } catch (e) { TM = null; return ''; } };
 for (const t of Array.from(gBrowser.tabs)) {
   const br = t.linkedBrowser;
   const ctx = t.userContextId | 0;
@@ -1386,13 +1407,14 @@ for (const t of Array.from(gBrowser.tabs)) {
   try { url = br.currentURI ? br.currentURI.spec : ''; } catch (e) {}
   try { back = !!br.canGoBack; fwd = !!br.canGoForward; } catch (e) {}
   try { bc = br.browsingContext ? String(br.browsingContext.id) : ''; } catch (e) {}
+  const wh = handleOf(br);
   try { zoom = ZoomManager.getZoomForBrowser(br); } catch (e) {}
   if (cn === 'iris-private') {
     /* a private tab (a page's pop-up too) stays out of the history; what it showed is */
     /* removed from it when private browsing ends, should the browser have kept any */
     try { const c = br.browsingContext; if (c && c.useGlobalHistory) c.useGlobalHistory = false; } catch (e) {}
   }
-  out.push({ id: t.getAttribute('iris-id') || '', bc, url, title: t.label || '', busy: t.hasAttribute('busy'), back, fwd, sel: !!t.selected, snd: !!t.soundPlaying, mute: !!t.muted, icon: iconKey(t.getAttribute('image') || ''), ctx, cn, pin: !!t.pinned, zoom });
+  out.push({ id: t.getAttribute('iris-id') || '', bc, wh, url, title: t.label || '', busy: t.hasAttribute('busy'), back, fwd, sel: !!t.selected, snd: !!t.soundPlaying, mute: !!t.muted, icon: iconKey(t.getAttribute('image') || ''), ctx, cn, pin: !!t.pinned, zoom });
 }
 return JSON.stringify(out);`
 
@@ -1476,6 +1498,7 @@ env_poll_ms: int
 	g.seen = true
 	changed := false
 	set_str(&g.bc, jv_str(e, "bc"))
+	set_str(&g.wh, jv_str(e, "wh"))
 	url := jv_str(e, "url")
 	if url != g.ff_url {
 		set_str(&g.ff_url, url)
@@ -1584,6 +1607,7 @@ img.src = src;`
 	set_str(&t.url, url)
 	set_str(&g.ff_url, url)
 	set_str(&g.bc, jv_str(e, "bc"))
+	set_str(&g.wh, jv_str(e, "wh"))
 	// a private page's pop-up: its first address is one private browsing must
 	// take back at its end (the polls only see the addresses that follow)
 	priv := tab_is_private(t)
