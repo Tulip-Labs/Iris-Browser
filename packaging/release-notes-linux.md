@@ -1,3 +1,19 @@
+Iris 4.0.3: private browsing that holds even after a crash, and a sturdier Iris.
+
+- **Private stays private after a crash.** If Iris or the browser ended without closing properly while private tabs were open, what those tabs kept (cookies, sign-ins, storage) could still be there for the next private tab. It is now wiped when Iris starts, before any tab opens.
+- **A private tab never opens unprotected.** If Iris cannot give a private tab its own separate container, it no longer opens it with your Home sign-ins. It says so and does not open it.
+- **Pop-ups from private pages.** The first page of a pop-up opened by a private page is now kept out of the history, like the rest of private browsing.
+- **Selected text and links are read from the right tab.** Ask AI about a selection, and the link shown under the pointer, now come from the tab you are looking at. Before, they could come from another tab, or not work at all.
+- **Pasted text keeps its lines.** Text with line breaks or tabs copied from another app and pasted into a page arrived as one long line. It keeps its lines now.
+- **Fewer ways to crash.** Clearing finished downloads could crash Iris a few seconds later. Iris no longer closes when an app you paste into, or the browser, goes away mid-write, and a paste into an app that stops reading holds the window for 2 seconds at most.
+- **Spaces remember their tab.** Switching back to a space now reliably brings back the tab you had in front there.
+- **Small guardrails.** Your private chat is never written to disk, even if the chats library cannot be opened. Another program can open at most 40 tabs in Iris every 10 seconds. Iris gives back memory after reading a very large page.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris 4.0.2: private downloads stay private, and a steadier link to the page engine.
 
 - **Downloads from a private tab stay private.** A link saved from a private tab was fetched with the cookies of your Home space, and stayed in the browser's download list and history. It is now downloaded privately: it carries no space's sign-ins and is never written to the list or the history on disk. When private browsing ends, the records of downloads that private pages started are cleared as well; the files you saved stay where you saved them.

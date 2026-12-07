@@ -797,6 +797,12 @@ tab_load :: proc(t: ^Tab, u0: string) {
 	browser_tab_changed(t)
 }
 
+@(private="file") GECKO_HANDLE_PROBE_JS :: `let out = '';
+for (const u of ['chrome://remote/content/shared/TabManager.sys.mjs', 'chrome://remote/content/shared/TabManager.jsm']) {
+  try { const m = ChromeUtils.importESModule(u); const TM = m.TabManager; out += u + ': exports ' + Object.keys(m).join(',') + '; getIdForBrowser ' + typeof (TM && TM.getIdForBrowser) + '; selected ' + (TM && TM.getIdForBrowser ? TM.getIdForBrowser(gBrowser.selectedBrowser) : '-') + '; '; } catch (e) { out += u + ': ' + e + '; '; }
+}
+return out;`
+
 @(private="file") GECKO_NAV_JS :: `const url = arguments[1]; const p = { triggeringPrincipal: SYS };
 if (br.fixupAndLoadURIString) br.fixupAndLoadURIString(url, p); else if (gBrowser.fixupAndLoadURIString) gBrowser.fixupAndLoadURIString(url, p); else gBrowser.loadURI(url, p);
 return 1;`
@@ -1346,6 +1352,13 @@ gecko_marionette_open :: proc() {
 				}, async = true)
 				gecko_output_wanted_any()
 				gecko_poll_soon(300)
+				// how this browser's Marionette names a tab's window (for the log)
+				mn_command("WebDriver:GetWindowHandles", "{}", proc(r: ^Mn_Reply, data: rawptr) {
+					gecko_log("window handles: %s", r.ok ? mn_string(r) : r.message)
+				})
+				mn_script(GECKO_HANDLE_PROBE_JS, "[]", proc(r: ^Mn_Reply, data: rawptr) {
+					gecko_log("tab handle: %s", r.ok ? mn_string(r) : r.message)
+				})
 			})
 		})
 	})
