@@ -1340,6 +1340,10 @@ gecko_marionette_open :: proc() {
 						mn_script(string(src), fmt.tprintf("[%s]", json_str(fmt.tprintf("%s/probe.json", gk.dir), context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
 							gecko_log("probe script: %s", r.ok ? "done" : r.message)
 						})
+						// a page script reaches the tab on screen (tab_run: Ask AI's selection)
+						if b.current != nil do tab_run(b.current, "location.href", proc(t: ^Tab, result: string) {
+							gecko_log("page script in the shown tab: %s", result)
+						})
 					}, nil)
 				}
 				// what a private tab kept before Iris last ended without saying goodbye

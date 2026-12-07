@@ -403,6 +403,7 @@ jobs:
           # ---- 4. tabs through Marionette: list, new, switch, close
           say "tabs now: $(tabs_line)"
           check "4a. the tab list has the open tab (title and url)" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q 'iris-next'"
+          check "4a2. a page script reaches the tab on screen (Marionette's handle of it)" grep -q 'page script in the shown tab: http' $GKLOG
           n0=$(tabs_count)
           V key ctrl+t
           check "4b. a new tab is listed" waitfor 20 tabs_gt $n0
