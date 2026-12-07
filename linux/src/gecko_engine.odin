@@ -798,8 +798,8 @@ tab_load :: proc(t: ^Tab, u0: string) {
 }
 
 @(private="file") GECKO_HANDLE_PROBE_JS :: `let out = '';
-for (const u of ['chrome://remote/content/shared/TabManager.sys.mjs', 'chrome://remote/content/shared/TabManager.jsm']) {
-  try { const m = ChromeUtils.importESModule(u); const TM = m.TabManager; out += u + ': exports ' + Object.keys(m).join(',') + '; getIdForBrowser ' + typeof (TM && TM.getIdForBrowser) + '; selected ' + (TM && TM.getIdForBrowser ? TM.getIdForBrowser(gBrowser.selectedBrowser) : '-') + '; '; } catch (e) { out += u + ': ' + e + '; '; }
+for (const [u, n] of [['chrome://remote/content/shared/NavigableManager.sys.mjs', 'NavigableManager'], ['chrome://remote/content/shared/TabManager.sys.mjs', 'TabManager']]) {
+  try { const M = ChromeUtils.importESModule(u)[n]; const f = M && M.getIdForBrowser; let names = []; try { let o = M; while (o && names.length < 60) { names = names.concat(Object.getOwnPropertyNames(o)); o = Object.getPrototypeOf(o); if (o === Object.prototype) break; } } catch (e) {} out += n + ': getIdForBrowser ' + typeof f + (f ? ' = ' + M.getIdForBrowser(gBrowser.selectedBrowser) : '') + ' [' + names.filter(x => /Id|Browser|Context/.test(x)).join(',') + ']; '; } catch (e) { out += n + ': ' + e + '; '; }
 }
 return out;`
 
@@ -1354,7 +1354,8 @@ gecko_marionette_open :: proc() {
 				gecko_poll_soon(300)
 				// how this browser's Marionette names a tab's window (for the log)
 				mn_command("WebDriver:GetWindowHandles", "{}", proc(r: ^Mn_Reply, data: rawptr) {
-					gecko_log("window handles: %s", r.ok ? mn_string(r) : r.message)
+					if r.ok do gecko_log("window handles: %v", r.result)
+					else do gecko_log("window handles: %s", r.message)
 				})
 				mn_script(GECKO_HANDLE_PROBE_JS, "[]", proc(r: ^Mn_Reply, data: rawptr) {
 					gecko_log("tab handle: %s", r.ok ? mn_string(r) : r.message)
@@ -1411,7 +1412,15 @@ const ctxName = n => { try { if (IDS === undefined) IDS = (() => { if (typeof Co
 const iconKey = s => s.length <= 160 ? s : s.length + ':' + s.slice(0, 48) + s.slice(s.length >> 1, (s.length >> 1) + 32) + s.slice(-80);
 /* Marionette's own handle of a tab: a UUID in recent browsers, not the browsing context's id */
 let TM;
-const handleOf = br => { try { if (TM === undefined) TM = ChromeUtils.importESModule('chrome://remote/content/shared/TabManager.sys.mjs').TabManager; return String(TM.getIdForBrowser(br) || ''); } catch (e) { TM = null; return ''; } };
+const handleOf = br => {
+  if (TM === undefined) {
+    TM = null;
+    for (const [u, n] of [['chrome://remote/content/shared/NavigableManager.sys.mjs', 'NavigableManager'], ['chrome://remote/content/shared/TabManager.sys.mjs', 'TabManager']]) {
+      try { const M = ChromeUtils.importESModule(u)[n]; if (M && typeof M.getIdForBrowser === 'function') { TM = M; break; } } catch (e) {}
+    }
+  }
+  try { return TM ? String(TM.getIdForBrowser(br) || '') : ''; } catch (e) { return ''; }
+};
 for (const t of Array.from(gBrowser.tabs)) {
   const br = t.linkedBrowser;
   const ctx = t.userContextId | 0;
