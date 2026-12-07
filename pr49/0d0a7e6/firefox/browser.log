@@ -1,0 +1,9 @@
+1796627032218	Marionette	INFO	Listening on port 45285
+[Parent 2593, Main Thread] WARNING: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+: 'glib warning', file checkouts/gecko/toolkit/xre/nsSigHandlers.cpp:244
+
+** (firefox:2593): WARNING **: 07:03:52.223: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+
+Missing chrome or resource URL: chrome://remote/content/shared/TabManager.jsm
+[WARN  glean_core::core] failed to clear internal client info storage: An Rkv error occurred: key/value pair not found
+[WARN  glean_core::core] failed to clear internal client info storage: An Rkv error occurred: key/value pair not found
