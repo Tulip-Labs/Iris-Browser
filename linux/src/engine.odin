@@ -320,7 +320,7 @@ spawn :: proc(argv: []string) {
 	a := make([]cstring, len(argv) + 1, context.temp_allocator)
 	for s, i in argv do a[i] = cstr(s)
 	err: ^GError
-	g_spawn_async(nil, &a[0], nil, 1 << 2, nil, nil, nil, &err) // SEARCH_PATH
+	g_spawn_async(nil, &a[0], nil, 1 << 2, rawptr(default_sigpipe), nil, nil, &err) // SEARCH_PATH
 	if err != nil do g_error_free(err)
 }
 

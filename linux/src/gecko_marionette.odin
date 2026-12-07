@@ -95,6 +95,9 @@ mn_close :: proc() {
 	mn.source = 0
 	linux.close(mn.fd)
 	mn.connected, mn.open = false, false
+	// nothing half sent or half read outlives the connection
+	clear(&mn.wbuf)
+	clear(&mn.rbuf)
 	// whoever waits is told: no answer is coming
 	ids := make([dynamic]int, context.temp_allocator)
 	for id in mn.pending do append(&ids, id)
@@ -168,8 +171,16 @@ mn_close :: proc() {
 		mn_message(body)
 		delete(body)
 		if !mn.connected do return
+		// a large answer (a page's text) does not keep its room for the session
+		if len(mn.rbuf) == 0 && cap(mn.rbuf) > MN_RBUF_KEEP {
+			delete(mn.rbuf)
+			mn.rbuf = {}
+		}
 	}
 }
+
+/// the most room the read buffer keeps between answers
+MN_RBUF_KEEP :: 1 << 20
 
 @(private="file") mn_message :: proc(body: []u8) {
 	mn.received += 1
@@ -233,7 +244,15 @@ mn_command :: proc(name, params: string, done: Mn_Done = nil, data: rawptr = nil
 			return
 		}
 		if err != nil || n <= 0 {
+			// the browser went away while Iris was writing: the engine is told, as
+			// when a read finds the end (closing quietly removed the source that
+			// would have heard it, and left the engine waiting on nobody). Told from
+			// the loop, not from inside the command that was being sent.
+			gen := mn.generation
 			mn_close()
+			after(0, proc(d: rawptr) {
+				if !mn.connected && mn.generation == int(uintptr(d)) && mn.on_close != nil do mn.on_close()
+			}, rawptr(uintptr(gen)))
 			return
 		}
 		remove_range(&mn.wbuf, 0, n)

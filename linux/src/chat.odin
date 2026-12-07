@@ -170,9 +170,21 @@ chat_save :: proc() {
 		if id := chats.chats[chats.cur].id; id != 0 do lib_meta_set("cur", fmt.tprintf("%d", id))
 		return
 	}
-	data, err := json.marshal(chats, {pretty = true, use_enum_names = true}, context.temp_allocator)
+	// the library cannot be opened: chats.json keeps them, never the private one
+	data, err := json.marshal(chats_kept(), {pretty = true, use_enum_names = true}, context.temp_allocator)
 	if err != nil do return
 	write_file(data_path("chats.json"), data)
+}
+
+/// the chats as chats.json keeps them: every chat but the private one (temporary)
+chats_kept :: proc() -> Chats_File {
+	out := Chats_File{chats = make([dynamic]Chat, context.temp_allocator)}
+	for c, i in chats.chats {
+		if c.space == PRIVATE_ID do continue
+		if i == chats.cur do out.cur = len(out.chats)
+		append(&out.chats, c)
+	}
+	return out
 }
 
 chat_cur :: proc() -> ^Chat {
@@ -557,4 +569,18 @@ chat_scroll :: proc(p: [2]f32, dy: f32) -> bool {
 	chat_ui.scroll = clamp(chat_ui.scroll - dy, 0, max_up)
 	chrome_push()
 	return true
+}
+
+import "core:testing"
+
+@(test)
+test_chats_kept_leave_private :: proc(t: ^testing.T) {
+	saved := chats
+	defer chats = saved
+	chats = Chats_File{cur = 2, chats = make([dynamic]Chat, context.temp_allocator)}
+	append(&chats.chats, Chat{space = ""}, Chat{space = PRIVATE_ID}, Chat{space = "work"})
+	k := chats_kept()
+	testing.expect_value(t, len(k.chats), 2)
+	testing.expect_value(t, k.cur, 1)
+	for c in k.chats do testing.expect(t, c.space != PRIVATE_ID)
 }

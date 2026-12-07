@@ -61,6 +61,7 @@ main :: proc() {
 	main_context = context
 	// the engine runs this same binary as the guardian of its processes: it stops here
 	if code, sub := engine_subprocess(); sub do os.exit(code)
+	ignore_sigpipe()
 	args := os.args[1:]
 	if len(args) > 0 {
 		switch args[0] {

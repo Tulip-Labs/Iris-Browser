@@ -6,6 +6,7 @@ package iris
 import "base:runtime"
 import "core:strings"
 import "core:sys/linux"
+import "core:time"
 import wl "../wl"
 import plat "../plat"
 
@@ -107,13 +108,26 @@ clipboard_init :: proc(w: ^plat.Window) {
 	}, nil, nil)
 }
 
+/// the longest a paste into another app may hold the window
+CLIP_SEND_BUDGET :: 2 * time.Second
+
 @(private="file") source_listener := wl.Wl_Data_Source_Listener {
 	target = proc "c" (data: rawptr, s: ^wl.Wl_Data_Source, mime: cstring) {},
 	send = proc "c" (data: rawptr, s: ^wl.Wl_Data_Source, mime: cstring, fd: i32) {
 		context = clip.ctx
 		b := transmute([]u8)clip.text
+		// the app that pastes reads at its pace, but an app that stops reading
+		// (stuck, or gone) holds Iris's window for at most CLIP_SEND_BUDGET
+		linux.fcntl_setfl(linux.Fd(fd), .SETFL, {.NONBLOCK})
+		start := time.tick_now()
 		for len(b) > 0 {
 			n, err := linux.write(linux.Fd(fd), b)
+			if err == .EINTR do continue
+			if err == .EAGAIN {
+				if time.tick_since(start) > CLIP_SEND_BUDGET do break
+				time.sleep(time.Millisecond)
+				continue
+			}
 			if err != .NONE || n <= 0 do break
 			b = b[n:]
 		}

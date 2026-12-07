@@ -811,6 +811,8 @@ if (cid) {
 }
 const SYSP = Services.scriptSecurityManager.getSystemPrincipal();
 const priv = cid === 'private';
+/* a private tab with no container of its own would share Home's cookies: it is not opened */
+if (priv && !ctx) return 'refused: no private container' + (cerr ? ': ' + cerr : '');
 /* a private tab starts blank, is kept out of the browser's history, then goes to its address */
 const tab = gBrowser.addTab(priv ? 'about:blank' : (url || 'about:blank'), { triggeringPrincipal: SYSP, userContextId: ctx, skipAnimation: true });
 tab.setAttribute('iris-id', String(id));
@@ -834,7 +836,17 @@ return 1;`
 	g.closing = false
 	cid := t.container == PRIVATE_ID ? "private" : t.container
 	mn_script(GECKO_NEW_TAB_JS, fmt.tprintf("[\"%d\",%s,%s]", t.id, json_str(url, context.temp_allocator), json_str(cid, context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
-		if said := mn_string(r); len(said) > 0 do gecko_log("%s", said)
+		said := mn_string(r)
+		if len(said) > 0 do gecko_log("%s", said)
+		if strings.has_prefix(said, "refused:") {
+			// fail closed: a private tab that could not be kept apart goes
+			id := int(uintptr(data))
+			for x in b.tabs do if x.id == id {
+				browser_toast("A private tab could not be kept apart from your other tabs, so it was not opened.")
+				browser_close_later(x)
+				break
+			}
+		}
 		if gk.shown != nil && gk.shown.gv != nil && gk.shown.gv.created do gecko_select_shown()
 		if gk.initial_pending {
 			// Iris has a tab in the browser: the one it started with can go
@@ -845,7 +857,7 @@ return 1;`
 			})
 		}
 		gecko_poll_soon(0)
-	})
+	}, rawptr(uintptr(t.id)))
 	g.created_cmd = mn.next_id
 	gecko_activity()
 }
@@ -960,6 +972,9 @@ tab_run_isolated :: proc(t: ^Tab, js: string, done: proc(t: ^Tab, result: string
 // ---------------------------------------------------------------- downloads
 
 download_release :: proc(d: ^Download) {
+	// the record goes, but its key stays known (with no download): Firefox still
+	// lists it, and the next poll must neither bring it back nor write into it
+	if _, ok := gk.dl_known[d.key]; ok do gk.dl_known[d.key] = nil
 	delete(d.key)
 	d.key = ""
 }
@@ -1303,7 +1318,14 @@ gecko_marionette_open :: proc() {
 						})
 					}, nil)
 				}
-				gecko_flush_pending()
+				// what a private tab kept before Iris last ended without saying goodbye
+				// (a crash, a kill, the browser gone first) is wiped before the tabs
+				// Iris waited with are made: a new private tab must not find it
+				mn_script(GECKO_END_PRIVATE_JS, "[[]]", proc(r: ^Mn_Reply, data: rawptr) {
+					gecko_log("private data left from before wiped (%s)", r.ok ? "done" : r.message)
+					gecko_flush_pending()
+					gecko_output_wanted_any()
+				}, async = true)
 				gecko_output_wanted_any()
 				gecko_poll_soon(300)
 			})
@@ -1562,8 +1584,13 @@ img.src = src;`
 	set_str(&t.url, url)
 	set_str(&g.ff_url, url)
 	set_str(&g.bc, jv_str(e, "bc"))
-	// the tab is Iris's now: its key goes on the Firefox tab
-	mn_script(`const t = Array.from(gBrowser.tabs).find(x => String(x.linkedBrowser.browsingContext && x.linkedBrowser.browsingContext.id) === arguments[1]); if (t) t.setAttribute('iris-id', arguments[0]); return 1;`, fmt.tprintf("[\"%d\",%s]", t.id, json_str(jv_str(e, "bc"), context.temp_allocator)))
+	// a private page's pop-up: its first address is one private browsing must
+	// take back at its end (the polls only see the addresses that follow)
+	priv := tab_is_private(t)
+	if priv do gecko_private_saw(url)
+	// the tab is Iris's now: its key goes on the Firefox tab (and a private one
+	// leaves the browser's history from here on)
+	mn_script(`const t = Array.from(gBrowser.tabs).find(x => String(x.linkedBrowser.browsingContext && x.linkedBrowser.browsingContext.id) === arguments[1]); if (t) { t.setAttribute('iris-id', arguments[0]); if (arguments[2]) { try { t.linkedBrowser.browsingContext.useGlobalHistory = false; } catch (e) {} } } return 1;`, fmt.tprintf("[\"%d\",%s,%s]", t.id, json_str(jv_str(e, "bc"), context.temp_allocator), priv ? "true" : "false"))
 	gecko_log("adopted a tab the page opened: %s", url)
 	if jv_bool(e, "sel") do browser_select(t)
 	browser_tab_changed(t)
@@ -1626,7 +1653,8 @@ gecko_container_of :: proc(name: string) -> string {
 			e, isobj := item.(json.Object)
 			if !isobj do continue
 			key := jv_str(e, "key")
-			d := gk.dl_known[key]
+			d, known := gk.dl_known[key]
+			if known && d == nil do continue // cleared from the list by the person
 			if d == nil {
 				d = new(Download)
 				d.id = next_download
