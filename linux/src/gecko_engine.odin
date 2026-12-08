@@ -925,10 +925,8 @@ tab_download :: proc(t: ^Tab, url: string) {
 	gecko_tab_script(t, `const url = arguments[1];
 const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
 const dir = Services.prefs.getStringPref('browser.download.dir');
-/* the file's name from the address, never a folder ('..', '.') or a hidden file, never one that is there already */
-let name = '';
-try { name = decodeURIComponent(new URL(url).pathname.split('/').pop()); } catch (e) {}
-name = name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').replace(/^[.\s]+/, '').slice(0, 200) || 'download';
+/* the file's name is Iris's (link_file_name: no folder, no hidden file, no direction marks, short enough for the file system); never one that is there already */
+const name = String(arguments[3] || 'download');
 (async () => {
   let target = PathUtils.join(dir, name);
   const dot = name.lastIndexOf('.'), stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
@@ -940,7 +938,7 @@ name = name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').replace(/^[.\s]+/, '').slice(0,
   (await Downloads.getList(Downloads.ALL)).add(d);
   d.start();
 })();
-return 1;`, fmt.tprintf("[%s,%d]", json_str(url, context.temp_allocator), tab_is_private(t) ? 1 : 0))
+return 1;`, fmt.tprintf("[%s,%d,%s]", json_str(url, context.temp_allocator), tab_is_private(t) ? 1 : 0, json_str(link_file_name(url), context.temp_allocator)))
 }
 
 /// a script in the page itself (Marionette's content context, in the tab's
@@ -1440,8 +1438,9 @@ return JSON.stringify(out);`
 	gk.polls += 1
 	mn_script(GECKO_POLL_JS, "[]", gecko_poll_done)
 	gk.poll_cmd = mn.next_id
-	// downloads: asked every fifth time, or while one is running
-	if gk.polls % 5 == 1 do gecko_downloads_poll()
+	// downloads: asked every fifth time, or every time while one is running
+	// (its progress moves, and its end is shown when it comes)
+	if gk.polls % 5 == 1 || downloads_active() > 0 do gecko_downloads_poll()
 }
 
 @(private="file") gecko_poll_done :: proc(r: ^Mn_Reply, data: rawptr) {
@@ -1451,7 +1450,7 @@ return JSON.stringify(out);`
 		busy := false
 		for t in b.tabs do if t.gv != nil && t.loading do busy = true
 		ms: u32 = 1500
-		if busy { ms = 200 } else if mono_s() < gk.active_until { ms = 400 }
+		if busy { ms = 200 } else if mono_s() < gk.active_until { ms = 400 } else if downloads_active() > 0 { ms = 1000 }
 		if env_poll_ms > 0 do ms = u32(env_poll_ms)
 		gecko_poll_soon(ms)
 	}
@@ -1691,17 +1690,30 @@ gecko_container_of :: proc(name: string) -> string {
 			key := jv_str(e, "key")
 			d, known := gk.dl_known[key]
 			if known && d == nil do continue // cleared from the list by the person
-			if d == nil {
+			fresh := d == nil
+			if fresh {
 				d = new(Download)
 				d.id = next_download
 				next_download += 1
 				d.key = strings.clone(key)
 				d.path = strings.clone(jv_str(e, "path"))
-				d.name = filepath.base(d.path)
+				d.name = len(d.path) > 0 ? filepath.base(d.path) : "download"
 				gk.dl_known[strings.clone(key)] = d
 				inject_at(&downloads, 0, d)
 				gecko_log("download %d starts: %s", d.id, d.name)
 			}
+			// a download the browser had not yet given a file when it was first
+			// seen: its path (and the name shown, a part of it) once it has one
+			moved := fresh
+			if len(d.path) == 0 {
+				if p := jv_str(e, "path"); len(p) > 0 {
+					delete(d.path)
+					d.path = strings.clone(p)
+					d.name = filepath.base(d.path)
+					moved = true
+				}
+			}
+			was := d^
 			cur, total := jv_f64(e, "cur"), jv_f64(e, "total")
 			d.received = u64(max(cur, 0))
 			if total > 0 do d.progress = cur / total
@@ -1709,7 +1721,13 @@ gecko_container_of :: proc(name: string) -> string {
 			d.failed = !d.done && (jv_bool(e, "err") || jv_bool(e, "cancel"))
 			d.cancelled = d.cancelled || jv_bool(e, "cancel")
 			if d.done do d.progress = 1
-			download_changed(d)
+			// the chrome is told of what moved, not of every download every poll
+			if d.received != was.received || d.progress != was.progress || d.done != was.done || d.failed != was.failed || d.cancelled != was.cancelled {
+				moved = true
+			}
+			if moved {
+				download_changed(d)
+			}
 		}
 	}, nil, async = true)
 }

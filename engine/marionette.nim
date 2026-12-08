@@ -223,8 +223,10 @@ const
 const done = arguments[arguments.length - 1];
 try { localStorage.clear(); } catch (e) {}
 try { sessionStorage.clear(); } catch (e) {}
+/* each deletion is waited for (2 s at most): one the page's own open connection holds back ends when the page is left */
+const settle = (req, ms) => new Promise(res => { const t = setTimeout(res, ms); req.onsuccess = req.onerror = req.onblocked = () => { clearTimeout(t); res(); }; });
 (async () => {
-  try { if (indexedDB && indexedDB.databases) for (const d of await indexedDB.databases()) indexedDB.deleteDatabase(d.name); } catch (e) {}
+  try { if (indexedDB && indexedDB.databases) await Promise.all((await indexedDB.databases()).map(d => settle(indexedDB.deleteDatabase(d.name), 2000))); } catch (e) {}
   try { if (self.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
   done(1);
