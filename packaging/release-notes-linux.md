@@ -1,3 +1,16 @@
+Iris 4.0.4: safer names for saved links, downloads that keep you posted, and a steadier file chooser.
+
+- **Saved links get safe names.** A link saved with Iris now gets the same careful file name as every other download. A name written to look like a different kind of file (with an invisible mark that turns `invoice[mark]fdp.exe` into what reads as `invoiceexe.pdf`) can no longer pass, and a long name in a language whose letters take several bytes, such as Japanese or Chinese, is shortened to what the file system takes instead of failing to save.
+- **Downloads keep you posted.** While a download runs, its progress moves about once a second, and its end shows as soon as it comes (it could take several seconds before). A download whose file name the browser only decided after it started now shows that name, and opens.
+- **The downloads button settles.** After you looked at your finished downloads, the button kept marking news that was not there. A finished download now counts as news once.
+- **The file chooser never leaves a page waiting.** When the desktop's file chooser answered very quickly (or was closed at once), a page could wait for its file forever. Its answer is now always taken.
+- **Small fixes.** Dragging something over the window no longer leaves a little memory behind each time. Pasting text that carries invisible control characters (from a terminal, say) into the input no longer brings them along.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris 4.0.3: private browsing that holds even after a crash, and a sturdier Iris.
 
 - **Private stays private after a crash.** If Iris or the browser ended without closing properly while private tabs were open, what those tabs kept (cookies, sign-ins, storage) could still be there for the next private tab. It is now wiped when Iris starts, before any tab opens.
