@@ -1,9 +1,9 @@
 JavaScript warning: moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs, line 443: unreachable code after return statement
-1796800441114	Marionette	INFO	Listening on port 40859
-[Parent 2200, Main Thread] WARNING: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+1796800502197	Marionette	INFO	Listening on port 34481
+[Parent 2201, Main Thread] WARNING: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
 : 'glib warning', file toolkit/xre/nsSigHandlers.cpp:244
 
-** (zen:2200): WARNING **: 07:14:01.120: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+** (zen:2201): WARNING **: 07:15:02.206: Failed to create DBus proxy for org.a11y.Bus: Cannot spawn a message bus without a machine-id: Unable to load /var/lib/dbus/machine-id or /etc/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
 
 JavaScript warning: chrome://browser/content/tabbrowser/drag-and-drop.js, line 1488: unreachable code after return statement
 JavaScript warning: moz-src:///browser/components/tabbrowser/Tabbrowser.sys.mjs, line 551: unreachable code after return statement
