@@ -1,3 +1,16 @@
+Iris 4.0.5: a steadier chat when it moves you between spaces, and guardrails on what one sentence can do.
+
+- **Replies stay in the right chat.** Asking Iris to make a new space, or to go to another one, could put its answer into a different chat, and with exactly 8 or 24 chats kept it could crash Iris. The answer is now written in the chat you typed into before Iris takes you to the space, and a page you asked for in the same sentence opens in that space.
+- **Odd text no longer crashes Iris.** A sentence with certain letters, or with stray bytes pasted from another program, together with "and" (as in "... and open example.com") could close Iris. It is now split in the right place.
+- **One sentence, a few steps.** Pasting a very long "open this and open that and ..." could freeze the window and open thousands of tabs. Iris now does at most 8 things per sentence and otherwise asks you for fewer.
+- **Only the tab you name.** A tab number far too long ("close tab 18446744073709551617") could close tab 1. Such a number now names no tab, and a date that far back is no date.
+- **Small fixes.** If the optional recall model cannot be loaded, the memory it took is given back. Opening the spaces list no longer leaves a little memory behind each time.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris 4.0.4: safer names for saved links, downloads that keep you posted, and a steadier file chooser.
 
 - **Saved links get safe names.** A link saved with Iris now gets the same careful file name as every other download. A name written to look like a different kind of file (with an invisible mark that turns `invoice[mark]fdp.exe` into what reads as `invoiceexe.pdf`) can no longer pass, and a long name in a language whose letters take several bytes, such as Japanese or Chinese, is shortened to what the file system takes instead of failing to save.
