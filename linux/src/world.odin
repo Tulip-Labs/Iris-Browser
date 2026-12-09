@@ -142,7 +142,9 @@ resolve_tab :: proc(w: ^World, ref0: string) -> (id: int, how: Resolve, others: 
 	for pre in ([?]string{"tab ", "#"}) do if strings.has_prefix(ref, pre) {
 		n := 0
 		for c in ref[len(pre):] {
-			if c < '0' || c > '9' {
+			// a number too long for a tab is none (it would wrap round to a
+			// small one, and close a tab nobody named)
+			if c < '0' || c > '9' || n > 100_000_000 {
 				n = 0
 				break
 			}
@@ -260,6 +262,11 @@ world_apply :: proc(w: ^World, c: Call) {
 	testing.expect_value(t, none, Resolve.None)
 	id, how, _ = resolve_tab(&w, "tab 3")
 	testing.expect(t, id == 3 && how == .Found)
+	// a number too long for a tab never wraps round to one
+	id, how, _ = resolve_tab(&w, "tab 18446744073709551617")
+	testing.expectf(t, how != .Found, "a huge number found tab %d", id)
+	id, how, _ = resolve_tab(&w, "#18446744073709551619")
+	testing.expectf(t, how != .Found, "a huge number found tab %d", id)
 	sid, show := resolve_space(&w, "the work space")
 	testing.expect(t, sid == "w" && show == .Found)
 	_, show = resolve_space(&w, "holiday")

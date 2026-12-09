@@ -15,6 +15,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   update:
@@ -58,10 +59,28 @@ jobs:
           else sed -i "/firefox-$new.tar.xz/{n;s/sha256: [0-9a-f]\{64\}/sha256: $sum/}" $m; fi
           grep -n "firefox-$new" -A1 $m
           branch=firefox-$new
-          git config user.name "firefox-update"; git config user.email "actions@users.noreply.github.com"
-          git checkout -b $branch
-          git add packaging/firefox.lock $m
-          git commit -q -m "Firefox $new" -m "From $cur. The tarball's SHA-256 is the one in Mozilla's SHA256SUMS."
-          git push -q origin $branch
-          gh pr create --title "Firefox $new" --base main --head $branch --draft \
-            --body "Firefox $new (the Flatpak's bundled browser), from $cur. The checksum is Mozilla's own (SHA256SUMS). A person checks it: Marionette and the page layout move with Firefox, and gecko-view.yml runs here."
+          body="Firefox $new (the Flatpak's bundled browser), from $cur. The checksum is Mozilla's own (SHA256SUMS). A person checks it: Marionette and the page layout move with Firefox, and gecko-view.yml runs here."
+          # a branch made by an earlier run is waiting for a person: it is not
+          # pushed again (the push would be refused, and fail every week)
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "$branch is already there, waiting to be looked at"
+          else
+            git config user.name "firefox-update"; git config user.email "actions@users.noreply.github.com"
+            git checkout -b $branch
+            git add packaging/firefox.lock $m
+            git commit -q -m "Firefox $new" -m "From $cur. The tarball's SHA-256 is the one in Mozilla's SHA256SUMS."
+            git push -q origin $branch
+          fi
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:$branch" --jq length)
+          [ "$open" = 0 ] || { echo "its pull request is open"; exit 0; }
+          if ! gh pr create --title "Firefox $new" --base main --head $branch --draft --body "$body"; then
+            # the repository may not let Actions open pull requests: an issue
+            # says the same (once), with the branch to compare
+            title="Firefox $new is ready to be checked"
+            have=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq "[.[] | select(.title == \"$title\")] | length")
+            if [ "$have" = 0 ]; then
+              gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$title" \
+                -f body="$body Actions may not open pull requests in this repository, so the branch is here: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch" > /dev/null
+            fi
+            echo "::warning::Firefox $new is on the branch $branch; no pull request could be opened (an issue says so)"
+          fi
