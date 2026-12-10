@@ -155,6 +155,10 @@ draw_hero :: proc(x, y, s: f32) {
 @(private="file") put :: proc(col, row: int, s: string, c: [4]f32) {
 	draw_text(s, f32(col) * CW, f32(row) * CH + BASE, SIZE, c, .Regular, -1, .Mono)
 }
+/// a little lower than its row (the line under the large site name: the two must not touch)
+@(private="file") put_low :: proc(col, row: int, s: string, c: [4]f32) {
+	draw_text(s, f32(col) * CW, f32(row) * CH + BASE + 2, SIZE, c, .Regular, -1, .Mono)
+}
 /// bold: the same text struck twice, a little apart
 @(private="file") putb :: proc(col, row: int, s: string, c: [4]f32) {
 	draw_text(s, f32(col) * CW, f32(row) * CH + BASE, SIZE, c, .Regular, -1, .Mono)
@@ -203,13 +207,24 @@ draw_hero :: proc(x, y, s: f32) {
 	put(col, row + h - 1, strings.concatenate({bl, rep(hz, w - 2), br}, context.temp_allocator), c)
 }
 
-/// the Greek key: two rows of hooks, n cells wide
+/// the Greek key: two rows of hooks, n cells wide. The top line has to run on without a
+/// gap (a unit that ends in a corner next to one that starts with a corner leaves half
+/// a cell of nothing, and each hook then reads as a stray bracket), so a unit begins and
+/// ends in a tee that carries the line through
+MEANDER_TOP :: "┬──┬"
+MEANDER_LOW :: "│ ┌┘"
 @(private="file") meander :: proc(col, row, n: int, c: [4]f32) {
-	a := rep("┌──┐", n / 4)
-	d := rep("│ ┌┘", n / 4)
-	put(col, row, a, c)
-	put(col, row + 1, d, c)
+	put(col, row, rep(MEANDER_TOP, n / 4), c)
+	put(col, row + 1, rep(MEANDER_LOW, n / 4), c)
+	poster.key_col, poster.key_row, poster.key_cols = col, row, n / 4 * 4
 }
+
+/// where the poster put its parts in the last frame (the check reads it; 5 ints, no cost)
+Poster_Layout :: struct {
+	banner_big:                  bool,
+	banner_row, key_col, key_row, key_cols: int,
+}
+poster: Poster_Layout
 
 /// the banner, in █: returns its width in cells
 @(private="file") banner :: proc(col, row: int, text: string, c: [4]f32) -> int {
@@ -461,11 +476,13 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		putb(m, 1, sname, tk.a700)
 		put(m + cells(sname) + 1, 1, "/", tk.ink3)
 		put(m + cells(sname) + 3, 1, fit(chat_title(c), nc - m - 30 - cells(sname)), tk.ink)
-		fx := nc - m - 10 - (b.win.server_frame ? 0 : 13)
-		nav(.Set_Button, fx + 5, 1, "[SET]", {op = .Set, n = int(Set_Op.Open)}, true, sx.open ? tk.a700 : tk.ink)
-		nav(.Go_Button, fx, 1, "[GO]", {op = .Focus_Address}, true, go.open ? tk.a700 : tk.ink)
 		hline(0, 2, nc, tk.edge)
 		draw_conversation(nc, nr, c, t, dt, live)
+		// the window's own buttons stand on a chip of glass, drawn after the conversation: the art (or the words) never runs under them
+		fx := nc - m - 10 - (b.win.server_frame ? 0 : 13)
+		glass_cells(fx - 2, 0, 14, 3, 0x5E_0000_0003)
+		nav(.Set_Button, fx + 5, 1, "[SET]", {op = .Set, n = int(Set_Op.Open)}, true, sx.open ? tk.a700 : tk.ink)
+		nav(.Go_Button, fx, 1, "[GO]", {op = .Focus_Address}, true, go.open ? tk.a700 : tk.ink)
 	} else {
 		draw_page_frame(nc, nr, page, dt, live)
 	}
@@ -703,11 +720,14 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		x := nc >= 80 ? 4 : 2
 		tw := nc - x - hero_cols - 3
 		if show_hero do iris_art_draw(iris_art_pose(), {f32(nc) * CW - hero_px, 0, hero_px, f32(nr) * CH}, iris_art_colours())
+		poster = {}
 		y := max(3, (nr - 34) / 3)
 		put(x, y, "ΙΡΙΣ  ΑΓΓΕΛΟΣ", tk.gold)
 		hline(x + 16, y, min(tw, 44) - 16, tk.line, "┄")
 		if y + 8 < nr - 8 {
-			if tw >= 51 {
+			// the banner is 50 cells wide: it needs the room up to the art (the art's left edge is a faint ring)
+			poster.banner_big, poster.banner_row = tw >= 46, y + 2
+			if tw >= 46 {
 				banner(x, y + 2, "WHERE TO?", tk.ink)
 			} else {
 				putb(x, y + 3, "WHERE TO?", tk.ink)
@@ -798,12 +818,12 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	domain := site_domain_of(page.url)
 	if len(domain) == 0 do domain = host
 	mark, mc := url_state_mark(page.url)
-	put(tx, 2, fit(domain, tmax), tk.ink3)
+	put_low(tx, 2, fit(domain, tmax), tk.ink3)
 	mx := tx + cells(domain) + 1
 	if len(mark) > 0 && mx + cells(mark) < tmax + tx {
-		put(mx, 2, mark, mc)
+		put_low(mx, 2, mark, mc)
 		mx += cells(mark) + 2
-		if len(page.title) > 0 && page.title != sname && mx + 8 < tmax + tx do put(mx, 2, fit(page.title, tmax + tx - mx), tk.ink3)
+		if len(page.title) > 0 && page.title != sname && mx + 8 < tmax + tx do put_low(mx, 2, fit(page.title, tmax + tx - mx), tk.ink3)
 	}
 	// a rule; while the page loads, the accent runs along it
 	hline(1, 3, nc - 2, tk.edge)

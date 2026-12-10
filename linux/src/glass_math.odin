@@ -223,3 +223,47 @@ pixel_extremes :: proc(px: []u8) -> (dark, light: [3]f32, ok: bool) {
 		}
 	}
 }
+
+/// the opacity of the tint of a pane that stands beside the page (the tab list): over
+/// the plain paper, so the ground is only the wash's own stops, and no blur or page
+/// can be behind it. `ink` is the quietest text the pane carries.
+beside_alpha :: proc(look: Glass_Look, ink: [3]f32) -> (alpha: f32, ok: bool) {
+	w0 := [3]f32{tk.wash[0].r, tk.wash[0].g, tk.wash[0].b}
+	w2 := [3]f32{tk.wash[2].r, tk.wash[2].g, tk.wash[2].b}
+	return glass_alpha_for(ink, glass_tint_rgb(look), w2, w0, look.alpha)
+}
+
+/// the invariant: every text colour the tab list uses reaches WCAG AA (4.5:1) on
+/// the pane's tint over every stop of the wash, in every theme
+@(test) test_sidebar_text_reads_on_every_theme :: proc(t: ^testing.T) {
+	saved_pal := palette_cur
+	saved_acc := accent_rgb
+	defer {
+		palette_cur = saved_pal
+		accent_rgb = saved_acc
+		tokens_init()
+	}
+	rgb :: proc(c: [4]f32) -> [3]f32 { return {c.r, c.g, c.b} }
+	for n in Palette_Name {
+		palette_cur = n
+		accent_rgb = THEMES[n].accent
+		tokens_init()
+		look := GLASS_LOOK[n]
+		a, ok := beside_alpha(look, rgb(tk.ink3))
+		testing.expectf(t, ok, "%v: the quietest text cannot be made readable on the tab list (alpha %v)", n, a)
+		tint := glass_tint_rgb(look)
+		texts := [?]struct { name: string, c: [3]f32 }{
+			{"ink", rgb(tk.ink)}, {"ink2", rgb(tk.ink2)}, {"ink3", rgb(tk.ink3)},
+			{"a700", rgb(tk.a700)}, {"coral", rgb(tk.coral)},
+		}
+		for w in tk.wash {
+			ground := rgb(w) * (1 - a) + tint * a
+			for x in texts {
+				testing.expectf(t, contrast_rgb(x.c, ground) >= WCAG_AA, "%v: %v on the tab list over the wash is %v:1 (needs 4.5)", n, x.name, contrast_rgb(x.c, ground))
+			}
+		}
+		// the selected row: its text on the accent's tint
+		testing.expectf(t, contrast_rgb(rgb(tk.ink), rgb(tk.a100)) >= WCAG_AA, "%v: ink on the selected row is %v:1", n, contrast_rgb(rgb(tk.ink), rgb(tk.a100)))
+		testing.expectf(t, contrast_rgb(rgb(tk.ink3), rgb(tk.a100)) >= WCAG_AA, "%v: quiet ink on the selected row is %v:1", n, contrast_rgb(rgb(tk.ink3), rgb(tk.a100)))
+	}
+}

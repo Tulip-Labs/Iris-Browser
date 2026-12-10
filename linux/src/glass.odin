@@ -194,7 +194,7 @@ glass_beside :: proc(col, row, w, h: int, a: f32 = 1) {
 	if w < 2 || h < 2 || a <= 0 do return
 	r := [4]f32{f32(col) * CW, f32(row) * CH, f32(w) * CW, f32(h) * CH}
 	look := GLASS_LOOK[palette_cur]
-	alpha, _ := glass_alpha_for(ink3(), glass_tint_rgb(look), {tk.wash[2].r, tk.wash[2].g, tk.wash[2].b}, {tk.wash[0].r, tk.wash[0].g, tk.wash[0].b}, look.alpha)
+	alpha, _ := beside_alpha(look, {tk.ink3.r, tk.ink3.g, tk.ink3.b}) // for the quietest text it carries (the test holds 4.5:1)
 	t := glass_tint_rgb(look)
 	draw_fill(r.x, r.y, r.z, r.w, 0, {t.r, t.g, t.b, alpha * a})
 	draw_fill(r.x, r.y, r.z, CH, 0, {1, 1, 1, look.shine * a}, {1, 1, 1, 0})

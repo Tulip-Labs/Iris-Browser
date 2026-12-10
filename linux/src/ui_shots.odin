@@ -152,6 +152,7 @@ import gl "vendor:OpenGL"
 		frames(6, t)
 		// (the artwork needs 0.26 of its full scale, about 33 rows by 85 columns of grid: a smaller window keeps the page for the words, by design)
 		if t.w >= 1000 && t.h >= 700 do expect(iris_art_drawn > before, fmt.tprintf("%s: the start page drew no goddess (chat has %d messages)", name, len(chat_cur().msgs)))
+		check_poster(t, name)
 	case .Page:
 		frames(6, t)
 	case .Go:
@@ -436,4 +437,32 @@ ui_shots :: proc(dir: string) -> int {
 	for o in Opt do if OPTS[o].group == g do n += 1
 	if g == .Shortcuts do n += len(SHORTCUTS)
 	return n
+}
+
+/// the poster's ornaments, looked at in the frame itself (not in the strings that made it):
+/// invariant, the Greek key's top line runs on without a gap (a row of separate brackets, or
+/// boxes for glyphs the font lacks, leaves holes), and where the banner has room it is the
+/// big one, not the small bold line. Costs one read of the frame, per shot only.
+@(private="file") check_poster :: proc(t: Target, name: string) {
+	if poster.key_cols < 8 do return // a window too small to have the ornament
+	x0, x1 := int(f32(poster.key_col) * CW * t.scale), int(f32(poster.key_col + poster.key_cols) * CW * t.scale)
+	ya, yb := int(f32(poster.key_row) * CH * t.scale), int(f32(poster.key_row + 1) * CH * t.scale)
+	px := make([]u8, int(t.w * t.h * 4))
+	defer delete(px)
+	gl.BindFramebuffer(gl.FRAMEBUFFER, t.fbo)
+	gl.ReadPixels(0, 0, t.w, t.h, gl.RGBA, gl.UNSIGNED_BYTE, &px[0])
+	covered := 0
+	for x in x0 ..< x1 {
+		hit := false
+		for y in ya ..< yb {
+			i := ((int(t.h) - 1 - y) * int(t.w) + x) * 4 // (GL counts rows from the bottom)
+			l := rel_lum({f32(px[i]) / 255, f32(px[i + 1]) / 255, f32(px[i + 2]) / 255})
+			if l < 0.45 do hit = true // the ornament (gold, about 0.23) is darker than any theme's wash (the darkest is about 0.58)
+		}
+		if hit do covered += 1
+	}
+	frac := f32(covered) / f32(max(1, x1 - x0))
+	fmt.printfln("ui shots: %s: the Greek key's top line covers %.3f of its width", name, frac)
+	expect(frac >= 0.97, fmt.tprintf("%s: the Greek key has gaps (its top line covers %.3f of its width, 0.97 needed)", name, frac))
+	if t.w >= 1000 && t.h >= 700 do expect(poster.banner_big, fmt.tprintf("%s: the banner fell back to the small line though the window is %dx%d", name, t.w, t.h))
 }

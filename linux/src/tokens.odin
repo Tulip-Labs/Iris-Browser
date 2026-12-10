@@ -77,11 +77,11 @@ tokens_init :: proc() {
 	tk.rail = mix(white, hue, 0.40)
 	tk.card = mix(white, hue, 0.08)
 	tk.ink = mix(c, black, 0.82)
-	tk.ink2 = mix(tk.ink, tk.paper, 0.30)
-	tk.ink3 = mix(tk.ink, tk.paper, 0.50)
+	tk.ink2 = mix(tk.ink, tk.paper, 0.14)
+	tk.ink3 = mix(tk.ink, tk.paper, 0.27) // the quietest text still reads (4.5:1 on the tab list and on a selected row: a test holds it)
 	tk.line = {tk.ink.r, tk.ink.g, tk.ink.b, 0.14}
 	tk.edge = mix(tk.ink, tk.paper, 0.30)
-	tk.coral = hex(0xC24A3C)
+	tk.coral = hex(0xB23A2E)
 	tk.a500 = c
 	tk.a300 = mix(tk.paper, c, 0.50)
 	tk.a200 = mix(tk.paper, c, 0.32)
