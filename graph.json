@@ -218,7 +218,8 @@
    "branch": "iris5",
    "deps": [
     "integrate-extras",
-    "verify-screens"
+    "verify-screens",
+    "bug-hunt"
    ],
    "status": "todo",
    "owner": "",
@@ -298,6 +299,21 @@
    ],
    "brief": "briefs/art.md",
    "est": 3
+  },
+  {
+   "id": "bug-hunt",
+   "title": "Bug hunter loop: use Iris like a normal user in CI, find, test-first fix, repeat",
+   "branch": "hunt",
+   "deps": [
+    "engine-green"
+   ],
+   "status": "running",
+   "owner": "hunter agent (started 06:20)",
+   "accept": [
+    "Linux"
+   ],
+   "brief": "briefs/hunt.md",
+   "est": 4
   }
  ]
 }
