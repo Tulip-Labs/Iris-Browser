@@ -579,9 +579,13 @@ draw_dawn :: proc() {
 		return
 	}
 	paper_ensure()
-	gl.Disable(gl.BLEND)
-	draw_texture({id = paper.tex, w = rnd.sw, h = rnd.sh, premultiplied = true}, 0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, flip = true)
-	gl.Enable(gl.BLEND)
+	// a copy of the texture into the scene (both are framebuffers drawn the same way up):
+	// a blit, not a shader pass, so it is the cheapest thing a frame can do for a backdrop
+	gl.BindFramebuffer(gl.READ_FRAMEBUFFER, paper.fbo)
+	gl.BindFramebuffer(gl.DRAW_FRAMEBUFFER, rnd.scene_fbo[0])
+	gl.Disable(gl.SCISSOR_TEST)
+	gl.BlitFramebuffer(0, 0, rnd.sw, rnd.sh, 0, 0, rnd.sw, rnd.sh, gl.COLOR_BUFFER_BIT, gl.NEAREST)
+	gl.BindFramebuffer(gl.FRAMEBUFFER, rnd.scene_fbo[0])
 }
 
 premul :: proc(c: [4]f32) -> [4]f32 { return {c.r * c.a, c.g * c.a, c.b * c.a, c.a} }

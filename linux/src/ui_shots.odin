@@ -150,7 +150,8 @@ import gl "vendor:OpenGL"
 		chrome_start_shown()
 		before := iris_art_drawn
 		frames(6, t)
-		expect(iris_art_drawn > before, fmt.tprintf("%s: the start page drew no goddess (chat has %d messages)", name, len(chat_cur().msgs)))
+		// (the artwork needs 0.26 of its full scale, about 33 rows by 85 columns of grid: a smaller window keeps the page for the words, by design)
+		if t.w >= 1000 && t.h >= 700 do expect(iris_art_drawn > before, fmt.tprintf("%s: the start page drew no goddess (chat has %d messages)", name, len(chat_cur().msgs)))
 	case .Page:
 		frames(6, t)
 	case .Go:
