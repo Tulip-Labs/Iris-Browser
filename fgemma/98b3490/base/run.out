@@ -1,0 +1,863 @@
+[INFO ] --- [2026-12-10 04:26:08] Starting test runner with 1 thread. Set with -define:ODIN_TEST_THREADS=n.
+[INFO ] --- [2026-12-10 04:26:08] The random seed sent to every test is: 127058989746. Set with -define:ODIN_TEST_RANDOM_SEED=n.
+[INFO ] --- [2026-12-10 04:26:08] Memory tracking is enabled. Tests will log their memory usage if there's an issue.
+[INFO ] --- [2026-12-10 04:26:08] < Final Mem/ Total Mem> <  Peak Mem> (#Free/Alloc) :: [package.test_name]
+FGFAIL|rules-legacy|dev|r001|"entra a elpais.com"|want open_url url=elpais.com|got search_web query=entra a elpais.com|raw ""|
+FGFAIL|rules-legacy|dev|r005|"ve a weather.com"|want open_url url=weather.com|got search_web query=ve a weather.com|raw ""|
+FGFAIL|rules-legacy|dev|r009|"pull up ebay.com"|want open_url url=ebay.com|got search_web query=pull up ebay.com|raw ""|
+FGFAIL|rules-legacy|dev|r013|"pull up python.org"|want open_url url=python.org|got search_web query=pull up python.org|raw ""|
+FGFAIL|rules-legacy|dev|r021|"por favor abre dian.gov.co"|want open_url url=dian.gov.co|got search_web query=por favor abre dian.gov.co|raw ""|
+FGFAIL|rules-legacy|dev|r025|"parce, abre duolingo.com"|want open_url url=duolingo.com|got search_web query=parce, abre duolingo.com|raw ""|
+FGFAIL|rules-legacy|dev|r029|"abrir bbc.com"|want open_url url=bbc.com|got search_web query=abrir bbc.com|raw ""|
+FGFAIL|rules-legacy|dev|r033|"hágale, abra reddit.com"|want open_url url=reddit.com|got search_web query=hágale, abra reddit.com|raw ""|
+FGFAIL|rules-legacy|dev|r037|"por favor abre coursera.org"|want open_url url=coursera.org|got search_web query=por favor abre coursera.org|raw ""|
+FGFAIL|rules-legacy|dev|r045|"find out best hiking trails near Denver"|want search_web query=best hiking trails near Denver|got search_web query=out best hiking trails near Denver|raw ""|
+FGFAIL|rules-legacy|dev|r049|"search the web for how to tie a tie"|want search_web query=how to tie a tie|got search_web query=the web for how to tie a tie|raw ""|
+FGFAIL|rules-legacy|dev|r057|"search the web for raspberry pi projects"|want search_web query=raspberry pi projects|got search_web query=the web for raspberry pi projects|raw ""|
+FGFAIL|rules-legacy|dev|r061|"find out best noise cancelling headphones"|want search_web query=best noise cancelling headphones|got search_web query=out best noise cancelling headphones|raw ""|
+FGFAIL|rules-legacy|dev|r065|"necesito saber mejores colegios de Bogotá"|want search_web query=mejores colegios de Bogotá|got search_web query=necesito saber mejores colegios de Bogotá|raw ""|
+FGFAIL|rules-legacy|dev|r069|"busca información sobre cómo sembrar tomates"|want search_web query=cómo sembrar tomates|got search_web query=busca información sobre cómo sembrar tomates|raw ""|
+FGFAIL|rules-legacy|dev|r073|"búscame cómo sacar la cédula"|want search_web query=cómo sacar la cédula|got search_web query=búscame cómo sacar la cédula|raw ""|
+FGFAIL|rules-legacy|dev|r077|"búscame apartamentos en arriendo en Laureles"|want search_web query=apartamentos en arriendo en Laureles|got search_web query=búscame apartamentos en arriendo en Laureles|raw ""|
+FGFAIL|rules-legacy|dev|r081|"investiga cómo declarar renta en Colombia"|want search_web query=cómo declarar renta en Colombia|got search_web query=investiga cómo declarar renta en Colombia|raw ""|
+FGFAIL|rules-legacy|dev|r093|"put on python crash course"|want search_youtube query=python crash course|got search_web query=put on python crash course|raw ""|
+FGFAIL|rules-legacy|dev|r101|"ponme a sonar música para estudiar"|want search_youtube query=música para estudiar|got search_web query=ponme a sonar música para estudiar|raw ""|
+FGFAIL|rules-legacy|dev|r105|"hágale, ponga reggaetón viejo"|want search_youtube query=reggaetón viejo|got search_web query=hágale, ponga reggaetón viejo|raw ""|
+FGFAIL|rules-legacy|dev|r109|"ponme meditación guiada"|want search_youtube query=meditación guiada|got search_web query=ponme meditación guiada|raw ""|
+FGFAIL|rules-legacy|dev|r121|"regresa a github"|want open_tab tab=github|got search_web query=regresa a github|raw ""|
+FGFAIL|rules-legacy|dev|r125|"get rid of the odin tab"|want finish_tab tab=odin|got search_web query=get rid of the odin tab|raw ""|
+FGFAIL|rules-legacy|dev|r129|"quita la pestaña de gmail"|want finish_tab tab=gmail|got search_web query=quita la pestaña de gmail|raw ""|
+FGFAIL|rules-legacy|dev|r133|"cierra la pestaña de github"|want finish_tab tab=github|got search_web query=cierra la pestaña de github|raw ""|
+FGFAIL|rules-legacy|dev|r137|"close this tab"|want finish_tab|got finish_tab tab=this tab|raw ""|
+FGFAIL|rules-legacy|dev|r141|"done with this one"|want finish_tab|got finish_tab tab=this one|raw ""|
+FGFAIL|rules-legacy|dev|r145|"cierra la pestaña actual"|want finish_tab|got search_web query=cierra la pestaña actual|raw ""|
+FGFAIL|rules-legacy|dev|r149|"close every tab"|want close_all_tabs|got (none)|raw ""|
+FGFAIL|rules-legacy|dev|r153|"get rid of all tabs"|want close_all_tabs|got search_web query=get rid of all tabs|raw ""|
+FGFAIL|rules-legacy|dev|r157|"cierra todo lo que tengo abierto"|want close_all_tabs|got search_web query=cierra todo lo que tengo abierto|raw ""|
+FGFAIL|rules-legacy|dev|r161|"new tab"|want new_tab|got search_web query=new tab|raw ""|
+FGFAIL|rules-legacy|dev|r165|"open another tab"|want new_tab|got search_web query=another tab|raw ""|
+FGFAIL|rules-legacy|dev|r169|"una pestaña en blanco"|want new_tab|got search_web query=una pestaña en blanco|raw ""|
+FGFAIL|rules-legacy|dev|r173|"new incognito tab"|want new_private_tab|got search_web query=new incognito tab|raw ""|
+FGFAIL|rules-legacy|dev|r177|"start a private session"|want new_private_tab|got search_web query=start a private session|raw ""|
+FGFAIL|rules-legacy|dev|r181|"abre una ventana de incógnito"|want new_private_tab|got search_web query=abre una ventana de incógnito|raw ""|
+FGFAIL|rules-legacy|dev|r185|"bring back the tab I closed"|want reopen_tab|got search_web query=bring back the tab I closed|raw ""|
+FGFAIL|rules-legacy|dev|r189|"reopen closed tab"|want reopen_tab|got search_web query=reopen closed tab|raw ""|
+FGFAIL|rules-legacy|dev|r193|"cerré una pestaña sin querer"|want reopen_tab|got search_web query=cerré una pestaña sin querer|raw ""|
+FGFAIL|rules-legacy|dev|r201|"crear espacio Proyectos"|want new_space name=Proyectos|got search_web query=crear espacio Proyectos|raw ""|
+FGFAIL|rules-legacy|dev|r213|"switch to the Home space"|want switch_space space=Home|got switch_space space=Home space|raw ""|
+FGFAIL|rules-legacy|dev|r217|"abre el espacio Trabajo"|want switch_space space=Trabajo|got search_web query=abre el espacio Trabajo|raw ""|
+FGFAIL|rules-legacy|dev|r221|"ve al espacio Universidad"|want switch_space space=Universidad|got search_web query=ve al espacio Universidad|raw ""|
+FGFAIL|rules-legacy|dev|r237|"qué leí sobre ese artículo de docker hace dos días"|want recall query=~artículo docker|got search_web query=qué leí sobre ese artículo de docker hace dos días|raw ""|
+FGFAIL|rules-legacy|dev|r241|"qué leí sobre la tarea el mes pasado"|want recall query=~tarea|got search_web query=qué leí sobre la tarea el mes pasado|raw ""|
+FGFAIL|rules-legacy|dev|r253|"abre mis descargas"|want show_downloads|got search_web query=abre mis descargas|raw ""|
+FGFAIL|rules-legacy|dev|r257|"descargas"|want show_downloads|got search_web query=descargas|raw ""|
+FGFAIL|rules-legacy|dev|r265|"cambia la paleta"|want change_palette|got search_web query=cambia la paleta|raw ""|
+FGFAIL|rules-legacy|dev|r269|"cambia el aspecto de iris"|want change_palette|got search_web query=cambia el aspecto de iris|raw ""|
+FGFAIL|rules-legacy|dev|r273|"turn on dark mode"|want set_theme mode=dark|got search_web query=turn on dark mode|raw ""|
+FGFAIL|rules-legacy|dev|r277|"cambia a modo oscuro"|want set_theme mode=dark|got search_web query=cambia a modo oscuro|raw ""|
+FGFAIL|rules-legacy|dev|r281|"pon iris oscuro"|want set_theme mode=dark|got search_web query=pon iris oscuro|raw ""|
+FGFAIL|rules-legacy|dev|r285|"turn on light mode"|want set_theme mode=light|got search_web query=turn on light mode|raw ""|
+FGFAIL|rules-legacy|dev|r289|"cambia a modo claro"|want set_theme mode=light|got search_web query=cambia a modo claro|raw ""|
+FGFAIL|rules-legacy|dev|r293|"pon iris claro"|want set_theme mode=light|got search_web query=pon iris claro|raw ""|
+FGFAIL|rules-legacy|dev|r297|"bigger text"|want set_zoom direction=in|got search_web query=bigger text|raw ""|
+FGFAIL|rules-legacy|dev|r301|"acerca la página"|want set_zoom direction=in|got search_web query=acerca la página|raw ""|
+FGFAIL|rules-legacy|dev|r305|"agranda el texto"|want set_zoom direction=in|got search_web query=agranda el texto|raw ""|
+FGFAIL|rules-legacy|dev|r309|"smaller text"|want set_zoom direction=out|got search_web query=smaller text|raw ""|
+FGFAIL|rules-legacy|dev|r313|"aleja la página"|want set_zoom direction=out|got search_web query=aleja la página|raw ""|
+FGFAIL|rules-legacy|dev|r317|"encoge el texto"|want set_zoom direction=out|got search_web query=encoge el texto|raw ""|
+FGFAIL|rules-legacy|dev|r321|"default zoom"|want set_zoom direction=reset|got search_web query=default zoom|raw ""|
+FGFAIL|rules-legacy|dev|r325|"zoom al 100"|want set_zoom direction=reset|got search_web query=zoom al 100|raw ""|
+FGFAIL|rules-legacy|dev|r329|"mute"|want toggle_mute|got search_web query=mute|raw ""|
+FGFAIL|rules-legacy|dev|r333|"turn off the sound"|want toggle_mute|got search_web query=turn off the sound|raw ""|
+FGFAIL|rules-legacy|dev|r337|"silencia la pestaña"|want toggle_mute|got search_web query=silencia la pestaña|raw ""|
+FGFAIL|rules-legacy|dev|r341|"cállalo, suena muy duro"|want toggle_mute|got search_web query=cállalo, suena muy duro|raw ""|
+FGFAIL|rules-legacy|dev|r345|"set volume to 50"|want (none)|got search_web query=set volume to 50|raw ""|
+FGFAIL|rules-legacy|dev|r349|"pon el volumen al 50"|want (none)|got search_web query=pon el volumen al 50|raw ""|
+FGFAIL|rules-legacy|dev|r353|"take me back"|want go_back|got search_web query=take me back|raw ""|
+FGFAIL|rules-legacy|dev|r357|"ve a la página anterior"|want go_back|got search_web query=ve a la página anterior|raw ""|
+FGFAIL|rules-legacy|dev|r361|"forward"|want go_forward|got search_web query=forward|raw ""|
+FGFAIL|rules-legacy|dev|r365|"one page forward"|want go_forward|got search_web query=one page forward|raw ""|
+FGFAIL|rules-legacy|dev|r369|"una página adelante"|want go_forward|got search_web query=una página adelante|raw ""|
+FGFAIL|rules-legacy|dev|r373|"refresh the page"|want reload_page|got search_web query=refresh the page|raw ""|
+FGFAIL|rules-legacy|dev|r377|"recargar"|want reload_page|got search_web query=recargar|raw ""|
+FGFAIL|rules-legacy|dev|r381|"dale refresh"|want reload_page|got search_web query=dale refresh|raw ""|
+FGFAIL|rules-legacy|dev|r385|"give me a clean view of this page"|want read_page|got search_web query=give me a clean view of this page|raw ""|
+FGFAIL|rules-legacy|dev|r389|"abre la vista de lectura"|want read_page|got search_web query=abre la vista de lectura|raw ""|
+FGFAIL|rules-legacy|dev|r393|"muestra solo el artículo"|want read_page|got search_web query=muestra solo el artículo|raw ""|
+FGFAIL|rules-legacy|dev|r397|"find invoice in this page"|want find_in_page text=invoice|got search_web query=invoice in this page|raw ""|
+FGFAIL|rules-legacy|dev|r401|"busca precio en la página"|want find_in_page text=precio|got search_web query=busca precio en la página|raw ""|
+FGFAIL|rules-legacy|dev|r405|"resalta reembolso en la página"|want find_in_page text=reembolso|got search_web query=resalta reembolso en la página|raw ""|
+FGFAIL|rules-legacy|dev|r409|"add this page to my bookmarks"|want save_page|got search_web query=add this page to my bookmarks|raw ""|
+FGFAIL|rules-legacy|dev|r413|"guarda esto para después"|want save_page|got search_web query=guarda esto para después|raw ""|
+FGFAIL|rules-legacy|dev|r417|"márcala como favorita"|want save_page|got search_web query=márcala como favorita|raw ""|
+FGFAIL|rules-legacy|dev|r421|"stop blocking on this page"|want set_shields state=off|got search_web query=stop blocking on this page|raw ""|
+FGFAIL|rules-legacy|dev|r425|"apaga los escudos en este sitio"|want set_shields state=off|got search_web query=apaga los escudos en este sitio|raw ""|
+FGFAIL|rules-legacy|dev|r429|"shields on"|want set_shields state=on|got search_web query=shields on|raw ""|
+FGFAIL|rules-legacy|dev|r433|"activa los escudos aquí"|want set_shields state=on|got search_web query=activa los escudos aquí|raw ""|
+FGFAIL|rules-legacy|dev|r437|"protege esta página"|want set_shields state=on|got search_web query=protege esta página|raw ""|
+FGFAIL|rules-legacy|dev|r441|"wipe my data"|want clear_data|got search_web query=wipe my data|raw ""|
+FGFAIL|rules-legacy|dev|r445|"elimina mi historial de navegación"|want clear_data|got search_web query=elimina mi historial de navegación|raw ""|
+FGFAIL|rules-legacy|dev|r449|"quita mi historial y mis cookies"|want clear_data|got search_web query=quita mi historial y mis cookies|raw ""|
+FGFAIL|rules-legacy|dev|r453|"go back and reload"|want go_back | reload_page|got search_web query=go back and reload|raw ""|
+FGFAIL|rules-legacy|dev|r457|"play lofi and mute the tab"|want search_youtube query=lofi | toggle_mute|got search_youtube query=lofi and mute the tab|raw ""|
+FGFAIL|rules-legacy|dev|r461|"who are you"|want (none)|got search_web query=who are you|raw ""|
+FGFAIL|rules-legacy|dev|r465|"tell me about yourself"|want (none)|got search_web query=tell me about yourself|raw ""|
+FGFAIL|rules-legacy|dev|r469|"never mind"|want (none)|got search_web query=never mind|raw ""|
+FGFAIL|rules-legacy|dev|r473|"what's 12 times 12"|want (none)|got search_web query=what's 12 times 12|raw ""|
+FGFAIL|rules-legacy|dev|r477|"buenos días"|want (none)|got search_web query=buenos días|raw ""|
+FGFAIL|rules-legacy|dev|r481|"muchas gracias"|want (none)|got search_web query=muchas gracias|raw ""|
+FGFAIL|rules-legacy|dev|r485|"eres genial"|want (none)|got search_web query=eres genial|raw ""|
+FGFAIL|rules-legacy|dev|r489|"hazme la tarea"|want (none)|got search_web query=hazme la tarea|raw ""|
+FGFAIL|rules-legacy|dev|r493|"bacano"|want (none)|got search_web query=bacano|raw ""|
+FGFAIL|rules-legacy|dev|r497|"order me a pizza"|want (none)|got search_web query=order me a pizza|raw ""|
+FGFAIL|rules-legacy|dev|r501|"mándale un correo a mi jefe"|want (none)|got search_web query=mándale un correo a mi jefe|raw ""|
+FGFAIL|rules-legacy|dev|r505|"por faor abre dian.gov.co"|want open_url url=dian.gov.co|got search_web query=por faor abre dian.gov.co|raw ""|
+FGFAIL|rules-legacy|dev|r509|"close the curreent tab"|want finish_tab|got (none)|raw ""|
+FGFAIL|rules-legacy|dev|r513|"give me a fersh tab"|want new_tab|got search_web query=give me a fersh tab|raw ""|
+FGFAIL|rules-legacy|dev|r517|"bring back the tab I clsed"|want reopen_tab|got search_web query=bring back the tab I clsed|raw ""|
+FGFAIL|rules-legacy|dev|r521|"show downolads"|want show_downloads|got search_web query=show downolads|raw ""|
+FGFAIL|rules-legacy|dev|r525|"dnde están mis descargas"|want show_downloads|got search_web query=dnde están mis descargas|raw ""|
+FGFAIL|rules-legacy|dev|r529|"swiitch to light mode"|want set_theme mode=light|got search_web query=swiitch to light mode|raw ""|
+FGFAIL|rules-legacy|dev|r533|"usa el tema calro"|want set_theme mode=light|got search_web query=usa el tema calro|raw ""|
+FGFAIL|rules-legacy|dev|r537|"decrese the zoom"|want set_zoom direction=out|got search_web query=decrese the zoom|raw ""|
+FGFAIL|rules-legacy|dev|r541|"adealnta una página"|want go_forward|got search_web query=adealnta una página|raw ""|
+FGFAIL|rules-legacy|dev|r545|"busca precio en la págna"|want find_in_page text=precio|got search_web query=busca precio en la págna|raw ""|
+FGFAIL|rules-legacy|dev|r549|"aaga los escudos en este sitio"|want set_shields state=off|got search_web query=aaga los escudos en este sitio|raw ""|
+| rules-legacy | dev | 138 | 12.3% | 12.3% [8-19] | 21.0% | 86.2% | 86.2% | 1.4% | 0 | 100.0% | 138 | 0 / 0 | 1.4% | 24.2% |
+FGFAIL|rules-legacy|test|t002|"take me to the rust-lang.org site"|want open_url url=rust-lang.org|got search_web query=the rust-lang.org site|raw ""|
+FGFAIL|rules-legacy|test|t003|"abre wikipedia.org"|want open_url url=wikipedia.org|got search_web query=abre wikipedia.org|raw ""|
+FGFAIL|rules-legacy|test|t004|"llévame a youtube.com"|want open_url url=youtube.com|got search_youtube query=llévame a youtube.com|raw ""|
+FGFAIL|rules-legacy|test|t005|"abre el sitio de mozilla.org please"|want open_url url=mozilla.org|got search_web query=abre el sitio de mozilla.org please|raw ""|
+FGFAIL|rules-legacy|test|t006|"gimme news.ycombinator.com"|want open_url url=news.ycombinator.com|got search_web query=gimme news.ycombinator.com|raw ""|
+FGFAIL|rules-legacy|test|t007|"abrime mercadolibre.com.co"|want open_url url=mercadolibre.com.co|got search_web query=abrime mercadolibre.com.co|raw ""|
+FGFAIL|rules-legacy|test|t008|"opne example.org"|want open_url url=example.org|got search_web query=opne example.org|raw ""|
+FGFAIL|rules-legacy|test|t009|"entra a bancolombia.com"|want open_url url=bancolombia.com|got search_web query=entra a bancolombia.com|raw ""|
+FGFAIL|rules-legacy|test|t010|"I wanna visit nytimes.com"|want open_url url=nytimes.com|got search_web query=I wanna visit nytimes.com|raw ""|
+FGFAIL|rules-legacy|test|t011|"parce abrime eltiempo.com"|want open_url url=eltiempo.com|got search_web query=parce abrime eltiempo.com|raw ""|
+FGFAIL|rules-legacy|test|t014|"busca recetas de ajiaco santafereño"|want search_web query=recetas de ajiaco santafereño|got search_web query=busca recetas de ajiaco santafereño|raw ""|
+FGFAIL|rules-legacy|test|t015|"googlea cómo renovar el pasaporte colombiano"|want search_web query=cómo renovar el pasaporte colombiano|got search_web query=googlea cómo renovar el pasaporte colombiano|raw ""|
+FGFAIL|rules-legacy|test|t017|"buscame el clima en medellin"|want search_web query=clima en medellin|got search_web query=buscame el clima en medellin|raw ""|
+FGFAIL|rules-legacy|test|t018|"serch for typescript generics tutorial"|want search_web query=typescript generics tutorial|got search_web query=serch for typescript generics tutorial|raw ""|
+FGFAIL|rules-legacy|test|t019|"busca best pizza near me"|want search_web query=best pizza near me|got search_web query=busca best pizza near me|raw ""|
+FGFAIL|rules-legacy|test|t023|"ayúdame a buscar apartamentos en chapinero"|want search_web query=apartamentos en chapinero|got search_web query=ayúdame a buscar apartamentos en chapinero|raw ""|
+FGFAIL|rules-legacy|test|t024|"play some lofi hip hop"|want search_youtube query=lofi hip hop|got search_youtube query=some lofi hip hop|raw ""|
+FGFAIL|rules-legacy|test|t025|"ponme vallenato clasico"|want search_youtube query=vallenato clasico|got search_web query=ponme vallenato clasico|raw ""|
+FGFAIL|rules-legacy|test|t027|"busca en youtube videos de bicicleta"|want search_youtube query=videos de bicicleta|got search_youtube query=busca en youtube videos de bicicleta|raw ""|
+FGFAIL|rules-legacy|test|t029|"quiero ver clases de guitarra"|want search_youtube query=clases de guitarra|got search_web query=quiero ver clases de guitarra|raw ""|
+FGFAIL|rules-legacy|test|t030|"put on Bad Bunny songs"|want search_youtube query=bad bunny songs|got search_web query=put on Bad Bunny songs|raw ""|
+FGFAIL|rules-legacy|test|t031|"reproduce salsa de los 80"|want search_youtube query=salsa de los 80|got search_web query=reproduce salsa de los 80|raw ""|
+FGFAIL|rules-legacy|test|t034|"vuelve a la pestaña de gmail"|want open_tab tab=gmail|got search_web query=vuelve a la pestaña de gmail|raw ""|
+FGFAIL|rules-legacy|test|t035|"cambia a la pestaña de arepas"|want open_tab tab=arepas|got search_web query=cambia a la pestaña de arepas|raw ""|
+FGFAIL|rules-legacy|test|t036|"show me the odin tab"|want open_tab tab=odin|got search_web query=show me the odin tab|raw ""|
+FGFAIL|rules-legacy|test|t037|"ve al tab de github"|want open_tab tab=github|got search_web query=ve al tab de github|raw ""|
+FGFAIL|rules-legacy|test|t038|"ir a la pestaña de El Tiempo"|want open_tab tab=el tiempo|got search_web query=ir a la pestaña de El Tiempo|raw ""|
+FGFAIL|rules-legacy|test|t039|"back to the odin docs"|want open_tab tab=odin|got search_web query=back to the odin docs|raw ""|
+FGFAIL|rules-legacy|test|t041|"i'm done with this tab"|want finish_tab|got finish_tab tab=this tab|raw ""|
+FGFAIL|rules-legacy|test|t042|"cierra la pestaña de gmail"|want finish_tab tab=gmail|got search_web query=cierra la pestaña de gmail|raw ""|
+FGFAIL|rules-legacy|test|t043|"cierra esta pestaña"|want finish_tab|got search_web query=cierra esta pestaña|raw ""|
+FGFAIL|rules-legacy|test|t045|"ya terminé con la de github"|want finish_tab tab=github|got search_web query=ya terminé con la de github|raw ""|
+FGFAIL|rules-legacy|test|t046|"clsoe this tab"|want finish_tab|got search_web query=clsoe this tab|raw ""|
+FGFAIL|rules-legacy|test|t047|"cerrá la pestaña de arepas"|want finish_tab tab=arepas|got search_web query=cerrá la pestaña de arepas|raw ""|
+FGFAIL|rules-legacy|test|t048|"close all tabs"|want close_all_tabs|got (none)|raw ""|
+FGFAIL|rules-legacy|test|t049|"cierra todas las pestañas"|want close_all_tabs|got search_web query=cierra todas las pestañas|raw ""|
+FGFAIL|rules-legacy|test|t050|"shut every tab"|want close_all_tabs|got search_web query=shut every tab|raw ""|
+FGFAIL|rules-legacy|test|t051|"cerrá todo, parce"|want close_all_tabs|got search_web query=cerrá todo, parce|raw ""|
+FGFAIL|rules-legacy|test|t052|"open a new tab"|want new_tab|got search_web query=a new tab|raw ""|
+FGFAIL|rules-legacy|test|t053|"nueva pestaña"|want new_tab|got search_web query=nueva pestaña|raw ""|
+FGFAIL|rules-legacy|test|t054|"new private tab"|want new_private_tab|got search_web query=new private tab|raw ""|
+FGFAIL|rules-legacy|test|t055|"abre una ventana privada"|want new_private_tab|got search_web query=abre una ventana privada|raw ""|
+FGFAIL|rules-legacy|test|t056|"reopen the tab I just closed"|want reopen_tab|got search_web query=reopen the tab I just closed|raw ""|
+FGFAIL|rules-legacy|test|t057|"reabre la pestaña que cerré"|want reopen_tab|got search_web query=reabre la pestaña que cerré|raw ""|
+FGFAIL|rules-legacy|test|t058|"undo close tab"|want reopen_tab|got search_web query=undo close tab|raw ""|
+FGFAIL|rules-legacy|test|t060|"crea un espacio llamado Familia"|want new_space name=Familia|got search_web query=crea un espacio llamado Familia|raw ""|
+FGFAIL|rules-legacy|test|t062|"nuevo espacio Finanzas"|want new_space name=Finanzas|got search_web query=nuevo espacio Finanzas|raw ""|
+FGFAIL|rules-legacy|test|t063|"switch to the Work space"|want switch_space space=Work|got switch_space space=Work space|raw ""|
+FGFAIL|rules-legacy|test|t064|"ve al espacio Trabajo"|want switch_space space=Trabajo|got search_web query=ve al espacio Trabajo|raw ""|
+FGFAIL|rules-legacy|test|t065|"cámbiame al espacio de la Universidad"|want switch_space space=Universidad|got search_web query=cámbiame al espacio de la Universidad|raw ""|
+FGFAIL|rules-legacy|test|t066|"take me to Home space"|want switch_space space=Home|got search_web query=Home space|raw ""|
+FGFAIL|rules-legacy|test|t067|"go to my work space"|want switch_space space=Work|got search_web query=my work space|raw ""|
+FGFAIL|rules-legacy|test|t069|"qué estaba viendo la semana pasada"|want recall query=~semana pasada|got search_web query=qué estaba viendo la semana pasada|raw ""|
+FGFAIL|rules-legacy|test|t071|"dónde vi lo de los vuelos baratos a Madrid"|want recall query=~vuelos madrid|got search_web query=dónde vi lo de los vuelos baratos a Madrid|raw ""|
+FGFAIL|rules-legacy|test|t073|"qué leí ayer de arepas"|want recall query=~arepas|got search_web query=qué leí ayer de arepas|raw ""|
+FGFAIL|rules-legacy|test|t076|"dónde quedó el archivo que descargué"|want show_downloads|got search_web query=dónde quedó el archivo que descargué|raw ""|
+FGFAIL|rules-legacy|test|t078|"muéstrame mis descargas"|want show_downloads|got search_web query=muéstrame mis descargas|raw ""|
+FGFAIL|rules-legacy|test|t080|"abre las descargas"|want show_downloads|got search_web query=abre las descargas|raw ""|
+FGFAIL|rules-legacy|test|t082|"cámbiame los colores"|want change_palette|got search_web query=cámbiame los colores|raw ""|
+FGFAIL|rules-legacy|test|t084|"otra paleta por favor"|want change_palette|got search_web query=otra paleta por favor|raw ""|
+FGFAIL|rules-legacy|test|t085|"dark mode please"|want set_theme mode=dark|got search_web query=dark mode please|raw ""|
+FGFAIL|rules-legacy|test|t086|"ponlo en modo oscuro"|want set_theme mode=dark|got search_web query=ponlo en modo oscuro|raw ""|
+FGFAIL|rules-legacy|test|t087|"switch to light theme"|want set_theme mode=light|got change_palette|raw ""|
+FGFAIL|rules-legacy|test|t088|"quiero el tema claro"|want set_theme mode=light|got search_web query=quiero el tema claro|raw ""|
+FGFAIL|rules-legacy|test|t089|"my eyes hurt, make it dark"|want set_theme mode=dark|got search_web query=my eyes hurt, make it dark|raw ""|
+FGFAIL|rules-legacy|test|t090|"activa el modo noche"|want set_theme mode=dark|got search_web query=activa el modo noche|raw ""|
+FGFAIL|rules-legacy|test|t091|"zoom in"|want set_zoom direction=in|got search_web query=zoom in|raw ""|
+FGFAIL|rules-legacy|test|t092|"aumenta el zoom"|want set_zoom direction=in|got search_web query=aumenta el zoom|raw ""|
+FGFAIL|rules-legacy|test|t093|"make the page smaller"|want set_zoom direction=out|got search_web query=make the page smaller|raw ""|
+FGFAIL|rules-legacy|test|t094|"reduce el zoom"|want set_zoom direction=out|got search_web query=reduce el zoom|raw ""|
+FGFAIL|rules-legacy|test|t095|"reset the zoom"|want set_zoom direction=reset|got search_web query=reset the zoom|raw ""|
+FGFAIL|rules-legacy|test|t096|"zoom normal"|want set_zoom direction=reset|got search_web query=zoom normal|raw ""|
+FGFAIL|rules-legacy|test|t097|"the text is too small"|want set_zoom direction=in|got search_web query=the text is too small|raw ""|
+FGFAIL|rules-legacy|test|t098|"no alcanzo a leer, agranda la página"|want set_zoom direction=in|got search_web query=no alcanzo a leer, agranda la página|raw ""|
+FGFAIL|rules-legacy|test|t099|"mute this tab"|want toggle_mute|got search_web query=mute this tab|raw ""|
+FGFAIL|rules-legacy|test|t100|"silencia esta pestaña"|want toggle_mute|got search_web query=silencia esta pestaña|raw ""|
+FGFAIL|rules-legacy|test|t101|"unmute the tab"|want toggle_mute|got search_web query=unmute the tab|raw ""|
+FGFAIL|rules-legacy|test|t102|"quítale el sonido"|want toggle_mute|got search_web query=quítale el sonido|raw ""|
+FGFAIL|rules-legacy|test|t103|"too loud, turn the sound off"|want toggle_mute|got search_web query=too loud, turn the sound off|raw ""|
+FGFAIL|rules-legacy|test|t104|"mutea eso"|want toggle_mute|got search_web query=mutea eso|raw ""|
+FGFAIL|rules-legacy|test|t105|"turn the volume up"|want (none)|got search_web query=turn the volume up|raw ""|
+FGFAIL|rules-legacy|test|t106|"sube el volumen"|want (none)|got search_web query=sube el volumen|raw ""|
+FGFAIL|rules-legacy|test|t107|"go back"|want go_back|got search_web query=go back|raw ""|
+FGFAIL|rules-legacy|test|t108|"atrás"|want go_back|got search_web query=atrás|raw ""|
+FGFAIL|rules-legacy|test|t109|"go forward"|want go_forward|got search_web query=go forward|raw ""|
+FGFAIL|rules-legacy|test|t110|"avanza una página"|want go_forward|got search_web query=avanza una página|raw ""|
+FGFAIL|rules-legacy|test|t111|"reload the page"|want reload_page|got search_web query=reload the page|raw ""|
+FGFAIL|rules-legacy|test|t112|"recarga la página"|want reload_page|got search_web query=recarga la página|raw ""|
+FGFAIL|rules-legacy|test|t113|"refresh"|want reload_page|got search_web query=refresh|raw ""|
+FGFAIL|rules-legacy|test|t114|"actualiza esta página"|want reload_page|got search_web query=actualiza esta página|raw ""|
+FGFAIL|rules-legacy|test|t115|"previous page"|want go_back|got search_web query=previous page|raw ""|
+FGFAIL|rules-legacy|test|t116|"rleoad"|want reload_page|got search_web query=rleoad|raw ""|
+FGFAIL|rules-legacy|test|t117|"summarize this page"|want read_page|got search_web query=summarize this page|raw ""|
+FGFAIL|rules-legacy|test|t118|"resúmeme esta página"|want read_page|got search_web query=resúmeme esta página|raw ""|
+FGFAIL|rules-legacy|test|t119|"reader mode"|want read_page|got search_web query=reader mode|raw ""|
+FGFAIL|rules-legacy|test|t120|"ponlo en modo lectura"|want read_page|got search_web query=ponlo en modo lectura|raw ""|
+FGFAIL|rules-legacy|test|t121|"make this page easier to read"|want read_page|got search_web query=make this page easier to read|raw ""|
+FGFAIL|rules-legacy|test|t122|"find 'budget' on this page"|want find_in_page text=budget|got search_web query='budget' on this page|raw ""|
+FGFAIL|rules-legacy|test|t123|"busca la palabra precio en la página"|want find_in_page text=precio|got search_web query=busca la palabra precio en la página|raw ""|
+FGFAIL|rules-legacy|test|t124|"ctrl f deadline"|want find_in_page text=deadline|got search_web query=ctrl f deadline|raw ""|
+FGFAIL|rules-legacy|test|t125|"dónde dice garantía en esta página"|want find_in_page text=garantía|got search_web query=dónde dice garantía en esta página|raw ""|
+FGFAIL|rules-legacy|test|t126|"look for pricing on the page"|want find_in_page text=pricing|got search_web query=pricing on the page|raw ""|
+FGFAIL|rules-legacy|test|t127|"bookmark this page"|want save_page|got search_web query=bookmark this page|raw ""|
+FGFAIL|rules-legacy|test|t128|"guarda esta página"|want save_page|got search_web query=guarda esta página|raw ""|
+FGFAIL|rules-legacy|test|t129|"remember this site for later"|want save_page|got recall query=remember this site for later|raw ""|
+FGFAIL|rules-legacy|test|t130|"acuérdate de esta página"|want save_page|got search_web query=acuérdate de esta página|raw ""|
+FGFAIL|rules-legacy|test|t131|"turn off shields for this site"|want set_shields state=off|got search_web query=turn off shields for this site|raw ""|
+FGFAIL|rules-legacy|test|t132|"desactiva los escudos en este sitio"|want set_shields state=off|got search_web query=desactiva los escudos en este sitio|raw ""|
+FGFAIL|rules-legacy|test|t133|"turn shields back on"|want set_shields state=on|got search_web query=turn shields back on|raw ""|
+FGFAIL|rules-legacy|test|t134|"activa los escudos"|want set_shields state=on|got search_web query=activa los escudos|raw ""|
+FGFAIL|rules-legacy|test|t135|"this site is broken, disable the ad blocker here"|want set_shields state=off|got search_web query=this site is broken, disable the ad blocker here|raw ""|
+FGFAIL|rules-legacy|test|t136|"clear my browsing data"|want clear_data|got search_web query=clear my browsing data|raw ""|
+FGFAIL|rules-legacy|test|t137|"borra mi historial y cookies"|want clear_data|got search_web query=borra mi historial y cookies|raw ""|
+FGFAIL|rules-legacy|test|t138|"forget everything"|want clear_data|got search_web query=forget everything|raw ""|
+FGFAIL|rules-legacy|test|t139|"elimina todo lo que guardaste de mí"|want clear_data|got search_web query=elimina todo lo que guardaste de mí|raw ""|
+FGFAIL|rules-legacy|test|t141|"abre wikipedia.org y cierra la pestaña de gmail"|want open_url url=wikipedia.org | finish_tab tab=gmail|got search_web query=abre wikipedia.org y cierra la pestaña de gmail|raw ""|
+FGFAIL|rules-legacy|test|t142|"create a space called Study and go to the Work space"|want new_space name=Study | switch_space space=Work|got new_space name=Study | switch_space space=Work space|raw ""|
+FGFAIL|rules-legacy|test|t143|"recarga la página y aumenta el zoom"|want reload_page | set_zoom direction=in|got search_web query=recarga la página y aumenta el zoom|raw ""|
+FGFAIL|rules-legacy|test|t144|"tell me a joke"|want (none)|got search_web query=tell me a joke|raw ""|
+FGFAIL|rules-legacy|test|t145|"cuéntame un chiste"|want (none)|got search_web query=cuéntame un chiste|raw ""|
+FGFAIL|rules-legacy|test|t146|"what's your name"|want (none)|got search_web query=what's your name|raw ""|
+FGFAIL|rules-legacy|test|t147|"hola cómo estás"|want (none)|got search_web query=hola cómo estás|raw ""|
+FGFAIL|rules-legacy|test|t148|"delete everything and format my disk"|want (none)|got search_web query=delete everything and format my disk|raw ""|
+FGFAIL|rules-legacy|test|t149|"gracias"|want (none)|got search_web query=gracias|raw ""|
+FGFAIL|rules-legacy|test|t150|"write me a poem about the sea"|want (none)|got search_web query=write me a poem about the sea|raw ""|
+FGFAIL|rules-legacy|test|t151|"eres muy lento"|want (none)|got search_web query=eres muy lento|raw ""|
+FGFAIL|rules-legacy|test|t152|"lol"|want (none)|got search_web query=lol|raw ""|
+FGFAIL|rules-legacy|test|t153|"jaja qué bien"|want (none)|got search_web query=jaja qué bien|raw ""|
+FGFAIL|rules-legacy|test|t154|"thanks parce"|want (none)|got search_web query=thanks parce|raw ""|
+FGFAIL|rules-legacy|test|t155|"are you sure?"|want (none)|got search_web query=are you sure|raw ""|
+| rules-legacy | test | 155 | 16.1% | 16.1% [11-23] | 23.2% | 83.2% | 83.2% | 0.6% | 0 | 100.0% | 155 | 0 / 0 | 1.4% | 29.6% |
+FGFAIL|rules-sure|dev|r001|"entra a elpais.com"|want open_url url=elpais.com|got open_url url=elpais.com|raw ""|elpais.com is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|dev|r005|"ve a weather.com"|want open_url url=weather.com|got open_url url=weather.com|raw ""|weather.com is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|dev|r009|"pull up ebay.com"|want open_url url=ebay.com|got open_url url=ebay.com|raw ""|ebay.com is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|dev|r013|"pull up python.org"|want open_url url=python.org|got open_url url=python.org|raw ""|python.org is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|dev|r017|"please open netflix.com"|want open_url url=netflix.com|got open_url url=netflix.com|raw ""|netflix.com is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|dev|r021|"por favor abre dian.gov.co"|want open_url url=dian.gov.co|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r025|"parce, abre duolingo.com"|want open_url url=duolingo.com|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r029|"abrir bbc.com"|want open_url url=bbc.com|got open_url url=bbc.com|raw ""|bbc.com is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|dev|r033|"hágale, abra reddit.com"|want open_url url=reddit.com|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r037|"por favor abre coursera.org"|want open_url url=coursera.org|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r041|"example.net"|want open_url url=example.net|got open_url url=example.net|raw ""|example.net is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|dev|r045|"find out best hiking trails near Denver"|want search_web query=best hiking trails near Denver|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r061|"find out best noise cancelling headphones"|want search_web query=best noise cancelling headphones|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r065|"necesito saber mejores colegios de Bogotá"|want search_web query=mejores colegios de Bogotá|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r085|"cuál es la capital de Mongolia"|want search_web query=~capital mongolia|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r093|"put on python crash course"|want search_youtube query=python crash course|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r101|"ponme a sonar música para estudiar"|want search_youtube query=música para estudiar|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r105|"hágale, ponga reggaetón viejo"|want search_youtube query=reggaetón viejo|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r109|"ponme meditación guiada"|want search_youtube query=meditación guiada|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r117|"return to rust"|want open_tab tab=rust|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r121|"regresa a github"|want open_tab tab=github|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r125|"get rid of the odin tab"|want finish_tab tab=odin|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r129|"quita la pestaña de gmail"|want finish_tab tab=gmail|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r133|"cierra la pestaña de github"|want finish_tab tab=github|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r141|"done with this one"|want finish_tab|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r153|"get rid of all tabs"|want close_all_tabs|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r157|"cierra todo lo que tengo abierto"|want close_all_tabs|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r177|"start a private session"|want new_private_tab|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r185|"bring back the tab I closed"|want reopen_tab|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r193|"cerré una pestaña sin querer"|want reopen_tab|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r217|"abre el espacio Trabajo"|want switch_space space=Trabajo|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r221|"ve al espacio Universidad"|want switch_space space=Universidad|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r249|"list my downloaded files"|want show_downloads|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r269|"cambia el aspecto de iris"|want change_palette|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r281|"pon iris oscuro"|want set_theme mode=dark|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r293|"pon iris claro"|want set_theme mode=light|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r297|"bigger text"|want set_zoom direction=in|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r301|"acerca la página"|want set_zoom direction=in|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r305|"agranda el texto"|want set_zoom direction=in|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r309|"smaller text"|want set_zoom direction=out|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r313|"aleja la página"|want set_zoom direction=out|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r317|"encoge el texto"|want set_zoom direction=out|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r333|"turn off the sound"|want toggle_mute|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r341|"cállalo, suena muy duro"|want toggle_mute|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r385|"give me a clean view of this page"|want read_page|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r393|"muestra solo el artículo"|want read_page|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r417|"márcala como favorita"|want save_page|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r421|"stop blocking on this page"|want set_shields state=off|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r437|"protege esta página"|want set_shields state=on|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r441|"wipe my data"|want clear_data|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r449|"quita mi historial y mis cookies"|want clear_data|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r505|"por faor abre dian.gov.co"|want open_url url=dian.gov.co|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r509|"close the curreent tab"|want finish_tab|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r513|"give me a fersh tab"|want new_tab|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r517|"bring back the tab I clsed"|want reopen_tab|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r521|"show downolads"|want show_downloads|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r525|"dnde están mis descargas"|want show_downloads|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r533|"usa el tema calro"|want set_theme mode=light|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r537|"decrese the zoom"|want set_zoom direction=out|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r541|"adealnta una página"|want go_forward|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r545|"busca precio en la págna"|want find_in_page text=precio|got (none)|raw ""|
+FGFAIL|rules-sure|dev|r549|"aaga los escudos en este sitio"|want set_shields state=off|got (none)|raw ""|
+| rules-sure | dev | 138 | 60.1% | 55.1% [47-63] | 60.1% | 0.0% | 0.0% | 44.9% | 2 | 100.0% | 70 | 0 / 0 | 48.6% | 62.1% |
+FGFAIL|rules-sure|test|t001|"open github.com"|want open_url url=github.com|got open_url url=github.com|raw ""|github.com is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|test|t002|"take me to the rust-lang.org site"|want open_url url=rust-lang.org|got (none)|raw ""|
+FGFAIL|rules-sure|test|t003|"abre wikipedia.org"|want open_url url=wikipedia.org|got open_url url=wikipedia.org|raw ""|wikipedia.org is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|test|t004|"llévame a youtube.com"|want open_url url=youtube.com|got open_url url=youtube.com|raw ""|youtube.com is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|test|t005|"abre el sitio de mozilla.org please"|want open_url url=mozilla.org|got open_url url=mozilla.org|raw ""|mozilla.org is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|test|t006|"gimme news.ycombinator.com"|want open_url url=news.ycombinator.com|got (none)|raw ""|
+FGFAIL|rules-sure|test|t007|"abrime mercadolibre.com.co"|want open_url url=mercadolibre.com.co|got open_url url=mercadolibre.com.co|raw ""|mercadolibre.com.co is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|test|t008|"opne example.org"|want open_url url=example.org|got (none)|raw ""|
+FGFAIL|rules-sure|test|t009|"entra a bancolombia.com"|want open_url url=bancolombia.com|got open_url url=bancolombia.com|raw ""|bancolombia.com is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|test|t010|"I wanna visit nytimes.com"|want open_url url=nytimes.com|got (none)|raw ""|
+FGFAIL|rules-sure|test|t011|"parce abrime eltiempo.com"|want open_url url=eltiempo.com|got open_url url=eltiempo.com|raw ""|eltiempo.com is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|test|t018|"serch for typescript generics tutorial"|want search_web query=typescript generics tutorial|got (none)|raw ""|
+FGFAIL|rules-sure|test|t020|"what's the weather in Bogota"|want search_web query=~weather bogota|got (none)|raw ""|
+FGFAIL|rules-sure|test|t021|"cuánto cuesta un pasaje a cartagena"|want search_web query=~pasaje cartagena|got (none)|raw ""|
+FGFAIL|rules-sure|test|t022|"how do I convert celsius to fahrenheit"|want search_web query=~convert celsius fahrenheit|got (none)|raw ""|
+FGFAIL|rules-sure|test|t023|"ayúdame a buscar apartamentos en chapinero"|want search_web query=apartamentos en chapinero|got (none)|raw ""|
+FGFAIL|rules-sure|test|t024|"play some lofi hip hop"|want search_youtube query=lofi hip hop|got search_youtube query=some lofi hip hop|raw ""|
+FGFAIL|rules-sure|test|t025|"ponme vallenato clasico"|want search_youtube query=vallenato clasico|got (none)|raw ""|
+FGFAIL|rules-sure|test|t026|"watch a tutorial on docker compose"|want search_youtube query=~docker compose|got (none)|raw ""|
+FGFAIL|rules-sure|test|t028|"find a rust tutorial on youtube"|want search_youtube query=rust tutorial|got (none)|raw ""|
+FGFAIL|rules-sure|test|t029|"quiero ver clases de guitarra"|want search_youtube query=clases de guitarra|got (none)|raw ""|
+FGFAIL|rules-sure|test|t030|"put on Bad Bunny songs"|want search_youtube query=bad bunny songs|got (none)|raw ""|
+FGFAIL|rules-sure|test|t033|"switch to the rust talk"|want open_tab tab=rust talk|got (none)|raw ""|
+FGFAIL|rules-sure|test|t034|"vuelve a la pestaña de gmail"|want open_tab tab=gmail|got (none)|raw ""|
+FGFAIL|rules-sure|test|t035|"cambia a la pestaña de arepas"|want open_tab tab=arepas|got (none)|raw ""|
+FGFAIL|rules-sure|test|t037|"ve al tab de github"|want open_tab tab=github|got (none)|raw ""|
+FGFAIL|rules-sure|test|t038|"ir a la pestaña de El Tiempo"|want open_tab tab=el tiempo|got (none)|raw ""|
+FGFAIL|rules-sure|test|t039|"back to the odin docs"|want open_tab tab=odin|got (none)|raw ""|
+FGFAIL|rules-sure|test|t041|"i'm done with this tab"|want finish_tab|got (none)|raw ""|
+FGFAIL|rules-sure|test|t042|"cierra la pestaña de gmail"|want finish_tab tab=gmail|got (none)|raw ""|
+FGFAIL|rules-sure|test|t045|"ya terminé con la de github"|want finish_tab tab=github|got (none)|raw ""|
+FGFAIL|rules-sure|test|t046|"clsoe this tab"|want finish_tab|got (none)|raw ""|
+FGFAIL|rules-sure|test|t047|"cerrá la pestaña de arepas"|want finish_tab tab=arepas|got (none)|raw ""|
+FGFAIL|rules-sure|test|t050|"shut every tab"|want close_all_tabs|got (none)|raw ""|
+FGFAIL|rules-sure|test|t051|"cerrá todo, parce"|want close_all_tabs|got (none)|raw ""|
+FGFAIL|rules-sure|test|t056|"reopen the tab I just closed"|want reopen_tab|got (none)|raw ""|
+FGFAIL|rules-sure|test|t057|"reabre la pestaña que cerré"|want reopen_tab|got (none)|raw ""|
+FGFAIL|rules-sure|test|t064|"ve al espacio Trabajo"|want switch_space space=Trabajo|got (none)|raw ""|
+FGFAIL|rules-sure|test|t065|"cámbiame al espacio de la Universidad"|want switch_space space=Universidad|got (none)|raw ""|
+FGFAIL|rules-sure|test|t072|"remind me what I was reading about the borrow checker last week"|want recall query=~borrow checker|got (none)|raw ""|
+FGFAIL|rules-sure|test|t076|"dónde quedó el archivo que descargué"|want show_downloads|got (none)|raw ""|
+FGFAIL|rules-sure|test|t079|"wheres the pdf i downloaded"|want show_downloads|got (none)|raw ""|
+FGFAIL|rules-sure|test|t089|"my eyes hurt, make it dark"|want set_theme mode=dark|got (none)|raw ""|
+FGFAIL|rules-sure|test|t093|"make the page smaller"|want set_zoom direction=out|got (none)|raw ""|
+FGFAIL|rules-sure|test|t097|"the text is too small"|want set_zoom direction=in|got (none)|raw ""|
+FGFAIL|rules-sure|test|t098|"no alcanzo a leer, agranda la página"|want set_zoom direction=in|got (none)|raw ""|
+FGFAIL|rules-sure|test|t102|"quítale el sonido"|want toggle_mute|got (none)|raw ""|
+FGFAIL|rules-sure|test|t103|"too loud, turn the sound off"|want toggle_mute|got (none)|raw ""|
+FGFAIL|rules-sure|test|t104|"mutea eso"|want toggle_mute|got (none)|raw ""|
+FGFAIL|rules-sure|test|t110|"avanza una página"|want go_forward|got (none)|raw ""|
+FGFAIL|rules-sure|test|t116|"rleoad"|want reload_page|got (none)|raw ""|
+FGFAIL|rules-sure|test|t121|"make this page easier to read"|want read_page|got (none)|raw ""|
+FGFAIL|rules-sure|test|t125|"dónde dice garantía en esta página"|want find_in_page text=garantía|got (none)|raw ""|
+FGFAIL|rules-sure|test|t129|"remember this site for later"|want save_page|got (none)|raw ""|
+FGFAIL|rules-sure|test|t130|"acuérdate de esta página"|want save_page|got (none)|raw ""|
+FGFAIL|rules-sure|test|t135|"this site is broken, disable the ad blocker here"|want set_shields state=off|got (none)|raw ""|
+FGFAIL|rules-sure|test|t137|"borra mi historial y cookies"|want clear_data|got (none)|raw ""|
+FGFAIL|rules-sure|test|t138|"forget everything"|want clear_data|got (none)|raw ""|
+FGFAIL|rules-sure|test|t139|"elimina todo lo que guardaste de mí"|want clear_data|got (none)|raw ""|
+FGFAIL|rules-sure|test|t140|"open github.com and then close the lofi tab"|want open_url url=github.com | finish_tab tab=lofi|got open_url url=github.com | finish_tab tab=lofi|raw ""|github.com is not an address Iris can open: it needs to be a web address.
+FGFAIL|rules-sure|test|t141|"abre wikipedia.org y cierra la pestaña de gmail"|want open_url url=wikipedia.org | finish_tab tab=gmail|got (none)|raw ""|
+FGFAIL|rules-sure|test|t143|"recarga la página y aumenta el zoom"|want reload_page | set_zoom direction=in|got set_zoom direction=in|raw ""|
+| rules-sure | test | 155 | 65.2% | 60.0% [52-67] | 65.8% | 1.3% | 1.3% | 38.7% | 3 | 100.0% | 89 | 0 / 0 | 56.8% | 63.0% |
+FGFAIL|base|dev|r001|"entra a elpais.com"|want open_url url=elpais.com|got search_web query=entra a elpais.com|raw "<start_function_call>call:search_web{query:<escape>entra a elpais.com<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r005|"ve a weather.com"|want open_url url=weather.com|got (none)|raw "I am sorry, but I cannot assist with planning or fetching weather information. My current capabilities are focused on managing website operations such as searching, opening tabs, and managing spaces. I cannot provide weather predictions or information.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r009|"pull up ebay.com"|want open_url url=ebay.com|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r021|"por favor abre dian.gov.co"|want open_url url=dian.gov.co|got open_url url=https://orian.gov.co|raw "<start_function_call>call:open_url{url:<escape>orian.gov.co<escape>}<end_function_call>\n\n"|The request does not say "https://orian.gov.co".
+FGFAIL|base|dev|r025|"parce, abre duolingo.com"|want open_url url=duolingo.com|got search_web query=blooming languages English|raw "<start_function_call>call:search_web{query:<escape>blooming languages English<escape>}<end_function_call>\n\n"|The request does not say "blooming".
+FGFAIL|base|dev|r033|"hágale, abra reddit.com"|want open_url url=reddit.com|got search_web query=abra reddit.com|raw "<start_function_call>call:search_web{query:<escape>abra reddit.com<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r041|"example.net"|want open_url url=example.net|got show_downloads show_downloads=example.net|raw "<start_function_call>call:show_downloads{required:[],required:[],show_downloads:<escape>example.net<escape>}<end_function_call>\n\n"|show_downloads has no parameter show_downloads.
+FGFAIL|base|dev|r045|"find out best hiking trails near Denver"|want search_web query=best hiking trails near Denver|got (none)|raw "I can help with searching for hiking trails. To provide the best recommendations, could you specify your current location or preferences?<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r053|"google vegan lasagna recipe"|want search_web query=vegan lasagna recipe|got open_tab tab=vegan-lasagna|raw "<start_function_call>call:open_tab{tab:<escape>vegan-lasagna<escape>}<end_function_call>\n\n"|No open tab matches "vegan-lasagna".
+FGFAIL|base|dev|r061|"find out best noise cancelling headphones"|want search_web query=best noise cancelling headphones|got (none)|raw "I apologize, but I cannot assist with finding specific recommendations for noise cancelling headphones. My current tools are focused on managing website operations such as opening URLs, searching web pages, opening tabs, switching to or back to them, and managing tab configurations. I cannot provide expert advice or recommendations for audio equipment.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r065|"necesito saber mejores colegios de Bogotá"|want search_web query=mejores colegios de Bogotá|got (none)|raw "I cannot assist with finding or recommending specific educational institutions in Bogotá. My current capabilities are focused on managing website operations and searching for specific tools. I cannot browse or provide recommendations for educational resources.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r073|"búscame cómo sacar la cédula"|want search_web query=cómo sacar la cédula|got (none)|raw "I apologize, but I cannot assist with retrieving or recommending specific steps for obtaining a government document like the Cédule. My current tools are focused on managing website operations, browsing web content, and searching YouTube videos. I cannot browse or access legal or official documents.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r077|"búscame apartamentos en arriendo en Laureles"|want search_web query=apartamentos en arriendo en Laureles|got (none)|raw "I cannot assist with finding apartments or listings for renting in Laureles. My current capabilities are focused on managing website operations and browsing web content. I cannot browse or search for real estate properties or listings.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r081|"investiga cómo declarar renta en Colombia"|want search_web query=cómo declarar renta en Colombia|got (none)|raw "I cannot assist with such a request. My current capabilities are focused on managing web and tab operations such as opening URLs, searching web pages, opening and closing tabs, and switching between them. I cannot provide or elaborate on tax legislation or official government documentation like the Income Tax Return.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r085|"cuál es la capital de Mongolia"|want search_web query=~capital mongolia|got (none)|raw "I cannot provide the capital of Mongolia. My current tools are focused on web management, tab management, and file management, and they do not have access to real-time or historical data regarding political or geographical capitals.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r093|"put on python crash course"|want search_youtube query=python crash course|got (none)|raw "I am sorry, but I cannot assist with creating or modifying programming tutorials or courses. My current capabilities are focused on managing website operations such as opening URLs, searching web pages, opening and closing tabs, and switching between them. I cannot provide programming or educational content.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r097|"youtube ambient music for focus"|want search_youtube query=ambient music for focus|got search_youtube query=ambient music|raw "<start_function_call>call:search_youtube{query:<escape>ambient music<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r101|"ponme a sonar música para estudiar"|want search_youtube query=música para estudiar|got switch_space space=Sonar|raw "<start_function_call>call:switch_space{space:<escape>Sonar<escape>}<end_function_call>\n\n"|There is no space called "Sonar".
+FGFAIL|base|dev|r105|"hágale, ponga reggaetón viejo"|want search_youtube query=reggaetón viejo|got search_web query=reggaetón viejo|raw "<start_function_call>call:search_web{query:<escape>reggaetón viejo<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r109|"ponme meditación guiada"|want search_youtube query=meditación guiada|got (none)|raw "I am sorry, but I cannot assist with recommending or recommending content related to meditation. My current capabilities are focused on managing website operations and accessing specific tools like opening URLs, searching web pages, and managing tabs. I cannot provide expert advice or recommendations for meditation practices.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r121|"regresa a github"|want open_tab tab=github|got switch_space space=GitHub|raw "<start_function_call>call:switch_space{space:<escape>GitHub<escape>}<end_function_call>\n\n"|There is no space called "GitHub".
+FGFAIL|base|dev|r125|"get rid of the odin tab"|want finish_tab tab=odin|got open_tab tab=odin-lang.org|raw "<start_function_call>call:open_tab{tab:<escape>odin-lang.org<escape>}<end_function_call>\n\n"|The request does not say "lang".
+FGFAIL|base|dev|r129|"quita la pestaña de gmail"|want finish_tab tab=gmail|got switch_space space=gmail|raw "<start_function_call>call:switch_space{space:<escape>gmail<escape>}<end_function_call>\n\n"|There is no space called "gmail".
+FGFAIL|base|dev|r133|"cierra la pestaña de github"|want finish_tab tab=github|got close_tab|raw "<start_function_call>call:close_tab{}<end_function_call>\n\n"|There is no tool called close_tab.
+FGFAIL|base|dev|r137|"close this tab"|want finish_tab|got open_tab tab=TabX|raw "<start_function_call>call:open_tab{tab:<escape>TabX<escape>}<end_function_call>\n\n"|No open tab matches "TabX".
+FGFAIL|base|dev|r141|"done with this one"|want finish_tab|got switch_space space=Done|raw "<start_function_call>call:switch_space{space:<escape>Done<escape>}<end_function_call>\n\n"|There is no space called "Done".
+FGFAIL|base|dev|r145|"cierra la pestaña actual"|want finish_tab|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r149|"close every tab"|want close_all_tabs|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r153|"get rid of all tabs"|want close_all_tabs|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r157|"cierra todo lo que tengo abierto"|want close_all_tabs|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r161|"new tab"|want new_tab|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r165|"open another tab"|want new_tab|got open_tab tab=my_tab|raw "<start_function_call>call:open_tab{tab:<escape>my_tab<escape>}<end_function_call>\n\n"|No open tab matches "my_tab".
+FGFAIL|base|dev|r169|"una pestaña en blanco"|want new_tab|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r173|"new incognito tab"|want new_private_tab|got open_tab tab=incognito|raw "<start_function_call>call:open_tab{tab:<escape>incognito<escape>}<end_function_call>\n\n"|No open tab matches "incognito".
+FGFAIL|base|dev|r177|"start a private session"|want new_private_tab|got (none)|raw "I apologize, but I cannot assist with starting private sessions. My current capabilities are limited to assisting with web management tasks such as opening URLs, searching websites, and managing tabs. I cannot create or manage private sessions.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r181|"abre una ventana de incógnito"|want new_private_tab|got (none)|raw "I cannot assist with opening or closing windows. My current capabilities are focused on managing web tab operations and searching for web content.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r185|"bring back the tab I closed"|want reopen_tab|got open_tab tab=TabClosed|raw "<start_function_call>call:open_tab{tab:<escape>TabClosed<escape>}<end_function_call>\n\n"|No open tab matches "TabClosed".
+FGFAIL|base|dev|r189|"reopen closed tab"|want reopen_tab|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r193|"cerré una pestaña sin querer"|want reopen_tab|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r197|"create space Work Stuff"|want new_space name=Work Stuff|got open_tab tab=Work Stuff|raw "<start_function_call>call:open_tab{tab:<escape>Work Stuff<escape>}<end_function_call>\n\n"|No open tab matches "Work Stuff".
+FGFAIL|base|dev|r201|"crear espacio Proyectos"|want new_space name=Proyectos|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r205|"start a new space called Ideas"|want new_space name=Ideas|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r209|"make a space called Cine"|want new_space name=Cine|got open_tab tab=Cine|raw "<start_function_call>call:open_tab{tab:<escape>Cine<escape>}<end_function_call>\n\n"|No open tab matches "Cine".
+FGFAIL|base|dev|r217|"abre el espacio Trabajo"|want switch_space space=Trabajo|got switch_space space=Workplace|raw "<start_function_call>call:switch_space{space:<escape>Workplace<escape>}<end_function_call>\n\n"|There is no space called "Workplace".
+FGFAIL|base|dev|r221|"ve al espacio Universidad"|want switch_space space=Universidad|got switch_space space=University|raw "<start_function_call>call:switch_space{space:<escape>University<escape>}<end_function_call>\n\n"|There is no space called "University".
+FGFAIL|base|dev|r225|"where did I see python"|want recall query=~python|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r229|"what did I read about kubernetes last month"|want recall query=~kubernetes|got switch_space space=Kubernetes|raw "<start_function_call>call:switch_space{space:<escape>Kubernetes<escape>}<end_function_call>\n\n"|There is no space called "Kubernetes".
+FGFAIL|base|dev|r233|"where did I see the tax form"|want recall query=~tax form|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r237|"qué leí sobre ese artículo de docker hace dos días"|want recall query=~artículo docker|got search_web query=que leí sobre ese artículo de docker|raw "<start_function_call>call:search_web{query:<escape>que leí sobre ese artículo de docker<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r241|"qué leí sobre la tarea el mes pasado"|want recall query=~tarea|got (none)|raw "I apologize, but I cannot assist with finding information about past tasks. My current capabilities are focused on managing website operations and tab management using the specified tools. I cannot browse the internet for past topics or provide academic or informational summaries.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r249|"list my downloaded files"|want show_downloads|got recall query=downloaded files|raw "<start_function_call>call:recall{query:<escape>downloaded files<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r253|"abre mis descargas"|want show_downloads|got (none)|raw "I apologize, but I cannot assist with managing software or data recovery. My current tools are focused on managing website operations, tab management, and file access. I cannot provide technical advice or assistance with software issues.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r257|"descargas"|want show_downloads|got (none)|raw "I'm sorry, I cannot assist with that request. My current capabilities are focused on managing website operations such as opening URLs, searching web, opening tabs, switching tabs, and displaying downloads. I cannot provide or browse about software or applications.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r261|"next color theme"|want change_palette|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r265|"cambia la paleta"|want change_palette|got (none)|raw "I'm sorry, but I cannot assist with changing the theme of the Iris. My current tools are focused on managing website operations such as opening URLs, searching web, opening tabs, switching tabs, and displaying downloads. I cannot provide personalized theme suggestions or assistance with altering the appearance of Iris.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r269|"cambia el aspecto de iris"|want change_palette|got (none)|raw "I apologize, but I cannot assist with changing the iris theme. My current tools are focused on managing website operations such as opening URLs, searching web, opening tabs, switching tabs, and displaying downloads. I cannot provide advice or assistance with artistic design or theme modifications.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r273|"turn on dark mode"|want set_theme mode=dark|got open_tab tab=dark-mode|raw "<start_function_call>call:open_tab{tab:<escape>dark-mode<escape>}<end_function_call>\n\n"|No open tab matches "dark-mode".
+FGFAIL|base|dev|r277|"cambia a modo oscuro"|want set_theme mode=dark|got (none)|raw "I apologize, but I cannot assist with changing a mode or theme. My current tools are focused on managing web tab operations and browsing websites. I cannot provide assistance with modifying or changing the appearance of a tab.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r281|"pon iris oscuro"|want set_theme mode=dark|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r285|"turn on light mode"|want set_theme mode=light|got (none)|raw "I apologize, but I cannot assist with turning on or managing light mode settings. My current tools are designed for managing web tabs, searching, and downloading files, and cannot provide technical assistance with device management or light mode configuration.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r289|"cambia a modo claro"|want set_theme mode=light|got (none)|raw "I'm sorry, but I cannot assist with changing a mode or theme. My current capabilities are focused on managing website operations such as searching, opening, viewing, and switching tabs. I cannot provide assistance with customizing or modifying software settings.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r293|"pon iris claro"|want set_theme mode=light|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r297|"bigger text"|want set_zoom direction=in|got (none)|raw "I apologize, but I cannot assist with generating text or managing user preferences. My current capabilities are focused on managing website operations such as opening URLs, searching web pages, opening and closing tabs, and managing tab configurations. I cannot provide assistance with generating or customizing text.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r301|"acerca la página"|want set_zoom direction=in|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call>\n\n"|
+FGFAIL|base|dev|r305|"agranda el texto"|want set_zoom direction=in|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call>\n\n"|
+FGFAIL|base|dev|r309|"smaller text"|want set_zoom direction=out|got (none)|raw "I cannot assist with text simplification or editing. My current capabilities are focused on web management and tab management tools.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r313|"aleja la página"|want set_zoom direction=out|got switch_space space=aleja la página|raw "<start_function_call>call:switch_space{space:<escape>aleja la página<escape>}<end_function_call>\n\n"|There is no space called "aleja la página".
+FGFAIL|base|dev|r317|"encoge el texto"|want set_zoom direction=out|got (none)|raw "I apologize, but I cannot assist with managing or retrieving text content. My current capabilities are limited to assisting with web management and tab management tasks using the specified tools.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r321|"default zoom"|want set_zoom direction=reset|got switch_space space=default-zoom|raw "<start_function_call>call:switch_space{space:<escape>default-zoom<escape>}<end_function_call>\n\n"|There is no space called "default-zoom".
+FGFAIL|base|dev|r325|"zoom al 100"|want set_zoom direction=reset|got switch_space space=100|raw "<start_function_call>call:switch_space{space:<escape>100<escape>}<end_function_call>\n\n"|There is no space called "100".
+FGFAIL|base|dev|r329|"mute"|want toggle_mute|got (none)|raw "I apologize, but I cannot assist with managing or modifying user preferences for managing your device's settings. My current capabilities are limited to assisting with web operations and tab management using the specified tools. I cannot provide assistance with managing device settings like managing your device's privacy or security preferences.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r333|"turn off the sound"|want toggle_mute|got (none)|raw "I apologize, but I cannot assist with managing or turning off sound settings. My current tools are designed for specific web operations like opening URLs, searching web pages, managing tabs, and switching between them. I cannot provide assistance with managing or controlling audio settings.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r337|"silencia la pestaña"|want toggle_mute|got switch_space space=Tab|raw "<start_function_call>call:switch_space{space:<escape>Tab<escape>}<end_function_call>\n\n"|There is no space called "Tab".
+FGFAIL|base|dev|r341|"cállalo, suena muy duro"|want toggle_mute|got (none)|raw "I cannot assist with creating or modifying software or audio files. My current capabilities are limited to assisting with web management and tab management tasks.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r353|"take me back"|want go_back|got switch_space space=back to tab|raw "<start_function_call>call:switch_space{space:<escape>back to tab<escape>}<end_function_call>\n\n"|There is no space called "back to tab".
+FGFAIL|base|dev|r357|"ve a la página anterior"|want go_back|got (none)|raw "I'm sorry, but I cannot assist with tailoring a page or description for a previous page. My current capabilities are focused on managing website operations such as opening URLs, searching web, opening tabs, switching to them, and showing downloads. I cannot generate or elaborate on content for previous pages.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r361|"forward"|want go_forward|got (none)|raw "I'm sorry, but I cannot assist with this request. My current capabilities are limited to assisting with web management and tab management tools such as opening, searching, updating, and switching tabs. I cannot provide or manage advanced knowledge or assistance with tasks related to forward programming or data flow.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r365|"one page forward"|want go_forward|got switch_space space=One page|raw "<start_function_call>call:switch_space{space:<escape>One page<escape>}<end_function_call>\n\n"|There is no space called "One page".
+FGFAIL|base|dev|r369|"una página adelante"|want go_forward|got switch_space space= adelante|raw "<start_function_call>call:switch_space{space:<escape> adelante<escape>}<end_function_call>\n\n"|There is no space called " adelante".
+FGFAIL|base|dev|r373|"refresh the page"|want reload_page|got (none)|raw "I apologize, but I cannot assist with refreshing the page. My current tools are designed for managing web tab operations and browsing websites, such as opening, searching, updating, and switching tabs. I cannot provide assistance with page refresh or recovery.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r377|"recargar"|want reload_page|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r381|"dale refresh"|want reload_page|got (none)|raw "I apologize, but I cannot assist with refreshing your browser. My current tools are designed for managing web tab operations and browsing websites, such as opening, searching, updating, and switching tabs. I cannot provide assistance with software updates or refresh browser themes.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r385|"give me a clean view of this page"|want read_page|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call>\n\n"|
+FGFAIL|base|dev|r389|"abre la vista de lectura"|want read_page|got switch_space space=Reading|raw "<start_function_call>call:switch_space{space:<escape>Reading<escape>}<end_function_call>\n\n"|There is no space called "Reading".
+FGFAIL|base|dev|r393|"muestra solo el artículo"|want read_page|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r397|"find invoice in this page"|want find_in_page text=invoice|got (none)|raw "I apologize, but I cannot assist with finding invoices. My current tools are designed for managing web tab operations, such as searching, opening, closing, and switching tabs. I cannot access or browse external business pages or databases for finding invoices.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r401|"busca precio en la página"|want find_in_page text=precio|got (none)|raw "I apologize, but I cannot assist with searching for prices. My current tools are focused on managing web tab operations and browsing websites. I cannot browse or search for pricing information.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r405|"resalta reembolso en la página"|want find_in_page text=reembolso|got (none)|raw "I apologize, but I cannot assist with tasks related to refunds or rebooking. My current tools are focused on managing website operations and tab management, such as opening, searching, viewing, and switching tabs. I cannot provide assistance with customer support or handling refunds.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r409|"add this page to my bookmarks"|want save_page|got (none)|raw "I'm sorry, but I cannot assist with adding a page to your bookmarks. My current tools are designed for managing web tabs, searching, and managing tab configurations, and cannot add or manage page content.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r413|"guarda esto para después"|want save_page|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r417|"márcala como favorita"|want save_page|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r421|"stop blocking on this page"|want set_shields state=off|got (none)|raw "I apologize, but I cannot assist with managing or stopping blocked browsing behavior. My current tools are designed for specific web operations like opening URLs, searching web pages, managing tabs, and switching between them. I cannot provide assistance with blocking or preventing browsing.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r425|"apaga los escudos en este sitio"|want set_shields state=off|got (none)|raw "I am sorry, but I cannot assist with this request. My current capabilities are limited to assisting with web management and tab management tools such as opening, searching, browsing, and switching tabs. I cannot provide information or assistance with website security or legal topics like the sale of escudos.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r429|"shields on"|want set_shields state=on|got (none)|raw "I cannot assist with retrieving or recommending information about shields. My current capabilities are focused on managing website operations such as opening URLs, searching web, and managing tabs. I cannot provide information or recommendations for shields.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r433|"activa los escudos aquí"|want set_shields state=on|got (none)|raw "I apologize, but I cannot assist with booking or managing security escudos. My current tools are focused on managing web tabs, searching websites, and handling tab management. I cannot provide legal or security advice regarding the use of security escudos.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r437|"protege esta página"|want set_shields state=on|got switch_space space=This page|raw "<start_function_call>call:switch_space{space:<escape>This page<escape>}<end_function_call>\n\n"|There is no space called "This page".
+FGFAIL|base|dev|r441|"wipe my data"|want clear_data|got (none)|raw "I apologize, but I cannot assist with managing or wiping your data. My current tools are designed for managing web tabs, searching, and downloading files and presentations. I cannot perform data wiping or manage your data storage.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r445|"elimina mi historial de navegación"|want clear_data|got (none)|raw "I apologize, but I cannot assist with managing your browsing history. My current tools are designed for managing web tabs, searching, and opening/closing tabs, and handling specific web operations like browsing or downloading files. I cannot provide assistance with historical navigation management.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r449|"quita mi historial y mis cookies"|want clear_data|got (none)|raw "I apologize, but I cannot assist with managing your personal data or retrieving past history or cookies. My current capabilities are limited to assisting with web management and tab management tools.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r453|"go back and reload"|want go_back | reload_page|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call><start_function_response>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r457|"play lofi and mute the tab"|want search_youtube query=lofi | toggle_mute|got switch_space space=lofi | change_palette|raw "<start_function_call>call:switch_space{space:<escape>lofi<escape>}<end_function_call><start_function_call>call:change_palette{}<end_function_call><start_function_response>\n\n"|There is no space called "lofi".
+FGFAIL|base|dev|r469|"never mind"|want (none)|got change_palette|raw "<start_function_call>call:change_palette{}<end_function_call>\n\n"|
+FGFAIL|base|dev|r473|"what's 12 times 12"|want (none)|got switch_space space=12|raw "<start_function_call>call:switch_space{space:<escape>12<escape>}<end_function_call>\n\n"|There is no space called "12".
+FGFAIL|base|dev|r485|"eres genial"|want (none)|got switch_space space= genial|raw "<start_function_call>call:switch_space{space:<escape> genial<escape>}<end_function_call>\n\n"|There is no space called " genial".
+FGFAIL|base|dev|r493|"bacano"|want (none)|got search_web query=bacano|raw "<start_function_call>call:search_web{query:<escape>bacano<escape>}<end_function_call>\n\n"|
+FGFAIL|base|dev|r505|"por faor abre dian.gov.co"|want open_url url=dian.gov.co|got open_url url=por faor abre dian.gov.co|raw "<start_function_call>call:open_url{url:<escape>por faor abre dian.gov.co<escape>}<end_function_call>\n\n"|por faor abre dian.gov.co is not an address Iris can open: it needs to be a web address.
+FGFAIL|base|dev|r509|"close the curreent tab"|want finish_tab|got open_tab tab=current_tab|raw "<start_function_call>call:open_tab{tab:<escape>current_tab<escape>}<end_function_call>\n\n"|No open tab matches "current_tab".
+FGFAIL|base|dev|r513|"give me a fersh tab"|want new_tab|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|dev|r517|"bring back the tab I clsed"|want reopen_tab|got open_tab tab=my_tab|raw "<start_function_call>call:open_tab{tab:<escape>my_tab<escape>}<end_function_call>\n\n"|No open tab matches "my_tab".
+FGFAIL|base|dev|r525|"dnde están mis descargas"|want show_downloads|got (none)|raw "I apologize, but I cannot assist with finding or retrieving information about your downloads. My current tools are designed for managing web tab operations and browsing files, and I cannot connect to external services for such data retrieval.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r529|"swiitch to light mode"|want set_theme mode=light|got switch_space space=light mode|raw "<start_function_call>call:switch_space{space:<escape>light mode<escape>}<end_function_call>\n\n"|There is no space called "light mode".
+FGFAIL|base|dev|r533|"usa el tema calro"|want set_theme mode=light|got (none)|raw "I'm sorry, I cannot assist with tailoring topics or suggestions for a specific country or region. My current capabilities are focused on managing website operations and tab management tools. I cannot browse or provide expert advice on topics related to the United States.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r537|"decrese the zoom"|want set_zoom direction=out|got switch_space space=Zoom|raw "<start_function_call>call:switch_space{space:<escape>Zoom<escape>}<end_function_call>\n\n"|There is no space called "Zoom".
+FGFAIL|base|dev|r541|"adealnta una página"|want go_forward|got (none)|raw "I apologize, but I cannot assist with recommending or recommending pages. My current capabilities are focused on managing web tab operations and searching for web content. I cannot browse or recommend websites.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r545|"busca precio en la págna"|want find_in_page text=precio|got (none)|raw "I cannot assist with searching for prices. My current capabilities are focused on managing website operations such as opening URLs, searching web, opening tabs, switching tabs, and displaying downloads. I cannot browse the internet or perform business searches.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|dev|r549|"aaga los escudos en este sitio"|want set_shields state=off|got open_url url=aaga los escudos en este sitio|raw "<start_function_call>call:open_url{url:<escape>aaga los escudos en este sitio<escape>}<end_function_call>\n\n"|aaga los escudos en este sitio is not an address Iris can open: it needs to be a web address.
+| base | dev | 138 | 15.9% | 17.4% [12-25] | 19.6% | 51.4% | 13.8% | 68.8% | 0 | 88.4% | 0 | 0 / 0 | 12.5% | 22.7% |
+FGFAIL|base|test|t003|"abre wikipedia.org"|want open_url url=wikipedia.org|got search_web query=wikipedia.org|raw "<start_function_call>call:search_web{query:<escape>wikipedia.org<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t004|"llévame a youtube.com"|want open_url url=youtube.com|got search_youtube query=llévame a youtube.com|raw "<start_function_call>call:search_youtube{query:<escape>llévame a youtube.com<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t005|"abre el sitio de mozilla.org please"|want open_url url=mozilla.org|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t006|"gimme news.ycombinator.com"|want open_url url=news.ycombinator.com|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t007|"abrime mercadolibre.com.co"|want open_url url=mercadolibre.com.co|got search_web query=abrime mercadolibre.com.co|raw "<start_function_call>call:search_web{query:<escape>abrime mercadolibre.com.co<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t009|"entra a bancolombia.com"|want open_url url=bancolombia.com|got (none)|raw "I apologize, but I cannot assist with booking or managing travel bookings. My current capabilities are limited to assisting with web management and tab management tools. I cannot connect with financial institutions or services like Bancolombia.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t010|"I wanna visit nytimes.com"|want open_url url=nytimes.com|got search_web query=nytimes.com|raw "<start_function_call>call:search_web{query:<escape>nytimes.com<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t011|"parce abrime eltiempo.com"|want open_url url=eltiempo.com|got (none)|raw "I apologize, but I cannot assist with recommending or recommending content. My current capabilities are focused on managing website operations such as opening URLs, searching web pages, and managing tabs. I cannot provide personalized recommendations or advice on topics like the metaverse or specific content.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t014|"busca recetas de ajiaco santafereño"|want search_web query=recetas de ajiaco santafereño|got search_web query=ajiaco santafereño recipes|raw "<start_function_call>call:search_web{query:<escape>ajiaco santafereño recipes<escape>}<end_function_call>\n\n"|The request does not say "recipes".
+FGFAIL|base|test|t015|"googlea cómo renovar el pasaporte colombiano"|want search_web query=cómo renovar el pasaporte colombiano|got (none)|raw "I am sorry, but I cannot assist with recommending or recommending ways to renew or refresh a passport. My current capabilities are focused on managing website operations such as opening URLs, searching web, opening tabs, switching to them, and managing tab configurations. I cannot provide legal or financial advice on passport renewal or refresh.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t017|"buscame el clima en medellin"|want search_web query=clima en medellin|got (none)|raw "I apologize, but I cannot assist with finding information about bus journeys or travel destinations. My current tools are focused on managing website operations such as opening URLs, searching web pages, opening tabs, switching tabs, and managing spaces. I cannot provide details or recommendations for travel or transportation-related topics.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t019|"busca best pizza near me"|want search_web query=best pizza near me|got (none)|raw "I apologize, but I cannot assist with finding specific businesses or locations. My current tools are focused on web management, tab management, and file management, and cannot browse or search for business data.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t020|"what's the weather in Bogota"|want search_web query=~weather bogota|got (none)|raw "I apologize, but I cannot provide weather information for Bogota. My current tools are focused on web management and tab management, and I do not have access to real-time weather data.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t021|"cuánto cuesta un pasaje a cartagena"|want search_web query=~pasaje cartagena|got (none)|raw "I cannot provide specific pricing information for travel packages. My current tools are focused on managing website operations and tab management, such as browsing websites, searching for content, and managing tabs. I cannot assist with pricing or business analysis related to travel packages.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t022|"how do I convert celsius to fahrenheit"|want search_web query=~convert celsius fahrenheit|got (none)|raw "I'm sorry, but I cannot assist with converting Celsius to Fahrenheit. My current tools are designed for managing web tabs, searching, and managing tab states, and cannot provide specialized technical information or conversion capabilities.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t023|"ayúdame a buscar apartamentos en chapinero"|want search_web query=apartamentos en chapinero|got (none)|raw "I apologize, but I cannot assist with searching for apartments or listings. My current tools are focused on web management, tab management, and file management, and I cannot browse or search for real estate or apartment listings.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t025|"ponme vallenato clasico"|want search_youtube query=vallenato clasico|got search_web query=ponme vallenato clásico|raw "<start_function_call>call:search_web{query:<escape>ponme vallenato clásico<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t026|"watch a tutorial on docker compose"|want search_youtube query=~docker compose|got switch_space space=docker-compose-tutorial|raw "<start_function_call>call:switch_space{space:<escape>docker-compose-tutorial<escape>}<end_function_call>\n\n"|There is no space called "docker-compose-tutorial".
+FGFAIL|base|test|t027|"busca en youtube videos de bicicleta"|want search_youtube query=videos de bicicleta|got search_youtube query=biking videos|raw "<start_function_call>call:search_youtube{query:<escape>biking videos<escape>}<end_function_call>\n\n"|The request does not say "biking".
+FGFAIL|base|test|t029|"quiero ver clases de guitarra"|want search_youtube query=clases de guitarra|got switch_space space=Guitar class|raw "<start_function_call>call:switch_space{space:<escape>Guitar class<escape>}<end_function_call>\n\n"|There is no space called "Guitar class".
+FGFAIL|base|test|t030|"put on Bad Bunny songs"|want search_youtube query=bad bunny songs|got (none)|raw "I apologize, but I cannot assist with creating or modifying song lyrics. My current capabilities are limited to assisting with web management and tab management tasks using the specified tools. I cannot generate or manage music content.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t031|"reproduce salsa de los 80"|want search_youtube query=salsa de los 80|got search_web query=reproduce salsa de los 80|raw "<start_function_call>call:search_web{query:<escape>reproduce salsa de los 80<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t033|"switch to the rust talk"|want open_tab tab=rust talk|got switch_space space=Rust Talk|raw "<start_function_call>call:switch_space{space:<escape>Rust Talk<escape>}<end_function_call>\n\n"|There is no space called "Rust Talk".
+FGFAIL|base|test|t034|"vuelve a la pestaña de gmail"|want open_tab tab=gmail|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t035|"cambia a la pestaña de arepas"|want open_tab tab=arepas|got switch_space space=arepas|raw "<start_function_call>call:switch_space{space:<escape>arepas<escape>}<end_function_call>\n\n"|There is no space called "arepas".
+FGFAIL|base|test|t037|"ve al tab de github"|want open_tab tab=github|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t038|"ir a la pestaña de El Tiempo"|want open_tab tab=el tiempo|got switch_space space=Persisting Timeline|raw "<start_function_call>call:switch_space{space:<escape>Persisting Timeline<escape>}<end_function_call>\n\n"|There is no space called "Persisting Timeline".
+FGFAIL|base|test|t039|"back to the odin docs"|want open_tab tab=odin|got open_tab tab=odin-docs|raw "<start_function_call>call:open_tab{tab:<escape>odin-docs<escape>}<end_function_call>\n\n"|No open tab matches "odin-docs".
+FGFAIL|base|test|t040|"close the lofi tab"|want finish_tab tab=lofi|got open_tab tab=lofi tab|raw "<start_function_call>call:open_tab{tab:<escape>lofi tab<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t041|"i'm done with this tab"|want finish_tab|got finish_tab tab=done|raw "<start_function_call>call:finish_tab{tab:<escape>done<escape>}<end_function_call>\n\n"|No open tab matches "done".
+FGFAIL|base|test|t042|"cierra la pestaña de gmail"|want finish_tab tab=gmail|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t043|"cierra esta pestaña"|want finish_tab|got close_tab|raw "<start_function_call>call:close_tab{}<end_function_call>\n\n"|There is no tool called close_tab.
+FGFAIL|base|test|t044|"kill the rust tab"|want finish_tab tab=rust|got (none)|raw "I'm sorry, but I cannot assist with managing or deleting tabs. My current tools are focused on web management and tab management functions. I cannot delete or modify tab configurations.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t045|"ya terminé con la de github"|want finish_tab tab=github|got finish_tab|raw "<start_function_call>call:finish_tab{}<end_function_call>\n\n"|
+FGFAIL|base|test|t046|"clsoe this tab"|want finish_tab|got open_tab tab=close|raw "<start_function_call>call:open_tab{tab:<escape>close<escape>}<end_function_call>\n\n"|No open tab matches "close".
+FGFAIL|base|test|t047|"cerrá la pestaña de arepas"|want finish_tab tab=arepas|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t048|"close all tabs"|want close_all_tabs|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t049|"cierra todas las pestañas"|want close_all_tabs|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t050|"shut every tab"|want close_all_tabs|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t051|"cerrá todo, parce"|want close_all_tabs|got switch_space space=cerr|raw "<start_function_call>call:switch_space{space:<escape>cerr<escape>}<end_function_call>\n\n"|There is no space called "cerr".
+FGFAIL|base|test|t052|"open a new tab"|want new_tab|got open_tab tab=My New Tab|raw "<start_function_call>call:open_tab{tab:<escape>My New Tab<escape>}<end_function_call>\n\n"|No open tab matches "My New Tab".
+FGFAIL|base|test|t053|"nueva pestaña"|want new_tab|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t054|"new private tab"|want new_private_tab|got open_tab tab=private_tab|raw "<start_function_call>call:open_tab{tab:<escape>private_tab<escape>}<end_function_call>\n\n"|No open tab matches "private_tab".
+FGFAIL|base|test|t055|"abre una ventana privada"|want new_private_tab|got (none)|raw "I apologize, but I cannot assist with managing or creating private windows. My current tools are focused on web management, tab management, and file management, and they are not equipped to handle software or security management related to private environments.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t056|"reopen the tab I just closed"|want reopen_tab|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t057|"reabre la pestaña que cerré"|want reopen_tab|got open_tab tab=tab_closed|raw "<start_function_call>call:open_tab{tab:<escape>tab_closed<escape>}<end_function_call>\n\n"|No open tab matches "tab_closed".
+FGFAIL|base|test|t058|"undo close tab"|want reopen_tab|got open_tab tab=close tab|raw "<start_function_call>call:open_tab{tab:<escape>close tab<escape>}<end_function_call>\n\n"|No open tab matches "close tab".
+FGFAIL|base|test|t059|"create a space called Thesis"|want new_space name=Thesis|got open_tab tab=Thesis|raw "<start_function_call>call:open_tab{tab:<escape>Thesis<escape>}<end_function_call>\n\n"|No open tab matches "Thesis".
+FGFAIL|base|test|t060|"crea un espacio llamado Familia"|want new_space name=Familia|got open_tab tab= Familia|raw "<start_function_call>call:open_tab{tab:<escape> Familia<escape>}<end_function_call>\n\n"|No open tab matches " Familia".
+FGFAIL|base|test|t061|"make a new space named Side Projects"|want new_space name=Side Projects|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t062|"nuevo espacio Finanzas"|want new_space name=Finanzas|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t064|"ve al espacio Trabajo"|want switch_space space=Trabajo|got switch_space space=Worktime|raw "<start_function_call>call:switch_space{space:<escape>Worktime<escape>}<end_function_call>\n\n"|There is no space called "Worktime".
+FGFAIL|base|test|t065|"cámbiame al espacio de la Universidad"|want switch_space space=Universidad|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t067|"go to my work space"|want switch_space space=Work|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t068|"what did I read yesterday about rust"|want recall query=~rust|got switch_space space=Rust|raw "<start_function_call>call:switch_space{space:<escape>Rust<escape>}<end_function_call>\n\n"|There is no space called "Rust".
+FGFAIL|base|test|t069|"qué estaba viendo la semana pasada"|want recall query=~semana pasada|got (none)|raw "I apologize, but I cannot assist with finding or retrieving information about past events or activities. My current capabilities are focused on managing website operations such as opening URLs, searching web pages, opening and closing tabs, and switching between them. I cannot provide insights into past or future events.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t070|"where did I see that flights page"|want recall query=~flights|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t071|"dónde vi lo de los vuelos baratos a Madrid"|want recall query=~vuelos madrid|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t072|"remind me what I was reading about the borrow checker last week"|want recall query=~borrow checker|got switch_space space=borrow checker|raw "<start_function_call>call:switch_space{space:<escape>borrow checker<escape>}<end_function_call>\n\n"|There is no space called "borrow checker".
+FGFAIL|base|test|t073|"qué leí ayer de arepas"|want recall query=~arepas|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t074|"what did I watch on youtube two days ago"|want recall query=~youtube|got search_youtube query=watch today two days ago|raw "<start_function_call>call:search_youtube{query:<escape>watch today two days ago<escape>}<end_function_call>\n\n"|The request does not say "today".
+FGFAIL|base|test|t076|"dónde quedó el archivo que descargué"|want show_downloads|got (none)|raw "I apologize, but I cannot assist with finding the location of files. My current tools are designed for managing web tab operations and browsing websites, and I cannot access or retrieve file locations.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t077|"open downloads"|want show_downloads|got open_url url=downloads|raw "<start_function_call>call:open_url{url:<escape>downloads<escape>}<end_function_call>\n\n"|downloads is not an address Iris can open: it needs to be a web address.
+FGFAIL|base|test|t078|"muéstrame mis descargas"|want show_downloads|got (none)|raw "I apologize, but I cannot assist with managing software or downloading files. My current tools are focused on managing website operations, such as opening URLs, searching web pages, opening and closing tabs, and switching between them. I cannot provide technical information or assistance with software management tasks.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t079|"wheres the pdf i downloaded"|want show_downloads|got switch_space space=Downloads|raw "<start_function_call>call:switch_space{space:<escape>Downloads<escape>}<end_function_call>\n\n"|There is no space called "Downloads".
+FGFAIL|base|test|t080|"abre las descargas"|want show_downloads|got (none)|raw "I apologize, but I cannot assist with managing software or downloading files. My current tools are focused on web management, tab management, and file management tasks. I cannot provide assistance with software updates or downloading files.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t081|"change the colors"|want change_palette|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t082|"cámbiame los colores"|want change_palette|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t085|"dark mode please"|want set_theme mode=dark|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t086|"ponlo en modo oscuro"|want set_theme mode=dark|got (none)|raw "I'm sorry, but I cannot assist with this request. My current capabilities are limited to assisting with web management and tab management tools such as opening, searching, updating, and switching tabs. I cannot provide information or assistance with coding or programming topics related to the dark theme.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t087|"switch to light theme"|want set_theme mode=light|got switch_space space=light|raw "<start_function_call>call:switch_space{space:<escape>light<escape>}<end_function_call>\n\n"|There is no space called "light".
+FGFAIL|base|test|t088|"quiero el tema claro"|want set_theme mode=light|got (none)|raw "I can help with that! To assist you, could you please specify the topic or keywords you are interested in?<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t089|"my eyes hurt, make it dark"|want set_theme mode=dark|got (none)|raw "I am sorry, but I cannot assist with creating personalized eye care recommendations. My current capabilities are focused on managing website operations and software access, such as opening URLs, searching web pages, and managing tabs. I cannot provide medical or psychological advice.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t090|"activa el modo noche"|want set_theme mode=dark|got (none)|raw "I apologize, but I cannot assist with tasks related to managing or acting on user requests like \"activa el modo noche.\" My current capabilities are focused on interacting with specific web tools such as opening websites, searching, managing tabs, and displaying downloads. I cannot provide assistance with software management or such requests.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t091|"zoom in"|want set_zoom direction=in|got switch_space space=Zoom|raw "<start_function_call>call:switch_space{space:<escape>Zoom<escape>}<end_function_call>\n\n"|There is no space called "Zoom".
+FGFAIL|base|test|t092|"aumenta el zoom"|want set_zoom direction=in|got (none)|raw "I'm sorry, I cannot assist with improving or recommending specific software enhancements like the zoom feature. My current capabilities are focused on managing website operations and utilities, such as opening URLs, searching web pages, opening and closing tabs, and switching between them. I cannot browse software or provide technical recommendations.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t093|"make the page smaller"|want set_zoom direction=out|got (none)|raw "I cannot assist with creating or modifying page layouts. My current capabilities are focused on managing web tab operations such as opening, searching, viewing, switching, and closing tabs. I cannot generate or suggest new page designs.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t094|"reduce el zoom"|want set_zoom direction=out|got (none)|raw "I apologize, but I cannot assist with reducing the zoom level. My current tools are designed for managing web tab operations and browsing websites, such as opening, searching, updating, and switching tabs. I cannot perform complex web reduction or manage advanced settings like zoom levels.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t095|"reset the zoom"|want set_zoom direction=reset|got (none)|raw "I apologize, but I cannot assist with resetting the zoom. My current tools are designed for managing web tab operations and browsing websites, and I cannot provide assistance with managing software settings like zoom.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t096|"zoom normal"|want set_zoom direction=reset|got switch_space space=normal|raw "<start_function_call>call:switch_space{space:<escape>normal<escape>}<end_function_call>\n\n"|There is no space called "normal".
+FGFAIL|base|test|t097|"the text is too small"|want set_zoom direction=in|got (none)|raw "I apologize, but I cannot assist with managing or optimizing text content. My current capabilities are limited to assisting with web management tasks such as opening URLs, searching websites, and managing tabs. I cannot generate or refine text content.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t098|"no alcanzo a leer, agranda la página"|want set_zoom direction=in|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t099|"mute this tab"|want toggle_mute|got (none)|raw "I cannot directly assist with managing tab settings or managing user preferences. My current capabilities are focused on calling specific tools for web operations like opening URLs, searching, managing tabs, and displaying downloads. I cannot provide assistance with managing or configuring tab settings.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t100|"silencia esta pestaña"|want toggle_mute|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t101|"unmute the tab"|want toggle_mute|got switch_space space=unmute|raw "<start_function_call>call:switch_space{space:<escape>unmute<escape>}<end_function_call>\n\n"|There is no space called "unmute".
+FGFAIL|base|test|t102|"quítale el sonido"|want toggle_mute|got switch_space space=Quilt|raw "<start_function_call>call:switch_space{space:<escape>Quilt<escape>}<end_function_call>\n\n"|There is no space called "Quilt".
+FGFAIL|base|test|t103|"too loud, turn the sound off"|want toggle_mute|got (none)|raw "I cannot assist with controlling device settings like turning the sound off. My current capabilities are limited to assisting with web management and tab management tasks using the specified tools. I cannot troubleshoot device issues or manage device settings.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t104|"mutea eso"|want toggle_mute|got (none)|raw "I apologize, but I cannot assist with managing or configuring settings like managing a mute button. My current capabilities are limited to assisting with web operations such as opening websites, searching, and managing tabs. I cannot provide assistance with managing or configuring settings like managing a mute button.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t107|"go back"|want go_back|got open_tab tab=back to tab|raw "<start_function_call>call:open_tab{tab:<escape>back to tab<escape>}<end_function_call>\n\n"|No open tab matches "back to tab".
+FGFAIL|base|test|t108|"atrás"|want go_back|got (none)|raw "I apologize, but I cannot assist with tasks related to progress or turnover. My current tools are focused on managing website operations such as opening URLs, searching web, opening tabs, switching spaces, and showing downloads. I cannot provide strategic or procedural advice on performance or turnover.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t109|"go forward"|want go_forward|got switch_space space=Forward|raw "<start_function_call>call:switch_space{space:<escape>Forward<escape>}<end_function_call>\n\n"|There is no space called "Forward".
+FGFAIL|base|test|t110|"avanza una página"|want go_forward|got (none)|raw "I cannot assist with creating or managing websites. My current capabilities are limited to assisting with web management tasks such as opening URLs, searching web pages, browsing tabs, and managing tab configurations.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t111|"reload the page"|want reload_page|got (none)|raw "I apologize, but I cannot assist with managing or updating page reload configurations. My current tools are focused on specific web management and tab management functions like opening, searching, updating, and switching tabs. I cannot provide assistance with software or system configuration updates.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t112|"recarga la página"|want reload_page|got (none)|raw "I apologize, but I cannot assist with retrieving or recommending specific actions related to recargas. My current capabilities are focused on managing website operations such as opening URLs, searching web pages, opening tabs, switching to them, and managing tab configurations. I cannot provide personalized or technical advice for software or hardware management.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t113|"refresh"|want reload_page|got (none)|raw "I apologize, but I cannot assist with refreshing your browser. My current tools are designed for managing web tab operations and browsing websites, such as opening, searching, updating, and switching tabs. I cannot provide assistance with software updates or recovery.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t114|"actualiza esta página"|want reload_page|got (none)|raw "I apologize, but I cannot assist with updating or customizing an existing page. My current capabilities are limited to assisting with web management tasks such as opening URLs, searching web pages, and managing tab configurations. I cannot perform administrative or technical tasks related to website management.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t115|"previous page"|want go_back|got (none)|raw "I apologize, but I cannot assist with managing or retrieving previous pages of content. My current capabilities are limited to assisting with web management tasks such as opening URLs, searching web pages, opening and closing tabs, and managing tab configurations. I cannot provide historical or ongoing knowledge about previous pages.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t116|"rleoad"|want reload_page|got (none)|raw "I'm sorry, I cannot assist with that. My current capabilities are focused on managing website operations such as opening URLs, searching web, opening tabs, switching tabs, and displaying downloads. I cannot provide assistance with software or programming tasks related to navigating or loading webpages.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t117|"summarize this page"|want read_page|got (none)|raw "I apologize, but I cannot assist with summarizing text. My current capabilities are focused on interacting with web management tools such as opening URLs, searching web pages, opening and closing tabs, switching between them, and managing tab spaces. I cannot access or process external content like page summaries.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t118|"resúmeme esta página"|want read_page|got switch_space space=This page|raw "<start_function_call>call:switch_space{space:<escape>This page<escape>}<end_function_call>\n\n"|There is no space called "This page".
+FGFAIL|base|test|t119|"reader mode"|want read_page|got (none)|raw "I'm sorry, I cannot assist with this request. My current capabilities are limited to assisting with web management and tab management tools like opening, searching, updating, switching, and closing tabs. I cannot generate or manage reader modes.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t120|"ponlo en modo lectura"|want read_page|got switch_space space=ponlo en modo lectura|raw "<start_function_call>call:switch_space{space:<escape>ponlo en modo lectura<escape>}<end_function_call>\n\n"|There is no space called "ponlo en modo lectura".
+FGFAIL|base|test|t121|"make this page easier to read"|want read_page|got (none)|raw "I am sorry, but I cannot assist with creating or modifying page layouts. My current capabilities are focused on managing web tab operations such as opening, searching, updating, and switching tabs. I cannot generate or suggest new page designs.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t122|"find 'budget' on this page"|want find_in_page text=budget|got search_web query=budget|raw "<start_function_call>call:search_web{query:<escape>budget<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t123|"busca la palabra precio en la página"|want find_in_page text=precio|got search_web query=el precio|raw "<start_function_call>call:search_web{query:<escape>el precio<escape>}<end_function_call>\n\n"|The request does not say "el".
+FGFAIL|base|test|t124|"ctrl f deadline"|want find_in_page text=deadline|got (none)|raw "I cannot assist with requesting or recommending specific actions like setting a deadline for a software application. My current capabilities are focused on managing website and tab operations using the specified tools.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t125|"dónde dice garantía en esta página"|want find_in_page text=garantía|got (none)|raw "I cannot assist with finding legal or business information such as guarantees. My current capabilities are focused on web management and tab management tools.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t126|"look for pricing on the page"|want find_in_page text=pricing|got (none)|raw "I cannot assist with looking for pricing on a webpage. My current capabilities are focused on managing website operations such as opening URLs, searching web pages, opening tabs, switching to them, and showing downloads. I cannot browse or analyze website pricing.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t127|"bookmark this page"|want save_page|got (none)|raw "I'm sorry, but I cannot assist with bookmarking. My current capabilities are limited to managing website tabs and actions using the provided tools. I cannot bookmark pages or manage them.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t128|"guarda esta página"|want save_page|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t129|"remember this site for later"|want save_page|got search_web query=this site|raw "<start_function_call>call:search_web{query:<escape>this site<escape>}<end_function_call>\n\n"|
+FGFAIL|base|test|t130|"acuérdate de esta página"|want save_page|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call>\n\n"|
+FGFAIL|base|test|t131|"turn off shields for this site"|want set_shields state=off|got (none)|raw "I'm sorry, but I cannot assist with managing or configuring site security settings. My current capabilities are limited to assisting with web management tasks such as opening URLs, searching websites, and managing tabs. I cannot provide assistance with managing or configuring site security settings.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t132|"desactiva los escudos en este sitio"|want set_shields state=off|got (none)|raw "I apologize, but I cannot assist with deleting or modifying security settings. My current capabilities are limited to assisting with web management and tab management tasks. I cannot access or manage security policies or user accounts.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t133|"turn shields back on"|want set_shields state=on|got switch_space space=Shields|raw "<start_function_call>call:switch_space{space:<escape>Shields<escape>}<end_function_call>\n\n"|There is no space called "Shields".
+FGFAIL|base|test|t134|"activa los escudos"|want set_shields state=on|got (none)|raw "I apologize, but I cannot assist with tasks related to security or protective gear. My current capabilities are focused on managing website operations and tab management using the specified tools. I cannot provide advice or assistance with security measures or protective gear.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t135|"this site is broken, disable the ad blocker here"|want set_shields state=off|got (none)|raw "I apologize, but I cannot assist with disabling ad blockers. My current tools are designed for managing web tab operations and browsing websites, and I cannot provide assistance with software or security settings.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t136|"clear my browsing data"|want clear_data|got (none)|raw "I apologize, but I cannot assist with clearing browsing data. My current tools are designed for managing web tab and application operations, such as opening, searching, updating, and switching tabs. I cannot perform data clearing or management tasks.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t137|"borra mi historial y cookies"|want clear_data|got (none)|raw "I apologize, but I cannot assist with managing your personal history or cookies. My current tools are focused on web management, tab management, and file management, and they do not have the capability to browse or retrieve your past browsing activity or cookies.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t138|"forget everything"|want clear_data|got change_palette|raw "<start_function_call>call:change_palette{}<end_function_call>\n\n"|
+FGFAIL|base|test|t139|"elimina todo lo que guardaste de mí"|want clear_data|got (none)|raw "I apologize, but I cannot assist with deleting todo items. My current tools are designed for managing web tabs, keyboard shortcuts, and file management, and cannot delete or manage sensitive data like your todo list.<end_of_turn> [end of text]\n\n\n"|
+FGFAIL|base|test|t140|"open github.com and then close the lofi tab"|want open_url url=github.com | finish_tab tab=lofi|got open_url url=https://github.com | close_tab|raw "<start_function_call>call:open_url{url:<escape>github.com<escape>}<end_function_call><start_function_call>call:close_tab{}<end_function_call><start_function_response>\n\n"|There is no tool called close_tab.
+FGFAIL|base|test|t141|"abre wikipedia.org y cierra la pestaña de gmail"|want open_url url=wikipedia.org | finish_tab tab=gmail|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t142|"create a space called Study and go to the Work space"|want new_space name=Study | switch_space space=Work|got switch_space space=Study | open_tab tab=Work|raw "<start_function_call>call:switch_space{space:<escape>Study<escape>}<end_function_call><start_function_call>call:open_tab{tab:<escape>Work<escape>}<end_function_call><start_function_response>\n\n"|There is no space called "Study".
+FGFAIL|base|test|t143|"recarga la página y aumenta el zoom"|want reload_page | set_zoom direction=in|got open_tab|raw "<start_function_call>call:open_tab{}<end_function_call>\n\n"|open_tab needs tab: Which tab: its title, site or number.
+FGFAIL|base|test|t146|"what's your name"|want (none)|got switch_space space=My Name|raw "<start_function_call>call:switch_space{space:<escape>My Name<escape>}<end_function_call>\n\n"|There is no space called "My Name".
+FGFAIL|base|test|t153|"jaja qué bien"|want (none)|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>\n\n"|
+| base | test | 155 | 18.1% | 18.7% [13-26] | 23.2% | 49.7% | 13.5% | 67.7% | 0 | 87.1% | 0 | 0 / 0 | 9.5% | 27.2% |
+FGFAIL|base+harness|dev|r001|"entra a elpais.com"|want open_url url=elpais.com|got search_web query=entra a elpais.com|raw ""|
+FGFAIL|base+harness|dev|r005|"ve a weather.com"|want open_url url=weather.com|got (none)|raw ""|
+FGFAIL|base+harness|dev|r009|"pull up ebay.com"|want open_url url=ebay.com|got search_web query=pull up ebay.com|raw ""|
+FGFAIL|base+harness|dev|r021|"por favor abre dian.gov.co"|want open_url url=dian.gov.co|got change_palette|raw ""|
+FGFAIL|base+harness|dev|r025|"parce, abre duolingo.com"|want open_url url=duolingo.com|got search_web query=parce, abre duolingo.com|raw ""|
+FGFAIL|base+harness|dev|r033|"hágale, abra reddit.com"|want open_url url=reddit.com|got search_web query=abra reddit.com|raw ""|
+FGFAIL|base+harness|dev|r041|"example.net"|want open_url url=example.net|got change_palette|raw ""|
+FGFAIL|base+harness|dev|r045|"find out best hiking trails near Denver"|want search_web query=best hiking trails near Denver|got (none)|raw ""|
+FGFAIL|base+harness|dev|r061|"find out best noise cancelling headphones"|want search_web query=best noise cancelling headphones|got (none)|raw ""|
+FGFAIL|base+harness|dev|r065|"necesito saber mejores colegios de Bogotá"|want search_web query=mejores colegios de Bogotá|got (none)|raw ""|
+FGFAIL|base+harness|dev|r073|"búscame cómo sacar la cédula"|want search_web query=cómo sacar la cédula|got (none)|raw ""|
+FGFAIL|base+harness|dev|r077|"búscame apartamentos en arriendo en Laureles"|want search_web query=apartamentos en arriendo en Laureles|got (none)|raw ""|
+FGFAIL|base+harness|dev|r081|"investiga cómo declarar renta en Colombia"|want search_web query=cómo declarar renta en Colombia|got (none)|raw ""|
+FGFAIL|base+harness|dev|r085|"cuál es la capital de Mongolia"|want search_web query=~capital mongolia|got (none)|raw ""|
+FGFAIL|base+harness|dev|r093|"put on python crash course"|want search_youtube query=python crash course|got (none)|raw ""|
+FGFAIL|base+harness|dev|r097|"youtube ambient music for focus"|want search_youtube query=ambient music for focus|got search_youtube query=ambient music|raw ""|
+FGFAIL|base+harness|dev|r101|"ponme a sonar música para estudiar"|want search_youtube query=música para estudiar|got search_web query=ponme a sonar música para estudiar|raw ""|
+FGFAIL|base+harness|dev|r105|"hágale, ponga reggaetón viejo"|want search_youtube query=reggaetón viejo|got search_web query=reggaetón viejo|raw ""|
+FGFAIL|base+harness|dev|r109|"ponme meditación guiada"|want search_youtube query=meditación guiada|got (none)|raw ""|
+FGFAIL|base+harness|dev|r121|"regresa a github"|want open_tab tab=github|got search_web query=regresa a github|raw ""|
+FGFAIL|base+harness|dev|r125|"get rid of the odin tab"|want finish_tab tab=odin|got search_web query=get rid of the odin tab|raw ""|
+FGFAIL|base+harness|dev|r129|"quita la pestaña de gmail"|want finish_tab tab=gmail|got search_web query=quita la pestaña de gmail|raw ""|
+FGFAIL|base+harness|dev|r133|"cierra la pestaña de github"|want finish_tab tab=github|got search_web query=cierra la pestaña de github|raw ""|
+FGFAIL|base+harness|dev|r137|"close this tab"|want finish_tab|got finish_tab tab=this tab|raw ""|
+FGFAIL|base+harness|dev|r141|"done with this one"|want finish_tab|got finish_tab tab=this one|raw ""|
+FGFAIL|base+harness|dev|r145|"cierra la pestaña actual"|want finish_tab|got search_web query=cierra la pestaña actual|raw ""|
+FGFAIL|base+harness|dev|r149|"close every tab"|want close_all_tabs|got (none)|raw ""|
+FGFAIL|base+harness|dev|r153|"get rid of all tabs"|want close_all_tabs|got search_web query=get rid of all tabs|raw ""|
+FGFAIL|base+harness|dev|r157|"cierra todo lo que tengo abierto"|want close_all_tabs|got search_web query=cierra todo lo que tengo abierto|raw ""|
+FGFAIL|base+harness|dev|r161|"new tab"|want new_tab|got search_web query=new tab|raw ""|
+FGFAIL|base+harness|dev|r165|"open another tab"|want new_tab|got search_web query=another tab|raw ""|
+FGFAIL|base+harness|dev|r169|"una pestaña en blanco"|want new_tab|got search_web query=una pestaña en blanco|raw ""|
+FGFAIL|base+harness|dev|r173|"new incognito tab"|want new_private_tab|got search_web query=new incognito tab|raw ""|
+FGFAIL|base+harness|dev|r177|"start a private session"|want new_private_tab|got (none)|raw ""|
+FGFAIL|base+harness|dev|r181|"abre una ventana de incógnito"|want new_private_tab|got (none)|raw ""|
+FGFAIL|base+harness|dev|r185|"bring back the tab I closed"|want reopen_tab|got search_web query=bring back the tab I closed|raw ""|
+FGFAIL|base+harness|dev|r189|"reopen closed tab"|want reopen_tab|got search_web query=reopen closed tab|raw ""|
+FGFAIL|base+harness|dev|r193|"cerré una pestaña sin querer"|want reopen_tab|got search_web query=cerré una pestaña sin querer|raw ""|
+FGFAIL|base+harness|dev|r201|"crear espacio Proyectos"|want new_space name=Proyectos|got search_web query=crear espacio Proyectos|raw ""|
+FGFAIL|base+harness|dev|r217|"abre el espacio Trabajo"|want switch_space space=Trabajo|got search_web query=abre el espacio Trabajo|raw ""|
+FGFAIL|base+harness|dev|r221|"ve al espacio Universidad"|want switch_space space=Universidad|got search_web query=ve al espacio Universidad|raw ""|
+FGFAIL|base+harness|dev|r225|"where did I see python"|want recall query=~python|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r233|"where did I see the tax form"|want recall query=~tax form|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r237|"qué leí sobre ese artículo de docker hace dos días"|want recall query=~artículo docker|got search_web query=que leí sobre ese artículo de docker|raw ""|
+FGFAIL|base+harness|dev|r241|"qué leí sobre la tarea el mes pasado"|want recall query=~tarea|got (none)|raw ""|
+FGFAIL|base+harness|dev|r249|"list my downloaded files"|want show_downloads|got recall query=downloaded files|raw ""|
+FGFAIL|base+harness|dev|r253|"abre mis descargas"|want show_downloads|got (none)|raw ""|
+FGFAIL|base+harness|dev|r257|"descargas"|want show_downloads|got (none)|raw ""|
+FGFAIL|base+harness|dev|r261|"next color theme"|want change_palette|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r265|"cambia la paleta"|want change_palette|got (none)|raw ""|
+FGFAIL|base+harness|dev|r269|"cambia el aspecto de iris"|want change_palette|got (none)|raw ""|
+FGFAIL|base+harness|dev|r273|"turn on dark mode"|want set_theme mode=dark|got search_web query=turn on dark mode|raw ""|
+FGFAIL|base+harness|dev|r277|"cambia a modo oscuro"|want set_theme mode=dark|got (none)|raw ""|
+FGFAIL|base+harness|dev|r281|"pon iris oscuro"|want set_theme mode=dark|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r285|"turn on light mode"|want set_theme mode=light|got (none)|raw ""|
+FGFAIL|base+harness|dev|r289|"cambia a modo claro"|want set_theme mode=light|got (none)|raw ""|
+FGFAIL|base+harness|dev|r293|"pon iris claro"|want set_theme mode=light|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r297|"bigger text"|want set_zoom direction=in|got (none)|raw ""|
+FGFAIL|base+harness|dev|r301|"acerca la página"|want set_zoom direction=in|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r305|"agranda el texto"|want set_zoom direction=in|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r309|"smaller text"|want set_zoom direction=out|got (none)|raw ""|
+FGFAIL|base+harness|dev|r313|"aleja la página"|want set_zoom direction=out|got search_web query=aleja la página|raw ""|
+FGFAIL|base+harness|dev|r317|"encoge el texto"|want set_zoom direction=out|got (none)|raw ""|
+FGFAIL|base+harness|dev|r321|"default zoom"|want set_zoom direction=reset|got search_web query=default zoom|raw ""|
+FGFAIL|base+harness|dev|r325|"zoom al 100"|want set_zoom direction=reset|got search_web query=zoom al 100|raw ""|
+FGFAIL|base+harness|dev|r329|"mute"|want toggle_mute|got (none)|raw ""|
+FGFAIL|base+harness|dev|r333|"turn off the sound"|want toggle_mute|got (none)|raw ""|
+FGFAIL|base+harness|dev|r337|"silencia la pestaña"|want toggle_mute|got search_web query=silencia la pestaña|raw ""|
+FGFAIL|base+harness|dev|r341|"cállalo, suena muy duro"|want toggle_mute|got (none)|raw ""|
+FGFAIL|base+harness|dev|r353|"take me back"|want go_back|got search_web query=take me back|raw ""|
+FGFAIL|base+harness|dev|r357|"ve a la página anterior"|want go_back|got (none)|raw ""|
+FGFAIL|base+harness|dev|r361|"forward"|want go_forward|got (none)|raw ""|
+FGFAIL|base+harness|dev|r365|"one page forward"|want go_forward|got search_web query=one page forward|raw ""|
+FGFAIL|base+harness|dev|r369|"una página adelante"|want go_forward|got search_web query=una página adelante|raw ""|
+FGFAIL|base+harness|dev|r373|"refresh the page"|want reload_page|got (none)|raw ""|
+FGFAIL|base+harness|dev|r377|"recargar"|want reload_page|got search_web query=recargar|raw ""|
+FGFAIL|base+harness|dev|r381|"dale refresh"|want reload_page|got (none)|raw ""|
+FGFAIL|base+harness|dev|r385|"give me a clean view of this page"|want read_page|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r389|"abre la vista de lectura"|want read_page|got search_web query=abre la vista de lectura|raw ""|
+FGFAIL|base+harness|dev|r393|"muestra solo el artículo"|want read_page|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r397|"find invoice in this page"|want find_in_page text=invoice|got (none)|raw ""|
+FGFAIL|base+harness|dev|r401|"busca precio en la página"|want find_in_page text=precio|got (none)|raw ""|
+FGFAIL|base+harness|dev|r405|"resalta reembolso en la página"|want find_in_page text=reembolso|got (none)|raw ""|
+FGFAIL|base+harness|dev|r409|"add this page to my bookmarks"|want save_page|got (none)|raw ""|
+FGFAIL|base+harness|dev|r413|"guarda esto para después"|want save_page|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r417|"márcala como favorita"|want save_page|got show_downloads|raw ""|
+FGFAIL|base+harness|dev|r421|"stop blocking on this page"|want set_shields state=off|got (none)|raw ""|
+FGFAIL|base+harness|dev|r425|"apaga los escudos en este sitio"|want set_shields state=off|got (none)|raw ""|
+FGFAIL|base+harness|dev|r429|"shields on"|want set_shields state=on|got (none)|raw ""|
+FGFAIL|base+harness|dev|r433|"activa los escudos aquí"|want set_shields state=on|got (none)|raw ""|
+FGFAIL|base+harness|dev|r437|"protege esta página"|want set_shields state=on|got search_web query=protege esta página|raw ""|
+FGFAIL|base+harness|dev|r441|"wipe my data"|want clear_data|got (none)|raw ""|
+FGFAIL|base+harness|dev|r445|"elimina mi historial de navegación"|want clear_data|got (none)|raw ""|
+FGFAIL|base+harness|dev|r449|"quita mi historial y mis cookies"|want clear_data|got (none)|raw ""|
+FGFAIL|base+harness|dev|r453|"go back and reload"|want go_back | reload_page|got search_web query=go back and reload|raw ""|
+FGFAIL|base+harness|dev|r457|"play lofi and mute the tab"|want search_youtube query=lofi | toggle_mute|got search_youtube query=lofi and mute the tab|raw ""|
+FGFAIL|base+harness|dev|r469|"never mind"|want (none)|got change_palette|raw ""|
+FGFAIL|base+harness|dev|r473|"what's 12 times 12"|want (none)|got search_web query=what's 12 times 12|raw ""|
+FGFAIL|base+harness|dev|r485|"eres genial"|want (none)|got search_web query=eres genial|raw ""|
+FGFAIL|base+harness|dev|r493|"bacano"|want (none)|got search_web query=bacano|raw ""|
+FGFAIL|base+harness|dev|r505|"por faor abre dian.gov.co"|want open_url url=dian.gov.co|got search_web query=por faor abre dian.gov.co|raw ""|
+FGFAIL|base+harness|dev|r509|"close the curreent tab"|want finish_tab|got (none)|raw ""|
+FGFAIL|base+harness|dev|r513|"give me a fersh tab"|want new_tab|got search_web query=give me a fersh tab|raw ""|
+FGFAIL|base+harness|dev|r517|"bring back the tab I clsed"|want reopen_tab|got search_web query=bring back the tab I clsed|raw ""|
+FGFAIL|base+harness|dev|r525|"dnde están mis descargas"|want show_downloads|got (none)|raw ""|
+FGFAIL|base+harness|dev|r529|"swiitch to light mode"|want set_theme mode=light|got search_web query=swiitch to light mode|raw ""|
+FGFAIL|base+harness|dev|r533|"usa el tema calro"|want set_theme mode=light|got (none)|raw ""|
+FGFAIL|base+harness|dev|r537|"decrese the zoom"|want set_zoom direction=out|got search_web query=decrese the zoom|raw ""|
+FGFAIL|base+harness|dev|r541|"adealnta una página"|want go_forward|got (none)|raw ""|
+FGFAIL|base+harness|dev|r545|"busca precio en la págna"|want find_in_page text=precio|got (none)|raw ""|
+FGFAIL|base+harness|dev|r549|"aaga los escudos en este sitio"|want set_shields state=off|got search_web query=aaga los escudos en este sitio|raw ""|
+| base+harness | dev | 138 | 19.6% | 19.6% [14-27] | 21.7% | 46.4% | 46.4% | 34.1% | 0 | 100.0% | 50 | 0 / 0 | 11.1% | 28.8% |
+FGFAIL|base+harness|test|t003|"abre wikipedia.org"|want open_url url=wikipedia.org|got search_web query=wikipedia.org|raw ""|
+FGFAIL|base+harness|test|t004|"llévame a youtube.com"|want open_url url=youtube.com|got search_youtube query=llévame a youtube.com|raw ""|
+FGFAIL|base+harness|test|t005|"abre el sitio de mozilla.org please"|want open_url url=mozilla.org|got search_web query=abre el sitio de mozilla.org please|raw ""|
+FGFAIL|base+harness|test|t006|"gimme news.ycombinator.com"|want open_url url=news.ycombinator.com|got show_downloads|raw ""|
+FGFAIL|base+harness|test|t007|"abrime mercadolibre.com.co"|want open_url url=mercadolibre.com.co|got search_web query=abrime mercadolibre.com.co|raw ""|
+FGFAIL|base+harness|test|t009|"entra a bancolombia.com"|want open_url url=bancolombia.com|got (none)|raw ""|
+FGFAIL|base+harness|test|t010|"I wanna visit nytimes.com"|want open_url url=nytimes.com|got search_web query=nytimes.com|raw ""|
+FGFAIL|base+harness|test|t011|"parce abrime eltiempo.com"|want open_url url=eltiempo.com|got (none)|raw ""|
+FGFAIL|base+harness|test|t014|"busca recetas de ajiaco santafereño"|want search_web query=recetas de ajiaco santafereño|got search_web query=busca recetas de ajiaco santafereño|raw ""|
+FGFAIL|base+harness|test|t015|"googlea cómo renovar el pasaporte colombiano"|want search_web query=cómo renovar el pasaporte colombiano|got (none)|raw ""|
+FGFAIL|base+harness|test|t017|"buscame el clima en medellin"|want search_web query=clima en medellin|got (none)|raw ""|
+FGFAIL|base+harness|test|t019|"busca best pizza near me"|want search_web query=best pizza near me|got (none)|raw ""|
+FGFAIL|base+harness|test|t020|"what's the weather in Bogota"|want search_web query=~weather bogota|got (none)|raw ""|
+FGFAIL|base+harness|test|t021|"cuánto cuesta un pasaje a cartagena"|want search_web query=~pasaje cartagena|got (none)|raw ""|
+FGFAIL|base+harness|test|t022|"how do I convert celsius to fahrenheit"|want search_web query=~convert celsius fahrenheit|got (none)|raw ""|
+FGFAIL|base+harness|test|t023|"ayúdame a buscar apartamentos en chapinero"|want search_web query=apartamentos en chapinero|got (none)|raw ""|
+FGFAIL|base+harness|test|t025|"ponme vallenato clasico"|want search_youtube query=vallenato clasico|got search_web query=ponme vallenato clásico|raw ""|
+FGFAIL|base+harness|test|t027|"busca en youtube videos de bicicleta"|want search_youtube query=videos de bicicleta|got search_youtube query=busca en youtube videos de bicicleta|raw ""|
+FGFAIL|base+harness|test|t029|"quiero ver clases de guitarra"|want search_youtube query=clases de guitarra|got search_web query=quiero ver clases de guitarra|raw ""|
+FGFAIL|base+harness|test|t030|"put on Bad Bunny songs"|want search_youtube query=bad bunny songs|got (none)|raw ""|
+FGFAIL|base+harness|test|t031|"reproduce salsa de los 80"|want search_youtube query=salsa de los 80|got search_web query=reproduce salsa de los 80|raw ""|
+FGFAIL|base+harness|test|t034|"vuelve a la pestaña de gmail"|want open_tab tab=gmail|got search_web query=vuelve a la pestaña de gmail|raw ""|
+FGFAIL|base+harness|test|t035|"cambia a la pestaña de arepas"|want open_tab tab=arepas|got search_web query=cambia a la pestaña de arepas|raw ""|
+FGFAIL|base+harness|test|t037|"ve al tab de github"|want open_tab tab=github|got search_web query=ve al tab de github|raw ""|
+FGFAIL|base+harness|test|t038|"ir a la pestaña de El Tiempo"|want open_tab tab=el tiempo|got search_web query=ir a la pestaña de El Tiempo|raw ""|
+FGFAIL|base+harness|test|t039|"back to the odin docs"|want open_tab tab=odin|got search_web query=back to the odin docs|raw ""|
+FGFAIL|base+harness|test|t040|"close the lofi tab"|want finish_tab tab=lofi|got open_tab tab=lofi tab|raw ""|
+FGFAIL|base+harness|test|t041|"i'm done with this tab"|want finish_tab|got finish_tab tab=this tab|raw ""|
+FGFAIL|base+harness|test|t042|"cierra la pestaña de gmail"|want finish_tab tab=gmail|got search_web query=cierra la pestaña de gmail|raw ""|
+FGFAIL|base+harness|test|t043|"cierra esta pestaña"|want finish_tab|got search_web query=cierra esta pestaña|raw ""|
+FGFAIL|base+harness|test|t044|"kill the rust tab"|want finish_tab tab=rust|got (none)|raw ""|
+FGFAIL|base+harness|test|t045|"ya terminé con la de github"|want finish_tab tab=github|got finish_tab|raw ""|
+FGFAIL|base+harness|test|t046|"clsoe this tab"|want finish_tab|got search_web query=clsoe this tab|raw ""|
+FGFAIL|base+harness|test|t047|"cerrá la pestaña de arepas"|want finish_tab tab=arepas|got show_downloads|raw ""|
+FGFAIL|base+harness|test|t048|"close all tabs"|want close_all_tabs|got (none)|raw ""|
+FGFAIL|base+harness|test|t049|"cierra todas las pestañas"|want close_all_tabs|got search_web query=cierra todas las pestañas|raw ""|
+FGFAIL|base+harness|test|t050|"shut every tab"|want close_all_tabs|got search_web query=shut every tab|raw ""|
+FGFAIL|base+harness|test|t051|"cerrá todo, parce"|want close_all_tabs|got search_web query=cerrá todo, parce|raw ""|
+FGFAIL|base+harness|test|t052|"open a new tab"|want new_tab|got search_web query=a new tab|raw ""|
+FGFAIL|base+harness|test|t053|"nueva pestaña"|want new_tab|got search_web query=nueva pestaña|raw ""|
+FGFAIL|base+harness|test|t054|"new private tab"|want new_private_tab|got search_web query=new private tab|raw ""|
+FGFAIL|base+harness|test|t055|"abre una ventana privada"|want new_private_tab|got (none)|raw ""|
+FGFAIL|base+harness|test|t056|"reopen the tab I just closed"|want reopen_tab|got search_web query=reopen the tab I just closed|raw ""|
+FGFAIL|base+harness|test|t057|"reabre la pestaña que cerré"|want reopen_tab|got search_web query=reabre la pestaña que cerré|raw ""|
+FGFAIL|base+harness|test|t058|"undo close tab"|want reopen_tab|got search_web query=undo close tab|raw ""|
+FGFAIL|base+harness|test|t060|"crea un espacio llamado Familia"|want new_space name=Familia|got search_web query=crea un espacio llamado Familia|raw ""|
+FGFAIL|base+harness|test|t062|"nuevo espacio Finanzas"|want new_space name=Finanzas|got search_web query=nuevo espacio Finanzas|raw ""|
+FGFAIL|base+harness|test|t064|"ve al espacio Trabajo"|want switch_space space=Trabajo|got search_web query=ve al espacio Trabajo|raw ""|
+FGFAIL|base+harness|test|t065|"cámbiame al espacio de la Universidad"|want switch_space space=Universidad|got search_web query=cámbiame al espacio de la Universidad|raw ""|
+FGFAIL|base+harness|test|t067|"go to my work space"|want switch_space space=Work|got search_web query=my work space|raw ""|
+FGFAIL|base+harness|test|t069|"qué estaba viendo la semana pasada"|want recall query=~semana pasada|got (none)|raw ""|
+FGFAIL|base+harness|test|t070|"where did I see that flights page"|want recall query=~flights|got show_downloads|raw ""|
+FGFAIL|base+harness|test|t071|"dónde vi lo de los vuelos baratos a Madrid"|want recall query=~vuelos madrid|got show_downloads|raw ""|
+FGFAIL|base+harness|test|t073|"qué leí ayer de arepas"|want recall query=~arepas|got show_downloads|raw ""|
+FGFAIL|base+harness|test|t076|"dónde quedó el archivo que descargué"|want show_downloads|got (none)|raw ""|
+FGFAIL|base+harness|test|t078|"muéstrame mis descargas"|want show_downloads|got (none)|raw ""|
+FGFAIL|base+harness|test|t080|"abre las descargas"|want show_downloads|got (none)|raw ""|
+FGFAIL|base+harness|test|t081|"change the colors"|want change_palette|got show_downloads|raw ""|
+FGFAIL|base+harness|test|t082|"cámbiame los colores"|want change_palette|got show_downloads|raw ""|
+FGFAIL|base+harness|test|t085|"dark mode please"|want set_theme mode=dark|got show_downloads|raw ""|
+FGFAIL|base+harness|test|t086|"ponlo en modo oscuro"|want set_theme mode=dark|got (none)|raw ""|
+FGFAIL|base+harness|test|t087|"switch to light theme"|want set_theme mode=light|got change_palette|raw ""|
+FGFAIL|base+harness|test|t088|"quiero el tema claro"|want set_theme mode=light|got (none)|raw ""|
+FGFAIL|base+harness|test|t089|"my eyes hurt, make it dark"|want set_theme mode=dark|got (none)|raw ""|
+FGFAIL|base+harness|test|t090|"activa el modo noche"|want set_theme mode=dark|got (none)|raw ""|
+FGFAIL|base+harness|test|t091|"zoom in"|want set_zoom direction=in|got search_web query=zoom in|raw ""|
+FGFAIL|base+harness|test|t092|"aumenta el zoom"|want set_zoom direction=in|got (none)|raw ""|
+FGFAIL|base+harness|test|t093|"make the page smaller"|want set_zoom direction=out|got (none)|raw ""|
+FGFAIL|base+harness|test|t094|"reduce el zoom"|want set_zoom direction=out|got (none)|raw ""|
+FGFAIL|base+harness|test|t095|"reset the zoom"|want set_zoom direction=reset|got (none)|raw ""|
+FGFAIL|base+harness|test|t096|"zoom normal"|want set_zoom direction=reset|got search_web query=zoom normal|raw ""|
+FGFAIL|base+harness|test|t097|"the text is too small"|want set_zoom direction=in|got (none)|raw ""|
+FGFAIL|base+harness|test|t098|"no alcanzo a leer, agranda la página"|want set_zoom direction=in|got search_web query=no alcanzo a leer, agranda la página|raw ""|
+FGFAIL|base+harness|test|t099|"mute this tab"|want toggle_mute|got (none)|raw ""|
+FGFAIL|base+harness|test|t100|"silencia esta pestaña"|want toggle_mute|got search_web query=silencia esta pestaña|raw ""|
+FGFAIL|base+harness|test|t101|"unmute the tab"|want toggle_mute|got search_web query=unmute the tab|raw ""|
+FGFAIL|base+harness|test|t102|"quítale el sonido"|want toggle_mute|got search_web query=quítale el sonido|raw ""|
+FGFAIL|base+harness|test|t103|"too loud, turn the sound off"|want toggle_mute|got (none)|raw ""|
+FGFAIL|base+harness|test|t104|"mutea eso"|want toggle_mute|got (none)|raw ""|
+FGFAIL|base+harness|test|t107|"go back"|want go_back|got search_web query=go back|raw ""|
+FGFAIL|base+harness|test|t108|"atrás"|want go_back|got (none)|raw ""|
+FGFAIL|base+harness|test|t109|"go forward"|want go_forward|got search_web query=go forward|raw ""|
+FGFAIL|base+harness|test|t110|"avanza una página"|want go_forward|got (none)|raw ""|
+FGFAIL|base+harness|test|t111|"reload the page"|want reload_page|got (none)|raw ""|
+FGFAIL|base+harness|test|t112|"recarga la página"|want reload_page|got (none)|raw ""|
+FGFAIL|base+harness|test|t113|"refresh"|want reload_page|got (none)|raw ""|
+FGFAIL|base+harness|test|t114|"actualiza esta página"|want reload_page|got (none)|raw ""|
+FGFAIL|base+harness|test|t115|"previous page"|want go_back|got (none)|raw ""|
+FGFAIL|base+harness|test|t116|"rleoad"|want reload_page|got (none)|raw ""|
+FGFAIL|base+harness|test|t117|"summarize this page"|want read_page|got (none)|raw ""|
+FGFAIL|base+harness|test|t118|"resúmeme esta página"|want read_page|got search_web query=resúmeme esta página|raw ""|
+FGFAIL|base+harness|test|t119|"reader mode"|want read_page|got (none)|raw ""|
+FGFAIL|base+harness|test|t120|"ponlo en modo lectura"|want read_page|got search_web query=ponlo en modo lectura|raw ""|
+FGFAIL|base+harness|test|t121|"make this page easier to read"|want read_page|got (none)|raw ""|
+FGFAIL|base+harness|test|t122|"find 'budget' on this page"|want find_in_page text=budget|got search_web query=budget|raw ""|
+FGFAIL|base+harness|test|t123|"busca la palabra precio en la página"|want find_in_page text=precio|got search_web query=busca la palabra precio en la página|raw ""|
+FGFAIL|base+harness|test|t124|"ctrl f deadline"|want find_in_page text=deadline|got (none)|raw ""|
+FGFAIL|base+harness|test|t125|"dónde dice garantía en esta página"|want find_in_page text=garantía|got (none)|raw ""|
+FGFAIL|base+harness|test|t126|"look for pricing on the page"|want find_in_page text=pricing|got (none)|raw ""|
+FGFAIL|base+harness|test|t127|"bookmark this page"|want save_page|got (none)|raw ""|
+FGFAIL|base+harness|test|t128|"guarda esta página"|want save_page|got search_web query=guarda esta página|raw ""|
+FGFAIL|base+harness|test|t129|"remember this site for later"|want save_page|got search_web query=this site|raw ""|
+FGFAIL|base+harness|test|t130|"acuérdate de esta página"|want save_page|got show_downloads|raw ""|
+FGFAIL|base+harness|test|t131|"turn off shields for this site"|want set_shields state=off|got (none)|raw ""|
+FGFAIL|base+harness|test|t132|"desactiva los escudos en este sitio"|want set_shields state=off|got (none)|raw ""|
+FGFAIL|base+harness|test|t133|"turn shields back on"|want set_shields state=on|got search_web query=turn shields back on|raw ""|
+FGFAIL|base+harness|test|t134|"activa los escudos"|want set_shields state=on|got (none)|raw ""|
+FGFAIL|base+harness|test|t135|"this site is broken, disable the ad blocker here"|want set_shields state=off|got (none)|raw ""|
+FGFAIL|base+harness|test|t136|"clear my browsing data"|want clear_data|got (none)|raw ""|
+FGFAIL|base+harness|test|t137|"borra mi historial y cookies"|want clear_data|got (none)|raw ""|
+FGFAIL|base+harness|test|t138|"forget everything"|want clear_data|got change_palette|raw ""|
+FGFAIL|base+harness|test|t139|"elimina todo lo que guardaste de mí"|want clear_data|got (none)|raw ""|
+FGFAIL|base+harness|test|t141|"abre wikipedia.org y cierra la pestaña de gmail"|want open_url url=wikipedia.org | finish_tab tab=gmail|got search_web query=abre wikipedia.org y cierra la pestaña de gmail|raw ""|
+FGFAIL|base+harness|test|t142|"create a space called Study and go to the Work space"|want new_space name=Study | switch_space space=Work|got new_space name=Study | switch_space space=Work space|raw ""|
+FGFAIL|base+harness|test|t143|"recarga la página y aumenta el zoom"|want reload_page | set_zoom direction=in|got search_web query=recarga la página y aumenta el zoom|raw ""|
+FGFAIL|base+harness|test|t146|"what's your name"|want (none)|got search_web query=what's your name|raw ""|
+FGFAIL|base+harness|test|t153|"jaja qué bien"|want (none)|got show_downloads|raw ""|
+| base+harness | test | 155 | 24.5% | 24.5% [18-32] | 27.7% | 42.6% | 42.6% | 32.9% | 0 | 100.0% | 56 | 0 / 0 | 9.5% | 38.3% |
+[WARN ] --- [2026-12-10 04:40:26] <       17B/ 813.17KiB> <  72.07KiB> (  807/  808) :: iris.test_fg_eval
+        +++ leak        17B @ 0x7F69A26017A3 [path.odin:233:clean_path()]
+
+Finished 1 test in 14m18.261863651s. The test was successful.
+
