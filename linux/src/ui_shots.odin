@@ -138,7 +138,11 @@ import gl "vendor:OpenGL"
 @(private="file") start_tab: ^Tab
 
 /// one scene: what is on the screen for it, shot, and put away
-@(private="file") scene :: proc(t: Target, s: Scene, name, dir: string) -> bool {
+@(private="file") scene :: proc(t: Target, s: Scene, name0, dir: string) -> bool {
+	// (invariant: nothing that lives across frames is on the temp allocator: every
+	// frame frees it, which is how a name once became garbage. The name is copied.)
+	name := strings.clone(name0)
+	defer delete(name)
 	use(t)
 	switch s {
 	case .Start:
@@ -169,6 +173,18 @@ import gl "vendor:OpenGL"
 	frames(2, t)
 	return ok
 }
+
+/// the median and the spread (min, max) of some timings
+@(private="file") stats :: proc(xs: []f64) -> (med, lo, hi: f64) {
+	v := make([]f64, len(xs), context.temp_allocator)
+	copy(v, xs)
+	for i in 1 ..< len(v) {
+		for j := i; j > 0 && v[j - 1] > v[j]; j -= 1 do v[j - 1], v[j] = v[j], v[j - 1]
+	}
+	return v[len(v) / 2], v[0], v[len(v) - 1]
+}
+
+@(private="file") SAMPLES :: 5
 
 @(private="file") frame_cost :: proc(t: Target, legacy: bool, runs: int) -> f64 {
 	glass.legacy = legacy
@@ -342,29 +358,37 @@ ui_shots :: proc(dir: string) -> int {
 	for m in ([?]Glass_Mode{.Off, .Low, .Full}) {
 		glass_set_mode(m)
 		frames(4, big, busy = true)
-		per := frame_cost(big, false, RUNS)
-		fmt.printfln("ui shots: glass %-4v whole frame (page + chrome with the Go box open, a new page frame each): %.2f ms", GLASS_MODE_NAMES[m], per)
+		per: [SAMPLES]f64
+		for i in 0 ..< SAMPLES do per[i] = frame_cost(big, false, RUNS)
+		med, lo, hi := stats(per[:])
+		fmt.printfln("ui shots: glass %-4v whole frame (page + chrome with the Go box open, a new page frame each): median %.2f ms, spread %.2f to %.2f (%d samples of %d frames)", GLASS_MODE_NAMES[m], med, lo, hi, SAMPLES, RUNS)
 		if m != .Off {
-			gl.Finish()
-			t1 := now_ms()
-			for _ in 0 ..< RUNS do blur_scene(m, GLASS_LOOK[palette_cur].blur)
-			gl.Finish()
-			fmt.printfln("ui shots: glass %-4v the blur alone, %dx%d scene: %.2f ms", GLASS_MODE_NAMES[m], rnd.sw, rnd.sh, (now_ms() - t1) / RUNS)
+			bl: [SAMPLES]f64
+			for i in 0 ..< SAMPLES {
+				gl.Finish()
+				t1 := now_ms()
+				for _ in 0 ..< RUNS do blur_scene(m, GLASS_LOOK[palette_cur].blur)
+				gl.Finish()
+				bl[i] = (now_ms() - t1) / RUNS
+			}
+			bm, blo, bhi := stats(bl[:])
+			fmt.printfln("ui shots: glass %-4v the blur alone, %dx%d scene: median %.2f ms, spread %.2f to %.2f", GLASS_MODE_NAMES[m], rnd.sw, rnd.sh, bm, blo, bhi)
 		}
 	}
 	// the budget: with glass low, the new look (the sheet, the caustic, the
-	// icons) against the first glass (a plain backdrop, no caustic), in turns so
-	// the machine's drift cancels
+	// icons) against the first glass (a plain backdrop, no caustic), taken in
+	// turns so the machine's drift cancels, medians of five
 	glass_set_mode(.Low)
 	frames(4, big, busy = true)
-	new_ms, old_ms := f64(0), f64(0)
-	for _ in 0 ..< 3 {
-		old_ms += frame_cost(big, true, RUNS)
-		new_ms += frame_cost(big, false, RUNS)
+	newv, oldv: [SAMPLES]f64
+	for i in 0 ..< SAMPLES {
+		oldv[i] = frame_cost(big, true, RUNS)
+		newv[i] = frame_cost(big, false, RUNS)
 	}
-	new_ms, old_ms = new_ms / 3, old_ms / 3
-	fmt.printfln("ui shots: BUDGET glass low, whole frame: new look %.2f ms, the first glass's look %.2f ms (same run, same scene)", new_ms, old_ms)
-	expect(new_ms <= old_ms * 1.25 + 0.75, fmt.tprintf("the new look costs %.2f ms against %.2f ms: over the budget", new_ms, old_ms))
+	nm, nlo, nhi := stats(newv[:])
+	om, olo, ohi := stats(oldv[:])
+	fmt.printfln("ui shots: BUDGET glass low, whole frame: new look median %.2f ms (spread %.2f to %.2f), the first glass's look median %.2f ms (spread %.2f to %.2f); same run, same scene", nm, nlo, nhi, om, olo, ohi)
+	expect(nm <= om * 1.25 + 0.75, fmt.tprintf("the new look costs %.2f ms against %.2f ms: over the budget", nm, om))
 	go_close()
 
 	// ---- the settings, and the engine search
