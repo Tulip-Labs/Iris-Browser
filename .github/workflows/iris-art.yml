@@ -142,13 +142,20 @@ jobs:
             cat /tmp/art/times.txt
             echo '```'
           } >> $GITHUB_STEP_SUMMARY
-      - name: Smaller PNGs (the tool writes them uncompressed)
+      - name: Smaller PNGs (the tool writes them uncompressed; ffmpeg is not on the runner)
         shell: bash
         run: |
+          if ! command -v convert >/dev/null; then sudo apt-get install -y -q imagemagick; fi
           for f in /tmp/art/art-*.png; do
-            if ffmpeg -loglevel error -y -i "$f" -compression_level 9 "$f.small.png"; then mv "$f.small.png" "$f"; fi
+            before=$(stat -c %s "$f")
+            convert "$f" -define png:compression-level=9 -define png:compression-strategy=1 "$f.small.png"
+            mv "$f.small.png" "$f"
+            echo "$f: $before -> $(stat -c %s "$f") bytes"
           done
-          ls -l /tmp/art
+          # a sheet over 2 MB would bloat the ci-shots branch: fail, visibly
+          for f in /tmp/art/art-*.png; do
+            test "$(stat -c %s "$f")" -lt 2000000 || { echo "$f is still over 2 MB"; exit 1; }
+          done
       - name: Sheets to the ci-shots branch (art/sha7)
         if: always()
         shell: bash
@@ -164,7 +171,8 @@ jobs:
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
           mkdir -p $dest
-          cp /tmp/art/*.png /tmp/art/*.txt $dest/ 2>/dev/null
+          find /tmp/art -name '*.png' -size -2000k -exec cp {} $dest/ \;
+          cp /tmp/art/*.txt $dest/ 2>/dev/null
           git add -A
           git commit -q -m "iris-art $SHOTS_SHA" || exit 0
           for i in 1 2 3 4 5 6; do

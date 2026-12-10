@@ -270,3 +270,23 @@ test_iris_raster_time_spread :: proc(t: ^testing.T) {
 		testing.expectf(t, times[n / 2] < 400_000, "the median raster at %d columns is %.1f ms", cols, times[n / 2] / 1000)
 	}
 }
+
+@(test)
+test_iris_slot_of_group_matches_prefixes :: proc(t: ^testing.T) {
+	// the drawings repeat a group under a suffixed id (skina, haira, propa); the
+	// slot is the one of the prefix, as the Nim twin reads it
+	testing.expect_value(t, iris_slot_of_group("skin"), 2)
+	testing.expect_value(t, iris_slot_of_group("skina"), 2)
+	testing.expect_value(t, iris_slot_of_group("skind"), 2)
+	testing.expect_value(t, iris_slot_of_group("robe"), 1)
+	testing.expect_value(t, iris_slot_of_group("wing"), 3)
+	testing.expect_value(t, iris_slot_of_group("flower"), 4)
+	testing.expect_value(t, iris_slot_of_group("propa"), 5)
+	testing.expect_value(t, iris_slot_of_group("hair"), 0)
+	testing.expect_value(t, iris_slot_of_group("haira"), 0)
+	testing.expect_value(t, iris_slot_of_group("linee"), 0)
+	testing.expect_value(t, iris_slot_of_group("bow3"), 8)
+	testing.expect_value(t, iris_slot_of_group("bow3a"), 8)
+	testing.expect_value(t, iris_slot_of_group("bow8"), 0)
+	testing.expect_value(t, iris_slot_of_group(""), 0)
+}

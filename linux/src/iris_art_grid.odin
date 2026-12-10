@@ -31,6 +31,7 @@ package iris
 
 import "base:runtime"
 import "core:math"
+import "core:strings"
 import "core:time"
 
 /// the figure's box: every pose has the same, so poses are interchangeable
@@ -145,14 +146,13 @@ iris_slot_colour :: proc(c: Iris_Art_Colours, slot: u8) -> [4]f32 {
 
 /// the slot of a group id: bow1..bow7 are the rainbow, the rest the body's
 iris_slot_of_group :: proc(g: string) -> u8 {
-	if len(g) == 4 && g[:3] == "bow" && g[3] >= '1' && g[3] <= '7' do return u8(IRIS_SLOT_BODY + int(g[3] - '1'))
-	switch g {
-	case "robe": return 1
-	case "skin": return 2
-	case "wing": return 3
-	case "flower": return 4
-	case "prop": return 5
-	}
+	// a group repeated under a suffixed id (skina, haira, bow3a) is read by its prefix
+	if len(g) >= 4 && g[:3] == "bow" && g[3] >= '1' && g[3] <= '7' do return u8(IRIS_SLOT_BODY + int(g[3] - '1'))
+	if strings.has_prefix(g, "robe") do return 1
+	if strings.has_prefix(g, "skin") do return 2
+	if strings.has_prefix(g, "wing") do return 3
+	if strings.has_prefix(g, "flower") do return 4
+	if strings.has_prefix(g, "prop") do return 5
 	return 0 // hair, line, and anything else
 }
 
