@@ -1,0 +1,20 @@
+iris: Iris's own drawing runs on a SOFTWARE renderer (llvmpipe (LLVM 23.1.5, 256 bits)): the window will use a lot of CPU; the Flatpak needs --device=dri and the GL runtime for your GPU (flatpak info shows the runtime's GL extensions)
+render check: 1600×1000 frame, 2010 colours, written to /tmp/ui/sidebar-wide.ppm
+render check: 1600×1000 frame, 1530 colours, written to /tmp/ui/sidebar-narrow.ppm
+render check: 1600×1000 frame, 3652 colours, written to /tmp/ui/go-yt.ppm
+ui shots: idle check: 3 blur(s) up to the first settled frame, none in 30 frames without a page frame, exactly 1 for the next page frame
+render check: 1600×1000 frame, 6397 colours, written to /tmp/ui/go-intent.ppm
+render check: 1600×1000 frame, 3250 colours, written to /tmp/ui/glass-frost.ppm
+render check: 1600×1000 frame, 3162 colours, written to /tmp/ui/glass-dusk.ppm
+render check: 1600×1000 frame, 3039 colours, written to /tmp/ui/glass-ink.ppm
+render check: 1600×1000 frame, 3410 colours, written to /tmp/ui/glass-full.ppm
+render check: 1600×1000 frame, 2063 colours, written to /tmp/ui/glass-off.ppm
+ui shots: cost per mode, this machine's GL (CI: Mesa software rendering, so an UPPER BOUND, not a GPU's time)
+ui shots: glass off  whole frame (page + chrome with the Go box open, a new page frame each): 16.60 ms; last blur's GL calls: 10325 us
+ui shots: glass low  whole frame (page + chrome with the Go box open, a new page frame each): 20.72 ms; last blur's GL calls: 9177 us
+ui shots: glass low  the blur alone, 1600x1000 scene: 3.32 ms
+ui shots: glass full whole frame (page + chrome with the Go box open, a new page frame each): 25.03 ms; last blur's GL calls: 9904 us
+ui shots: glass full the blur alone, 1600x1000 scene: 5.84 ms
+render check: 1600×1000 frame, 8617 colours, written to /tmp/ui/settings.ppm
+render check: 1600×1000 frame, 8282 colours, written to /tmp/ui/settings-search.ppm
+ui shots: ok
