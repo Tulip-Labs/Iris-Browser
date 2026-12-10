@@ -20,7 +20,7 @@ import ../tools/sh
 
 const Libs = "harfbuzz fontconfig libsoup-3.0 glib-2.0 gio-2.0 wayland-client wayland-egl wayland-cursor xkbcommon egl glesv2"
 const AbiMods = "harfbuzz fontconfig libsoup-3.0 glib-2.0 gio-unix-2.0 wayland-client wayland-egl wayland-cursor xkbcommon egl glesv2 libdrm"
-const AbiHeaders = "hb.h fontconfig/fontconfig.h libsoup/soup.h glib.h glib-object.h glib-unix.h gio/gio.h wayland-client.h wayland-egl.h wayland-cursor.h xkbcommon/xkbcommon.h EGL/egl.h EGL/eglext.h drm_fourcc.h"
+const AbiHeaders = "hb.h fontconfig/fontconfig.h libsoup/soup.h glib.h glib-object.h glib-unix.h gio/gio.h wayland-client.h wayland-egl.h wayland-cursor.h xkbcommon/xkbcommon.h EGL/egl.h EGL/eglext.h drm_fourcc.h malloc.h"
 let here = currentSourcePath().parentDir
 let root = here.parentDir
 let tools = root / "tools"

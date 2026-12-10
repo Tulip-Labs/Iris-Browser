@@ -254,23 +254,27 @@ jobs:
           for i in $(seq 1 50); do [ -S $XDG_RUNTIME_DIR/wayland-1 ] && break; sleep 0.2; done
           export WAYLAND_DISPLAY=wayland-1
           mkdir -p /tmp/fpk /tmp/fpk-site
-          # a page on this machine, through Firefox's content sandbox (on inside the Flatpak)
+          # a page on this machine (Chromium's own sandbox is on inside the Flatpak when the kernel allows it)
           printf '<!doctype html><title>iris-flatpak-page</title><p>Iris in its Flatpak.</p>\n' > /tmp/fpk-site/index.html
           python3 -m http.server 8765 --bind 127.0.0.1 -d /tmp/fpk-site > /tmp/fpk-server.txt 2>&1 &
-          dbus-run-session -- flatpak run --user --filesystem=/tmp/fpk --env=IRIS_GECKO_SOFTWARE=1 --env=IRIS_GECKO_LOG=/tmp/fpk/gecko.log --env=IRIS_NO_UPDATE_CHECK=1 \
+          dbus-run-session -- flatpak run --user --filesystem=/tmp/fpk --env=IRIS_ENGINE_SOFTWARE=1 --env=IRIS_ENGINE_LOG=/tmp/fpk/engine.log --env=IRIS_NO_UPDATE_CHECK=1 \
             io.github.tulip_labs.Iris.Cef http://127.0.0.1:8765/index.html > /tmp/log.txt 2>&1 &
-          for i in $(seq 1 90); do grep -q 'ready:' /tmp/fpk/gecko.log 2>/dev/null && break; sleep 1; done
-          # the page drawn by a sandboxed content process: its title reaches Iris's tab list
-          for i in $(seq 1 60); do grep -q 'tabs: .*"iris-flatpak-page"' /tmp/fpk/gecko.log 2>/dev/null && break; sleep 1; done
-          alive=0; pgrep -f /app/libexec/iris >/dev/null && alive=1
-          grep -v dbus /tmp/log.txt | tail -40
-          echo "--- the engine's log"; tail -60 /tmp/fpk/gecko.log 2>/dev/null || true
-          flatpak kill io.github.tulip_labs.Iris.Cef 2>/dev/null || true
-          [ $alive = 1 ] || { echo "Iris from the Flatpak is not running"; exit 1; }
-          grep -q 'ready:' /tmp/fpk/gecko.log || { echo "the browser did not come up inside the Flatpak"; exit 1; }
-          grep -q 'tabs: .*"iris-flatpak-page"' /tmp/fpk/gecko.log || { echo "the page did not load inside the Flatpak (Firefox's content sandbox is on)"; grep -i 'sandbox\|crash' /tmp/log.txt | head -20; exit 1; }
-          ! grep -q 'tabcrashed' /tmp/fpk/gecko.log || { echo "a content process crashed inside the Flatpak"; exit 1; }
-          echo "Iris from the Flatpak: the private compositor, Firefox and Marionette came up on Wayland, and a page loaded with Firefox's content sandbox on."
+          # the bundle carries no browser: Iris fetches Chrome for Testing on its first run (the fetcher is
+          # the chromium-ship branch's), so until it is here the bundle ends at "Iris needs Chromium"
+          for i in $(seq 1 90); do grep -q 'ready:' /tmp/fpk/engine.log 2>/dev/null && break; grep -q 'Iris needs Chromium' /tmp/log.txt && break; sleep 1; done
+          if grep -q 'ready:' /tmp/fpk/engine.log 2>/dev/null; then
+            for i in $(seq 1 60); do grep -q 'tabs: .*"iris-flatpak-page"' /tmp/fpk/engine.log 2>/dev/null && break; sleep 1; done
+            grep -v dbus /tmp/log.txt | tail -40
+            echo "--- the engine's log"; tail -60 /tmp/fpk/engine.log
+            flatpak kill io.github.tulip_labs.Iris.Cef 2>/dev/null || true
+            grep -q 'tabs: .*"iris-flatpak-page"' /tmp/fpk/engine.log || { echo "the page did not load inside the Flatpak"; exit 1; }
+            echo "Iris from the Flatpak: the private compositor and Chromium came up on Wayland, and a page loaded."
+          else
+            grep -v dbus /tmp/log.txt | tail -40
+            flatpak kill io.github.tulip_labs.Iris.Cef 2>/dev/null || true
+            grep -q 'Iris needs Chromium' /tmp/log.txt || { echo "Iris from the Flatpak neither started its browser nor said it needs one"; exit 1; }
+            echo "NOTE: the bundle has no browser yet (the fetcher of the chromium-ship branch downloads it): the check ends at the first-run message, which is the state expected until then."
+          fi
 
   # Speedometer 3.1 in Firefox, headless, on the same runner: the browser Iris
   # runs, on its own. Runners have no GPU, so software GL: not a real-world

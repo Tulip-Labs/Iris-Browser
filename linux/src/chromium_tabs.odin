@@ -20,6 +20,7 @@ cdp_event :: proc(m: ^Cdp_Msg) {
 	if len(m.session) > 0 {
 		g := ce.sessions[m.session]
 		if g == nil do return
+		if len(m.method) > 4 && (m.method[:5] == "Page." || m.method[:5] == "Runt") do g.page_events += 1
 		switch m.method {
 		case "Fetch.requestPaused": shield_paused(g, m.session, m.params)
 		case "Page.frameStartedLoading": on_loading(g, m.params, true)
@@ -327,6 +328,40 @@ engine_flush_pending :: proc() {
 	}
 }
 
+/// The invariant: a page that was sent somewhere is heard from within HEARD_MS (its first Page event,
+/// frameStartedLoading, comes with the navigation). Seen on the CI runner: now and then a tab's
+/// session stays attached to the blank page's renderer while the page loads in another, and says
+/// nothing (no title, no load end, no shim messages). Then the session is made again, twice at most,
+/// and the page is sent again; the log says so. Cost: one timer per new tab, 2.5 s long.
+HEARD_MS :: 2500
+
+@(private="file") heard_arm :: proc(g: ^Cr_Tab) {
+	g.page_events = 0
+	after(HEARD_MS, proc(d: rawptr) {
+		id := int(uintptr(d))
+		for t in b.tabs do if t.id == id && t.cv != nil do heard_check(t.cv)
+	}, rawptr(uintptr(g.tab.id)))
+}
+
+@(private="file") heard_check :: proc(g: ^Cr_Tab) {
+	if g.page_events > 0 || !g.attached || g.closing || g.life == .Discarded || len(g.target_id) == 0 || g.tab == nil || ce.state != .Ready do return
+	if g.reattached >= 2 {
+		engine_log("tab %d: still not heard from after %d new sessions: given up", g.tab.id, g.reattached)
+		return
+	}
+	g.reattached += 1
+	engine_log("tab %d: no page events from its session after %d ms: a new session (%d)", g.tab.id, HEARD_MS, g.reattached)
+	old := strings.clone(g.session, context.temp_allocator)
+	cdp_fire("", "Target.detachFromTarget", fmt.tprintf(`{{"sessionId":"%s"}}`, old))
+	delete_key(&ce.sessions, old)
+	g.attached = false
+	set_str(&g.session, "")
+	g.fetch_on = false
+	// the page goes again, in a session that has the shim registered
+	set_str(&g.pending_url, len(g.nav_url) > 0 ? g.nav_url : g.tab.url)
+	cdp_fire("", "Target.attachToTarget", fmt.tprintf(`{{"targetId":"%s","flatten":true}}`, g.target_id))
+}
+
 /// the commands a page gets when its session starts. They go out together, in one write.
 cr_attached :: proc(g: ^Cr_Tab, sid: string, waiting: bool) {
 	if g.attached && g.session == sid do return
@@ -352,6 +387,7 @@ cr_attached :: proc(g: ^Cr_Tab, sid: string, waiting: bool) {
 		delete(g.pending_url)
 		g.pending_url = ""
 		cr_navigate(g, u)
+		heard_arm(g)
 	}
 	if t == ce.shown {
 		page_activate(t)

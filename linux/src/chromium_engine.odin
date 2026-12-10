@@ -60,6 +60,8 @@ Cr_Tab :: struct {
 	/// the address to go to when the target is attached
 	pending_url: string,
 	cr_url:      string, // the address of the page last committed
+	page_events: int,    // events of the Page and Runtime domains this session has sent (a page that loads and sends none is not heard)
+	reattached:  int,    // how often its session was made again because it was not heard
 	shim_title:  bool,   // the page's own script reported its title (it is the truth; Chromium's target title lags and may be an address)
 	main_frame:  string,
 	/// an isolated world of Iris's own for this page (0: none yet), and the navigation it belongs to
