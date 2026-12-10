@@ -1,0 +1,55 @@
+[   0.001] engine: Chromium 159.0.8154.59 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.002] state: Compositor
+[   0.074] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.097] keymap from Iris's window: 35758 bytes
+[   0.133] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.133] compositor socket: /tmp/xdg/iris-engine-19283/wayland-1
+[   0.135] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.138] state: Session
+[   0.154] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.159] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.169] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.183] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.213] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.214] output: 995x576 scale 1
+[   0.214] tabs: *[1] "" "http://127.0.0.1:8099/index.html"
+[   0.386] parking page: 38CA395B5CE6F4FA04702B18F2A43EC1
+[   0.386] state: Ready
+[   0.386] ready: Chromium 159.0.8154.59 (pid 19304)
+[   0.386] target for tab 1 is being made
+[   0.402] browser: Chrome/159.0.8154.59, protocol 1.3
+[   0.405] attached: tab 1 session B6685627228372F9E9A4913287A74693
+[   0.439] extension loaded: test id=hcaapgoemmmefkajgfbkcmbebfgibdkf
+[   0.439] shield engine: Fetch
+[   0.628] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+[   0.650] test: tab 1 page has 2 answer functions, title "iris-index" (the title Iris has: "iris-index")
+[   1.003] stat 1s: capture_frames=5 uploads=5 upload_px=3316480 cdp_total=40 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=14 busy_draw_ms_avg=22.8 busy_draw_ms_max=33.4 busy_draw_cpu_ms_max=16.6 busy_capture_n=7 busy_capture_ms_avg=16.4 busy_capture_ms_max=27.5 busy_capture_cpu_ms_max=5.2 busy_cdp_n=32 busy_cdp_ms_avg=2.3 busy_cdp_ms_max=34.5 busy_cdp_cpu_ms_max=2.5 busy_tick_n=7 busy_tick_ms_avg=0.8 busy_tick_ms_max=5.6 busy_tick_cpu_ms_max=3.8 cap_wait_ms_avg=65.0 cap_wait_ms_max=224.8 cap_up_ms_avg=0.60 cap_up_ms_max=2.00 cap_present_wait_ms_avg=21.7 cap_rects_per_frame=1.0 cap_px_per_frame=663296 cdp_cmds=40 cdp_events_in=75 cdp_writes=9 cdp_reads=32 cdp_kb_out=12 cdp_kb_in=14 cdp_rtt_ms_avg=44.70 cdp_rtt_ms_max=247.5
+[   1.107] test: tab 1 in front is visible
+[   1.331] extension badge: test text=7 title=Iris test
+[   2.004] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-35 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=11.8 busy_draw_ms_max=11.8 busy_draw_cpu_ms_max=1.1 busy_cdp_n=9 busy_cdp_ms_avg=1.4 busy_cdp_ms_max=12.7 busy_cdp_cpu_ms_max=2.0 cdp_cmds=5 cdp_events_in=11 cdp_writes=5 cdp_reads=9 cdp_kb_out=0 cdp_kb_in=2 cdp_rtt_ms_avg=3.15 cdp_rtt_ms_max=12.9
+[   3.005] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-1 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=12.1 busy_draw_ms_max=12.1 busy_draw_cpu_ms_max=1.3 busy_cdp_n=7 busy_cdp_ms_avg=1.9 busy_cdp_ms_max=13.0 busy_cdp_cpu_ms_max=2.2 cdp_cmds=4 cdp_events_in=9 cdp_writes=4 cdp_reads=7 cdp_kb_out=0 cdp_kb_in=2 cdp_rtt_ms_avg=3.76 cdp_rtt_ms_max=13.2
+[   4.006] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-4 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   5.007] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   6.009] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   7.010] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   8.011] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   9.012] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  10.013] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  11.014] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  12.015] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  13.017] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  14.017] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  14.389] test: opening the swpopup of the test extension
+[  14.420] ext probe: chrome.windows.create popup: ok=true {"result":{"type":"string","value":"{\"id\":1170487447,\"type\":\"popup\",\"state\":\"normal\",\"w\":360,\"h\":540}"}}
+[  14.765] extension pane placed: true
+[  15.017] stat 1s: capture_frames=8 uploads=8 upload_px=2655636 cdp_total=6 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=9 busy_draw_ms_avg=10.7 busy_draw_ms_max=17.4 busy_draw_cpu_ms_max=1.5 busy_capture_n=8 busy_capture_ms_avg=3.0 busy_capture_ms_max=11.6 busy_capture_cpu_ms_max=1.3 busy_cdp_n=12 busy_cdp_ms_avg=1.5 busy_cdp_ms_max=18.3 busy_cdp_cpu_ms_max=2.4 cap_wait_ms_avg=1770.7 cap_wait_ms_max=13808.7 cap_up_ms_avg=0.14 cap_up_ms_max=0.29 cap_present_wait_ms_avg=12.4 cap_rects_per_frame=1.8 cap_px_per_frame=331954 cdp_cmds=6 cdp_events_in=14 cdp_writes=4 cdp_reads=12 cdp_kb_out=1 cdp_kb_in=3 cdp_rtt_ms_avg=15.74 cdp_rtt_ms_max=30.5
+[  15.315] extension pane placed: true
+[  16.018] stat 1s: capture_frames=1 uploads=1 upload_px=573120 cdp_total=-5 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=10.0 busy_draw_ms_max=10.0 busy_draw_cpu_ms_max=0.2 busy_capture_n=1 busy_capture_ms_avg=11.2 busy_capture_ms_max=11.2 busy_capture_cpu_ms_max=1.3 busy_cdp_n=1 busy_cdp_ms_avg=0.0 busy_cdp_ms_max=0.0 busy_cdp_cpu_ms_max=0.0 cap_wait_ms_avg=485.5 cap_wait_ms_max=485.5 cap_up_ms_avg=0.34 cap_up_ms_max=0.34 cap_present_wait_ms_avg=10.9 cap_rects_per_frame=1.0 cap_px_per_frame=573120 cdp_cmds=1 cdp_events_in=3 cdp_writes=1 cdp_reads=1 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.30 cdp_rtt_ms_max=0.3
+[  16.216] extension pane placed: true
+[  16.891] ext probe: target service_worker chrome-extension://hcaapgoemmmefkajgfbkcmbebfgibdkf/background.js [Service Worker chrome-extension://hcaapgoemmmefkajgfbkcmbebfgibdkf/background.js]
+[  16.891] ext probe: target page http://127.0.0.1:8099/index.html [iris-index]
+[  16.891] ext probe: target page about:blank [about:blank]
+[  16.891] ext probe: target page chrome-extension://hcaapgoemmmefkajgfbkcmbebfgibdkf/popup.html [iris-ext-pane]
+[  17.018] stat 1s: capture_frames=1 uploads=1 upload_px=573120 cdp_total=0 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=10.4 busy_draw_ms_max=10.4 busy_draw_cpu_ms_max=0.3 busy_capture_n=1 busy_capture_ms_avg=11.6 busy_capture_ms_max=11.6 busy_capture_cpu_ms_max=1.5 busy_cdp_n=1 busy_cdp_ms_avg=0.0 busy_cdp_ms_max=0.0 busy_cdp_cpu_ms_max=0.0 cap_wait_ms_avg=889.4 cap_wait_ms_max=889.4 cap_up_ms_avg=0.31 cap_up_ms_max=0.31 cap_present_wait_ms_avg=11.4 cap_rects_per_frame=1.0 cap_px_per_frame=573120 cdp_cmds=1 cdp_events_in=1 cdp_writes=1 cdp_reads=1 cdp_kb_out=0 cdp_kb_in=1 cdp_rtt_ms_avg=0.37 cdp_rtt_ms_max=0.4
+[  18.019] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-1 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0

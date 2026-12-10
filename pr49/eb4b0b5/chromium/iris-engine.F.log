@@ -1,0 +1,62 @@
+[   0.001] engine: Chromium 159.0.8154.59 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.002] state: Compositor
+[   0.073] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.096] keymap from Iris's window: 35758 bytes
+[   0.131] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.131] compositor socket: /tmp/xdg/iris-engine-17173/wayland-1
+[   0.132] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.135] state: Session
+[   0.152] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.157] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.157] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.157] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.167] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.184] output: 995x594 scale 1
+[   0.184] tabs: *[1] "" "http://127.0.0.1:8099/ticker.html"
+[   0.185] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.185] output: 995x576 scale 1
+[   0.370] parking page: 0BD354EDA1497390BC122CC897EF4D5F
+[   0.370] state: Ready
+[   0.370] ready: Chromium 159.0.8154.59 (pid 17194)
+[   0.370] target for tab 1 is being made
+[   0.378] browser: Chrome/159.0.8154.59, protocol 1.3
+[   0.387] attached: tab 1 session 99199D09BEFAFEE7E4086121D002A360
+[   0.555] tabs: *[1] "iris-ticker" "http://127.0.0.1:8099/ticker.html"
+[   0.577] test: tab 1 page has 2 answer functions, title "iris-ticker" (the title Iris has: "iris-ticker")
+[   1.089] test: tab 1 in front is visible
+[   5.008] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[2] "" ""
+[   7.197] target for tab 3 is being made
+[   7.209] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   7.209] private ended: 0 addresses forgotten
+[   7.209] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   7.213] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[   7.220] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   7.220] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[3] "" "http://127.0.0.1:8099/next.html"
+[   7.226] attached: tab 3 session 1A765CA3BC9D5A2A21341DE742830CDA
+[   7.316] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[3] "iris-next" "http://127.0.0.1:8099/next.html"
+[   7.332] test: tab 3 page has 2 answer functions, title "iris-next" (the title Iris has: "iris-next")
+[   7.928] test: tab 3 in front is visible
+[   9.005] tab 1 frozen (out of sight)
+[  14.162] tab 1 woke
+[  14.162] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.176] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  14.193] tabs: *[1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | [3] "iris-next" "http://127.0.0.1:8099/next.html"
+[  14.864] test: tab 1 in front is visible
+[  15.226] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  15.239] key to the nested keyboard: code=11 pressed=false (vkbd=true keymap_sent=true)
+[  15.239] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[3] "iris-next" "http://127.0.0.1:8099/next.html"
+[  15.664] test: tab 1 after waking: hidden focus=false t=15219 n=42
+[  15.928] test: tab 3 in front is visible
+[  18.164] test: tab 1 after waking: hidden focus=false t=17719 n=44
+[  19.248] tab 1 frozen (out of sight)
+[  29.246] tab 1 discarded (out of sight): http://127.0.0.1:8099/ticker.html at 576
+[  32.535] tab 1 restored: http://127.0.0.1:8099/ticker.html
+[  32.535] target for tab 1 is being made
+[  32.535] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  32.549] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  32.572] attached: tab 1 session 7EE0082EC2C42A53FD51BE3D145D0D12
+[  32.572] tabs: *[1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | [3] "iris-next" "http://127.0.0.1:8099/next.html"
+[  32.668] test: tab 1 page has 2 answer functions, title "iris-ticker" (the title Iris has: "iris-ticker")
+[  32.668] tab 1 scrolled back to where it was: 576
+[  33.274] test: tab 1 in front is visible
