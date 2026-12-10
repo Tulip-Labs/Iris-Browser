@@ -1,0 +1,8 @@
+--- load: run 1, stock
+--- load: run 1, iris_fetch
+  iris_fetch run 1: [  38.196] tab 3: not from the back/forward cache: MainResourceHasCacheControlNoStore,BrowsingInstanceNotSwapped 
+--- load: run 1, iris_ubol
+  iris_ubol run 1: [  73.717] tab 3: not from the back/forward cache: MainResourceHasCacheControlNoStore,BrowsingInstanceNotSwapped 
+  top processes just after the idle window (iris_ubol run 1):     PID %CPU COMMAND;   3722 53.7 chrome;   3547  8.9 iris;   3569  1.3 chrome;   3855  0.2 chrome;   3641  0.2 chrome;
+--- load: run 1, iris_none
+  iris_none run 1: [  40.303] tab 3: not from the back/forward cache: MainResourceHasCacheControlNoStore,BrowsingInstanceNotSwapped 

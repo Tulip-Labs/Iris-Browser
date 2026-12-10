@@ -1,0 +1,82 @@
+[   0.001] engine: Chromium unknown at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.002] sandbox: ON (native: Chromium's own sandbox)
+[   0.089] state: Compositor
+[   0.630] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.833] keymap from Iris's window: 35758 bytes
+[   1.324] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   1.324] compositor socket: /tmp/xdg/iris-engine-4555/wayland-1
+[   1.429] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/irisdata/iris_none-1/data/iris/chromium/profile --disk-cache-dir=/tmp/irisdata/iris_none-1/cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   1.433] state: Session
+[   1.450] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   1.454] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   1.455] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   1.455] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   1.462] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   1.472] output: 995x594 scale 1
+[   1.472] tabs: *[1] "" "http://127.0.0.1:8099/boot.html?v=iris_none"
+[   1.474] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   1.474] output: 995x576 scale 1
+[   1.998] parking page: 0B4B628AAC840152BC237B10F68C8746
+[   1.998] state: Ready
+[   1.998] ready: Chromium unknown (pid 4589)
+[   1.998] target for tab 1 is being made
+[   2.018] browser: Chrome/159.0.8154.59, protocol 1.3
+[   2.179] attached: tab 1 session 560883157C94B1D4A911C184D94E8B7D
+[   2.773] tabs: *[1] "" "http://127.0.0.1:8099/boot.html?v=iris_none" loading
+[   2.798] tabs: *[1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" loading
+[  22.257] idle: Chromium was asked to give memory back, and Iris's own free heap was returned
+[  24.954] target for tab 2 is being made
+[  24.958] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  24.966] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  24.966] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  24.974] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  24.974] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | *[2] "" "http://127.0.0.1:8099/news.html?v=iris_none&run=1&n=cold"
+[  24.981] attached: tab 2 session ED4EC85D86520B2BED2F95488CE6BEF9
+[  25.053] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | *[2] "" "http://127.0.0.1:8099/news.html?v=iris_none&run=1&n=cold" loading
+[  25.132] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | *[2] "iris-perf-news" "http://127.0.0.1:8099/news.html?v=iris_none&run=1&n=cold" loading
+[  29.592] key to the nested keyboard: code=27 pressed=false (vkbd=true keymap_sent=true)
+[  35.467] target for tab 3 is being made
+[  35.472] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  35.477] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  35.477] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  35.486] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  35.486] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | [2] "iris-perf-news" "http://127.0.0.1:8099/news.html?v=iris_none&run=1&n=cold" | *[3] "" "http://127.0.0.1:8099/a.html?v=iris_none&run=1"
+[  35.492] attached: tab 3 session 75473AA335A93C2DF4FF0ABE13B9DA8C
+[  35.577] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | [2] "iris-perf-news" "http://127.0.0.1:8099/news.html?v=iris_none&run=1&n=cold" | *[3] "iris-perf-a" "http://127.0.0.1:8099/a.html?v=iris_none&run=1"
+[  37.709] key to the nested keyboard: code=23 pressed=true (vkbd=true keymap_sent=true)
+[  37.721] key to the nested keyboard: code=23 pressed=false (vkbd=true keymap_sent=true)
+[  38.035] key to the nested keyboard: code=36 pressed=true (vkbd=true keymap_sent=true)
+[  38.053] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  38.080] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | [2] "iris-perf-news" "http://127.0.0.1:8099/news.html?v=iris_none&run=1&n=cold" | *[3] "iris-perf-b" "http://127.0.0.1:8099/b.html"
+[  40.303] key to the nested keyboard: code=113 pressed=false (vkbd=true keymap_sent=true)
+[  40.303] tab 3: not from the back/forward cache: MainResourceHasCacheControlNoStore,BrowsingInstanceNotSwapped
+[  40.315] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | [2] "iris-perf-news" "http://127.0.0.1:8099/news.html?v=iris_none&run=1&n=cold" | *[3] "iris-perf-a" "http://127.0.0.1:8099/a.html?v=iris_none&run=1"
+[  41.802] target for tab 4 is being made
+[  41.806] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[  41.811] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  41.811] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  41.820] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  41.820] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | [2] "iris-perf-news" "http://127.0.0.1:8099/news.html?v=iris_none&run=1&n=cold" | [3] "iris-perf-a" "http://127.0.0.1:8099/a.html?v=iris_none&run=1" | *[4] "" "http://127.0.0.1:8099/type.html?v=iris_none"
+[  41.824] attached: tab 4 session 356851D6F049D1A3ECBE699C511F18A1
+[  41.856] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | [2] "iris-perf-news" "http://127.0.0.1:8099/news.html?v=iris_none&run=1&n=cold" | [3] "iris-perf-a" "http://127.0.0.1:8099/a.html?v=iris_none&run=1" | *[4] "iris-perf-type" "http://127.0.0.1:8099/type.html?v=iris_none" loading
+[  45.431] key to the nested keyboard: code=38 pressed=true (vkbd=true keymap_sent=true)
+[  45.445] key to the nested keyboard: code=38 pressed=false (vkbd=true keymap_sent=true)
+[  45.775] key to the nested keyboard: code=38 pressed=true (vkbd=true keymap_sent=true)
+[  45.787] key to the nested keyboard: code=38 pressed=false (vkbd=true keymap_sent=true)
+[  46.116] key to the nested keyboard: code=38 pressed=true (vkbd=true keymap_sent=true)
+[  46.128] key to the nested keyboard: code=38 pressed=false (vkbd=true keymap_sent=true)
+[  46.457] key to the nested keyboard: code=38 pressed=true (vkbd=true keymap_sent=true)
+[  46.470] key to the nested keyboard: code=38 pressed=false (vkbd=true keymap_sent=true)
+[  46.798] key to the nested keyboard: code=38 pressed=true (vkbd=true keymap_sent=true)
+[  46.810] key to the nested keyboard: code=38 pressed=false (vkbd=true keymap_sent=true)
+[  47.138] key to the nested keyboard: code=38 pressed=true (vkbd=true keymap_sent=true)
+[  47.150] key to the nested keyboard: code=38 pressed=false (vkbd=true keymap_sent=true)
+[  47.478] key to the nested keyboard: code=38 pressed=true (vkbd=true keymap_sent=true)
+[  47.490] key to the nested keyboard: code=38 pressed=false (vkbd=true keymap_sent=true)
+[  47.818] key to the nested keyboard: code=38 pressed=true (vkbd=true keymap_sent=true)
+[  47.830] key to the nested keyboard: code=38 pressed=false (vkbd=true keymap_sent=true)
+[  48.158] key to the nested keyboard: code=38 pressed=true (vkbd=true keymap_sent=true)
+[  48.170] key to the nested keyboard: code=38 pressed=false (vkbd=true keymap_sent=true)
+[  48.498] key to the nested keyboard: code=38 pressed=true (vkbd=true keymap_sent=true)
+[  48.510] key to the nested keyboard: code=38 pressed=false (vkbd=true keymap_sent=true)
+[  68.560] idle: Chromium was asked to give memory back, and Iris's own free heap was returned
