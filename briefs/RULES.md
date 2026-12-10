@@ -20,3 +20,23 @@
 - The product is a light-only ASCII liquid glass browser (white-to-colour gradient, then the grid, flat square panes, SVG
   for graphics), Chromium (Chrome for Testing Stable, downloaded, never bundled) as a remote view in a private sway,
   controlled by Iris's own CDP client over a pipe. It must work on KDE Plasma, GNOME and niri (any Wayland desktop).
+
+# Engineering method (how to think; applies to every worker and to the loop itself)
+
+Programming logic. State the invariant before you write the code ("a frame is damaged only when a pixel changed",
+"the current symlink always points at a smoke-tested version"), then make the code unable to break it (types, early
+returns, one owner per resource, no hidden state) and write the check that would catch it breaking. Prefer total
+functions and explicit error returns to cleverness. Every loop has a bound and every wait has a timeout. Name the cost
+of each piece (O(n) per frame? per request? per keystroke?) and put the cheap path first.
+
+Engineering logic. Decompose until each piece has one input, one output and one test. Find the root cause before the
+fix: reproduce minimally, form one falsifiable hypothesis, change one thing, observe, keep or revert (bisect when it is
+a regression). A fix without a test that failed before it is a guess. Make failure visible (a log line that names the
+state, a CI check that fails) rather than silent. Cheap reversible steps first, irreversible ones last and gated.
+Never trust a number you did not measure on the code you are shipping.
+
+Research engineering. A claim needs a source or a measurement. Measure with a control (stock Chromium, the previous
+build), repeat (at least 5 runs, report median and spread), change one variable at a time, keep the held-out data
+untouched, and write down what would change your mind. Distinguish: measured, read in a source, assumed. Report
+negative results and the cases that still fail; they are the most useful part. Reproducibility: pin versions, print
+the exact versions and commands used, keep raw outputs.
