@@ -1,0 +1,28 @@
+raster time of the first draw (the grid is cached after it), Nim native, 8 poses x 9 runs each, microseconds
+S 36 x 19 standing  min     854. median     873. max    1129.
+S 36 x 19 flying    min     771. median     800. max     888.
+S 36 x 19 kneeling  min     603. median     617. max     685.
+S 36 x 19 running   min     610. median     629. max     702.
+S 36 x 19 seated    min     690. median     721. max     790.
+S 36 x 19 reaching  min     714. median     730. max     793.
+S 36 x 19 arc       min     928. median     947. max    1047.
+S 36 x 19 resting   min     581. median     600. max     757.
+S: all poses together: min 581., median 731., p90 944., max 1129. microseconds
+M 64 x 34 standing  min    1667. median    1684. max    1795.
+M 64 x 34 flying    min    1511. median    1529. max    1588.
+M 64 x 34 kneeling  min    1194. median    1229. max    1278.
+M 64 x 34 running   min    1189. median    1209. max    1280.
+M 64 x 34 seated    min    1360. median    1371. max    1430.
+M 64 x 34 reaching  min    1355. median    1364. max    1414.
+M 64 x 34 arc       min    1672. median    1684. max    1742.
+M 64 x 34 resting   min    1169. median    1193. max    1251.
+M: all poses together: min 1169., median 1371., p90 1688., max 1795. microseconds
+L 110 x 59 standing  min    3854. median    3888. max    3966.
+L 110 x 59 flying    min    3399. median    3413. max    3466.
+L 110 x 59 kneeling  min    2787. median    2807. max    2846.
+L 110 x 59 running   min    2800. median    2814. max    2867.
+L 110 x 59 seated    min    3069. median    3121. max    3354.
+L 110 x 59 reaching  min    3073. median    3096. max    3181.
+L 110 x 59 arc       min    3647. median    3668. max    3702.
+L 110 x 59 resting   min    2769. median    2782. max    2822.
+L: all poses together: min 2769., median 3108., p90 3865., max 3966. microseconds
