@@ -20,7 +20,10 @@ cdp_event :: proc(m: ^Cdp_Msg) {
 	if len(m.session) > 0 {
 		g := ce.sessions[m.session]
 		if g == nil do return
-		if len(m.method) > 4 && (m.method[:5] == "Page." || m.method[:5] == "Runt") do g.page_events += 1
+		if len(m.method) > 4 && (m.method[:5] == "Page." || m.method[:5] == "Runt") {
+			g.page_events += 1
+			if ce.test_hooks && len(g.trace) < 60 do append(&g.trace, strings.clone(m.method[5:] if m.method[:5] == "Page." else m.method))
+		}
 		switch m.method {
 		case "Fetch.requestPaused": shield_paused(g, m.session, m.params)
 		case "Page.frameStartedLoading": on_loading(g, m.params, true)
@@ -337,6 +340,15 @@ HEARD_MS :: 2500
 
 @(private="file") heard_arm :: proc(g: ^Cr_Tab) {
 	g.page_events = 0
+	if ce.test_hooks {
+		// a test run says, 8 s after a page was sent, what its session had said if the page has not finished
+		after(8000, proc(d: rawptr) {
+			id := int(uintptr(d))
+			for t in b.tabs do if t.id == id && t.cv != nil && !t.cv.finished {
+				engine_log("test: tab %d has not finished loading; its events: %s (cr_url %s, busy %v)", t.id, strings.join(t.cv.trace[:], " ", context.temp_allocator), t.cv.cr_url, t.cv.busy)
+			}
+		}, rawptr(uintptr(g.tab.id)))
+	}
 	after(HEARD_MS, proc(d: rawptr) {
 		id := int(uintptr(d))
 		for t in b.tabs do if t.id == id && t.cv != nil do heard_check(t.cv)
@@ -875,6 +887,7 @@ tab_run_in :: proc(g: ^Cr_Tab, js: string, gesture: bool, done: proc(t: ^Tab, re
 		defer run_free(r)
 		if r.done == nil do return
 		result := ""
+		if ce.test_hooks && !rep.ok do engine_log("test: a script in tab %d did not run: %d %s", r.tab_id, rep.code, rep.message)
 		if rep.ok {
 			if _, exc := jget(rep.result, "exceptionDetails"); !exc {
 				if v, has := jpath(rep.result, "result", "value"); has {
