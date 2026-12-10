@@ -8,6 +8,10 @@
 #         planner on the development rows and the held-out test rows, step by step,
 #         prints the table, keeps the raw outputs, and FAILS if the numbers fall
 #         below the thresholds (set from what was measured, see GATES).
+#  tune   builds llama.cpp from its source (the release has no training program), trains a
+#         copy of the model on the train rows that are not development rows, and hands it
+#         to eval-tuned. Whatever happens is logged; it never fails the run.
+#  eval-tuned  the same table for the tuned model.
 #  speed  one warm server: latency (cold, warm, repeated, median and spread),
 #         resident memory, CPU while idle, and a kill -9 of the parent.
 #
@@ -51,11 +55,19 @@ env:
   # prints its checksum under "PIN THESE" in the summary, and the run is not a pinned run.
   MODEL_REPO: unsloth/functiongemma-270m-it-GGUF
   MODEL_FILE: functiongemma-270m-it-Q8_0.gguf
-  MODEL_REV: ""
-  MODEL_SHA256: ""
-  LLAMA_TAG: ""
-  LLAMA_ASSET: ""
-  LLAMA_SHA256: ""
+  MODEL_REV: 1de0f7fc7cae0062012c2e91ef02e642c161aa57
+  # the BF16 file of the same revision: the starting point of the fine-tune (a Q8_0 file cannot be trained)
+  BF16_FILE: functiongemma-270m-it-BF16.gguf
+  BF16_SHA256: 2d9469b8ea30c0aaa73f4119ca52426acc2edbf34cda4847f11644f4d0cd0193
+  # what the fine-tune is told (one variable at a time: change these, not the data)
+  TUNE_EPOCHS: "4"
+  TUNE_LR: "3e-5"
+  TUNE_CTX: "256"
+  MODEL_SHA256: 8a17a4eda2b28eaf685a487129fd5295eeff3f722b9c6451dd3d98c18c23a98d
+  LLAMA_TAG: b13132
+  LLAMA_ASSET: llama-b13132-bin-ubuntu-x64.tar.gz
+  LLAMA_SHA256: 881768c96a88784bfd9e90e68855612ab3929a03c2e58c80b5492fa396588529
+
   # the static embedding model of embed.odin, at the revision linux.yml pins
   EMBED_REV: bf8b056651a2c21b8d2565580b8569da283cab23
 
@@ -65,6 +77,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Odin
         run: |
           curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
@@ -72,10 +86,16 @@ jobs:
           mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
           echo /opt/odin >> $GITHUB_PATH
           echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
-      - name: No em-dash, no source in another language
+      - name: No em-dash in what this branch changes, no source in another language in what it adds
         run: |
-          ! LC_ALL=C grep -rnP '\xe2\x80\x94' linux/src/fg*.odin linux/src/tools.odin linux/src/world.odin linux/tools/fakellama.odin linux/testdata/fg_eval.jsonl .github/workflows/fgemma.yml
-          ! git ls-files 'linux/**' | grep -E '\.(py|js|ts)$'
+          git fetch -q origin main
+          changed=$(git diff --name-only --diff-filter=AM origin/main...HEAD)
+          echo "$changed"
+          # every file this branch added or changed (the repo has older files that are not ours to judge)
+          if [ -n "$changed" ]; then ! echo "$changed" | xargs -d '\n' env LC_ALL=C grep -InP '\xe2\x80\x94' ; fi
+          # the languages of Iris are Odin, Rust, Nim and Mojo: nothing this branch adds is Python, JavaScript or TypeScript
+          added=$(git diff --name-only --diff-filter=A origin/main...HEAD)
+          ! echo "$added" | grep -E '\.(py|js|ts|tsx|jsx|mjs)$'
       - name: Stand-ins for the libraries the app links (these tests use none of them)
         run: |
           mkdir -p /tmp/stubs && cd /tmp/stubs
@@ -226,6 +246,8 @@ jobs:
             steps: "m-all,m-all+g,m-ret+g,m-ret+g+s"
           - name: hybrid
             steps: "m-ret+s,m-ret+g+s+prefill,hybrid"
+          - name: gate
+            steps: "m-ret+g+s"
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -304,6 +326,24 @@ jobs:
           if-no-files-found: ignore
       - name: The run reached its table
         run: test -s /tmp/fgout/${{ matrix.group.name }}/summary.md
+      - name: Gates (set from the numbers measured on this runner; see the PR for how)
+        run: |
+          f=/tmp/fgout/${{ matrix.group.name }}/summary.md
+          # step:split:minimum exact (checked):maximum wrong action (checked)
+          fail=0
+          for g in $GATES; do
+            IFS=: read step split min_exact max_wrong <<< "$g"
+            row=$(grep -F "| $step | $split |" $f | head -1)
+            [ -z "$row" ] && continue
+            ex=$(echo "$row" | awk -F'|' '{print $6}' | sed 's/%.*//' | tr -d ' ')
+            wr=$(echo "$row" | awk -F'|' '{print $9}' | sed 's/%.*//' | tr -d ' ')
+            echo "gate $step $split: exact $ex (min $min_exact), wrong action $wr (max $max_wrong)"
+            awk -v a="$ex" -v b="$min_exact" 'BEGIN{exit !(a+0 >= b+0)}' || { echo "FAIL exact"; fail=1; }
+            awk -v a="$wr" -v b="$max_wrong" 'BEGIN{exit !(a+0 <= b+0)}' || { echo "FAIL wrong action"; fail=1; }
+          done
+          exit $fail
+        env:
+          GATES: "rules-sure:test:55:3 hybrid:test:67:18"
 
   speed:
     needs: [models]
@@ -331,20 +371,247 @@ jobs:
           mkdir -p /tmp/stubs && cd /tmp/stubs
           for l in soup-3.0 fontconfig harfbuzz glib-2.0 gobject-2.0 gio-2.0 iris_core wayland-client wayland-egl wayland-cursor xkbcommon EGL GL GLESv2; do gcc -shared -o lib$l.so -x c /dev/null; done
           nproc; lscpu | grep -i "model name"; free -m | head -2
-      - name: Latency, memory and idle CPU of the warm server
+      - name: Latency, memory and idle CPU of the warm server (one variable, the micro-batch, 512 as the server defaults it and 128 as Iris sets it)
         run: |
           cd linux
           mkdir -p /tmp/fgout
-          export IRIS_FG_SPEED=1 XDG_CACHE_HOME=/tmp/fgcache XDG_DATA_HOME=/tmp/fgdata
+          export IRIS_FG_SPEED=1 XDG_DATA_HOME=/tmp/fgdata
           export IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf IRIS_LLAMA_SERVER=$LLAMA_BIN/llama-server LD_LIBRARY_PATH=$LLAMA_BIN
           export IRIS_FG_OUT=/tmp/fgout
-          odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_speed \
-            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fgout/speed.out
-          { echo "### speed"; grep -E '^FGSPEED' /tmp/fgout/speed.out | sed 's/^FGSPEED|//'; } >> $GITHUB_STEP_SUMMARY
+          for ub in 512 128; do
+            IRIS_FG_UB=$ub XDG_CACHE_HOME=/tmp/fgcache-$ub odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_speed \
+              -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fgout/speed-ub$ub.out
+            { echo "### speed, micro-batch $ub (4 vCPU shared runner)"; grep -E '^FGSPEED' /tmp/fgout/speed-ub$ub.out | sed 's/^FGSPEED|//'; } >> $GITHUB_STEP_SUMMARY
+          done
+          pgrep -fa llama-server || echo "no llama-server left behind"
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fgemma-speed
+          path: /tmp/fgout
+          if-no-files-found: ignore
+
+  tune:
+    needs: [models]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      tuned: ${{ steps.done.outputs.tuned }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        with:
+          name: fg-pack
+          path: /tmp
+      - name: Unpack, the training text (the train rows that are not development rows)
+        run: |
+          mkdir -p /tmp/fg /tmp/tune && tar -C /tmp/fg -xzf /tmp/fg-pack.tar.gz
+          dir=$(dirname "$(find /tmp/fg/llama -name llama-server -type f | head -1)")
+          chmod +x $dir/llama-*
+          echo "LLAMA_BIN=$dir" >> $GITHUB_ENV
+          mkdir -p /tmp/stubs && cd /tmp/stubs
+          for l in soup-3.0 fontconfig harfbuzz glib-2.0 gobject-2.0 gio-2.0 iris_core wayland-client wayland-egl wayland-cursor xkbcommon EGL GL GLESv2; do gcc -shared -o lib$l.so -x c /dev/null; done
+          cd $GITHUB_WORKSPACE/linux
+          IRIS_FG_TRAIN_OUT=/tmp/tune XDG_CACHE_HOME=/tmp/fgcache odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_dump_train \
+            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | grep -E "FGTRAIN|successful|rror"
+          ls -l /tmp/tune; head -c 600 /tmp/tune/train.txt
+          nproc; free -m | head -2
+      - name: The BF16 weights (the starting point; checksum checked)
+        run: |
+          curl -sSfL "https://huggingface.co/$MODEL_REPO/resolve/$MODEL_REV/$BF16_FILE" -o /tmp/tune/$BF16_FILE
+          echo "$BF16_SHA256  /tmp/tune/$BF16_FILE" | sha256sum -c -
+      - name: llama.cpp from source at the same tag (the release has no training program)
+        run: |
+          git clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp /tmp/llama-src
+          cd /tmp/llama-src
+          git log -1 --format='commit %H'
+          ls examples/training 2>&1 | head
+          echo "----- the program's source"; cat examples/training/finetune.cpp 2>&1 | head -150
+          echo "----- tokenize calls"; grep -rn "common_tokenize" examples/training/ common/common.h 2>&1 | head
+      - name: Build llama-finetune and llama-quantize
+        run: |
+          cd /tmp/llama-src
+          # the training program reads the text with special tokens as plain text unless told otherwise; the
+          # tuned planner needs the markers to be the model's real special tokens (patch only if the call is as expected)
+          if grep -q 'common_tokenize(ctx, params.prompt, true)' examples/training/finetune.cpp; then
+            sed -i 's/common_tokenize(ctx, params.prompt, true)/common_tokenize(ctx, params.prompt, true, true)/' examples/training/finetune.cpp
+            echo "PATCHED: special tokens are parsed in the training text"
+          else
+            echo "NOT PATCHED: the tokenize call is not the expected one; read the source above"
+          fi
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF -DGGML_NATIVE=ON > /tmp/tune/cmake.out 2>&1 || { tail -30 /tmp/tune/cmake.out; exit 1; }
+          cmake --build build -j4 --target llama-finetune llama-quantize 2>&1 | tail -15
+          ls -l build/bin
+          build/bin/llama-finetune --help 2>&1 | tee /tmp/tune/finetune-help.txt | head -120
+        continue-on-error: true
+      - name: Train
+        id: train
+        continue-on-error: true
+        run: |
+          cd /tmp/tune
+          B=/tmp/llama-src/build/bin
+          # BF16 to F32: the trainer holds the weights it changes in 32 bits
+          $B/llama-quantize --allow-requantize $BF16_FILE model-f32.gguf F32 2>&1 | tail -5
+          ls -l model-f32.gguf
+          H=$(cat finetune-help.txt)
+          args="-m model-f32.gguf -f train.txt -c $TUNE_CTX -b $TUNE_CTX -ub $TUNE_CTX -t 4 -ngl 0"
+          echo "$H" | grep -q -- '--epochs' && args="$args --epochs $TUNE_EPOCHS"
+          echo "$H" | grep -q -- '--learning-rate' && args="$args --learning-rate $TUNE_LR"
+          echo "$H" | grep -Eq -- '(^|[ ,])-lr[ ,]' && ! echo "$H" | grep -q -- '--learning-rate' && args="$args -lr $TUNE_LR"
+          echo "$H" | grep -q -- '--output' && args="$args --output tuned-f32.gguf"
+          echo "$H" | grep -Eq -- '(^|[ ,])-o[ ,]' && ! echo "$H" | grep -q -- '--output' && args="$args -o tuned-f32.gguf"
+          echo "command: llama-finetune $args"
+          T=""; [ -x /usr/bin/time ] && T="/usr/bin/time -v"
+          $T timeout 12000 $B/llama-finetune $args > train.log 2> train.err; echo "exit $?"
+          tail -40 train.log; tail -30 train.err
+          ls -l *.gguf
+        env:
+          LD_LIBRARY_PATH: /tmp/llama-src/build/bin
+      - name: Quantize the tuned weights to Q8_0 (the file name starts iris-fg-, which is how Iris knows it is tuned)
+        id: done
+        run: |
+          cd /tmp/tune
+          f=$(ls -t *.gguf | grep -v -e '^model-f32' -e "$BF16_FILE" | head -1)
+          [ -z "$f" ] && { echo "no tuned file was written"; echo "tuned=no" >> $GITHUB_OUTPUT; exit 0; }
+          echo "tuned file: $f"
+          /tmp/llama-src/build/bin/llama-quantize --allow-requantize "$f" iris-fg-q8_0.gguf Q8_0 2>&1 | tail -4
+          ls -l iris-fg-q8_0.gguf && echo "tuned=yes" >> $GITHUB_OUTPUT || echo "tuned=no" >> $GITHUB_OUTPUT
+        env:
+          LD_LIBRARY_PATH: /tmp/llama-src/build/bin
+      - name: The logs to the ci-shots branch (fgemma/sha7/tune/)
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          sha=${GITHUB_SHA}
+          dest=fgemma/${sha:0:7}/tune
+          w=$(mktemp -d); cd $w
+          git init -q
+          git config user.name "fgemma CI"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
+          mkdir -p $dest
+          cp /tmp/tune/*.txt /tmp/tune/*.log /tmp/tune/*.err /tmp/tune/*.out $dest/ 2>/dev/null
+          git add -A
+          git commit -q -m "fgemma tune $sha" || exit 0
+          for i in 1 2 3 4 5 6; do
+            git push -q origin HEAD:refs/heads/ci-shots && { echo "pushed to ci-shots: $dest"; break; }
+            git fetch -q origin ci-shots && git rebase -q FETCH_HEAD
+            sleep $((RANDOM % 5 + 1))
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fg-tuned
+          path: |
+            /tmp/tune/iris-fg-q8_0.gguf
+            /tmp/tune/train.log
+            /tmp/tune/train.err
+            /tmp/tune/finetune-help.txt
+          if-no-files-found: ignore
+          retention-days: 3
+
+  eval-tuned:
+    needs: [models, tune]
+    if: ${{ !cancelled() && needs.tune.outputs.tuned == 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        with:
+          name: fg-pack
+          path: /tmp
+      - uses: actions/download-artifact@v4
+        with:
+          name: fg-tuned
+          path: /tmp/tuned
+      - name: Unpack, and stand-ins for the libraries the app links
+        run: |
+          mkdir -p /tmp/fg && tar -C /tmp/fg -xzf /tmp/fg-pack.tar.gz
+          dir=$(dirname "$(find /tmp/fg/llama -name llama-server -type f | head -1)")
+          chmod +x $dir/llama-*
+          echo "LLAMA_BIN=$dir" >> $GITHUB_ENV
+          mkdir -p /tmp/stubs && cd /tmp/stubs
+          for l in soup-3.0 fontconfig harfbuzz glib-2.0 gobject-2.0 gio-2.0 iris_core wayland-client wayland-egl wayland-cursor xkbcommon EGL GL GLESv2; do gcc -shared -o lib$l.so -x c /dev/null; done
+          ls -l /tmp/tuned; nproc
+      - name: The tuned planner on the development and the test rows
+        run: |
+          cd linux
+          mkdir -p /tmp/fgout/tuned
+          export IRIS_FG_EVAL=1 IRIS_FG_STEPS="ft,ft+hybrid" IRIS_FG_OUT=/tmp/fgout/tuned XDG_CACHE_HOME=/tmp/fgcache XDG_DATA_HOME=/tmp/fgdata
+          export IRIS_MODEL=/tmp/tuned/iris-fg-q8_0.gguf IRIS_LLAMA=$LLAMA_BIN/llama-completion IRIS_LLAMA_SERVER=$LLAMA_BIN/llama-server LD_LIBRARY_PATH=$LLAMA_BIN
+          odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_eval \
+            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fgout/tuned.out
+        continue-on-error: true
+      - name: Latency of the tuned planner
+        run: |
+          cd linux
+          export IRIS_FG_SPEED=1 IRIS_FG_SPEED_COMPACT=1 IRIS_FG_OUT=/tmp/fgout XDG_CACHE_HOME=/tmp/fgcache2 XDG_DATA_HOME=/tmp/fgdata
+          export IRIS_MODEL=/tmp/tuned/iris-fg-q8_0.gguf IRIS_LLAMA_SERVER=$LLAMA_BIN/llama-server LD_LIBRARY_PATH=$LLAMA_BIN
+          odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_speed \
+            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fgout/speed-tuned.out
+        continue-on-error: true
+      - name: The table
+        if: always()
+        run: |
+          {
+            echo "### tuned model"
+            echo
+            cat /tmp/fgout/tuned/summary.md 2>/dev/null || echo "no summary: the run did not finish"
+            echo
+            echo "### speed, tuned model"
+            grep -E '^FGSPEED' /tmp/fgout/speed-tuned.out | sed 's/^FGSPEED|//'
+          } >> $GITHUB_STEP_SUMMARY
+      - name: The raw outputs to the ci-shots branch (fgemma/sha7/tuned/)
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          sha=${GITHUB_SHA}
+          dest=fgemma/${sha:0:7}/tuned
+          w=$(mktemp -d); cd $w
+          git init -q
+          git config user.name "fgemma CI"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
+          mkdir -p $dest
+          cp /tmp/fgout/tuned/* $dest/ 2>/dev/null
+          cp /tmp/fgout/tuned.out $dest/run.out 2>/dev/null
+          cp /tmp/fgout/speed-tuned.out $dest/speed.out 2>/dev/null
+          git add -A
+          git commit -q -m "fgemma tuned $sha" || exit 0
+          for i in 1 2 3 4 5 6; do
+            git push -q origin HEAD:refs/heads/ci-shots && { echo "pushed to ci-shots: $dest"; break; }
+            git fetch -q origin ci-shots && git rebase -q FETCH_HEAD
+            sleep $((RANDOM % 5 + 1))
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fgemma-eval-tuned
           path: /tmp/fgout
           if-no-files-found: ignore

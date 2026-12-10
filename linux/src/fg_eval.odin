@@ -234,7 +234,7 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 
 // ---------------------------------------------------------------- the configurations
 
-@(private="file") STEP_NAMES := [?]string{"rules-legacy", "rules-sure", "base", "base+harness", "m-all", "m-all+g", "m-ret+g", "m-ret+g+s", "m-ret+s", "m-ret+g+s+prefill", "hybrid"}
+@(private="file") STEP_NAMES := [?]string{"rules-legacy", "rules-sure", "base", "base+harness", "m-all", "m-all+g", "m-ret+g", "m-ret+g+s", "m-ret+s", "m-ret+g+s+prefill", "hybrid", "ft", "ft+hybrid"}
 
 @(private="file") config_of :: proc(name: string) -> (Fg_Config, bool) {
 	switch name {
@@ -244,7 +244,10 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 	case "m-ret+g+s": return {name = name, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal}, true
 	case "m-ret+s": return {name = name, retrieve = true, n_tools = 5, n_shots = 4}, true
 	case "m-ret+g+s+prefill": return {name = name, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Prefill}, true
-	case "hybrid": return fg_default_config(), true
+	case "hybrid": return {name = name, rules_first = true, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal}, true
+	// for a fine-tuned model: the sentence alone, the grammar of the whole table; with the rules first
+	case "ft": return {name = name, compact = true, grammar = .Literal}, true
+	case "ft+hybrid": return {name = name, rules_first = true, compact = true, grammar = .Literal}, true
 	}
 	return {}, false
 }
@@ -322,6 +325,10 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 	strings.write_string(&summary, fg_table_header())
 	strings.write_string(&summary, "\n")
 	for step in steps {
+		entries: [2][dynamic]Fg_Entry // dev, test
+		entries[0] = make([dynamic]Fg_Entry, context.temp_allocator)
+		entries[1] = make([dynamic]Fg_Entry, context.temp_allocator)
+		defer fg_gate_report(step, entries[:], &summary)
 		for split in splits {
 			rows := make([dynamic]Fg_Row, context.temp_allocator)
 			if split == "test" {
@@ -331,6 +338,7 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 			}
 			tally := Fg_Tally{}
 			tally.times = make([dynamic]f64, context.temp_allocator)
+			kept := &entries[split == "test" ? 1 : 0]
 			lines := strings.builder_make(context.allocator)
 			defer strings.builder_destroy(&lines)
 			for r in rows {
@@ -338,7 +346,8 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 				o := run_step(step, r, &w, split == "dev" ? r.group : "")
 				s := fg_score(r.want, o)
 				fg_tally_add(&tally, r, o, s)
-				fmt.sbprintf(&lines, "%q\n", fmt.tprintf("FGROW|%s|%s|%s|%s|%s|want %s|got %s|%s%s%s%s|%.0f ms|raw %s", step, split, r.id, r.lang, r.text, show(r.want), show(o.calls), s.exact_raw ? "EXACT " : "", s.wrong_raw ? "WRONG " : "", s.abstain_raw ? "ABSTAIN " : "", len(o.err) > 0 ? fmt.tprintf("ERR(%s)", o.err) : "", o.ms, o.raw))
+				append(kept, Fg_Entry{r, o})
+				fmt.sbprintf(&lines, "%q\n", fmt.tprintf("FGROW|%s|%s|%s|%s|%s|want %s|got %s|%s%s%s%s|%.1f ms|conf %.3f %.3f|raw %s", step, split, r.id, r.lang, r.text, show(r.want), show(o.calls), s.exact_raw ? "EXACT " : "", s.wrong_raw ? "WRONG " : "", s.abstain_raw ? "ABSTAIN " : "", len(o.err) > 0 ? fmt.tprintf("ERR(%s)", o.err) : "", o.ms, o.conf_tool, o.conf_min, o.raw))
 				// the failures, as they happen, for the log
 				if !s.exact_raw || !s.exact_checked || len(o.err) > 0 do fmt.printfln("FGFAIL|%s|%s|%s|%q|want %s|got %s|raw %q|%s", step, split, r.id, r.text, show(r.want), show(o.calls), o.raw, len(o.err) > 0 ? o.err : o.verdict.why)
 			}
@@ -350,6 +359,98 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 		}
 	}
 	if len(out_dir) > 0 do _ = os.write_entire_file(fmt.tprintf("%s/summary.md", out_dir), transmute([]byte)strings.to_string(summary))
+}
+
+// ---------------------------------------------------------------- the confidence gate
+
+Fg_Entry :: struct {
+	r: Fg_Row,
+	o: Fg_Outcome,
+}
+
+/// the tally of a step as if its model plans were dropped where the model's confidence in the tool
+/// was below tau (the person would be asked instead)
+fg_gated_tally :: proc(es: []Fg_Entry, tau: f64) -> Fg_Tally {
+	t := Fg_Tally{}
+	t.times = make([dynamic]f64, context.temp_allocator)
+	for e in es {
+		o := e.o
+		if o.source == .Model && len(o.calls) > 0 && o.conf_tool >= 0 && o.conf_tool < tau {
+			o.calls, o.confirm, o.verdict, o.gated = nil, false, pass, true
+		}
+		fg_tally_add(&t, e.r, o, fg_score(e.r.want, o))
+	}
+	return t
+}
+
+/// the sweep of the gate: tau is chosen on the development rows alone (the largest exact-checked minus
+/// wrong-checked), and then applied to the test rows; the whole sweep is printed so the cost is seen
+fg_gate_report :: proc(step: string, entries: [][dynamic]Fg_Entry, summary: ^strings.Builder) {
+	dev, test := entries[0][:], entries[1][:]
+	if len(dev) == 0 do return
+	asked := 0
+	conf_known := 0
+	for e in dev do if e.o.source == .Model && len(e.o.calls) > 0 {
+		asked += 1
+		if e.o.conf_tool >= 0 do conf_known += 1
+	}
+	if asked == 0 do return
+	if conf_known == 0 {
+		fmt.printfln("FGGATE|%s|the server gave no token probabilities: no gate", step)
+		return
+	}
+	grid := [?]f64{0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99}
+	best, best_tau := -1000.0, 0.0
+	b := strings.builder_make(context.temp_allocator)
+	fmt.sbprintf(&b, "\n#### gate sweep, %s (tau chosen on dev only: max exact minus wrong)\n\n| tau | dev exact | dev wrong | dev asked-instead | test exact | test wrong | test asked-instead |\n|---|---|---|---|---|---|---|\n", step)
+	for tau in grid {
+		d := fg_gated_tally(dev, tau)
+		u := d.n > 0 ? 100 * f64(d.exact_checked - d.wrong_checked) / f64(d.n) : 0
+		if u > best {
+			best, best_tau = u, tau
+		}
+		if len(test) > 0 {
+			x := fg_gated_tally(test, tau)
+			fmt.sbprintf(&b, "| %.2f | %s | %s | %s | %s | %s | %s |\n", tau, pct(d.exact_checked, d.n), pct(d.wrong_checked, d.n), pct(d.abstain_checked, d.n), pct(x.exact_checked, x.n), pct(x.wrong_checked, x.n), pct(x.abstain_checked, x.n))
+		} else {
+			fmt.sbprintf(&b, "| %.2f | %s | %s | %s | - | - | - |\n", tau, pct(d.exact_checked, d.n), pct(d.wrong_checked, d.n), pct(d.abstain_checked, d.n))
+		}
+	}
+	fmt.sbprintf(&b, "\nchosen tau = %.2f\n", best_tau)
+	fmt.println(strings.to_string(b))
+	strings.write_string(summary, strings.to_string(b))
+	name := fmt.tprintf("%s+gate%.2f", step, best_tau)
+	strings.write_string(summary, "\n")
+	strings.write_string(summary, fg_table_row(name, "dev", fg_gated_tally(dev, best_tau)))
+	strings.write_string(summary, "\n")
+	if len(test) > 0 {
+		strings.write_string(summary, fg_table_row(name, "test", fg_gated_tally(test, best_tau)))
+		strings.write_string(summary, "\n")
+	}
+}
+
+// ---------------------------------------------------------------- the training text
+
+/// IRIS_FG_TRAIN_OUT=<folder> writes train.txt: the examples a tuned model learns from, which are the
+/// train rows that are not development rows (the test rows are not here, nor the development rows), in
+/// an order shuffled by a fixed seed, in the prompt and call format the tuned planner uses.
+@(test) test_fg_dump_train :: proc(t: ^testing.T) {
+	dir := env("IRIS_FG_TRAIN_OUT")
+	if len(dir) == 0 do return
+	_ = os.make_directory_all(dir)
+	rows := make([dynamic]Fg_Row, context.temp_allocator)
+	for r, i in fg_rows("train") do if !fg_is_dev(i) do append(&rows, r)
+	// a fixed shuffle (a small linear congruential generator, so the same file comes out each time)
+	seed := u64(20261210)
+	for i := len(rows) - 1; i > 0; i -= 1 {
+		seed = seed * 6364136223846793005 + 1442695040888963407
+		j := int((seed >> 33) % u64(i + 1))
+		rows[i], rows[j] = rows[j], rows[i]
+	}
+	b := strings.builder_make(context.temp_allocator)
+	for r in rows do strings.write_string(&b, fg_train_text(r))
+	testing.expect(t, os.write_entire_file(fmt.tprintf("%s/train.txt", dir), transmute([]byte)strings.to_string(b)) == nil)
+	fmt.printfln("FGTRAIN|%d examples, %d bytes", len(rows), len(strings.to_string(b)))
 }
 
 // ---------------------------------------------------------------- tests of the scorer (always on)
@@ -449,7 +550,14 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 		{name = "5 retrieved tools, 4 examples, grammar (the default model path)", retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal},
 		{name = "3 retrieved tools, 3 examples, grammar", retrieve = true, n_tools = 3, n_shots = 3, grammar = .Literal},
 	}
-	for cfg, ci in configs {
+	cfgs := make([dynamic]Fg_Config, context.temp_allocator)
+	if len(env("IRIS_FG_SPEED_COMPACT")) > 0 {
+		// a fine-tuned model: the sentence alone
+		append(&cfgs, Fg_Config{name = "tuned model: the sentence alone, grammar of the whole table", compact = true, grammar = .Literal})
+	} else {
+		append(&cfgs, ..configs[:])
+	}
+	for cfg, ci in cfgs {
 		t0 := ms_mono()
 		first := rows[0]
 		w0 := fg_world(first.world)
@@ -468,10 +576,13 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 			times := make([dynamic]f64, context.temp_allocator)
 			for r in rows {
 				w := fg_world(r.world)
+				ts := ms_mono()
 				o := fg_plan_with(cfg, &w, r.text)
+				wall := ms_mono() - ts // from the call to the parsed plan, on this clock
 				if len(o.err) > 0 do continue
-				append(&times, o.ms)
-				append(&all, o.ms)
+				if wall <= 0 do fmt.printfln("FGSPEED|WARNING a zero wall time for %q", r.text)
+				append(&times, wall)
+				append(&all, wall)
 				sum_prompt_n += o.timing.prompt_n
 				sum_cache_n += o.timing.cache_n
 				sum_pred_n += o.timing.predicted_n
@@ -479,6 +590,7 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 				sum_pred_ms += o.timing.predicted_ms
 			}
 			append(&pass_medians, median_of(times[:]))
+			fmt.printfln("FGSPEED|  pass %d: median %.0f ms, p95 %.0f ms, min %.0f, max %.0f (%d plans)", len(pass_medians), median_of(times[:]), fg_percentile(times[:], 0.95), fg_percentile(times[:], 0), fg_percentile(times[:], 1.0), len(times))
 		}
 		n := f64(max(len(all), 1))
 		mn, mx := pass_medians[0], pass_medians[0]
@@ -487,6 +599,14 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 		}
 		fmt.printfln("FGSPEED|%s: warm median %.0f ms over 5 passes (pass medians %.0f to %.0f), p95 %.0f ms, max %.0f; per plan %.0f prompt tokens worked out, %.0f from the cache (%.0f ms), %.1f tokens written (%.0f ms)",
 			cfg.name, median_of(all[:]), mn, mx, fg_percentile(all[:], 0.95), fg_percentile(all[:], 1.0), f64(sum_prompt_n) / n, f64(sum_cache_n) / n, sum_prompt_ms / n, f64(sum_pred_n) / n, sum_pred_ms / n)
+	}
+	// what the server said about its memory when it loaded
+	if data, ok := read_file(fmt.tprintf("%s/fgemma/server.log", cache_dir()), context.temp_allocator); ok {
+		for line in strings.split_lines(string(data), context.temp_allocator) {
+			if strings.contains(line, "buffer size") || strings.contains(line, "KV self") || strings.contains(line, "model size") || strings.contains(line, "n_ctx") || strings.contains(line, "n_threads") {
+				fmt.printfln("FGSPEED|  server log: %s", strings.trim_space(line))
+			}
+		}
 	}
 	rss, ticks0, pid := fg_server_cost()
 	fmt.printfln("FGSPEED|the server (pid %d) holds %d MB resident after the plans", pid, rss / 1024)

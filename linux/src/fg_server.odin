@@ -20,6 +20,7 @@ package iris
 import "base:runtime"
 import "core:encoding/json"
 import "core:fmt"
+import "core:math"
 import "core:os"
 import "core:strings"
 import "core:sync"
@@ -123,7 +124,10 @@ fg_llama_dir :: proc() -> string {
 		for c in v do if c >= '0' && c <= '9' do n = n * 10 + int(c - '0')
 		if n > 0 do threads = n
 	}
-	args := [?]string{bin, "-m", model, "--host", sock, "--port", "0", "-c", "2048", "-np", "1", "-t", fmt.tprintf("%d", threads), "--special", "--no-webui"}
+	// the micro-batch sets the size of the work buffers (the 262k-token output layer makes them large)
+	ub := "128"
+	if v := env("IRIS_FG_UB"); len(v) > 0 do ub = v
+	args := [?]string{bin, "-m", model, "--host", sock, "--port", "0", "-c", "2048", "-np", "1", "-b", "512", "-ub", ub, "-t", fmt.tprintf("%d", threads), "--special", "--no-webui"}
 	argv := make([dynamic]cstring, context.temp_allocator)
 	for a in args do append(&argv, strings.clone_to_cstring(a, context.temp_allocator))
 	append(&argv, nil)
@@ -309,6 +313,8 @@ Fg_Timing :: struct {
 	prompt_ms:    f64,
 	predicted_n:  int,
 	predicted_ms: f64,
+	conf_tool:    f64, // probability of the tool name written (product over its tokens); -1 when not given
+	conf_min:     f64, // lowest token probability of the first call; -1 when not given
 }
 
 @(private="file") Completion_Request :: struct {
@@ -317,7 +323,62 @@ Fg_Timing :: struct {
 	temperature:  f64,
 	top_k:        int,
 	cache_prompt: bool,
+	n_probs:      int,
+	stop:         []string,
 	grammar:      string `json:",omitempty"`,
+}
+
+// the model ends its answer where a call ends or a turn does: what it would write after is not read
+@(private="file") FG_STOPS := [?]string{"<start_function_response>", "<end_of_turn>"}
+
+/// the confidence of the first call from the server's per-token probabilities: the product over the
+/// tokens from "call" to the opening brace (the tool name), and the lowest probability in the call.
+/// Both formats the server has used are read: {token, logprob} and {content, probs: [{prob}]}.
+fg_read_confidence :: proc(v: json.Value) -> (tool, lowest: f64) {
+	tool, lowest = -1, -1
+	arr, ok := v.(json.Array)
+	if !ok do return
+	in_name, done_name := false, false
+	prod := 1.0
+	low := 1.0
+	seen := false
+	for e in arr {
+		o, is_o := e.(json.Object)
+		if !is_o do continue
+		tok := ""
+		if x, has := o["token"]; has do if s, is_s := x.(json.String); is_s do tok = string(s)
+		if x, has := o["content"]; has && len(tok) == 0 do if s, is_s := x.(json.String); is_s do tok = string(s)
+		p := -1.0
+		if x, has := o["logprob"]; has {
+			#partial switch n in x {
+			case json.Float: p = math.exp(f64(n))
+			case json.Integer: p = math.exp(f64(n))
+			}
+		} else if x, has := o["probs"]; has {
+			if pa, is_a := x.(json.Array); is_a && len(pa) > 0 do if po, is_po := pa[0].(json.Object); is_po do if y, has2 := po["prob"]; has2 {
+				#partial switch n in y {
+				case json.Float: p = f64(n)
+				case json.Integer: p = f64(n)
+				}
+			}
+		}
+		if p < 0 do continue
+		if strings.contains(tok, "<end_function_call>") do break
+		seen = true
+		low = min(low, p)
+		if !done_name {
+			if !in_name && strings.contains(tok, "call") && !strings.contains(tok, "<start_function_call>") do in_name = true
+			else if in_name {
+				if strings.contains(tok, "{") || strings.contains(tok, "<end_function_call>") {
+					done_name = true
+				} else if !strings.contains(tok, ":") {
+					prod *= p
+				}
+			}
+		}
+	}
+	if !seen do return
+	return done_name || in_name ? prod : -1, low
 }
 
 /// the model's text for a prompt, from the warm server (started if need be). A grammar, if given,
@@ -328,7 +389,7 @@ fg_complete :: proc(prompt, grammar: string, n_predict: int) -> (text: string, t
 	if len(e) > 0 do return "", {}, e
 	sync.mutex_lock(&srv.req)
 	defer sync.mutex_unlock(&srv.req)
-	body, merr := json.marshal(Completion_Request{prompt = prompt, n_predict = n_predict, temperature = 0, top_k = 1, cache_prompt = true, grammar = grammar}, {}, context.temp_allocator)
+	body, merr := json.marshal(Completion_Request{prompt = prompt, n_predict = n_predict, temperature = 0, top_k = 1, cache_prompt = true, n_probs = 1, stop = FG_STOPS[:], grammar = grammar}, {}, context.temp_allocator)
 	if merr != nil do return "", {}, "could not write the request"
 	r, ok := fg_http(ep, "POST", "/completion", string(body), FG_REQUEST_MS)
 	if !ok {
@@ -362,6 +423,8 @@ fg_complete :: proc(prompt, grammar: string, n_predict: int) -> (text: string, t
 		}
 		t = {prompt_n = int(num(to, "prompt_n")), cache_n = int(num(to, "cache_n")), prompt_ms = num(to, "prompt_ms"), predicted_n = int(num(to, "predicted_n")), predicted_ms = num(to, "predicted_ms")}
 	}
+	t.conf_tool, t.conf_min = -1, -1
+	if cp, has := obj["completion_probabilities"]; has do t.conf_tool, t.conf_min = fg_read_confidence(cp)
 	t.total_ms = ms_mono() - t0
 	return text, t, ""
 }
@@ -505,4 +568,23 @@ fg_server_starts :: proc() -> int {
 	_, _, pid := fg_server_cost()
 	_ = os.write_entire_file(out, transmute([]byte)fmt.tprintf("%d", pid))
 	time.sleep(120 * time.Second)
+}
+
+@(test) test_fg_read_confidence :: proc(t: ^testing.T) {
+	// the format with logprob: tokens of "<start_function_call>call:go_back{}"
+	src := `[{"token":"<start_function_call>","logprob":-0.01},{"token":"call","logprob":-0.01},{"token":":","logprob":0.0},{"token":"go","logprob":-0.693147},{"token":"_","logprob":0.0},{"token":"back","logprob":-0.693147},{"token":"{","logprob":0.0},{"token":"}","logprob":-2.302585},{"token":"<end_function_call>","logprob":-0.1}]`
+	v, err := json.parse(transmute([]u8)src, json.DEFAULT_SPECIFICATION, true, context.temp_allocator)
+	testing.expect(t, err == nil)
+	tool, low := fg_read_confidence(v)
+	testing.expectf(t, math.abs(tool - 0.25) < 0.001, "the tool name is 0.5 x 0.5, got %f", tool)
+	testing.expectf(t, math.abs(low - 0.1) < 0.001, "the lowest is the closing brace, got %f", low)
+	// the older format
+	old := `[{"content":"call","probs":[{"tok_str":"call","prob":0.9}]},{"content":"go","probs":[{"tok_str":"go","prob":0.5}]},{"content":"{","probs":[{"tok_str":"{","prob":1.0}]}]`
+	v2, _ := json.parse(transmute([]u8)old, json.DEFAULT_SPECIFICATION, true, context.temp_allocator)
+	tool2, _ := fg_read_confidence(v2)
+	testing.expectf(t, math.abs(tool2 - 0.5) < 0.001, "got %f", tool2)
+	// nothing given
+	none, _ := json.parse(transmute([]u8)string("[]"), json.DEFAULT_SPECIFICATION, true, context.temp_allocator)
+	a, b := fg_read_confidence(none)
+	testing.expect(t, a < 0 && b < 0)
 }

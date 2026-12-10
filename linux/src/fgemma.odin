@@ -178,9 +178,14 @@ fg_programs :: proc() -> []string {
 	return FG_PROGRAMS[:]
 }
 
-/// the model file is there (the program is looked for when it runs)
+/// the model may be used: not turned off (the setting "localModelOff", or IRIS_NO_MODEL in the environment)
+fg_enabled :: proc() -> bool {
+	return len(env("IRIS_NO_MODEL")) == 0 && !settings().localModelOff
+}
+
+/// the model file is there and the model is on (the program is looked for when it runs)
 fg_available :: proc() -> bool {
-	return os.exists(fg_model_path())
+	return fg_enabled() && os.exists(fg_model_path())
 }
 
 /// llama.cpp adds the start of text itself (the prompt has none); --no-escape

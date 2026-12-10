@@ -38,6 +38,8 @@ Fg_Config :: struct {
 	n_shots:     int, // examples from the train rows, in the call format
 	grammar:     Fg_Grammar_Mode,
 	all_tools:   bool, // the new table in full (when not retrieving)
+	compact:     bool, // for a fine-tuned model: no functions declared, no examples; the sentence only, the grammar of the whole table
+	gate:        f64, // a model plan whose tool was chosen with less confidence than this is not used (0: no gate)
 }
 
 Fg_Outcome :: struct {
@@ -53,11 +55,41 @@ Fg_Outcome :: struct {
 	ms:        f64, // from the sentence to the plan, retrieval and prompt included
 	err:       string, // the model could not be asked
 	tools:     []string, // the tools declared (when retrieved)
+	conf_tool: f64, // the model's probability of the tool name it wrote (the product over its tokens); -1 when the server gave none
+	conf_min:  f64, // the lowest token probability in the first call; -1 when none
+	gated:     bool, // the model's plan was dropped by the gate
 }
 
-/// what Iris runs: rules first, the retrieved tools and 4 examples, the grammar
+/// what Iris runs: rules first, the retrieved tools and 4 examples, the grammar. With a tuned model
+/// (fg_tuned) it is rules first, then the sentence alone to the tuned model, held to the whole table's grammar.
 fg_default_config :: proc() -> Fg_Config {
+	if fg_tuned() do return {name = "hybrid-tuned", rules_first = true, compact = true, grammar = .Literal}
 	return {name = "hybrid", rules_first = true, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal}
+}
+
+/// the model in use was fine-tuned on the train rows (its file name says so: "iris-fg-")
+fg_tuned :: proc() -> bool {
+	m := fg_model_path()
+	if i := strings.last_index_byte(m, '/'); i >= 0 do m = m[i + 1:]
+	return strings.has_prefix(m, "iris-fg-")
+}
+
+/// the prompt of a fine-tuned model: the sentence, nothing else (the tools are in its weights)
+fg_prompt_compact :: proc(text: string) -> string {
+	return strings.concatenate({"<start_of_turn>user\n", text, "<end_of_turn>\n<start_of_turn>model\n"}, context.temp_allocator)
+}
+
+/// one training example: the sentence and the calls the row wants, as the model writes them
+fg_train_text :: proc(r: Fg_Row) -> string {
+	b := strings.builder_make(context.temp_allocator)
+	strings.write_string(&b, fg_prompt_compact(r.text))
+	if len(r.want) == 0 {
+		call_text(&b, Call{tool = FG_NO_ACTION})
+	} else {
+		for c in r.want do call_text(&b, c)
+	}
+	strings.write_string(&b, "<end_of_turn>\n")
+	return strings.to_string(b)
 }
 
 // ---------------------------------------------------------------- the prompt
@@ -166,9 +198,16 @@ fg_setup :: proc(cfg: Fg_Config, text: string, exclude_group: string) -> (tools:
 /// one sentence, planned under a configuration, in a world. exclude_group keeps a development
 /// row's own group out of the examples. complete is how the model is asked (the warm server, or
 /// a stand-in for a test); nil is the server.
-fg_plan_with :: proc(cfg: Fg_Config, w: ^World, text: string, exclude_group := "", complete: proc(prompt, grammar: string, n: int) -> (string, Fg_Timing, string) = nil) -> (o: Fg_Outcome) {
+fg_plan_with :: proc(cfg: Fg_Config, w: ^World, text: string, exclude_group := "", complete: proc(prompt, grammar: string, n: int) -> (string, Fg_Timing, string) = nil) -> Fg_Outcome {
 	t0 := time.tick_now()
-	defer o.ms = ms_since(t0)
+	o := fg_plan_inner(cfg, w, text, exclude_group, complete)
+	// measured here, on the value that is returned (a defer on a named result did not reach the caller)
+	o.ms = max(ms_since(t0), 0.001)
+	return o
+}
+
+@(private="file") fg_plan_inner :: proc(cfg: Fg_Config, w: ^World, text: string, exclude_group: string, complete: proc(prompt, grammar: string, n: int) -> (string, Fg_Timing, string)) -> (o: Fg_Outcome) {
+	o.conf_tool, o.conf_min = -1, -1
 	text := strings.trim_space(text)
 	if len(text) == 0 || len(text) > FG_MAX_SAY do return
 	if cfg.rules_first {
@@ -180,19 +219,26 @@ fg_plan_with :: proc(cfg: Fg_Config, w: ^World, text: string, exclude_group := "
 			}
 		}
 	}
-	tools, shots, _ := fg_setup(cfg, text, exclude_group)
-	prefill := cfg.grammar == .Prefill
-	prompt := fg_prompt_v2(text, tools, shots, prefill)
+	prefill := cfg.grammar == .Prefill && !cfg.compact
+	prompt: string
 	decl := make([dynamic]Tool_Def, context.temp_allocator)
-	append(&decl, ..tools)
+	if cfg.compact {
+		prompt = fg_prompt_compact(text)
+		append(&decl, ..TOOLS[:])
+	} else {
+		tools, shots, _ := fg_setup(cfg, text, exclude_group)
+		prompt = fg_prompt_v2(text, tools, shots, prefill)
+		append(&decl, ..tools)
+		names := make([dynamic]string, context.temp_allocator)
+		for d in tools do append(&names, d.name)
+		o.tools = names[:]
+	}
 	grammar := fg_grammar(decl[:], cfg.grammar)
-	names := make([dynamic]string, context.temp_allocator)
-	for d in tools do append(&names, d.name)
-	o.tools = names[:]
 	o.prompt_tokens_est = int(f64(len(prompt)) / 3.5)
 	ask := complete == nil ? fg_complete : complete
 	out, tm, err := ask(prompt, grammar, 80)
 	o.timing = tm
+	o.conf_tool, o.conf_min = tm.conf_tool, tm.conf_min
 	if len(err) > 0 {
 		o.err = err
 		return
@@ -200,6 +246,12 @@ fg_plan_with :: proc(cfg: Fg_Config, w: ^World, text: string, exclude_group := "
 	o.raw, o.source = out, .Model
 	calls, say, abstained := fg_read_v2(text, out, prefill)
 	o.calls, o.say, o.abstained = calls, say, abstained
+	if len(calls) > 0 && cfg.gate > 0 && o.conf_tool >= 0 && o.conf_tool < cfg.gate {
+		// the model was not sure of the tool: nothing is planned, the person is asked
+		o.calls, o.gated = nil, true
+		o.verdict = pass
+		return
+	}
 	if len(calls) > 0 {
 		o.verdict, _ = check_plan(w, calls, text)
 		for c in calls do if tool_confirms(c.tool) do o.confirm = true

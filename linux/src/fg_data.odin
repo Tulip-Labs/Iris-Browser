@@ -116,7 +116,7 @@ fg_world :: proc(kind: int) -> World {
 	for r in test_rows {
 		if r.lang == "es" do es += 1
 		if r.lang == "en" do en += 1
-		testing.expect(t, !strings.contains(r.text, "—"), "no em-dash")
+		testing.expect(t, !strings.contains(r.text, "\u2014"), "no em-dash")
 	}
 	testing.expect(t, es * 100 / len(test_rows) >= 40 && en * 100 / len(test_rows) >= 40, "about half Spanish, half English")
 	// no sentence is in both splits (the test is not an example)

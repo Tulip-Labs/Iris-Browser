@@ -182,6 +182,8 @@ Settings :: struct {
 	theme:             string,
 	/// voice: Iris's replies are read aloud (off until you turn it on; needs the voice installed)
 	speakReplies:      bool,
+	/// the small local model that understands sentences (fgemma.odin) is not used (it is on once it is installed)
+	localModelOff:     bool,
 }
 
 /// 1: Shields at the ultra level, the new default, once for everyone (a
