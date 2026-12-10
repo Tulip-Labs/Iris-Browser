@@ -208,6 +208,19 @@ proc mouse(d: var DevTools, kind: string, x, y: float) =
 
 proc frame(d: var DevTools): int = d.info(){"frame"}.getInt
 
+proc cleanDir(dir: string) =
+  ## Chrome's helper processes (crash handler, network service) can still be writing
+  ## into the profile for a moment after the browser itself has exited, so the first
+  ## removal can find the folder not empty. Retry for a few seconds; a temp folder
+  ## that stays behind is a warning, never a failed check (the check is not about it).
+  for _ in 0 ..< 20:
+    try:
+      removeDir dir
+      return
+    except OSError:
+      sleep 250
+  echo "warning: could not remove ", dir, " (left in the temp folder)"
+
 proc render(outDir, shots: string) =
   createDir shots
   randomize()
@@ -233,7 +246,7 @@ proc render(outDir, shots: string) =
       if proc0.waitForExit(10000) < 0: proc0.kill()
     except OSError: discard
     proc0.close()
-    removeDir profile
+    cleanDir profile
   var wsUrl = ""
   for _ in 0 ..< 150:
     try:
