@@ -19,10 +19,10 @@
   },
   {
    "id": "ui-remake",
-   "title": "UI: light only, gradient + grid, liquid glass, SVG icons, 8 themes, Go box fix",
+   "title": "UI remake accepted at 27fb159 (light only, gradient+grid, glass, SVG icons, 8 themes)",
    "branch": "chromium-ui",
    "deps": [],
-   "status": "running",
+   "status": "done",
    "owner": "agent ab2248537a30762fc",
    "accept": [
     "Linux",
@@ -44,6 +44,23 @@
    ],
    "brief": "briefs/art.md",
    "est": 3
+  },
+  {
+   "id": "ui-polish",
+   "title": "UI polish: start-page banner tofu, top-right chip contrast, view all 45 shots, sidebar contrast test, Terminal run",
+   "branch": "chromium-ui",
+   "deps": [
+    "ui-remake"
+   ],
+   "status": "running",
+   "owner": "agent ab2248537a30762fc (resumed)",
+   "accept": [
+    "Linux",
+    "UI glass",
+    "Terminal"
+   ],
+   "brief": "briefs/ui.md",
+   "est": 1.5
   },
   {
    "id": "art-poses-v2",
@@ -78,8 +95,8 @@
    "title": "Chromium fetcher, Flatpak without Firefox, sandbox decision, 5.0.0 notes",
    "branch": "chromium-ship",
    "deps": [],
-   "status": "todo",
-   "owner": "agent a8def00382ef2d6f3 (resume)",
+   "status": "done",
+   "owner": "main session reviewed + hardened (1e71db8, 5b7aacd)",
    "accept": [
     "Linux",
     "Site",
@@ -123,7 +140,7 @@
    "title": "Swap the art stub for iris_art in the UI (start page, About, themes)",
    "branch": "iris5",
    "deps": [
-    "ui-remake",
+    "ui-polish",
     "art-poses"
    ],
    "status": "todo",
@@ -141,7 +158,7 @@
    "branch": "iris5",
    "deps": [
     "engine-green",
-    "ui-remake",
+    "ui-polish",
     "art-poses",
     "fgemma-real",
     "ship-finish"
