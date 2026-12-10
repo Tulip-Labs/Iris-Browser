@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>iris-perf-a</title>
+<style>html,body{margin:0;height:100%;background:#1c7ed6}a{display:block;margin:60px;padding:60px;background:#fff;font:48px sans-serif}</style></head>
+<body><a id="go" href="/b.html">go to b</a>
+<script>
+var q = new URLSearchParams(location.search);
+addEventListener('click', function () { sessionStorage.setItem('t0', String(Date.now())); }, true);
+addEventListener('pageshow', function (e) {
+  fetch('/ev?pageshow_a=' + Date.now() + '&persisted=' + (e.persisted ? 1 : 0) + '&run=' + (q.get('run') || '') + '&v=' + (q.get('v') || '')).catch(function () {});
+});
+</script></body></html>

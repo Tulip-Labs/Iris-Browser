@@ -283,6 +283,8 @@ engine_flush_pending :: proc() {
 	waiting := jget_bool(params, "waitingForDebugger")
 	if len(sid) == 0 do return
 	if kind != "page" {
+		// the service worker of an extension, which Iris attached to for a moment (its badge)
+		if ext_owns_target(tid) do return
 		// workers and the like are not Iris's: let them run, and let them go
 		if waiting do cdp_fire(sid, "Runtime.runIfWaitingForDebugger", "")
 		cdp_fire("", "Target.detachFromTarget", fmt.tprintf(`{{"sessionId":"%s"}}`, sid))
@@ -310,6 +312,9 @@ engine_flush_pending :: proc() {
 	unclaimed_settle()
 }
 
+/// the pages that waited for a command's answer are looked at again
+cr_settle :: proc() { unclaimed_settle() }
+
 /// pages nobody claims, once every command that makes one has been answered, are pop-ups
 @(private="file") unclaimed_settle :: proc() {
 	if ce.creating > 0 do return
@@ -322,6 +327,15 @@ engine_flush_pending :: proc() {
 			continue
 		}
 		ordered_remove(&ce.unclaimed, i)
+		// an extension's own page (its popup, its options): the pane, never a tab
+		if ext_claim_page(u.session, u.target_id, u.url, u.waiting) {
+			delete(u.session)
+			delete(u.target_id)
+			delete(u.url)
+			delete(u.opener)
+			delete(u.ctx)
+			continue
+		}
 		popup_arrived(u)
 		delete(u.session)
 		delete(u.target_id)
@@ -709,6 +723,7 @@ cr_live :: proc(t: ^Tab) -> ^Cr_Tab {
 	if !g.finished && len(g.cr_url) > 0 && g.cr_url != "about:blank" && !strings.has_prefix(g.cr_url, "chrome-error:") {
 		g.finished = true
 		browser_page_finished(t)
+		ext_badges_soon()
 		if ce.test_hooks {
 			// a test run says whether the page got the shim (its two answer functions are on window) and its title
 			tab_run_in(g, "Object.getOwnPropertyNames(window).filter(n => n.indexOf('__iris') === 0).length + ' answer functions, title ' + JSON.stringify(document.title)", false, proc(t: ^Tab, result: string) {
@@ -814,6 +829,7 @@ cr_live :: proc(t: ^Tab) -> ^Cr_Tab {
 
 @(private="file") on_destroyed :: proc(params: string) {
 	tid := jget_string(params, "targetId")
+	ext_target_gone(tid)
 	g := ce.targets[tid]
 	if g == nil do return
 	if g.closing || g.life == .Discarded || g.tab == nil {

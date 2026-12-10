@@ -294,7 +294,7 @@ jobs:
           # ---- 1. start Iris, the page appears. The hooks (IRIS_ENGINE_TEST=1) answer Iris's own chrome for a scenario that cannot place a click on it
           say "hooks used: IRIS_TEST_DIALOG=accept IRIS_TEST_PERM=allow IRIS_TEST_CERT=proceed (answer Iris's dialog, permission question and Show anyway button), /hook.html (opens a tab in a container), IRIS_TEST_PDF"
           cat $OUT/notes.txt | tee -a $RESULTS
-          export IRIS_ENGINE_TEST=1 IRIS_TEST_DIALOG=accept IRIS_TEST_PERM=allow IRIS_TEST_CERT=proceed IRIS_TEST_PDF=$OUT/test.pdf
+          export IRIS_UBOL=off IRIS_ENGINE_TEST=1 IRIS_TEST_DIALOG=accept IRIS_TEST_PERM=allow IRIS_TEST_CERT=proceed IRIS_TEST_PDF=$OUT/test.pdf
           startiris http://127.0.0.1:8099/index.html
           say "browser: Chrome for Testing $IRIS_CHROMIUM_VERSION ($IRIS_CHROMIUM_BIN)"
           check "engine ready (compositor, browser, DevTools pipe)" waitfor 120 iris_up
@@ -730,14 +730,15 @@ jobs:
           sleep 3
           unset IRIS_ENGINE_FREEZE_S IRIS_ENGINE_DISCARD_S IRIS_ENGINE_TEST
 
-          # ---- X. extensions: what the downloaded Chrome for Testing does with them. A probe: each answer is in the
-          # log as PROBE-YES or PROBE-NO (it does not fail the run); the extensions are written here, not committed
-          probe() { local name=$1; shift; if "$@"; then say "PROBE-YES $name"; else say "PROBE-NO  $name"; fi; }
+          # ---- X. extensions, as Iris adds them: Extensions.loadUnpacked over the pipe, the content script, the service worker
+          # and its alarm, a container, the badge read from the worker, the popup and the options page as a pane over the
+          # page. The test extension is written here (a heredoc), not committed. IRIS_UBOL=off: no fetch of uBO Lite in this part.
           mkdir -p /tmp/ext/mv3 /tmp/ext/mv2
           cat > /tmp/ext/mv3/manifest.json <<'EXT'
           {"manifest_version":3,"name":"iris-test-ext","version":"1.0","permissions":["alarms","storage"],
            "host_permissions":["http://127.0.0.1/*"],
            "action":{"default_title":"Iris test","default_popup":"popup.html"},
+           "options_ui":{"page":"options.html"},
            "background":{"service_worker":"background.js"},
            "content_scripts":[{"matches":["http://127.0.0.1/*"],"js":["content.js"],"run_at":"document_idle"}]}
           EXT
@@ -748,9 +749,14 @@ jobs:
           cat > /tmp/ext/mv3/background.js <<'EXT'
           fetch('http://127.0.0.1:8099/ev?sw=started').catch(function () {});
           chrome.runtime.onInstalled.addListener(function () {
-            chrome.action.setBadgeText({ text: '7' });
             chrome.alarms.create('t', { delayInMinutes: 0.1 });
             fetch('http://127.0.0.1:8099/ev?sw=installed').catch(function () {});
+          });
+          chrome.action.setBadgeText({ text: '7' });
+          chrome.storage.local.get('n').then(function (r) {
+            var n = (r.n || 0) + 1;
+            chrome.storage.local.set({ n: n });
+            fetch('http://127.0.0.1:8099/ev?storage_n=' + n).catch(function () {});
           });
           chrome.alarms.onAlarm.addListener(function () { fetch('http://127.0.0.1:8099/ev?alarm=1').catch(function () {}); });
           EXT
@@ -761,35 +767,99 @@ jobs:
           cat > /tmp/ext/mv3/popup.js <<'EXT'
           fetch('http://127.0.0.1:8099/ev?popup=1').catch(function () {});
           EXT
+          cat > /tmp/ext/mv3/options.html <<'EXT'
+          <!doctype html><html><head><meta charset="utf-8"><title>iris-options</title></head>
+          <body style="margin:0;background:#1c7ed6;color:#fff;font:24px sans-serif">OPTIONS<script src="options.js"></script></body></html>
+          EXT
+          cat > /tmp/ext/mv3/options.js <<'EXT'
+          fetch('http://127.0.0.1:8099/ev?options=1').catch(function () {});
+          EXT
           cat > /tmp/ext/mv2/manifest.json <<'EXT'
           {"manifest_version":2,"name":"iris-mv2","version":"1.0","content_scripts":[{"matches":["http://127.0.0.1/*"],"js":["c.js"]}]}
           EXT
           cat > /tmp/ext/mv2/c.js <<'EXT'
           fetch('http://127.0.0.1:8099/ev?mv2cs=1').catch(function () {});
           EXT
-          export IRIS_ENGINE_TEST=1 IRIS_EXT_PROBE=/tmp/ext/mv3 IRIS_EXT_PROBE_MV2=/tmp/ext/mv2
+          export IRIS_ENGINE_TEST=1 IRIS_UBOL=off IRIS_EXT_DIR=/tmp/ext/mv3 IRIS_EXT_PROBE_MV2=/tmp/ext/mv2 IRIS_EXT_OPEN=popup
+          rm -f $XDG_DATA_HOME/iris/settings.json $XDG_DATA_HOME/iris/extensions.json
           : > $EV
           startiris http://127.0.0.1:8099/index.html
-          check "X0. the engine is ready (the extension probe runs at its start)" waitfor 120 iris_up
-          probe "X1. Extensions.loadUnpacked answered with an id (flag --enable-unsafe-extension-debugging, the pipe)" waitfor 30 grep -qE 'Extensions.loadUnpacked: ok=true id=[a-p]{32}' $GKLOG
-          probe "X1b. a manifest version 2 extension loaded" waitfor 10 grep -qE 'manifest version 2 extension\): ok=true' $GKLOG
-          sleep 7
-          say "  $(grep 'ext probe' $GKLOG | cut -c1-300)"
+          check "X0. the engine is ready" waitfor 120 iris_up
+          check "X1. the extension is loaded (Extensions.loadUnpacked answered with an id, flag --enable-unsafe-extension-debugging, the pipe)" waitfor 30 grep -qE 'extension loaded: test id=[a-p]{32}' $GKLOG
+          check "X1b. a manifest version 2 extension is refused, and Iris says why" waitfor 10 grep -q 'unsupported manifest version' $GKLOG
+          check "X3. the service worker ran" waitfor 20 ev_since_start 'sw=started'
+          check "X3b. its onInstalled ran" ev_since_start 'sw=installed'
+          check "X3c. its storage works (chrome.storage.local, kept in the profile)" ev_since_start 'storage_n=1'
+          check "X4. its alarm fired (a service worker woken by chrome.alarms)" waitfor 40 ev_since_start 'alarm=1'
+          check "X7. Iris read the badge from the service worker (7) for the toolbar" waitfor 30 grep -q 'extension badge: test text=7' $GKLOG
+          say "  $(grep -E 'ext probe|extension' $GKLOG | cut -c1-220 | tr '\n' ' ')"
+          loadurl http://127.0.0.1:8099/next.html
+          check "X2. a content script of the extension ran in a page opened after it (it sent the page's title)" waitfor 20 ev_since_start 'cs=iris-next'
+          rect; PNOTE="page rect x=$PX y=$PY w=$PW h=$PH"; say "  $PNOTE"
+          # a container is a browser context apart (off the record): the extension is let in there too
+          mark
+          loadurl "http://127.0.0.1:8099/hook.html?container=ExtBox&to=http://127.0.0.1:8099/next.html?tag=ext"
+          check "X6. the content script also ran in a container (a context apart, enableInIncognito)" waitfor 30 ev_since 'cs=iris-next'
+          sleep 2
+          loadurl http://127.0.0.1:8099/index.html
+          sleep 2
+          # the popup, as a pane over the page (the toolbar button's action: ext_action, opened by the test hook after 14 s)
+          check "X8. the popup is opened as a pane (a window of the browser, placed by Iris in the private compositor)" waitfor 40 grep -q 'extension pane: test' $GKLOG
+          check "X8b. the popup's page ran" waitfor 20 ev_since_start 'popup=1'
+          check "X8c. the compositor placed it (floating, small)" waitfor 20 grep -q 'extension pane placed: true' $GKLOG
+          sleep 2
           NESTED=$XDG_RUNTIME_DIR/iris-engine-$IRIS
           SWIPC=$(ls $NESTED/sway-ipc.*.sock 2>/dev/null | head -1)
           say "  the nested compositor's windows: $(swaymsg -r -s "$SWIPC" -t get_tree 2>&1 | tr -d '\n ' | grep -oE '"(app_id|name|floating|fullscreen_mode)":("[^"]*"|[a-z0-9]+)|"window_rect":\{[^}]*\}' | tr '\n' ' ' | cut -c1-1800)"
-          shot ext-popup
-          loadurl http://127.0.0.1:8099/next.html
-          probe "X2. a content script of the extension ran in a page opened after it (it sent the page's title)" waitfor 20 ev_since_start 'cs=iris-next'
-          probe "X2b. the content script of the MV2 extension ran" ev_since_start 'mv2cs=1'
-          probe "X3. the service worker ran" ev_since_start 'sw=started'
-          probe "X3b. its onInstalled ran (badge text set)" ev_since_start 'sw=installed'
-          probe "X4. its alarm fired (a service worker woken by chrome.alarms)" waitfor 30 ev_since_start 'alarm=1'
-          probe "X5. the popup page ran in its window" ev_since_start 'popup=1'
-          cp $GKLOG $OUT/iris-engine.X.log
+          shot ext-popup; dumpimg ext-popup
+          rect
+          # the pane sits at the top right of the page rect: 360 wide, its orange page at its left edge
+          PXW=$((PX + PW - 12 - 360)); say "  pane expected at x=$PXW y=$((PY + 8))"
+          pr=$($BIN/geckocheck color $OUT/ext-popup.ppm $((PXW + 20)) $((PY + 8 + 20)) 120 60 245 159 0 20 0.85 2>&1); say "  orange of the popup page in the pane: $pr"
+          check "X8d. the pane shows the popup's page over the page (orange, at the top right)" $BIN/geckocheck color $OUT/ext-popup.ppm $((PXW + 20)) $((PY + 8 + 20)) 120 60 245 159 0 20 0.85 >/dev/null
+          # a press outside the pane closes it and is not the page's
+          V click $(X 100) $(Y 500)
+          check "X9. a press outside the pane closes it" waitfor 10 grep -q 'extension pane closed' $GKLOG
+          shot ext-closed
+          check "X9b. the page fills the output again (the pane is gone: no orange where it was)" bash -c "! $BIN/geckocheck color $OUT/ext-closed.ppm $((PXW + 20)) $((PY + 8 + 20)) 120 60 245 159 0 20 0.85 >/dev/null"
+          cp $GKLOG $OUT/iris-engine.X.log; cp $EV $OUT/events.X.log
           kill -9 $IRIS 2>/dev/null
           sleep 3
-          unset IRIS_ENGINE_TEST IRIS_EXT_PROBE IRIS_EXT_PROBE_MV2
+          # the options page, as a pane too
+          export IRIS_EXT_OPEN=options
+          : > $EV
+          startiris http://127.0.0.1:8099/index.html
+          check "X10. the extension is loaded again at the next start (it is on Iris's list)" waitfor 120 grep -qE 'extension loaded: test id=' $GKLOG
+          check "X10b. its storage was kept (the worker's counter is 2)" waitfor 30 ev_since_start 'storage_n=2'
+          check "X11. the options page opens as a pane and runs" waitfor 60 ev_since_start 'options=1'
+          sleep 2; shot ext-options; dumpimg ext-options
+          cp $GKLOG $OUT/iris-engine.X2.log
+          kill -9 $IRIS 2>/dev/null
+          sleep 3
+          unset IRIS_ENGINE_TEST IRIS_UBOL IRIS_EXT_DIR IRIS_EXT_PROBE_MV2 IRIS_EXT_OPEN
+
+          # ---- U. uBlock Origin Lite: Iris fetches it from GitHub itself (first run, live network), loads it, and it blocks (Iris's Fetch interception is off)
+          export IRIS_ENGINE_TEST=1
+          rm -f $XDG_DATA_HOME/iris/settings.json $XDG_DATA_HOME/iris/extensions.json; rm -rf $XDG_DATA_HOME/iris/extensions
+          : > $EV; mark
+          startiris http://127.0.0.1:8099/index.html
+          check "U0. the engine is ready" waitfor 120 iris_up
+          check "U1. Iris found the newest uBO Lite release and fetched it" waitfor 120 grep -qE 'uBO Lite: fetching [0-9]' $GKLOG
+          check "U2. it is installed" waitfor 120 grep -qE 'uBO Lite [0-9.]+ installed' $GKLOG
+          check "U3. it is loaded in Chromium (Extensions.loadUnpacked answered)" waitfor 60 grep -qE 'extension loaded: ubol id=[a-p]{32}' $GKLOG
+          say "  $(grep -E 'uBO Lite|extension' $GKLOG | cut -c1-200 | tr '\n' ' ')"
+          sleep 5
+          mark
+          loadurl http://127.0.0.1:8099/shield.html
+          check "U4. the ad script of a page (ads.pubmatic.com, an alias for the scenario's server) did not run, the page's own script did" waitfor 30 ev_since 'shield=adscript=0,clean=1'
+          check "U5. who blocks is uBO Lite (Iris's own Fetch interception is off)" grep -q 'shield engine: Ubol' $GKLOG
+          shot ubol-page
+          cp $GKLOG $OUT/iris-engine.U.log
+          ls -la $XDG_DATA_HOME/iris/extensions 2>&1 | head -5 | tee -a $RESULTS
+          kill -9 $IRIS 2>/dev/null
+          sleep 3
+          unset IRIS_ENGINE_TEST
+          export IRIS_UBOL=off
 
           # ---- B. what the flags cost: the same three pages, with and without Chromium's low-end mode (informational: the default stays what it is unless this shows a clear gain)
           for mode in 0 1; do
@@ -855,7 +925,7 @@ jobs:
           if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
           mkdir -p $dest
           cp /tmp/gk/*.png /tmp/gk/results.txt /tmp/gk/events.log $dest/ 2>/dev/null
-          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/iris-engine.F.log /tmp/gk/iris-engine.X.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
+          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/events.X.log /tmp/gk/iris-engine.F.log /tmp/gk/iris-engine.X.log /tmp/gk/iris-engine.X2.log /tmp/gk/iris-engine.U.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
           [ -f /tmp/gk/iris-engine.run1.log ] && { grep -v 'stat 1s' /tmp/gk/iris-engine.run1.log | tail -n 700 > $dest/iris-engine.run1.log; grep 'stat 1s' /tmp/gk/iris-engine.run1.log > $dest/stats.run1.log; }
           for f in /tmp/gk/iris-engine.final.log /tmp/gk/nested-sway.log /tmp/gk/browser.log /tmp/gk/iris.log /tmp/gk/outer-sway.log /tmp/gk/cert-server.log; do
             [ -f $f ] && grep -v 'stat 1s' $f | tail -n 400 > $dest/$(basename $f)

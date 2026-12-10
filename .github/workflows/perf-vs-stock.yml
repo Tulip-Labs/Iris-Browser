@@ -1,0 +1,460 @@
+# Iris against stock Chrome for Testing, on the same runner, the same Chrome build, the same pages.
+#
+#   STOCK    chrome launched directly with its default flags, in a headless sway of its own (Wayland,
+#            software GL because the runner has no GPU; the only flags added are the ones that keep a
+#            first-run dialog away and select software drawing, which Iris passes as well)
+#   IRIS     Iris with the Chromium engine: Shields, tab freezing, the tuned flags, the heap, the cache
+#            (the three variants below differ only in who blocks requests)
+#       iris_fetch   Shields through the DevTools Fetch domain (Iris's own engine, Brave's adblock-rust)
+#       iris_ubol    uBlock Origin Lite only (Fetch interception off)
+#       iris_none    nothing blocks
+#
+# What is measured (each run is a fresh profile; RUNS runs, interleaved: stock, iris_fetch, iris_ubol,
+# iris_none, then the next run; the table has the median and the spread, never one run):
+#   part load     startup to the first painted page; a news page with ten tracker scripts and ten pixels
+#                 (cold and reloaded): load event, first contentful paint, CPU time, bytes; click to first
+#                 paint; back (the back/forward cache); key to pixel (the remote view's extra hop);
+#                 idle CPU
+#   part memory   the sum of every process' RSS and PSS with 1, 5 and 15 tabs (after a settle time) and the
+#                 idle CPU with 15
+#   part bench    Speedometer 3.1 and JetStream (score and CPU time)
+#
+# Plainly: these are software-GL numbers on a shared runner, not a GPU's on a quiet machine. The page
+# and the trackers are local (deterministic, 60 ms of latency on each tracker), so the numbers say how
+# each browser handles THIS page, not the web. Live sites are not measured: a page on the open web
+# cannot report to our server, and a shared runner's network moves more than the browsers differ.
+# Where Iris is slower the table says so. Nothing here is a number measured on code other than what
+# the branch builds.
+name: Perf versus stock
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/perf-vs-stock.yml"
+      - "linux/tools/perfserve.nim"
+      - "linux/testdata/perf/**"
+      - "linux/src/chromium_*.odin"
+      - "linux/src/shields.odin"
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "runs per browser (at least 5 for a result)"
+        default: "5"
+      settle:
+        description: "seconds to wait with 15 tabs before the memory is read"
+        default: "120"
+
+concurrency:
+  group: perf-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
+  ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+  SPEEDOMETER_REF: 1386415be8fef2f6b6bbdbe1828872471c5d802a
+
+jobs:
+  perf:
+    name: perf (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [load, memory, bench]
+    permissions:
+      contents: write # the results go to the ci-shots branch
+    container:
+      image: archlinux:latest
+      options: --privileged --shm-size=1g --init
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: |
+          pacman -Syu --noconfirm --needed libsoup3 harfbuzz fontconfig wayland wayland-protocols libxkbcommon mesa libdrm \
+            pkgconf clang gcc nim python diffutils git rust sway grim procps-ng ffmpeg jq curl tar xz unzip util-linux openssl \
+            ttf-dejavu noto-fonts dbus pixman nss alsa-lib at-spi2-core cups gtk3 libxcomposite libxdamage libxrandr libxfixes \
+            pango cairo libx11 libxext libxcb libxshmfence expat glib2 > /dev/null
+      - name: Mojo (the format-string check; Python only installs it)
+        run: python -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            core/target
+          key: core-${{ hashFiles('core/Cargo.lock') }}
+      - name: The Rust core
+        run: cd core && cargo build --release --locked
+      - name: Build Iris, the input tool, the server and the checkers
+        run: |
+          CORE_PREBUILT=1 nim r linux/build.nim release
+          nim r linux/build.nim tools
+          mkdir -p /opt/gt
+          nim c -d:release --hints:off --warnings:off -o:/opt/gt/geckocheck linux/tools/geckocheck.nim
+          nim c -d:release --hints:off --warnings:off -o:/opt/gt/perfserve linux/tools/perfserve.nim
+          ls -l linux/iris linux/vinput /opt/gt
+      - name: "Chrome for Testing, Stable (one build for stock and for Iris)"
+        run: |
+          json=$(curl -sSfL https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json)
+          ver=$(echo "$json" | jq -r '.channels.Stable.version')
+          url=$(echo "$json" | jq -r '.channels.Stable.downloads.chrome[] | select(.platform == "linux64") | .url')
+          curl -sSfL "$url" -o /tmp/chrome.zip
+          mkdir -p /opt/cft && unzip -q /tmp/chrome.zip -d /opt/cft
+          mv /opt/cft/chrome-linux64 /opt/chrome
+          /opt/chrome/chrome --version
+          echo "IRIS_CHROMIUM_BIN=/opt/chrome/chrome" >> $GITHUB_ENV
+          echo "CFT_VERSION=$ver" >> $GITHUB_ENV
+      - name: "The benchmarks (Speedometer 3.1 at a pinned commit; JetStream at the head, its commit is printed)"
+        if: matrix.part == 'bench'
+        run: |
+          mkdir -p /tmp/bench/sp /tmp/bench/js
+          cd /tmp/bench/sp && git init -q && git fetch -q --depth 1 https://github.com/WebKit/Speedometer "$SPEEDOMETER_REF" && git checkout -q FETCH_HEAD
+          cd /tmp/bench/js && git init -q && git fetch -q --depth 1 https://github.com/WebKit/JetStream main && git checkout -q FETCH_HEAD
+          echo "JetStream commit: $(git rev-parse HEAD)"
+          ls /tmp/bench/js | head -30
+      - name: "uBlock Origin Lite (the release zip Iris itself would fetch, fetched once here so that the runs do not depend on GitHub's speed)"
+        if: matrix.part != 'bench'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rel=$(curl -sSfL -H 'Accept: application/vnd.github+json' -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/gorhill/uBlock/releases?per_page=40")
+          url=$(echo "$rel" | jq -r '[.[] | select(.draft == false) | .assets[] | select((.name | startswith("uBOLite_")) and (.name | endswith(".chromium.zip")))][0].browser_download_url')
+          echo "uBO Lite: $url"
+          [ -n "$url" ] && [ "$url" != null ]
+          curl -sSfL "$url" -o /tmp/ubol.zip
+          ls -l /tmp/ubol.zip
+          echo "UBOL_URL=$url" >> $GITHUB_ENV
+      - name: A user that is not root (Chromium's own sandbox), the aliases, the site
+        run: |
+          useradd -m -s /bin/bash ci
+          chmod -R go+rX "$GITHUB_WORKSPACE" /opt/chrome /opt/gt /tmp/ubol.zip /tmp/bench 2>/dev/null || true
+          sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>&1 || true
+          sysctl -w kernel.unprivileged_userns_clone=1 2>&1 || true
+          # the tracker hosts (what a news page asks), and one host for each tab of the memory part
+          for h in ads.pubmatic.com securepubads.g.doubleclick.net www.google-analytics.com connect.facebook.net cdn.taboola.com static.criteo.net pagead2.googlesyndication.com ib.adnxs.com script.hotjar.com bat.bing.com; do echo "127.0.0.1 $h" >> /etc/hosts; done
+          for i in $(seq 1 15); do echo "127.0.0.1 s$i.perf.test" >> /etc/hosts; done
+          mkdir -p /tmp/perfsite && cp -r linux/testdata/perf/. /tmp/perfsite/
+          [ -d /tmp/bench/sp ] && ln -s /tmp/bench/sp /tmp/perfsite/sp && ln -s /tmp/bench/js /tmp/perfsite/js
+          chmod -R a+rX /tmp/perfsite
+          mkdir -p /tmp/perfout && chown ci /tmp/perfout
+      - name: "Measure ${{ matrix.part }}: stock, iris_fetch, iris_ubol, iris_none, interleaved"
+        id: measure
+        timeout-minutes: 280
+        shell: runuser -u ci -- bash --noprofile --norc {0}
+        env:
+          PART: ${{ matrix.part }}
+          RUNS: ${{ inputs.runs || '5' }}
+          SETTLE: ${{ inputs.settle || '120' }}
+        run: |
+          set +e
+          export PATH=/opt/gt:/usr/local/bin:/usr/bin:/bin
+          export OUT=/tmp/perfout BIN=/opt/gt
+          export XDG_RUNTIME_DIR=/tmp/xdg HOME=/tmp/home
+          mkdir -p -m 700 $XDG_RUNTIME_DIR $HOME
+          CSV=$OUT/results.csv; : > $CSV
+          EV=$OUT/events.log; : > $EV
+          LOG=$OUT/run.log
+          say() { echo "$*" | tee -a $LOG; }
+          # ---- the server (the same for every browser) and the outer compositor (where Iris's window is)
+          perfserve /tmp/perfsite 8099 $EV 60 > $OUT/server.log 2>&1 &
+          printf 'output HEADLESS-1 resolution 1280x800\ndefault_border none\nfocus_follows_mouse no\n' > /tmp/outer.conf
+          WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 WLR_HEADLESS_OUTPUTS=1 sway -c /tmp/outer.conf > $OUT/outer-sway.log 2>&1 &
+          OUTER=$!
+          for i in $(seq 1 100); do ls $XDG_RUNTIME_DIR/wayland-* >/dev/null 2>&1 && break; sleep 0.1; done
+          OUTER_WL=$(basename $(ls $XDG_RUNTIME_DIR/wayland-* | grep -v lock | head -1))
+          export WAYLAND_DISPLAY=$OUTER_WL
+          for i in $(seq 1 50); do curl -sf http://127.0.0.1:8099/bytes >/dev/null && break; sleep 0.2; done
+          # ---- virtual input: one long-lived keyboard and pointer for the outer compositor (Iris), one for each stock run
+          mkfifo $OUT/vi.in $OUT/vi.out
+          ( exec linux/vinput -W 1280 -H 800 serve < $OUT/vi.in > $OUT/vi.out 2>> $OUT/vinput.log ) &
+          exec 5> $OUT/vi.in; exec 6< $OUT/vi.out
+          vi() { printf '%s\n' "$*" >&5; read -r -t 120 -u 6 _ack || echo "vinput gave no answer to: $*"; }
+          vs() { printf '%s\n' "$*" >&7; read -r -t 120 -u 8 _ack || echo "vinput (stock) gave no answer to: $*"; }
+          # the one that drives the browser of the moment
+          V() { if [ "$VARIANT" = stock ]; then vs "$@"; else vi "$@"; fi; }
+          now_ms() { date +%s%3N; }
+          rec() { echo "$1,$2,$3,$4" >> $CSV; }           # metric,variant,run,value
+          waitfor() { local t=$1; shift; local end=$((SECONDS + t)); while [ $SECONDS -lt $end ]; do "$@" && return 0; sleep 0.2; done; return 1; }
+          evget() { grep -- "$1=" $EV | tail -n 1 | tr '&' '\n' | sed -n "s/^\([0-9.]* \)\{0,1\}$2=//p" | head -1; }
+          evhas() { grep -q -- "$1" $EV; }
+          loadurl() { V key ctrl+l , sleep 250 , type "$1" , key enter; }
+          # ---- what a browser uses: every chrome process, Iris and the private compositor (the outer compositor is the runner's)
+          sysprocs() { { pgrep -x chrome; pgrep -x iris; pgrep -x sway; } | grep -vx "$OUTER" | sort -u; }
+          cpu_ticks() { local t=0 p x; for p in $(sysprocs); do x=$(sed 's/^.*) //' /proc/$p/stat 2>/dev/null | awk '{ print $12 + $13 + $14 + $15 }'); t=$((t + ${x:-0})); done; echo $t; }
+          mem_sums() { local r=0 s=0 n=0 p a b; for p in $(sysprocs); do a=$(awk '/^VmRSS:/ { print $2 }' /proc/$p/status 2>/dev/null); b=$(awk '/^Pss:/ { print $2 }' /proc/$p/smaps_rollup 2>/dev/null); r=$((r + ${a:-0})); s=$((s + ${b:-0})); n=$((n + 1)); done; echo "$((r / 1024)) $((s / 1024)) $n"; }
+          bytes_reset() { curl -s "http://127.0.0.1:8099/bytes?reset=1" > /dev/null; }
+          bytes_get() { curl -s http://127.0.0.1:8099/bytes; }
+          # ---- launching
+          STOCKDIR=/tmp/xdg-stock
+          stock_start() { # url
+            pkill -9 -x chrome 2>/dev/null; rm -rf $STOCKDIR; mkdir -p -m 700 $STOCKDIR
+            printf 'output HEADLESS-1 resolution 1280x800\ndefault_border none\nfocus_follows_mouse no\n' > /tmp/stock.conf
+            XDG_RUNTIME_DIR=$STOCKDIR WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 WLR_HEADLESS_OUTPUTS=1 sway -c /tmp/stock.conf > $OUT/stock-sway.log 2>&1 &
+            STOCKSWAY=$!
+            for i in $(seq 1 100); do ls $STOCKDIR/wayland-* >/dev/null 2>&1 && break; sleep 0.1; done
+            STOCKWL=$(basename $(ls $STOCKDIR/wayland-* | grep -v lock | head -1))
+            rm -f $OUT/vs.in $OUT/vs.out; mkfifo $OUT/vs.in $OUT/vs.out
+            ( export XDG_RUNTIME_DIR=$STOCKDIR WAYLAND_DISPLAY=$STOCKWL; exec linux/vinput -W 1280 -H 800 serve < $OUT/vs.in > $OUT/vs.out 2>> $OUT/vinput.log ) &
+            STOCKVIN=$!
+            exec 7> $OUT/vs.in; exec 8< $OUT/vs.out
+            XDG_RUNTIME_DIR=$STOCKDIR WAYLAND_DISPLAY=$STOCKWL /opt/chrome/chrome --ozone-platform=wayland --user-data-dir=$STOCKDIR/profile \
+              --no-first-run --no-default-browser-check --disable-search-engine-choice-screen --test-type=gpu --password-store=basic \
+              --disable-gpu --disable-gpu-compositing "$1" > $OUT/stock-chrome.log 2>&1 &
+            CHROME=$!
+          }
+          stock_stop() {
+            kill -9 $CHROME 2>/dev/null; pkill -9 -x chrome 2>/dev/null; kill $STOCKVIN 2>/dev/null
+            exec 7>&- 8<&-; kill $STOCKSWAY 2>/dev/null; sleep 1; kill -9 $STOCKSWAY 2>/dev/null
+          }
+          GKLOG=$OUT/iris-engine.log
+          iris_start() { # variant url run
+            local v=$1 base=/tmp/irisdata/$1-$3 eng
+            rm -rf $base; mkdir -p $base/data $base/cache $base/config
+            case $v in iris_fetch) eng=fetch;; iris_ubol) eng=ubol;; *) eng=none;; esac
+            : > $GKLOG
+            ( export XDG_DATA_HOME=$base/data XDG_CACHE_HOME=$base/cache XDG_CONFIG_HOME=$base/config
+              export IRIS_SHIELD_ENGINE=$eng IRIS_UBOL_ZIP=/tmp/ubol.zip IRIS_ENGINE_LOG=$GKLOG IRIS_ENGINE_STATS=1 IRIS_ENGINE_SOFTWARE=1 IRIS_NO_UPDATE_CHECK=1 LIBGL_ALWAYS_SOFTWARE=1
+              exec linux/iris "$2" > $OUT/iris.log 2>&1 ) &
+            IRIS=$!
+          }
+          iris_stop() { kill -9 $IRIS 2>/dev/null; sleep 1; pkill -9 -x chrome 2>/dev/null; sleep 1; }
+          iris_up() { grep -q 'ready:' $GKLOG; }
+          # Iris's page rect, for clicks and for the strip of the screen that is looked at
+          rect() {
+            local l=$(grep 'page rect:' $GKLOG | tail -1)
+            PX=$(echo "$l" | sed -E 's/.*x=([0-9.-]+) .*/\1/' | awk '{printf "%d", $1 + 0.5}')
+            PY=$(echo "$l" | sed -E 's/.*y=([0-9.-]+) .*/\1/' | awk '{printf "%d", $1 + 0.5}')
+            PW=$(echo "$l" | sed -E 's/.* w=([0-9.]+) .*/\1/' | awk '{printf "%d", $1}')
+            PH=$(echo "$l" | sed -E 's/.* h=([0-9.]+) .*/\1/' | awk '{printf "%d", $1}')
+          }
+          start_browser() { # variant url run: the browser is up when this returns 0
+            VARIANT=$1
+            if [ $1 = stock ]; then stock_start "$2"; else iris_start $1 "$2" $3; waitfor 120 iris_up || { say "$1 run $3: Iris did not become ready"; return 1; }; fi
+            return 0
+          }
+          stop_browser() { if [ $VARIANT = stock ]; then stock_stop; else iris_stop; fi; }
+          # a checksum of a strip of the screen the person looks at (Iris's window: the outer compositor; stock: its own)
+          strip_sum() { # x y w h
+            if [ $VARIANT = stock ]; then XDG_RUNTIME_DIR=$STOCKDIR WAYLAND_DISPLAY=$STOCKWL grim -g "$1,$2 ${3}x$4" -t ppm - | cksum; else grim -g "$1,$2 ${3}x$4" -t ppm - | cksum; fi
+          }
+          median() { sort -n | awk '{ a[NR] = $1 } END { if (NR == 0) { print "n/a"; exit } if (NR % 2) print a[(NR + 1) / 2]; else printf "%.1f\n", (a[NR / 2] + a[NR / 2 + 1]) / 2 }'; }
+          VARIANTS="stock iris_fetch iris_ubol iris_none"
+
+          # ================= part load
+          part_load() {
+            local run=$1 v=$2
+            say "--- load: run $run, $v"
+            : > $EV; bytes_reset
+            local t0=$(now_ms)
+            start_browser $v "http://127.0.0.1:8099/boot.html?v=$v" $run || return
+            waitfor 90 evhas 'boot_fcp=' || { say "$v run $run: no first paint"; stop_browser; return; }
+            local fcp=$(evget boot_fcp boot_fcp); rec startup_to_first_paint_ms $v $run $((fcp - t0))
+            # the same warm-up for every browser (Iris builds its blocking engine, loads uBO Lite)
+            sleep 20
+            [ $v != stock ] && rect
+            # a news page with ten trackers and ten pixels: cold, then reloaded
+            : > $EV; bytes_reset; local c0=$(cpu_ticks)
+            loadurl "http://127.0.0.1:8099/news.html?v=$v&run=$run&n=cold"
+            waitfor 60 evhas 'load=' || say "$v run $run: the news page did not report"
+            sleep 4
+            local c1=$(cpu_ticks) by=$(bytes_get)
+            rec news_load_event_ms $v $run $(evget load load); rec news_fcp_ms $v $run $(evget load fcp); rec news_dcl_ms $v $run $(evget load dcl)
+            rec news_trackers_run $v $run $(evget load trackers)
+            rec news_cpu_ms $v $run $(( (c1 - c0) * 10 ))
+            rec news_bytes $v $run $(echo "$by" | sed -n 's/.*bytes=\([0-9]*\).*/\1/p')
+            rec news_requests $v $run $(echo "$by" | sed -n 's/.*requests=\([0-9]*\).*/\1/p')
+            : > $EV; bytes_reset; c0=$(cpu_ticks)
+            V key ctrl+r
+            waitfor 60 evhas 'load=' || say "$v run $run: the reload did not report"
+            sleep 4
+            c1=$(cpu_ticks)
+            rec reload_load_event_ms $v $run $(evget load load); rec reload_fcp_ms $v $run $(evget load fcp)
+            rec reload_cpu_ms $v $run $(( (c1 - c0) * 10 ))
+            rec reload_bytes $v $run $(bytes_get | sed -n 's/.*bytes=\([0-9]*\).*/\1/p')
+            # click to first paint, then back (the back/forward cache)
+            : > $EV
+            loadurl "http://127.0.0.1:8099/a.html?v=$v&run=$run"
+            waitfor 30 evhas 'pageshow_a=' || say "$v run $run: page a did not load"
+            sleep 2
+            V key tab , sleep 300
+            : > $EV
+            local k0=$(now_ms)
+            V key enter
+            waitfor 30 evhas 'nav_click_to_fcp=' || say "$v run $run: no click to first paint"
+            rec click_to_first_paint_ms $v $run $(evget nav_click_to_fcp nav_click_to_fcp)
+            sleep 2
+            : > $EV
+            k0=$(now_ms)
+            V key alt+left
+            waitfor 30 evhas 'pageshow_a=' || say "$v run $run: back did not show page a"
+            local pa=$(evget pageshow_a pageshow_a); rec back_ms $v $run $((pa - k0)); rec back_from_bfcache $v $run $(evget pageshow_a persisted)
+            # key to pixel: the page's own measure, and the compositor's (what the person sees)
+            : > $EV
+            loadurl "http://127.0.0.1:8099/type.html?v=$v"
+            sleep 3
+            local ax=0 ay=140 aw=1280 ah=160 i
+            [ $v != stock ] && { ax=$PX; ay=$((PY + 20)); aw=$PW; ah=140; }
+            for i in 1 2 3 4 5 6 7 8 9 10; do
+              local before=$(strip_sum $ax $ay $aw $ah) k=$(now_ms) after e=0
+              V key a
+              while [ $e -lt 60 ]; do
+                after=$(strip_sum $ax $ay $aw $ah)
+                [ "$after" != "$before" ] && break
+                e=$((e + 1))
+              done
+              rec key_to_pixel_ms $v $run $(( $(now_ms) - k ))
+              sleep 0.3
+            done
+            for x in $(grep -o 'key_to_frame_in_page=[0-9.]*' $EV | cut -d= -f2); do rec key_to_frame_in_page_ms $v $run $x; done
+            # idle: nothing happens for 20 s
+            sleep 3; c0=$(cpu_ticks); sleep 20; c1=$(cpu_ticks)
+            rec idle_cpu_percent_20s $v $run $(awk -v a=$c0 -v b=$c1 'BEGIN { printf "%.2f", (b - a) / 20 }')
+            rec processes_after_load $v $run $(sysprocs | wc -l)
+            stop_browser
+          }
+
+          # ================= part memory
+          part_memory() {
+            local run=$1 v=$2 m n
+            say "--- memory: run $run, $v"
+            : > $EV
+            start_browser $v "http://127.0.0.1:8099/news.html?v=$v&run=$run&n=tab1" $run || return
+            waitfor 90 evhas 'load=' || say "$v run $run: the first tab did not load"
+            sleep 20
+            m=($(mem_sums)); rec mem_rss_mb_1tab $v $run ${m[0]}; rec mem_pss_mb_1tab $v $run ${m[1]}; rec processes_1tab $v $run ${m[2]}
+            for n in 2 3 4 5; do V key ctrl+t; sleep 1; loadurl "http://127.0.0.1:8099/news.html?v=$v&run=$run&n=tab$n"; sleep 5; done
+            sleep 20
+            m=($(mem_sums)); rec mem_rss_mb_5tabs $v $run ${m[0]}; rec mem_pss_mb_5tabs $v $run ${m[1]}; rec processes_5tabs $v $run ${m[2]}
+            for n in 6 7 8 9 10 11 12 13 14 15; do V key ctrl+t; sleep 1; loadurl "http://s$n.perf.test:8099/news.html?v=$v&run=$run&n=tab$n"; sleep 5; done
+            sleep $SETTLE
+            m=($(mem_sums)); rec mem_rss_mb_15tabs $v $run ${m[0]}; rec mem_pss_mb_15tabs $v $run ${m[1]}; rec processes_15tabs $v $run ${m[2]}
+            local c0=$(cpu_ticks); sleep 20; local c1=$(cpu_ticks)
+            rec idle_cpu_percent_15tabs $v $run $(awk -v a=$c0 -v b=$c1 'BEGIN { printf "%.2f", (b - a) / 20 }')
+            stop_browser
+          }
+
+          # ================= part bench
+          part_bench() {
+            local run=$1 v=$2 which=$3 url
+            say "--- bench $which: run $run, $v"
+            : > $EV
+            case $which in
+              speedometer) url="http://127.0.0.1:8099/sp/index.html?iterationCount=5&startAutomatically=true&v=$v" ;;
+              jetstream) url="http://127.0.0.1:8099/js/index.html?startAutomatically=true&test=richards,deltablue,raytrace,splay,navier-stokes,crypto-md5&v=$v" ;;
+            esac
+            start_browser $v "http://127.0.0.1:8099/boot.html?v=$v" $run || return
+            waitfor 90 evhas 'boot_fcp=' || { stop_browser; return; }
+            sleep 15
+            : > $EV
+            local c0=$(cpu_ticks) t0=$(now_ms)
+            loadurl "$url"
+            if waitfor 1500 evhas "$which="; then
+              local c1=$(cpu_ticks) t1=$(now_ms)
+              rec ${which}_score $v $run $(evget $which $which)
+              rec ${which}_cpu_s $v $run $(awk -v a=$c0 -v b=$c1 'BEGIN { printf "%.1f", (b - a) / 100 }')
+              rec ${which}_wall_s $v $run $(awk -v a=$t0 -v b=$t1 'BEGIN { printf "%.1f", (b - a) / 1000 }')
+            else
+              say "$v run $run: $which gave no score in 25 min (events: $(tail -n 5 $EV | tr '\n' ' '))"
+            fi
+            grep -E 'js_names|bench_err' $EV | head -3 | tee -a $LOG
+            stop_browser
+          }
+
+          # the script that makes the benchmarks report their score to the server (written here, not committed)
+          cat > /tmp/perfsite/bench-report.js <<'JS'
+          (function () {
+            var v = new URLSearchParams(location.search).get('v') || '', sent = {};
+            function send(k, x) { fetch('/ev?' + k + '=' + encodeURIComponent(x) + '&v=' + v).catch(function () {}); }
+            setInterval(function () {
+              try {
+                var c = window.benchmarkClient;
+                if (c && c._hasResults && !sent.sp) {
+                  var s = c.metrics && c.metrics.Score, m = s && typeof s.mean === 'number' ? s.mean : parseFloat((document.getElementById('result-number') || {}).textContent);
+                  sent.sp = 1; send('speedometer', m);
+                }
+                var J = window.JetStream;
+                if (J && J.benchmarks && !sent.names) { sent.names = 1; send('js_names', J.benchmarks.map(function (b) { return b.name; }).join(',')); }
+                if (J && J.benchmarks && J.benchmarks.length && !sent.js && (J.isDone || J.benchmarks.every(function (b) { return b.isDone; }))) {
+                  var sc = typeof J.score === 'number' ? J.score : parseFloat(J.score);
+                  sent.js = 1; send('jetstream', sc);
+                }
+              } catch (e) { send('bench_err', e.message); }
+            }, 1000);
+          })();
+          JS
+          for f in /tmp/perfsite/sp/index.html /tmp/perfsite/js/index.html; do
+            [ -f "$f" ] || continue
+            grep -q 'bench-report.js' "$f" || sed -i 's#</head>#<script src="/bench-report.js"></script></head>#' "$f"
+          done
+
+          # ================= the runs, interleaved
+          for run in $(seq 1 $RUNS); do
+            for v in $VARIANTS; do
+              case $PART in
+                load) part_load $run $v ;;
+                memory) part_memory $run $v ;;
+                bench)
+                  [ $v = iris_ubol ] && continue
+                  part_bench $run $v speedometer
+                  part_bench $run $v jetstream ;;
+              esac
+            done
+          done
+
+          # ================= the table: median, spread, and the number of runs
+          {
+            echo "### Perf versus stock, part $PART (Chrome for Testing $CFT_VERSION, $RUNS runs, software GL, shared runner)"
+            echo
+            echo "| metric | stock | iris_fetch | iris_ubol | iris_none |"
+            echo "|---|---|---|---|---|"
+            for metric in $(cut -d, -f1 $CSV | sort -u); do
+              line="| $metric |"
+              for v in $VARIANTS; do
+                vals=$(awk -F, -v m=$metric -v v=$v '$1 == m && $2 == v { print $4 }' $CSV | grep -E '^-?[0-9.]+$')
+                if [ -z "$vals" ]; then line="$line n/a |"; else
+                  med=$(echo "$vals" | median); lo=$(echo "$vals" | sort -n | head -1); hi=$(echo "$vals" | sort -n | tail -1); n=$(echo "$vals" | wc -l)
+                  line="$line $med ($lo to $hi, n=$n) |"
+                fi
+              done
+              echo "$line"
+            done
+            echo
+            echo "Each cell: median (min to max, number of values). Software GL on a shared runner; the page and its trackers are local."
+          } | tee $OUT/table.md >> $GITHUB_STEP_SUMMARY
+          cp $CSV $OUT/results-$PART.csv
+          echo "--- last lines of the run log"; tail -n 40 $LOG
+      - name: Results to the ci-shots branch (pr/sha7/perf-PART)
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHOTS_PR: ${{ github.event.pull_request.number || 49 }}
+          SHOTS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PART: ${{ matrix.part }}
+        run: |
+          set +e
+          dest=pr${SHOTS_PR}/${SHOTS_SHA:0:7}/perf-$PART
+          w=$(mktemp -d); cd $w
+          git init -q
+          git config user.name "perf CI"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
+          mkdir -p $dest
+          cp /tmp/perfout/table.md /tmp/perfout/results-*.csv /tmp/perfout/run.log $dest/ 2>/dev/null
+          for f in events.log server.log iris-engine.log stock-chrome.log stock-sway.log iris.log; do
+            [ -f /tmp/perfout/$f ] && grep -v 'stat 1s' /tmp/perfout/$f | tail -n 300 > $dest/$f
+          done
+          git add -A
+          git commit -q -m "perf $PART $SHOTS_SHA" || exit 0
+          for i in 1 2 3 4 5 6; do
+            git push -q origin HEAD:refs/heads/ci-shots && { echo "pushed to ci-shots: $dest"; break; }
+            git fetch -q origin ci-shots && git rebase -q FETCH_HEAD
+            sleep $((RANDOM % 5 + 1))
+          done

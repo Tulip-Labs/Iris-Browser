@@ -100,6 +100,8 @@ page_pointer :: proc(p: ^Page, e: plat.Pointer_Event) {
 			}
 			return
 		}
+		// an extension's pane is open: a press outside it closes it, and is not the page's
+		if e.pressed && ext_pane_press(e.x - p.x, e.y - p.y) do return
 		p.pointer = {x, y}
 		rv_pointer_to(x, y)
 		rv_pointer_button(e.button, e.pressed)
@@ -200,6 +202,8 @@ page_key :: proc(p: ^Page, e: plat.Key_Event) {
 	engine_activity()
 	// the compositor repeats a held key itself: Iris's repeats are not sent
 	if e.repeat do return
+	// Escape closes an extension's pane (the key goes to the pane's page too: it is the focused window)
+	if e.pressed && e.sym == plat.KEY_Escape && ext_popup_open() do ext_popup_close()
 	ctrl := .Ctrl in e.mods && !(.Alt in e.mods)
 	letter := ctrl ? key_letter(e.sym) : 0
 	t := cast(^Tab)p.user

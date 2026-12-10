@@ -228,7 +228,13 @@ engine_shields_ready :: proc() -> bool {
 	return ok
 }
 
+@(private="file") shields_started: bool
+
+/// Iris's own blocking engine is made when it is the one that blocks (and not before: uBO Lite
+/// needs none of it, which is the weight saved), once
 chromium_shields_start :: proc() {
+	if shields_started || !fetch_wanted() do return
+	shields_started = true
 	shields.installed = browser_reapply_shields
 	shields_start()
 }

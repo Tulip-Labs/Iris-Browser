@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><title>iris-perf-boot</title>
+<style>html,body{margin:0;height:100%;background:#fff}</style></head><body><p>boot</p>
+<script>
+new PerformanceObserver(function () { fetch('/ev?boot_fcp=' + Date.now() + '&v=' + (new URLSearchParams(location.search).get('v') || '')).catch(function () {}); }).observe({ type: 'paint', buffered: true });
+</script></body></html>

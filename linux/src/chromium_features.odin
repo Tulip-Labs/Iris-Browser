@@ -665,8 +665,8 @@ browser_reapply_shields :: proc() {
 		tab_shields_apply(t, h)
 		// Fetch is on only while Shields are
 		if len(g.session) > 0 {
-			if settings().shields && !g.fetch_on do shield_attach(g, g.session)
-			if !settings().shields && g.fetch_on {
+			if fetch_wanted() && !g.fetch_on do shield_attach(g, g.session)
+			if !fetch_wanted() && g.fetch_on {
 				g.fetch_on = false
 				cdp_fire(g.session, "Fetch.disable", "")
 				for c in g.children do cdp_fire(c, "Fetch.disable", "")
@@ -677,7 +677,7 @@ browser_reapply_shields :: proc() {
 
 /// Fetch for a page: each request it makes waits for Iris's answer (a few hundred bytes each way)
 shield_attach :: proc(g: ^Cr_Tab, sid: string) {
-	if !settings().shields || g.fetch_on do return
+	if !fetch_wanted() || g.fetch_on do return
 	g.fetch_on = true
 	cdp_fire(sid, "Fetch.enable", `{"patterns":[{"urlPattern":"*"}]}`)
 }

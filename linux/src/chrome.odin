@@ -29,6 +29,8 @@ Wid :: enum u16 {
 	Side_Tab, Side_Close, Side_Pin, Side_New, Side_Toggle,
 	// voice (voice.odin): the mic is held while you speak, the speaker is a toggle
 	Chat_Mic, Chat_Speaker,
+	// extensions (chromium_ext.odin): the list button, and one button for each extension that has an action
+	Ext_List, Ext_Button,
 }
 
 Id :: distinct u64
@@ -49,6 +51,8 @@ Op :: enum u8 {
 	Command,
 	/// the chat's buttons (chat.odin): n is the Chat_Op
 	Chat,
+	/// an extension (chromium_ext.odin): n is the Ext_Op, n2 the extension
+	Ext,
 }
 
 Action :: struct {
@@ -66,7 +70,7 @@ Hit :: struct {
 	cursor: plat.Cursor_Shape,
 }
 
-Panel :: enum u8 { None, Shields, Downloads, Containers, New_Container, Remove_Container, Tab_Menu, Context, Option, New_Space, Report }
+Panel :: enum u8 { None, Shields, Downloads, Containers, New_Container, Remove_Container, Tab_Menu, Context, Option, New_Space, Report, Extensions }
 
 Toast :: struct {
 	text, action, url: string,
@@ -489,6 +493,10 @@ chrome_dismiss_dialog :: proc() {
 		close_panel()
 		browser_new_tab({select = true}) // the start page takes the keys
 	case .Chat: chat_act(a)
+	case .Ext:
+		op := Ext_Op(a.n)
+		if op == .Action || op == .Options || op == .Pick do close_panel()
+		ext_do(op, a.n2)
 	case .New_Tab_In:
 		close_panel()
 		browser_new_tab({container = a.s, select = true})
@@ -502,7 +510,7 @@ chrome_dismiss_dialog :: proc() {
 		chrome_set_focus(false)
 		browser_go(u)
 	case .Focus_Address: chrome_focus_address()
-	case .Toggle_Panel: toggle_panel(Panel(a.n), button_rect(a.n == int(Panel.Shields) ? .Shield : a.n == int(Panel.Downloads) ? .Downloads : .Containers), true)
+	case .Toggle_Panel: toggle_panel(Panel(a.n), button_rect(a.n == int(Panel.Shields) ? .Shield : a.n == int(Panel.Downloads) ? .Downloads : a.n == int(Panel.Extensions) ? .Ext_List : .Containers), true)
 	case .Shield_Site:
 		if t == nil do break
 		host, _ := host_of(t.url, context.temp_allocator)
@@ -687,7 +695,7 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 @(private="file") press :: proc(e: plat.Pointer_Event, p: [2]f32, h: Hit, over: bool) {
 	k := wid_of(h.id)
 	// a press away from an open panel closes it (and does nothing else)
-	if ui.panel != .None && !inside(ui.panel_rect, p) && k != .Shield && k != .Downloads && k != .Containers && k != .Space_Chip {
+	if ui.panel != .None && !inside(ui.panel_rect, p) && k != .Shield && k != .Downloads && k != .Containers && k != .Ext_List && k != .Space_Chip {
 		close_panel()
 		if !over || k == .Scrim do return
 	}
@@ -1449,6 +1457,9 @@ Pill :: struct {
 		}
 		row(&items, .Plus, "New Workspace…", {op = .Command, n = int(Command.Space_New)})
 		if b.space != "" do row(&items, .Trash, fmt.tprintf("Remove %s", space_name(b.space)), {op = .Command, n = int(Command.Space_Remove), s = keep(b.space)})
+	case .Extensions:
+		width = 400
+		ext_panel_items(&items)
 	case .New_Space:
 		width = 290
 		append(&items, Item{kind = .Title, text = "New Workspace"})

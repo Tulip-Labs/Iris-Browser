@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>iris-perf-b</title>
+<style>html,body{margin:0;height:100%;background:#2f9e44;color:#fff;font:64px sans-serif}</style></head>
+<body><p style="margin:40px">B</p>
+<script>
+new PerformanceObserver(function (l) {
+  var e = l.getEntries()[0], paint = performance.timeOrigin + e.startTime, t0 = Number(sessionStorage.getItem('t0') || 0);
+  fetch('/ev?nav_click_to_fcp=' + Math.round(paint - t0) + '&paint_wall=' + Math.round(paint)).catch(function () {});
+}).observe({ type: 'paint', buffered: true });
+</script></body></html>

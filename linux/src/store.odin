@@ -182,6 +182,8 @@ Settings :: struct {
 	theme:             string,
 	/// voice: Iris's replies are read aloud (off until you turn it on; needs the voice installed)
 	speakReplies:      bool,
+	/// uBlock Origin Lite is not used (it is fetched and runs unless this is set)
+	ubolOff:           bool,
 }
 
 /// 1: Shields at the ultra level, the new default, once for everyone (a

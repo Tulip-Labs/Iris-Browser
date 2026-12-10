@@ -752,6 +752,19 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	nav(.Chat_Util, rx, 1, "[CHAT]", act_of(.To_Chat))
 	rx -= 9
 	nav(.Shield, rx, 1, !s.shields ? "[SHIELD-]" : "[SHIELD+]", {op = .Toggle_Panel, n = int(Panel.Shields)}, true, on_here ? tk.ink : tk.ink3)
+	// extensions: the list, then a button for each loaded one that has an action (its badge beside its name)
+	rx -= 6
+	nav(.Ext_List, rx, 1, "[EXT]", {op = .Toggle_Panel, n = int(Panel.Extensions)}, true, tk.ink3)
+	for i := 0; i < ext_count(); i += 1 {
+		e := ext_at(i)
+		if !e.loaded || !e.has_action do continue
+		label := ext_button_text(i)
+		w := cells(label) + 1
+		rx -= w
+		hv := hot(.Ext_Button, i)
+		put(rx, 1, label, hv ? tk.a700 : tk.ink)
+		chit(.Ext_Button, i, cr(rx, 1, cells(label), 1), {op = .Ext, n = int(Ext_Op.Action), n2 = i})
+	}
 	if page.article || page.reader {
 		rx -= 9
 		nav(.Reader_Button, rx, 1, "[READER]", {op = .Command, n = int(Command.Reader)}, true, page.reader ? tk.a700 : tk.ink3)
