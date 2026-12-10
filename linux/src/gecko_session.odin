@@ -28,9 +28,26 @@ Spawn_Setup :: struct {
 	die_with_parent: bool,
 }
 
+/// a write to a reader that went away (the browser, a pasting app, the
+/// guardian) is an error to handle, not the end of Iris: SIGPIPE is ignored
+ignore_sigpipe :: proc() {
+	act: linux.Sig_Action
+	act.special = .SIG_IGN
+	linux.rt_sigaction(.SIGPIPE, &act, nil)
+}
+
+/// in a child between fork and exec: SIGPIPE as a program expects it (an
+/// ignored signal stays ignored across exec)
+default_sigpipe :: proc "c" (_: rawptr) {
+	act: linux.Sig_Action
+	act.special = .SIG_DFL
+	linux.rt_sigaction(.SIGPIPE, &act, nil)
+}
+
 /// runs in the child between fork and exec (GLib calls it): raw system
 /// calls only, nothing that allocates
 @(private="file") spawn_setup :: proc "c" (data: rawptr) {
+	default_sigpipe(nil)
 	s := cast(^Spawn_Setup)data
 	if s.log_fd >= 0 {
 		linux.dup2(linux.Fd(s.log_fd), linux.Fd(1))

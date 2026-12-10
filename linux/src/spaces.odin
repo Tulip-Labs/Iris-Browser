@@ -38,10 +38,27 @@ space_tabs :: proc(id: string) -> []^Tab {
 /// the tabs the strip shows
 visible_tabs :: proc() -> []^Tab { return space_tabs(b.space) }
 
+/// the tab last in front in a workspace. The map keeps its own copy of the key:
+/// a map does not copy strings, and b.space and an action's text are freed
+/// while the entry lives on.
+space_last_set :: proc(space: string, tab: int) {
+	if p, ok := &b.space_last[space]; ok {
+		p^ = tab
+		return
+	}
+	b.space_last[strings.clone(space)] = tab
+}
+
+@(private="file") space_last_forget :: proc(space: string) {
+	if space not_in b.space_last do return
+	k, _ := delete_key(&b.space_last, space)
+	delete(k)
+}
+
 /// to another workspace: the tab you had there comes back (or a new one)
 space_switch :: proc(id: string) {
 	if id == b.space || !space_exists(id) do return
-	if b.current != nil do b.space_last[b.space] = b.current.id
+	if b.current != nil do space_last_set(b.space, b.current.id)
 	split_end()
 	set_str(&b.space, id)
 	set_str(&settings().space, id)
@@ -91,6 +108,7 @@ space_remove :: proc(id0: string) {
 	}
 	defer delete(stored)
 	for t in b.tabs do if t.space == id do set_str(&t.space, "")
+	space_last_forget(id)
 	if b.space == id {
 		set_str(&b.space, "")
 		set_str(&s.space, "")
@@ -105,7 +123,7 @@ tab_move_to_space :: proc(t: ^Tab, id: string) {
 	leaving := t == b.current
 	if split_has(t) do split_end()
 	set_str(&t.space, id)
-	b.space_last[id] = t.id
+	space_last_set(id, t.id)
 	browser_session_changed()
 	if leaving {
 		rest := visible_tabs()

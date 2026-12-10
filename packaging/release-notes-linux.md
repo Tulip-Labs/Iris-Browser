@@ -1,3 +1,58 @@
+Iris 4.0.5: a steadier chat when it moves you between spaces, and guardrails on what one sentence can do.
+
+- **Replies stay in the right chat.** Asking Iris to make a new space, or to go to another one, could put its answer into a different chat, and with exactly 8 or 24 chats kept it could crash Iris. The answer is now written in the chat you typed into before Iris takes you to the space, and a page you asked for in the same sentence opens in that space.
+- **Odd text no longer crashes Iris.** A sentence with certain letters, or with stray bytes pasted from another program, together with "and" (as in "... and open example.com") could close Iris. It is now split in the right place.
+- **One sentence, a few steps.** Pasting a very long "open this and open that and ..." could freeze the window and open thousands of tabs. Iris now does at most 8 things per sentence and otherwise asks you for fewer.
+- **Only the tab you name.** A tab number far too long ("close tab 18446744073709551617") could close tab 1. Such a number now names no tab, and a date that far back is no date.
+- **Small fixes.** If the optional recall model cannot be loaded, the memory it took is given back. Opening the spaces list no longer leaves a little memory behind each time.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris 4.0.4: safer names for saved links, downloads that keep you posted, and a steadier file chooser.
+
+- **Saved links get safe names.** A link saved with Iris now gets the same careful file name as every other download. A name written to look like a different kind of file (with an invisible mark that turns `invoice[mark]fdp.exe` into what reads as `invoiceexe.pdf`) can no longer pass, and a long name in a language whose letters take several bytes, such as Japanese or Chinese, is shortened to what the file system takes instead of failing to save.
+- **Downloads keep you posted.** While a download runs, its progress moves about once a second, and its end shows as soon as it comes (it could take several seconds before). A download whose file name the browser only decided after it started now shows that name, and opens.
+- **The downloads button settles.** After you looked at your finished downloads, the button kept marking news that was not there. A finished download now counts as news once.
+- **The file chooser never leaves a page waiting.** When the desktop's file chooser answered very quickly (or was closed at once), a page could wait for its file forever. Its answer is now always taken.
+- **Small fixes.** Dragging something over the window no longer leaves a little memory behind each time. Pasting text that carries invisible control characters (from a terminal, say) into the input no longer brings them along.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris 4.0.3: private browsing that holds even after a crash, and a sturdier Iris.
+
+- **Private stays private after a crash.** If Iris or the browser ended without closing properly while private tabs were open, what those tabs kept (cookies, sign-ins, storage) could still be there for the next private tab. It is now wiped when Iris starts, before any tab opens.
+- **A private tab never opens unprotected.** If Iris cannot give a private tab its own separate container, it no longer opens it with your Home sign-ins. It says so and does not open it.
+- **Pop-ups from private pages.** The first page of a pop-up opened by a private page is now kept out of the history, like the rest of private browsing.
+- **Selected text and links are read from the right tab.** Ask AI about a selection, and the link shown under the pointer, now come from the tab you are looking at. Before, they could come from another tab, or not work at all.
+- **Pasted text keeps its lines.** Text with line breaks or tabs copied from another app and pasted into a page arrived as one long line. It keeps its lines now.
+- **Fewer ways to crash.** Clearing finished downloads could crash Iris a few seconds later. Iris no longer closes when an app you paste into, or the browser, goes away mid-write, and a paste into an app that stops reading holds the window for 2 seconds at most.
+- **Spaces remember their tab.** Switching back to a space now reliably brings back the tab you had in front there.
+- **Small guardrails.** Your private chat is never written to disk, even if the chats library cannot be opened. Another program can open at most 40 tabs in Iris every 10 seconds. Iris gives back memory after reading a very large page.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
+Iris 4.0.2: private downloads stay private, and a steadier link to the page engine.
+
+- **Downloads from a private tab stay private.** A link saved from a private tab was fetched with the cookies of your Home space, and stayed in the browser's download list and history. It is now downloaded privately: it carries no space's sign-ins and is never written to the list or the history on disk. When private browsing ends, the records of downloads that private pages started are cleared as well; the files you saved stay where you saved them.
+- **Saved links use their space.** A link saved from a tab of a space is fetched in that space's container where Firefox supports it, instead of always in Home's.
+- **A steadier link to the page engine.** When the browser's answers arrived in an unexpected order while Iris was closing, one could be read twice and the next cut short. Each answer is now taken out before it is handled. If the connection to the browser ever carries something that is not the browser's, Iris now says the engine stopped instead of waiting on it silently.
+- **Update notices only point to Iris.** An update link written with escaped dots (`%2e%2e`) could have led out of Iris's own releases page. Such links are refused and the releases page is offered instead.
+- **Small guardrails.** Settings and history files are always written fresh with permissions for your account alone, even after a crash left a temporary file behind. A program that opens many connections to Iris at once can no longer hold the window while Iris reads them.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris 4.0.1: spaces and private tabs really keep apart, Firefox's sandbox is back on, and safer links.
 
 - **Spaces keep their own sign-ins again.** In 4.0.0 every space, and private tabs, shared one set of cookies and sign-ins: the step that gives each space its own Firefox container never worked. Each space now has its own. If you signed in to a site in a space other than Home with 4.0.0, you may need to sign in there once more.

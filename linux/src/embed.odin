@@ -524,9 +524,15 @@ model_load :: proc(dir: string) -> (m: ^Static_Model, err: string) {
 	st, ok := read_file(join({dir, "model.safetensors"}, context.temp_allocator))
 	if !ok do return nil, fmt.tprintf("cannot read %s/model.safetensors", dir)
 	tk, tk_ok := read_file(join({dir, "tokenizer.json"}, context.temp_allocator), context.temp_allocator)
-	if !tk_ok do return nil, fmt.tprintf("cannot read %s/tokenizer.json", dir)
+	if !tk_ok {
+		// the matrix file is not kept for a model that is not loaded (tens of MB)
+		delete(st)
+		return nil, fmt.tprintf("cannot read %s/tokenizer.json", dir)
+	}
 	cfg, _ := read_file(join({dir, "config.json"}, context.temp_allocator), context.temp_allocator)
-	return model_from_bytes(st, tk, cfg)
+	m, err = model_from_bytes(st, tk, cfg)
+	if m == nil do delete(st)
+	return
 }
 
 model_free :: proc(m: ^Static_Model) {

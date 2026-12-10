@@ -46,7 +46,8 @@ Gecko_Tab :: struct {
 	closing:     bool,
 	pending_url: string,
 	ff_url:      string,
-	bc:          string, // its browsing context id: Marionette's handle
+	bc:          string, // its browsing context id
+	wh:          string, // Marionette's handle of its window (bc where none was read)
 	busy:        bool,
 	icon:        string,
 	had_real:    bool,
@@ -136,6 +137,7 @@ Gecko :: struct {
 
 	// hover (cursor shape and link under the pointer)
 	hover_busy:  bool,
+	hover_lost:  bool, // the switch to the shown tab failed: its answer is not its
 	hover_dirty: bool,
 	hover_at:    f64,
 	hover_link:  string,
@@ -742,6 +744,7 @@ tab_release_web :: proc(t: ^Tab) {
 	delete(g.pending_url)
 	delete(g.ff_url)
 	delete(g.bc)
+	delete(g.wh)
 	delete(g.icon)
 	free(g)
 	t.gv = nil
@@ -811,6 +814,8 @@ if (cid) {
 }
 const SYSP = Services.scriptSecurityManager.getSystemPrincipal();
 const priv = cid === 'private';
+/* a private tab with no container of its own would share Home's cookies: it is not opened */
+if (priv && !ctx) return 'refused: no private container' + (cerr ? ': ' + cerr : '');
 /* a private tab starts blank, is kept out of the browser's history, then goes to its address */
 const tab = gBrowser.addTab(priv ? 'about:blank' : (url || 'about:blank'), { triggeringPrincipal: SYSP, userContextId: ctx, skipAnimation: true });
 tab.setAttribute('iris-id', String(id));
@@ -834,7 +839,17 @@ return 1;`
 	g.closing = false
 	cid := t.container == PRIVATE_ID ? "private" : t.container
 	mn_script(GECKO_NEW_TAB_JS, fmt.tprintf("[\"%d\",%s,%s]", t.id, json_str(url, context.temp_allocator), json_str(cid, context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
-		if said := mn_string(r); len(said) > 0 do gecko_log("%s", said)
+		said := mn_string(r)
+		if len(said) > 0 do gecko_log("%s", said)
+		if strings.has_prefix(said, "refused:") {
+			// fail closed: a private tab that could not be kept apart goes
+			id := int(uintptr(data))
+			for x in b.tabs do if x.id == id {
+				browser_toast("A private tab could not be kept apart from your other tabs, so it was not opened.")
+				browser_close_later(x)
+				break
+			}
+		}
 		if gk.shown != nil && gk.shown.gv != nil && gk.shown.gv.created do gecko_select_shown()
 		if gk.initial_pending {
 			// Iris has a tab in the browser: the one it started with can go
@@ -845,7 +860,7 @@ return 1;`
 			})
 		}
 		gecko_poll_soon(0)
-	})
+	}, rawptr(uintptr(t.id)))
 	g.created_cmd = mn.next_id
 	gecko_activity()
 }
@@ -910,19 +925,20 @@ tab_download :: proc(t: ^Tab, url: string) {
 	gecko_tab_script(t, `const url = arguments[1];
 const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
 const dir = Services.prefs.getStringPref('browser.download.dir');
-/* the file's name from the address, never a folder ('..', '.') or a hidden file, never one that is there already */
-let name = '';
-try { name = decodeURIComponent(new URL(url).pathname.split('/').pop()); } catch (e) {}
-name = name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').replace(/^[.\s]+/, '').slice(0, 200) || 'download';
+/* the file's name is Iris's (link_file_name: no folder, no hidden file, no direction marks, short enough for the file system); never one that is there already */
+const name = String(arguments[3] || 'download');
 (async () => {
   let target = PathUtils.join(dir, name);
   const dot = name.lastIndexOf('.'), stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
   for (let k = 1; k < 1000 && await IOUtils.exists(target); k++) target = PathUtils.join(dir, stem + ' (' + k + ')' + ext);
-  const d = await Downloads.createDownload({ source: url, target });
+  /* the link is fetched as the tab would: a private tab's download is private (kept off the list on disk and out of the history, and it carries no space's cookies), a space's tab uses its space's container */
+  const source = { url, isPrivate: arguments[2] === 1 };
+  try { if (t.userContextId) source.userContextId = t.userContextId; } catch (e) {}
+  const d = await Downloads.createDownload({ source, target });
   (await Downloads.getList(Downloads.ALL)).add(d);
   d.start();
 })();
-return 1;`, fmt.tprintf("[%s]", json_str(url, context.temp_allocator)))
+return 1;`, fmt.tprintf("[%s,%d,%s]", json_str(url, context.temp_allocator), tab_is_private(t) ? 1 : 0, json_str(link_file_name(url), context.temp_allocator)))
 }
 
 /// a script in the page itself (Marionette's content context, in the tab's
@@ -933,14 +949,20 @@ tab_run :: proc(t: ^Tab, js: string, done: proc(t: ^Tab, result: string)) {
 	Run :: struct {
 		id:   int,
 		done: proc(t: ^Tab, result: string),
+		lost: bool, // the switch to its tab failed: the script ran elsewhere
 	}
 	run := new(Run)
-	run^ = {t.id, done}
+	run^ = {t.id, done, false}
 	mn_command("Marionette:SetContext", `{"value":"content"}`)
-	mn_command("WebDriver:SwitchToWindow", fmt.tprintf(`{{"handle":"%s","focus":false}}`, g.bc))
+	// the answers come in order: the switch's before the script's. A switch that
+	// failed leaves Marionette in the tab it was in, and what the script read
+	// there (another tab's selection, maybe a private one's) is not used.
+	mn_command("WebDriver:SwitchToWindow", fmt.tprintf(`{{"handle":%s,"focus":false}}`, json_str(gecko_handle(g), context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
+		if !r.ok do (cast(^Run)data).lost = true
+	}, run)
 	mn_script(`const r = eval(arguments[0]); return (r === undefined || r === null) ? '' : (typeof r === 'string' ? r : JSON.stringify(r));`, fmt.tprintf("[%s]", json_str(js, context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
 		run := cast(^Run)data
-		result := mn_string(r)
+		result := run.lost ? "" : mn_string(r)
 		for t in b.tabs do if t.id == run.id {
 			run.done(t, result)
 			break
@@ -950,6 +972,11 @@ tab_run :: proc(t: ^Tab, js: string, done: proc(t: ^Tab, result: string)) {
 	mn_command("Marionette:SetContext", `{"value":"chrome"}`)
 }
 
+/// the handle Marionette knows a tab's window by
+@(private="file") gecko_handle :: proc(g: ^Gecko_Tab) -> string {
+	return len(g.wh) > 0 ? g.wh : g.bc
+}
+
 tab_run_isolated :: proc(t: ^Tab, js: string, done: proc(t: ^Tab, result: string)) {
 	tab_run(t, js, done)
 }
@@ -957,6 +984,9 @@ tab_run_isolated :: proc(t: ^Tab, js: string, done: proc(t: ^Tab, result: string
 // ---------------------------------------------------------------- downloads
 
 download_release :: proc(d: ^Download) {
+	// the record goes, but its key stays known (with no download): Firefox still
+	// lists it, and the next poll must neither bring it back nor write into it
+	if _, ok := gk.dl_known[d.key]; ok do gk.dl_known[d.key] = nil
 	delete(d.key)
 	d.key = ""
 }
@@ -1161,10 +1191,14 @@ return c + '|' + href;`
 	gk.hover_busy, gk.hover_dirty = true, false
 	gk.hover_at = mono_s()
 	mn_command("Marionette:SetContext", `{"value":"content"}`)
-	mn_command("WebDriver:SwitchToWindow", fmt.tprintf(`{{"handle":"%s","focus":false}}`, t.gv.bc))
+	gk.hover_lost = false
+	mn_command("WebDriver:SwitchToWindow", fmt.tprintf(`{{"handle":%s,"focus":false}}`, json_str(gecko_handle(t.gv), context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
+		if !r.ok do gk.hover_lost = true
+	})
 	mn_script(GECKO_HOVER_JS, fmt.tprintf("[%d,%d]", int(t.page.pointer.x), int(t.page.pointer.y)), proc(r: ^Mn_Reply, data: rawptr) {
 		gk.hover_busy = false
-		s := mn_string(r)
+		// another tab's link is not shown as this one's
+		s := gk.hover_lost ? "" : mn_string(r)
 		if bar := strings.index_byte(s, '|'); bar > 0 {
 			gecko_apply_hover(s[:bar], s[bar + 1:])
 		}
@@ -1298,9 +1332,20 @@ gecko_marionette_open :: proc() {
 						mn_script(string(src), fmt.tprintf("[%s]", json_str(fmt.tprintf("%s/probe.json", gk.dir), context.temp_allocator)), proc(r: ^Mn_Reply, data: rawptr) {
 							gecko_log("probe script: %s", r.ok ? "done" : r.message)
 						})
+						// a page script reaches the tab on screen (tab_run: Ask AI's selection)
+						if b.current != nil do tab_run(b.current, "location.href", proc(t: ^Tab, result: string) {
+							gecko_log("page script in the shown tab: %s", result)
+						})
 					}, nil)
 				}
-				gecko_flush_pending()
+				// what a private tab kept before Iris last ended without saying goodbye
+				// (a crash, a kill, the browser gone first) is wiped before the tabs
+				// Iris waited with are made: a new private tab must not find it
+				mn_script(GECKO_END_PRIVATE_JS, "[[]]", proc(r: ^Mn_Reply, data: rawptr) {
+					gecko_log("private data left from before wiped (%s)", r.ok ? "done" : r.message)
+					gecko_flush_pending()
+					gecko_output_wanted_any()
+				}, async = true)
 				gecko_output_wanted_any()
 				gecko_poll_soon(300)
 			})
@@ -1353,6 +1398,17 @@ let IDS;
 const ctxName = n => { try { if (IDS === undefined) IDS = (() => { if (typeof ContextualIdentityService !== 'undefined') return ContextualIdentityService; for (const u of ['resource://gre/modules/ContextualIdentityService.sys.mjs', 'resource:///modules/ContextualIdentityService.sys.mjs']) { try { return ChromeUtils.importESModule(u).ContextualIdentityService; } catch (e) {} } throw new Error('no ContextualIdentityService'); })().getPublicIdentities(); const i = IDS.find(x => x.userContextId === n); return i ? (i.name || '') : ''; } catch (e) { IDS = []; return ''; } };
 /* an icon is a data: address of several kB: its length and samples tell a change */
 const iconKey = s => s.length <= 160 ? s : s.length + ':' + s.slice(0, 48) + s.slice(s.length >> 1, (s.length >> 1) + 32) + s.slice(-80);
+/* Marionette's own handle of a tab: a UUID in recent browsers, not the browsing context's id */
+let TM;
+const handleOf = br => {
+  if (TM === undefined) {
+    TM = null;
+    for (const [u, n] of [['chrome://remote/content/shared/NavigableManager.sys.mjs', 'NavigableManager'], ['chrome://remote/content/shared/TabManager.sys.mjs', 'TabManager']]) {
+      try { const M = ChromeUtils.importESModule(u)[n]; if (M && typeof M.getIdForBrowser === 'function') { TM = M; break; } } catch (e) {}
+    }
+  }
+  try { return TM ? String(TM.getIdForBrowser(br) || '') : ''; } catch (e) { return ''; }
+};
 for (const t of Array.from(gBrowser.tabs)) {
   const br = t.linkedBrowser;
   const ctx = t.userContextId | 0;
@@ -1361,13 +1417,14 @@ for (const t of Array.from(gBrowser.tabs)) {
   try { url = br.currentURI ? br.currentURI.spec : ''; } catch (e) {}
   try { back = !!br.canGoBack; fwd = !!br.canGoForward; } catch (e) {}
   try { bc = br.browsingContext ? String(br.browsingContext.id) : ''; } catch (e) {}
+  const wh = handleOf(br);
   try { zoom = ZoomManager.getZoomForBrowser(br); } catch (e) {}
   if (cn === 'iris-private') {
     /* a private tab (a page's pop-up too) stays out of the history; what it showed is */
     /* removed from it when private browsing ends, should the browser have kept any */
     try { const c = br.browsingContext; if (c && c.useGlobalHistory) c.useGlobalHistory = false; } catch (e) {}
   }
-  out.push({ id: t.getAttribute('iris-id') || '', bc, url, title: t.label || '', busy: t.hasAttribute('busy'), back, fwd, sel: !!t.selected, snd: !!t.soundPlaying, mute: !!t.muted, icon: iconKey(t.getAttribute('image') || ''), ctx, cn, pin: !!t.pinned, zoom });
+  out.push({ id: t.getAttribute('iris-id') || '', bc, wh, url, title: t.label || '', busy: t.hasAttribute('busy'), back, fwd, sel: !!t.selected, snd: !!t.soundPlaying, mute: !!t.muted, icon: iconKey(t.getAttribute('image') || ''), ctx, cn, pin: !!t.pinned, zoom });
 }
 return JSON.stringify(out);`
 
@@ -1381,8 +1438,9 @@ return JSON.stringify(out);`
 	gk.polls += 1
 	mn_script(GECKO_POLL_JS, "[]", gecko_poll_done)
 	gk.poll_cmd = mn.next_id
-	// downloads: asked every fifth time, or while one is running
-	if gk.polls % 5 == 1 do gecko_downloads_poll()
+	// downloads: asked every fifth time, or every time while one is running
+	// (its progress moves, and its end is shown when it comes)
+	if gk.polls % 5 == 1 || downloads_active() > 0 do gecko_downloads_poll()
 }
 
 @(private="file") gecko_poll_done :: proc(r: ^Mn_Reply, data: rawptr) {
@@ -1392,7 +1450,7 @@ return JSON.stringify(out);`
 		busy := false
 		for t in b.tabs do if t.gv != nil && t.loading do busy = true
 		ms: u32 = 1500
-		if busy { ms = 200 } else if mono_s() < gk.active_until { ms = 400 }
+		if busy { ms = 200 } else if mono_s() < gk.active_until { ms = 400 } else if downloads_active() > 0 { ms = 1000 }
 		if env_poll_ms > 0 do ms = u32(env_poll_ms)
 		gecko_poll_soon(ms)
 	}
@@ -1451,6 +1509,7 @@ env_poll_ms: int
 	g.seen = true
 	changed := false
 	set_str(&g.bc, jv_str(e, "bc"))
+	set_str(&g.wh, jv_str(e, "wh"))
 	url := jv_str(e, "url")
 	if url != g.ff_url {
 		set_str(&g.ff_url, url)
@@ -1559,8 +1618,14 @@ img.src = src;`
 	set_str(&t.url, url)
 	set_str(&g.ff_url, url)
 	set_str(&g.bc, jv_str(e, "bc"))
-	// the tab is Iris's now: its key goes on the Firefox tab
-	mn_script(`const t = Array.from(gBrowser.tabs).find(x => String(x.linkedBrowser.browsingContext && x.linkedBrowser.browsingContext.id) === arguments[1]); if (t) t.setAttribute('iris-id', arguments[0]); return 1;`, fmt.tprintf("[\"%d\",%s]", t.id, json_str(jv_str(e, "bc"), context.temp_allocator)))
+	set_str(&g.wh, jv_str(e, "wh"))
+	// a private page's pop-up: its first address is one private browsing must
+	// take back at its end (the polls only see the addresses that follow)
+	priv := tab_is_private(t)
+	if priv do gecko_private_saw(url)
+	// the tab is Iris's now: its key goes on the Firefox tab (and a private one
+	// leaves the browser's history from here on)
+	mn_script(`const t = Array.from(gBrowser.tabs).find(x => String(x.linkedBrowser.browsingContext && x.linkedBrowser.browsingContext.id) === arguments[1]); if (t) { t.setAttribute('iris-id', arguments[0]); if (arguments[2]) { try { t.linkedBrowser.browsingContext.useGlobalHistory = false; } catch (e) {} } } return 1;`, fmt.tprintf("[\"%d\",%s,%s]", t.id, json_str(jv_str(e, "bc"), context.temp_allocator), priv ? "true" : "false"))
 	gecko_log("adopted a tab the page opened: %s", url)
 	if jv_bool(e, "sel") do browser_select(t)
 	browser_tab_changed(t)
@@ -1623,18 +1688,32 @@ gecko_container_of :: proc(name: string) -> string {
 			e, isobj := item.(json.Object)
 			if !isobj do continue
 			key := jv_str(e, "key")
-			d := gk.dl_known[key]
-			if d == nil {
+			d, known := gk.dl_known[key]
+			if known && d == nil do continue // cleared from the list by the person
+			fresh := d == nil
+			if fresh {
 				d = new(Download)
 				d.id = next_download
 				next_download += 1
 				d.key = strings.clone(key)
 				d.path = strings.clone(jv_str(e, "path"))
-				d.name = filepath.base(d.path)
+				d.name = len(d.path) > 0 ? filepath.base(d.path) : "download"
 				gk.dl_known[strings.clone(key)] = d
 				inject_at(&downloads, 0, d)
 				gecko_log("download %d starts: %s", d.id, d.name)
 			}
+			// a download the browser had not yet given a file when it was first
+			// seen: its path (and the name shown, a part of it) once it has one
+			moved := fresh
+			if len(d.path) == 0 {
+				if p := jv_str(e, "path"); len(p) > 0 {
+					delete(d.path)
+					d.path = strings.clone(p)
+					d.name = filepath.base(d.path)
+					moved = true
+				}
+			}
+			was := d^
 			cur, total := jv_f64(e, "cur"), jv_f64(e, "total")
 			d.received = u64(max(cur, 0))
 			if total > 0 do d.progress = cur / total
@@ -1642,7 +1721,13 @@ gecko_container_of :: proc(name: string) -> string {
 			d.failed = !d.done && (jv_bool(e, "err") || jv_bool(e, "cancel"))
 			d.cancelled = d.cancelled || jv_bool(e, "cancel")
 			if d.done do d.progress = 1
-			download_changed(d)
+			// the chrome is told of what moved, not of every download every poll
+			if d.received != was.received || d.progress != was.progress || d.done != was.done || d.failed != was.failed || d.cancelled != was.cancelled {
+				moved = true
+			}
+			if moved {
+				download_changed(d)
+			}
 		}
 	}, nil, async = true)
 }
@@ -1681,14 +1766,32 @@ gecko_container_of :: proc(name: string) -> string {
 // ---------------------------------------------------------------- scripts for containers
 
 GECKO_END_PRIVATE_JS :: `const done = arguments[arguments.length - 1];
+/* downloads that private tabs made, finished or stopped: their records leave the browser's lists (the files stay where they were saved), their addresses leave the history below */
+let extra = [];
+const forgetDownloads = async ctx => {
+  const { Downloads } = ChromeUtils.importESModule('resource://gre/modules/Downloads.sys.mjs');
+  const urls = [];
+  for (const kind of [Downloads.PUBLIC, Downloads.PRIVATE]) {
+    const list = await Downloads.getList(kind);
+    for (const d of await list.getAll()) {
+      let uc = 0;
+      try { uc = d.source.userContextId | 0; } catch (e) {}
+      if (!d.stopped || !(d.source.isPrivate || (ctx && uc === ctx))) continue;
+      urls.push(d.source.url);
+      try { await list.remove(d); } catch (e) {}
+    }
+  }
+  return urls;
+};
 (async () => {
   try {
     const S = (() => { if (typeof ContextualIdentityService !== 'undefined') return ContextualIdentityService; for (const u of ['resource://gre/modules/ContextualIdentityService.sys.mjs', 'resource:///modules/ContextualIdentityService.sys.mjs']) { try { return ChromeUtils.importESModule(u).ContextualIdentityService; } catch (e) {} } throw new Error('no ContextualIdentityService'); })();
     const i = S.getPublicIdentities().find(x => x.name === 'iris-private');
+    try { extra = await forgetDownloads(i ? i.userContextId : 0); } catch (e) {}
     if (i) await Promise.race([new Promise(res => Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: i.userContextId }, res)), new Promise(res => setTimeout(res, 1000))]);
   } catch (e) {}
   /* what private tabs showed, out of the history and its icons, should any of it have been kept */
-  const seen = Array.isArray(arguments[0]) ? arguments[0] : [];
+  const seen = (Array.isArray(arguments[0]) ? arguments[0] : []).concat(extra);
   let removed = 0;
   try {
     const { PlacesUtils } = ChromeUtils.importESModule('resource://gre/modules/PlacesUtils.sys.mjs');

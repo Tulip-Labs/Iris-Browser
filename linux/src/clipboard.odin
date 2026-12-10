@@ -6,6 +6,7 @@ package iris
 import "base:runtime"
 import "core:strings"
 import "core:sys/linux"
+import "core:time"
 import wl "../wl"
 import plat "../plat"
 
@@ -19,6 +20,7 @@ import plat "../plat"
 	read_src: u32, // the main loop's watch on read_fd (0 for none)
 	ctx:      runtime.Context,
 	has_text: map[rawptr]bool, // offers with text
+	dnd:      ^wl.Wl_Data_Offer, // what is dragged over the window (Iris takes no drops)
 }
 
 @(private="file") clip: Clip
@@ -54,10 +56,22 @@ clipboard_init :: proc(w: ^plat.Window) {
 	data_offer = proc "c" (data: rawptr, d: ^wl.Wl_Data_Device, o: ^wl.Wl_Data_Offer) {
 		wl.wl_data_offer_add_listener(o, &offer_listener, nil)
 	},
-	enter = proc "c" (data: rawptr, d: ^wl.Wl_Data_Device, serial: u32, s: ^wl.Wl_Surface, x, y: wl.Fixed, o: ^wl.Wl_Data_Offer) {},
-	leave = proc "c" (data: rawptr, d: ^wl.Wl_Data_Device) {},
+	// a drag's offer is Iris's to destroy when the drag leaves: every drag
+	// over the window would otherwise leave one behind, and its entry in has_text
+	enter = proc "c" (data: rawptr, d: ^wl.Wl_Data_Device, serial: u32, s: ^wl.Wl_Surface, x, y: wl.Fixed, o: ^wl.Wl_Data_Offer) {
+		context = clip.ctx
+		drop_dnd_offer()
+		clip.dnd = o
+	},
+	leave = proc "c" (data: rawptr, d: ^wl.Wl_Data_Device) {
+		context = clip.ctx
+		drop_dnd_offer()
+	},
 	motion = proc "c" (data: rawptr, d: ^wl.Wl_Data_Device, time: u32, x, y: wl.Fixed) {},
-	drop = proc "c" (data: rawptr, d: ^wl.Wl_Data_Device) {},
+	drop = proc "c" (data: rawptr, d: ^wl.Wl_Data_Device) {
+		context = clip.ctx
+		drop_dnd_offer()
+	},
 	selection = proc "c" (data: rawptr, d: ^wl.Wl_Data_Device, o: ^wl.Wl_Data_Offer) {
 		context = clip.ctx
 		if o == nil do return
@@ -70,6 +84,13 @@ clipboard_init :: proc(w: ^plat.Window) {
 		}
 		read_offer(o)
 	},
+}
+
+@(private="file") drop_dnd_offer :: proc() {
+	if clip.dnd == nil do return
+	delete_key(&clip.has_text, rawptr(clip.dnd))
+	wl.wl_data_offer_destroy(clip.dnd)
+	clip.dnd = nil
 }
 
 @(private="file") read_offer :: proc(o: ^wl.Wl_Data_Offer) {
@@ -107,13 +128,26 @@ clipboard_init :: proc(w: ^plat.Window) {
 	}, nil, nil)
 }
 
+/// the longest a paste into another app may hold the window
+CLIP_SEND_BUDGET :: 2 * time.Second
+
 @(private="file") source_listener := wl.Wl_Data_Source_Listener {
 	target = proc "c" (data: rawptr, s: ^wl.Wl_Data_Source, mime: cstring) {},
 	send = proc "c" (data: rawptr, s: ^wl.Wl_Data_Source, mime: cstring, fd: i32) {
 		context = clip.ctx
 		b := transmute([]u8)clip.text
+		// the app that pastes reads at its pace, but an app that stops reading
+		// (stuck, or gone) holds Iris's window for at most CLIP_SEND_BUDGET
+		linux.fcntl_setfl(linux.Fd(fd), .SETFL, {.NONBLOCK})
+		start := time.tick_now()
 		for len(b) > 0 {
 			n, err := linux.write(linux.Fd(fd), b)
+			if err == .EINTR do continue
+			if err == .EAGAIN {
+				if time.tick_since(start) > CLIP_SEND_BUDGET do break
+				time.sleep(time.Millisecond)
+				continue
+			}
 			if err != .NONE || n <= 0 do break
 			b = b[n:]
 		}

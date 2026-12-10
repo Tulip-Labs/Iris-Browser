@@ -217,9 +217,12 @@ normalize_url :: proc(s: string, allocator := context.temp_allocator) -> string 
 	SEPS := [?]string{" and then ", " then ", ", then ", " and "}
 	for len(rest) > 0 {
 		best, bw := -1, 0
-		lower := strings.to_lower(rest, context.temp_allocator)
+		// found in the text itself, never in a lower-cased copy: lower-casing
+		// can change a character's length (and a pasted invalid byte becomes
+		// three), and a place found in the copy would cut the text elsewhere,
+		// or past its end
 		for sp in SEPS {
-			i := strings.index(lower, sp)
+			i := index_ascii_fold(rest, sp)
 			if i > 0 && (best < 0 || i < best) { best, bw = i, len(sp) }
 		}
 		if best < 0 {
@@ -234,8 +237,25 @@ normalize_url :: proc(s: string, allocator := context.temp_allocator) -> string 
 		}
 		append(&out, strings.trim_space(rest[:best]))
 		rest = after
+		// a pasted wall of "open x and open y and ..." is not split into
+		// thousands of steps: past MAX_CALLS the plan is refused (check_plan)
+		if len(out) == MAX_CALLS {
+			append(&out, rest)
+			break
+		}
 	}
 	return out[:]
+}
+
+/// where sub (ASCII) first is in s, letters of either case alike; -1 if not
+index_ascii_fold :: proc(s, sub: string) -> int {
+	if len(sub) == 0 do return 0
+	lower :: proc(c: u8) -> u8 { return c >= 'A' && c <= 'Z' ? c + 32 : c }
+	outer: for i := 0; i + len(sub) <= len(s); i += 1 {
+		for j in 0 ..< len(sub) do if lower(s[i + j]) != lower(sub[j]) do continue outer
+		return i
+	}
+	return -1
 }
 
 @(private="file") call1 :: proc(tool, key, val: string) -> Call {
@@ -458,6 +478,32 @@ rules_plan :: proc(req: ^Plan_Request) -> (Plan_Reply, bool) {
 }
 
 /// a planner that is wrong the way a small model is: it finishes a tab that is not there
+@(test) test_think_odd_text :: proc(t: ^testing.T) {
+	date_zone_override = 0
+	defer date_zone_override = nil
+	w := test_world2()
+	// text whose lower case is longer or shorter than itself (a pasted invalid
+	// byte, letters that change length) is split where it says "and"
+	for line in ([?]string{"\xe9\xe9\xe9 and open example.com", "\u023a\u023a and open example.com", "\u212a\u0130 and open example.com", "OPEN example.com AND THEN finish the lofi tab"}) {
+		o := harness_think(&w, line)
+		testing.expectf(t, strings.contains(summary(o), "open_url url=https://example.com"), "%q: got %q", line, summary(o))
+	}
+	testing.expect_value(t, index_ascii_fold("Salt AND pepper", " and "), 4)
+	testing.expect_value(t, index_ascii_fold("ab", " and "), -1)
+	testing.expect_value(t, index_ascii_fold("", ""), 0)
+	// a pasted wall of steps is refused, not run
+	b := strings.builder_make(context.temp_allocator)
+	for i in 0 ..< 500 {
+		if i > 0 do strings.write_string(&b, " and ")
+		strings.write_string(&b, "open example.com")
+	}
+	o := harness_think(&w, strings.to_string(b))
+	testing.expectf(t, len(o.calls) == 0 && strings.contains(o.say, "at once"), "%d calls, %q", len(o.calls), o.say)
+	// a few steps are still fine
+	o = harness_think(&w, "open a.com and open b.com and open c.com")
+	testing.expect_value(t, len(o.calls), 3)
+}
+
 @(private="file") bad_model :: proc(req: ^Plan_Request) -> (Plan_Reply, bool) {
 	if req.attempt == 0 do return {calls = one(call1("finish_tab", "tab", "tab 99"))}, true
 	// told why, it tries the right thing

@@ -79,6 +79,9 @@ line_insert :: proc(l: ^Line, s0: string) {
 	s, _ := strings.replace_all(s0, "\n", " ", context.temp_allocator)
 	s, _ = strings.replace_all(s, "\r", "", context.temp_allocator)
 	s, _ = strings.replace_all(s, "\t", " ", context.temp_allocator)
+	// the other control characters (a NUL, a terminal's escapes) are nothing
+	// a line shows, and a NUL would cut the text short where it is handed on
+	s = strip_controls(s)
 	lo, hi := line_selection(l)
 	// a paste of megabytes (a log, a whole file) would be shaped every
 	// frame and copied into every undo step: a line keeps LINE_MAX bytes
@@ -97,6 +100,19 @@ line_delete_selection :: proc(l: ^Line) {
 	lo, hi := line_selection(l)
 	remove_range(&l.text, lo, hi)
 	l.cursor, l.anchor = lo, lo
+}
+
+/// s without C0 control characters and DEL (s itself when it has none)
+strip_controls :: proc(s: string, allocator := context.temp_allocator) -> string {
+	has := false
+	for i in 0 ..< len(s) do if s[i] < 0x20 || s[i] == 0x7f {
+		has = true
+		break
+	}
+	if !has do return s
+	b := strings.builder_make(allocator)
+	for i in 0 ..< len(s) do if s[i] >= 0x20 && s[i] != 0x7f do strings.write_byte(&b, s[i])
+	return strings.to_string(b)
 }
 
 @(private="file") prev_rune :: proc(s: string, i: int) -> int {
@@ -265,3 +281,12 @@ line_key :: proc(l: ^Line, e: plat.Key_Event) -> Line_Result {
 	testing.expect_value(t, line_string(&l), "ok")
 }
 
+
+@(test) test_line_controls :: proc(t: ^testing.T) {
+	l: Line
+	defer line_free(&l)
+	line_insert(&l, "a\x00b\x1b[31mc\x7fd\ne\tf")
+	testing.expect_value(t, line_string(&l), "ab[31mcd e f")
+	testing.expect_value(t, l.cursor, len(l.text))
+	testing.expect_value(t, strip_controls("caf\u00e9"), "caf\u00e9")
+}

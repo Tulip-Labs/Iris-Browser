@@ -89,7 +89,10 @@ instance_listen :: proc() {
 	instance_fd = fd
 	g_unix_fd_add_full(G_PRIORITY_DEFAULT, i32(fd), G_IO_IN, proc "c" (fd: i32, cond: u32, data: rawptr) -> gboolean {
 		context = main_context
-		for {
+		// launches waiting are taken in turn, but the window is not held for more
+		// than a moment: whatever is left is taken on the next pass of the loop
+		start := time.tick_now()
+		for time.tick_since(start) < 250 * time.Millisecond {
 			peer: linux.Sock_Addr_Un
 			c, err := linux.accept(linux.Fd(fd), &peer, {.CLOEXEC, .NONBLOCK})
 			if err != nil do break
@@ -124,11 +127,40 @@ instance_listen :: proc() {
 	for a in args {
 		u := resolve_arg(a, cwd, context.temp_allocator)
 		if len(u) == 0 do continue
+		if !instance_budget_take(time.tick_now()) do break
 		browser_new_tab({url = u, select = true})
 		opened = true
 	}
 	// launched again with nothing to open (the launcher clicked twice): a new tab
-	if !opened do browser_new_tab({select = true})
+	if !opened && len(args) == 0 && instance_budget_take(time.tick_now()) do browser_new_tab({select = true})
+}
+
+/// the most tabs later launches open together in INSTANCE_WINDOW: a person's
+/// clicks fit easily, a program that connects again and again does not open
+/// thousands of tabs (each one a page in the browser, on a machine of 8 GB)
+INSTANCE_WINDOW_TABS :: 40
+INSTANCE_WINDOW :: 10 * time.Second
+
+@(private="file") instance_budget: struct {
+	start: time.Tick,
+	used:  int,
+}
+
+/// true when one more tab may open now
+instance_budget_take :: proc(now: time.Tick) -> bool {
+	if instance_budget.used == 0 || time.tick_diff(instance_budget.start, now) > INSTANCE_WINDOW {
+		instance_budget.start = now
+		instance_budget.used = 0
+	}
+	if instance_budget.used >= INSTANCE_WINDOW_TABS {
+		if instance_budget.used == INSTANCE_WINDOW_TABS {
+			instance_budget.used += 1
+			browser_toast("Another program asked Iris to open many tabs at once; the rest were not opened.")
+		}
+		return false
+	}
+	instance_budget.used += 1
+	return true
 }
 
 /// at exit: the socket goes, so the next launch starts fresh
@@ -152,4 +184,21 @@ test_instance_message :: proc(t: ^testing.T) {
 	cwd2, args2 := instance_parse("/only")
 	testing.expect_value(t, cwd2, "/only")
 	testing.expect_value(t, len(args2), 0)
+}
+
+@(test)
+test_instance_budget :: proc(t: ^testing.T) {
+	saved := instance_budget
+	defer instance_budget = saved
+	instance_budget = {}
+	t0 := time.tick_now()
+	n := 0
+	for _ in 0 ..< INSTANCE_WINDOW_TABS do if instance_budget_take(t0) do n += 1
+	testing.expect_value(t, n, INSTANCE_WINDOW_TABS)
+	// the toast is said once; the budget is spent within the window
+	instance_budget.used += 1
+	testing.expect(t, !instance_budget_take(t0))
+	// a new window, a new budget
+	later := time.Tick{_nsec = t0._nsec + i64(INSTANCE_WINDOW) + 1}
+	testing.expect(t, instance_budget_take(later))
 }

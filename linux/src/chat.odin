@@ -170,9 +170,21 @@ chat_save :: proc() {
 		if id := chats.chats[chats.cur].id; id != 0 do lib_meta_set("cur", fmt.tprintf("%d", id))
 		return
 	}
-	data, err := json.marshal(chats, {pretty = true, use_enum_names = true}, context.temp_allocator)
+	// the library cannot be opened: chats.json keeps them, never the private one
+	data, err := json.marshal(chats_kept(), {pretty = true, use_enum_names = true}, context.temp_allocator)
 	if err != nil do return
 	write_file(data_path("chats.json"), data)
+}
+
+/// the chats as chats.json keeps them: every chat but the private one (temporary)
+chats_kept :: proc() -> Chats_File {
+	out := Chats_File{chats = make([dynamic]Chat, context.temp_allocator)}
+	for c, i in chats.chats {
+		if c.space == PRIVATE_ID do continue
+		if i == chats.cur do out.cur = len(out.chats)
+		append(&out.chats, c)
+	}
+	return out
 }
 
 chat_cur :: proc() -> ^Chat {
@@ -302,13 +314,35 @@ chat_submit :: proc(text0: string) {
 	for tr in o.trace do if !tr.ok || tr.stage == .Repair do interesting = true
 	if interesting do for tr in o.trace do append(&nodes, stage_node(tr))
 	after := make([dynamic]Chat_Msg, context.temp_allocator)
-	for call in o.calls do tool_run(c, call, &nodes, &after)
+	// a space made or switched to by the plan is entered only after the reply
+	// is in this chat: entering it can add a chat (the list may move in
+	// memory) or drop the oldest one, and c would then point at another chat
+	// or at nothing
+	space := Space_Goto{id = c.space}
+	for call in o.calls do tool_run(c, call, &nodes, &after, &space)
 	if len(nodes) > 0 do push(c, {kind = .Nodes, nodes = nodes[:]})
 	if len(o.say) > 0 do say(c, o.say)
 	for m in after do push(c, m)
 	voice_after_reply(c, asked) // with the speaker on, the answer is read aloud
 	chat_save()
+	if space.go {
+		// as chat_goto_space, but a page the plan opened after it stays in front
+		chat_select_space(space.id)
+		chat_ui.scroll = 0
+		chat_ui.open = false
+		if !space.page do shell_set_chat(true)
+		chat_save()
+	}
 	chrome_push()
+}
+
+/// where a plan leaves you: the space its pages open in, and whether it is
+/// entered once the reply is written
+@(private="file") Space_Goto :: struct {
+	id:   string,
+	go:   bool,
+	/// a page was put in front after the space was chosen
+	page: bool,
 }
 
 /// the tab in front, as the words "this tab" mean it
@@ -321,8 +355,12 @@ chat_submit :: proc(text0: string) {
 /// goes to a page in a tab of the chat's space, in front (a private one when
 /// a private tab is in front)
 chat_open :: proc(c: ^Chat, url: string) -> ^Tab {
+	return chat_open_in(c.space, url)
+}
+
+@(private="file") chat_open_in :: proc(space: string, url: string) -> ^Tab {
 	cur := b.current
-	container := c.space
+	container := space
 	if cur != nil && tab_is_private(cur) do container = PRIVATE_ID
 	nt := browser_new_tab({url = url, container = container, select = true})
 	if cur != nil && nt != cur && tab_is_start(cur) do browser_close(cur)
@@ -331,7 +369,7 @@ chat_open :: proc(c: ^Chat, url: string) -> ^Tab {
 	return nt
 }
 
-@(private="file") tool_run :: proc(c: ^Chat, call: Call, nodes: ^[dynamic]Chat_Node, after: ^[dynamic]Chat_Msg) {
+@(private="file") tool_run :: proc(c: ^Chat, call: Call, nodes: ^[dynamic]Chat_Node, after: ^[dynamic]Chat_Msg, space: ^Space_Goto) {
 	def, _ := tool_by_name(call.tool)
 	w := world_now()
 	node := Chat_Node{icon = def.icon, title = strings.clone(strings.to_upper(def.title, context.temp_allocator)), state = .Done}
@@ -342,7 +380,8 @@ chat_open :: proc(c: ^Chat, url: string) -> ^Tab {
 		host, _ := host_of(u, context.temp_allocator)
 		node.detail = strings.clone(len(host) > 0 ? host : u)
 		said(after, fmt.tprintf("Opening %s.", len(host) > 0 ? host : u))
-		chat_open(c, u)
+		chat_open_in(space.id, u)
+		space.page = true
 	case "search_web":
 		q := call_arg(call, "query")
 		node.detail = strings.clone(q)
@@ -363,6 +402,7 @@ chat_open :: proc(c: ^Chat, url: string) -> ^Tab {
 		chat_leave_page_focus()
 		browser_select(t)
 		shell_set_chat(false)
+		space.page = true
 	case "finish_tab":
 		t := ref_tab(&w, call_arg(call, "tab"))
 		if t == nil {
@@ -376,12 +416,12 @@ chat_open :: proc(c: ^Chat, url: string) -> ^Tab {
 		name := strings.trim_space(call_arg(call, "name"))
 		k := container_add(name, "")
 		node.detail = strings.clone(name)
-		chat_goto_space(k.id)
+		space^ = {id = strings.clone(k.id, context.temp_allocator), go = true}
 		said(after, fmt.tprintf("Made the space %s. You are in it.", name))
 	case "switch_space":
 		id, _ := resolve_space(&w, call_arg(call, "space"))
 		node.detail = strings.clone(space_name_of(&w, id))
-		chat_goto_space(id)
+		space^ = {id = strings.clone(id, context.temp_allocator), go = true}
 		said(after, fmt.tprintf("You are in %s.", node.detail))
 	case "recall":
 		hits, span := rag_retrieve(&w, call_arg(call, "query"), 5)
@@ -497,6 +537,7 @@ chat_act :: proc(a: Action) {
 		if chat_ui.open && chat_ui.open_id == a.s {
 			chat_ui.open = false
 		} else {
+			delete(chat_ui.open_id)
 			chat_ui.open, chat_ui.open_id = true, strings.clone(a.s)
 		}
 	case .Space_Add:
@@ -557,4 +598,18 @@ chat_scroll :: proc(p: [2]f32, dy: f32) -> bool {
 	chat_ui.scroll = clamp(chat_ui.scroll - dy, 0, max_up)
 	chrome_push()
 	return true
+}
+
+import "core:testing"
+
+@(test)
+test_chats_kept_leave_private :: proc(t: ^testing.T) {
+	saved := chats
+	defer chats = saved
+	chats = Chats_File{cur = 2, chats = make([dynamic]Chat, context.temp_allocator)}
+	append(&chats.chats, Chat{space = ""}, Chat{space = PRIVATE_ID}, Chat{space = "work"})
+	k := chats_kept()
+	testing.expect_value(t, len(k.chats), 2)
+	testing.expect_value(t, k.cur, 1)
+	for c in k.chats do testing.expect(t, c.space != PRIVATE_ID)
 }

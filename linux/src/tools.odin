@@ -178,10 +178,15 @@ check_call :: proc(w: ^World, c: Call, said := "") -> Verdict {
 	return pass
 }
 
+/// the most calls one plan may make
+MAX_CALLS :: 8
+
 /// a whole plan: each call is checked against the world as the calls before
 /// it leave it (a space made first can be switched to; a tab finished cannot
 /// be resumed). Returns the first failure and the number of the call.
 check_plan :: proc(w: ^World, calls: []Call, said := "") -> (v: Verdict, at: int) {
+	// a sentence asks for a few things; hundreds of tabs at once is never meant
+	if len(calls) > MAX_CALLS do return no("steps", fmt.tprintf("That is more than %d things at once. Ask for fewer.", MAX_CALLS)), MAX_CALLS
 	sim := w^ // the plan runs on a copy; slices are replaced, never written through
 	for c, i in calls {
 		if v := check_call(&sim, c, said); !v.ok do return v, i

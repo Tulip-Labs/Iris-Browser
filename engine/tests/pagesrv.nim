@@ -81,7 +81,7 @@ proc handler(req: Request) {.async, gcsafe.} =
       await req.respond(Http200, page("loop", "<p>loop</p>", "for (;;) {}"), html)
     of "/cookie":
       let sid = "s" & $rand(1_000_000_000)
-      await req.respond(Http200, page("cookie", "<p>cookie set</p>", "localStorage.setItem('seen', '1'); sessionStorage.setItem('seen', '1'); indexedDB.open('scrubdb'); window.__ready = true;"),
+      await req.respond(Http200, page("cookie", "<p>cookie set</p>", "localStorage.setItem('seen', '1'); sessionStorage.setItem('seen', '1'); const q = indexedDB.open('scrubdb'); q.onsuccess = q.onerror = () => { window.__ready = true; };"),
         newHttpHeaders({"Content-Type": "text/html; charset=utf-8", "Set-Cookie": "sid=" & sid & "; Path=/"}))
     of "/whoami":
       let c = req.headers.getOrDefault("Cookie")
