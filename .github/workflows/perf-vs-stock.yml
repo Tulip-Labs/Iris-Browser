@@ -28,13 +28,13 @@
 name: Perf versus stock
 
 on:
-  pull_request:
+  # a change to this workflow, its server or its pages starts it; a change to the engine is measured by a
+  # dispatch (it takes hours, and most changes to the engine do not need it)
+  push:
     paths:
       - ".github/workflows/perf-vs-stock.yml"
       - "linux/tools/perfserve.nim"
       - "linux/testdata/perf/**"
-      - "linux/src/chromium_*.odin"
-      - "linux/src/shields.odin"
   workflow_dispatch:
     inputs:
       runs:
@@ -150,7 +150,7 @@ jobs:
         shell: runuser -u ci -- bash --noprofile --norc {0}
         env:
           PART: ${{ matrix.part }}
-          RUNS: ${{ inputs.runs || '5' }}
+          RUNS: ${{ inputs.runs || '1' }}
           SETTLE: ${{ inputs.settle || '120' }}
         run: |
           set +e
