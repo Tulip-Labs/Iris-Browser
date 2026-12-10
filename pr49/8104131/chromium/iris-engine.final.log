@@ -1,0 +1,45 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.002] state: Compositor
+[   0.076] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.099] keymap from Iris's window: 35758 bytes
+[   0.140] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.140] compositor socket: /tmp/xdg/iris-engine-35869/wayland-1
+[   0.142] flags: --remote-debugging-pipe --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --enable-low-end-device-mode --autoplay-policy=user-gesture-required about:blank
+[   0.149] state: Session
+[   0.165] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.171] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.186] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.197] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.257] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.257] output: 995x576 scale 1
+[   0.257] tabs: *[1] "" "http://127.0.0.1:8099/index.html"
+[   0.393] parking page: 14C43123E5CAAADFC6EC033158DFB8B0
+[   0.393] state: Ready
+[   0.393] ready: Chromium 160.0.8195.19 (pid 35890)
+[   0.393] target for tab 1 is being made
+[   0.404] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.409] attached: tab 1 session F5F519C1AF7974ADFD7DB2860B8276AB
+[   0.550] tabs: *[1] "" "http://127.0.0.1:8099/index.html" loading
+[   0.589] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html" loading
+[   0.666] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[2] "" ""
+[   1.915] target for tab 3 is being made
+[   1.926] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   1.927] private ended: 0 addresses forgotten
+[   1.927] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   1.928] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   1.931] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[   1.938] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[3] "" "http://127.0.0.1:8099/scroll.html"
+[   1.943] attached: tab 3 session B268A1D3C723153F25D5C13069180043
+[   2.188] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [3] "" "http://127.0.0.1:8099/scroll.html" | *[4] "" ""
+[   3.380] target for tab 5 is being made
+[   3.392] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   3.392] private ended: 0 addresses forgotten
+[   3.392] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   3.396] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[   3.403] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   3.403] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [3] "" "http://127.0.0.1:8099/scroll.html" | *[5] "" "http://127.0.0.1:8099/anim.html"
+[   3.408] attached: tab 5 session AA65C68CB26C30FFA8CB22DD68F7030C
+[  21.789] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  21.803] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  21.803] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html" | [3] "" "http://127.0.0.1:8099/scroll.html" | [5] "" "http://127.0.0.1:8099/anim.html"

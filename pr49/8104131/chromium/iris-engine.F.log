@@ -1,0 +1,63 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.002] state: Compositor
+[   0.078] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.101] keymap from Iris's window: 35758 bytes
+[   0.138] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.138] compositor socket: /tmp/xdg/iris-engine-32093/wayland-1
+[   0.139] flags: --remote-debugging-pipe --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.143] state: Session
+[   0.159] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.166] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.176] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.193] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.193] tabs: *[1] "" "http://127.0.0.1:8099/ticker.html"
+[   0.258] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.258] output: 995x576 scale 1
+[   0.411] parking page: 2C8DEA2AD2DE3C0E432D414FEE21F2CC
+[   0.411] state: Ready
+[   0.411] ready: Chromium 160.0.8195.19 (pid 32114)
+[   0.411] target for tab 1 is being made
+[   0.423] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.431] attached: tab 1 session D21F47FD53BC5A2953CF3E2D6347D272
+[   0.630] test: tab 1 page has 2 answer functions, title "iris-ticker" (the title Iris has: "iris-ticker")
+[   0.630] tabs: *[1] "iris-ticker" "http://127.0.0.1:8099/ticker.html"
+[   5.015] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[2] "" ""
+[   7.205] target for tab 3 is being made
+[   7.216] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   7.216] private ended: 0 addresses forgotten
+[   7.216] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   7.221] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[   7.227] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   7.227] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[3] "" "http://127.0.0.1:8099/next.html"
+[   7.235] attached: tab 3 session 31D0C8965995875706C2EF2559AB9C5C
+[   7.320] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[3] "iris-next" "http://127.0.0.1:8099/next.html"
+[   7.322] test: tab 3 page has 2 answer functions, title "iris-next" (the title Iris has: "iris-next")
+[   9.011] tab 1 frozen (out of sight)
+[  14.174] tab 1 woke
+[  14.174] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.187] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  14.201] tabs: *[1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | [3] "iris-next" "http://127.0.0.1:8099/next.html"
+[  15.675] cdp: Runtime.evaluate failed: -32000 Cannot find default execution context
+[  15.676] test: tab 1 after waking: 
+[  18.175] cdp: Runtime.evaluate failed: -32000 Cannot find default execution context
+[  18.176] test: tab 1 after waking: 
+[  18.195] tab 3 frozen (out of sight)
+[  28.193] tab 3 discarded (out of sight): http://127.0.0.1:8099/next.html at 0
+[  29.413] tab 3 restored: http://127.0.0.1:8099/next.html
+[  29.413] target for tab 3 is being made
+[  29.413] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  29.425] key to the nested keyboard: code=11 pressed=false (vkbd=true keymap_sent=true)
+[  29.448] attached: tab 3 session 6FAF430645CE23D1CDD4B225E5DD1137
+[  29.448] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[3] "iris-next" "http://127.0.0.1:8099/next.html"
+[  33.434] cdp: Runtime.evaluate failed: -32000 Cannot find default execution context
+[  33.434] tab 1 frozen (out of sight)
+[  43.433] tab 1 discarded (out of sight): http://127.0.0.1:8099/ticker.html at 576
+[  46.557] tab 1 restored: http://127.0.0.1:8099/ticker.html
+[  46.557] target for tab 1 is being made
+[  46.557] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  46.570] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  46.597] attached: tab 1 session D6E73F03FB992E3D6712DBC5867FC2A1
+[  46.597] tabs: *[1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | [3] "iris-next" "http://127.0.0.1:8099/next.html"
+[  50.578] tab 3 frozen (out of sight)
+[  60.577] tab 3 discarded (out of sight): http://127.0.0.1:8099/next.html at 0
