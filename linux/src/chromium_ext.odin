@@ -13,7 +13,7 @@
 // DevTools-loaded extension does not outlive the browser).
 //
 // uBlock Origin Lite: fetched by Iris on first run from the project's own GitHub release (the zip
-// uBOLite_<version>.chromium.zip, never redistributed with Iris: it is GPL-3.0, see
+// uBOLite_<version>.chromium.mv3.zip of github.com/uBlockOrigin/uBOL-home, never redistributed with Iris: it is GPL-3.0, see
 // THIRD_PARTY_NOTICES), kept current in the background, off with one switch (Settings.ubolOff).
 // Hosts Iris talks to for it: api.github.com, github.com and GitHub's release-asset hosts only,
 // and every answer's final host is checked after redirects.
@@ -44,7 +44,8 @@ foreign ext_glib {
 }
 
 UBOL_KEY :: "ubol"
-UBOL_RELEASES :: "https://api.github.com/repos/gorhill/uBlock/releases?per_page=40"
+UBOL_RELEASES :: "https://api.github.com/repos/uBlockOrigin/uBOL-home/releases?per_page=12"
+UBOL_DOWNLOADS :: "https://github.com/uBlockOrigin/uBOL-home/releases/download/"
 UBOL_MAX_ZIP :: 48 << 20
 
 /// what is kept of an extension between runs
@@ -488,11 +489,13 @@ ubol_pick :: proc(data: []u8) -> (version, url: string, ok: bool) {
 	for r in list {
 		if r.draft do continue
 		for a in r.assets {
-			if !strings.has_prefix(a.name, "uBOLite_") || !strings.has_suffix(a.name, ".chromium.zip") do continue
-			if !strings.has_prefix(a.browser_download_url, "https://github.com/gorhill/uBlock/releases/download/") do continue
+			// uBOLite_<version>.chromium.mv3.zip (the name now), or .chromium.zip (the name before)
+			if !strings.has_prefix(a.name, "uBOLite_") || !strings.has_suffix(a.name, ".zip") do continue
+			dot := strings.index(a.name, ".chromium")
+			if dot <= len("uBOLite_") do continue
+			if !strings.has_prefix(a.browser_download_url, UBOL_DOWNLOADS) do continue
 			if strings.contains(a.browser_download_url, "..") || strings.contains(a.browser_download_url, "%") do continue
-			v := a.name[len("uBOLite_"):len(a.name) - len(".chromium.zip")]
-			if len(v) == 0 do continue
+			v := a.name[len("uBOLite_"):dot]
 			return strings.clone(v), strings.clone(a.browser_download_url), true
 		}
 	}
@@ -750,6 +753,11 @@ ext_badges_soon :: proc() {
 
 // ---------------------------------------------------------------- the toolbar button, the popup and the options page
 
+@(private="file") PANE_TITLE_JS :: `(function () { var t = function () { if (document.title !== "iris-ext-pane") document.title = "iris-ext-pane"; }; t(); document.addEventListener("DOMContentLoaded", t); new MutationObserver(t).observe(document, { subtree: true, childList: true, characterData: true }); })();`
+
+/// the title Iris gives the page of an extension's pane, to find its window in the compositor
+PANE_TITLE :: "iris-ext-pane"
+
 Ext_Popup :: struct {
 	tid, session: string,
 	/// the extension (key) whose page it is, "" when none is shown
@@ -844,7 +852,9 @@ ext_options :: proc(i: int) {
 	for ms in ([?]u32{350, 900, 1800}) {
 		after(ms, proc(_: rawptr) {
 			if !ext_popup_open() do return
-			rv_sway_command(ce.ipc, fmt.tprintf("fullscreen disable; floating enable; resize set %d %d; move position %d %d", popup.w, popup.h, popup.x, popup.y), proc(ok: bool) {
+			// the window is found by its title (the pane's page is given PANE_TITLE when it is claimed): the
+			// focused window is the page's, not the pane's. Commas keep the criteria for each command.
+			rv_sway_command(ce.ipc, fmt.tprintf("[title=\"%s\"] fullscreen disable, floating enable, resize set %d %d, move position %d %d, focus", PANE_TITLE, popup.w, popup.h, popup.x, popup.y), proc(ok: bool) {
 				engine_log("extension pane placed: %v", ok)
 			})
 		}, nil)
@@ -860,9 +870,15 @@ ext_popup_close :: proc() {
 	popup.pending = false
 	if len(tid) > 0 do cdp_fire("", "Target.closeTarget", fmt.tprintf(`{{"targetId":"%s"}}`, tid))
 	engine_log("extension pane closed")
-	// the page window fills the output again
-	rv_sway_command(ce.ipc, "[app_id=\".*\"] fullscreen enable", nil)
+	pane_page_back()
 	chrome_push()
+}
+
+/// the pane is gone: the page's window is the focused one again, and fills the output
+@(private="file") pane_page_back :: proc() {
+	after(150, proc(_: rawptr) {
+		rv_sway_command(ce.ipc, "fullscreen enable", proc(ok: bool) { engine_log("page window back to full size: %v", ok) })
+	}, nil)
 }
 
 /// a page that came attached and is an extension's own (a popup that Chromium opened, an options page
@@ -884,9 +900,10 @@ ext_claim_page :: proc(sid, tid, url: string, waiting: bool) -> bool {
 	}
 	popup.pending = false
 	set_str(&popup.session, sid)
+	// the page's title says which window is the pane's (the session stays until the pane closes)
+	cdp_fire(sid, "Page.addScriptToEvaluateOnNewDocument", fmt.tprintf(`{{"source":%s}}`, json_str(PANE_TITLE_JS, context.temp_allocator)))
 	if waiting do cdp_fire(sid, "Runtime.runIfWaitingForDebugger", "")
-	// nothing of the engine's is needed on it: it is let go
-	cdp_fire("", "Target.detachFromTarget", fmt.tprintf(`{{"sessionId":"%s"}}`, sid))
+	cdp_fire(sid, "Runtime.evaluate", fmt.tprintf(`{{"expression":%s}}`, json_str(PANE_TITLE_JS, context.temp_allocator)))
 	chrome_push()
 	return true
 }
@@ -897,7 +914,7 @@ ext_target_gone :: proc(tid: string) {
 		set_str(&popup.key, "")
 		set_str(&popup.tid, "")
 		popup.pending = false
-		rv_sway_command(ce.ipc, "[app_id=\".*\"] fullscreen enable", nil)
+		pane_page_back()
 		chrome_push()
 	}
 }
@@ -1017,17 +1034,21 @@ ext_probe :: proc() {
 }
 
 @(test) test_ubol_pick :: proc(t: ^testing.T) {
-	list := `[{"tag_name": "1.2.3", "draft": false, "assets": [{"name": "uBlock0_1.2.3.chromium.zip", "browser_download_url": "https://github.com/gorhill/uBlock/releases/download/1.2.3/x.zip"}]},
-		{"tag_name": "uBOLite_2026.1.2.3", "draft": true, "assets": [{"name": "uBOLite_2026.1.2.3.chromium.zip", "browser_download_url": "https://github.com/gorhill/uBlock/releases/download/uBOLite_2026.1.2.3/uBOLite_2026.1.2.3.chromium.zip"}]},
-		{"tag_name": "uBOLite_2026.1.1.1", "draft": false, "assets": [{"name": "uBOLite_2026.1.1.1.firefox.xpi", "browser_download_url": "https://github.com/gorhill/uBlock/releases/download/a/b.xpi"},
-			{"name": "uBOLite_2026.1.1.1.chromium.zip", "browser_download_url": "https://github.com/gorhill/uBlock/releases/download/uBOLite_2026.1.1.1/uBOLite_2026.1.1.1.chromium.zip"}]}]`
+	list := `[{"tag_name": "1.2.3", "draft": false, "assets": [{"name": "uBlock0_1.2.3.chromium.zip", "browser_download_url": "https://github.com/uBlockOrigin/uBOL-home/releases/download/1.2.3/x.zip"}]},
+		{"tag_name": "uBOLite_2026.1.2.3", "draft": true, "assets": [{"name": "uBOLite_2026.1.2.3.chromium.mv3.zip", "browser_download_url": "https://github.com/uBlockOrigin/uBOL-home/releases/download/uBOLite_2026.1.2.3/uBOLite_2026.1.2.3.chromium.mv3.zip"}]},
+		{"tag_name": "uBOLite_2026.1.1.1", "draft": false, "assets": [{"name": "uBOLite_2026.1.1.1.firefox.xpi", "browser_download_url": "https://github.com/uBlockOrigin/uBOL-home/releases/download/a/b.xpi"},
+			{"name": "uBOLite_2026.1.1.1.chromium.mv3.zip", "browser_download_url": "https://github.com/uBlockOrigin/uBOL-home/releases/download/uBOLite_2026.1.1.1/uBOLite_2026.1.1.1.chromium.mv3.zip"}]}]`
 	v, u, ok := ubol_pick(transmute([]u8)list)
 	testing.expect(t, ok)
 	testing.expect_value(t, v, "2026.1.1.1")
-	testing.expect(t, strings.has_suffix(u, "uBOLite_2026.1.1.1.chromium.zip"))
-	_, _, ok = ubol_pick(transmute([]u8)string(`[{"tag_name": "x", "assets": [{"name": "uBOLite_1.chromium.zip", "browser_download_url": "https://evil.example/uBOLite_1.chromium.zip"}]}]`))
+	testing.expect(t, strings.has_suffix(u, "uBOLite_2026.1.1.1.chromium.mv3.zip"))
+	// the older name
+	v, _, ok = ubol_pick(transmute([]u8)string(`[{"tag_name": "x", "assets": [{"name": "uBOLite_2025.5.5.chromium.zip", "browser_download_url": "https://github.com/uBlockOrigin/uBOL-home/releases/download/x/uBOLite_2025.5.5.chromium.zip"}]}]`))
+	testing.expect(t, ok)
+	testing.expect_value(t, v, "2025.5.5")
+	_, _, ok = ubol_pick(transmute([]u8)string(`[{"tag_name": "x", "assets": [{"name": "uBOLite_1.chromium.mv3.zip", "browser_download_url": "https://evil.example/uBOLite_1.chromium.mv3.zip"}]}]`))
 	testing.expect(t, !ok)
-	_, _, ok = ubol_pick(transmute([]u8)string(`[{"tag_name": "x", "assets": [{"name": "uBOLite_1.chromium.zip", "browser_download_url": "https://github.com/gorhill/uBlock/releases/download/../../x/uBOLite_1.chromium.zip"}]}]`))
+	_, _, ok = ubol_pick(transmute([]u8)string(`[{"tag_name": "x", "assets": [{"name": "uBOLite_1.chromium.mv3.zip", "browser_download_url": "https://github.com/uBlockOrigin/uBOL-home/releases/download/../../x/uBOLite_1.chromium.mv3.zip"}]}]`))
 	testing.expect(t, !ok)
 	testing.expect(t, ext_host_ok("objects.githubusercontent.com"))
 	testing.expect(t, !ext_host_ok("evilgithub.com"))

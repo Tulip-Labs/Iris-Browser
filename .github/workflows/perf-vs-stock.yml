@@ -124,9 +124,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          rel=$(curl -sSfL -H 'Accept: application/vnd.github+json' -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/gorhill/uBlock/releases?per_page=40")
-          url=$(echo "$rel" | jq -r '[.[] | select(.draft == false) | .assets[] | select((.name | startswith("uBOLite_")) and (.name | endswith(".chromium.zip")))][0].browser_download_url')
-          echo "uBO Lite: $url"
+          rel=$(curl -sSfL -H 'Accept: application/vnd.github+json' -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/uBlockOrigin/uBOL-home/releases?per_page=12")
+          url=$(echo "$rel" | jq -r '[.[] | select(.draft == false) | .assets[] | select((.name | startswith("uBOLite_")) and (.name | contains(".chromium")) and (.name | endswith(".zip")))][0].browser_download_url')
+          echo "uBO Lite: $url"; echo "$rel" | jq -r ".[] | [.tag_name, .draft, ([.assets[].name] | join(\",\"))] | @tsv" | head -8
           [ -n "$url" ] && [ "$url" != null ]
           curl -sSfL "$url" -o /tmp/ubol.zip
           ls -l /tmp/ubol.zip
