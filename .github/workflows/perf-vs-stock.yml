@@ -143,7 +143,8 @@ jobs:
           mkdir -p /tmp/perfsite && cp -r linux/testdata/perf/. /tmp/perfsite/
           [ -d /tmp/bench/sp ] && ln -s /tmp/bench/sp /tmp/perfsite/sp && ln -s /tmp/bench/js /tmp/perfsite/js
           chmod -R a+rX /tmp/perfsite
-          mkdir -p /tmp/perfout && chown ci /tmp/perfout
+          # the measuring user writes the script that reports a benchmark's score into the site and into the benchmark's page
+          mkdir -p /tmp/perfout /tmp/bench && chown -R ci /tmp/perfout /tmp/perfsite /tmp/bench
       - name: "Measure ${{ matrix.part }}: stock, iris_fetch, iris_ubol, iris_none, interleaved"
         id: measure
         timeout-minutes: 280
@@ -361,6 +362,11 @@ jobs:
             : > $EV
             local c0=$(cpu_ticks) t0=$(now_ms)
             loadurl "$url"
+            # the page must say it is there within a minute (a script that was not injected would otherwise cost the whole wait)
+            if ! waitfor 90 evhas 'bench_page='; then
+              say "$v run $run: the $which page never reported (script not injected, or the page did not load); server log: $(tail -n 4 $OUT/server.log | tr '\n' ' ')"
+              stop_browser; return
+            fi
             if waitfor 1500 evhas "$which="; then
               local c1=$(cpu_ticks) t1=$(now_ms)
               rec ${which}_score $v $run $(evget $which $which)
@@ -378,6 +384,7 @@ jobs:
           (function () {
             var v = new URLSearchParams(location.search).get('v') || '', sent = {};
             function send(k, x) { fetch('/ev?' + k + '=' + encodeURIComponent(x) + '&v=' + v).catch(function () {}); }
+            send('bench_page', location.pathname);
             setInterval(function () {
               try {
                 var c = window.benchmarkClient;
