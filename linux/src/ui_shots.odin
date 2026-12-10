@@ -2,7 +2,7 @@
 // EGL, software GL in CI) into pictures, and what it costs, measured.
 //
 //   <theme>-start, -page, -go, -settings   the eight themes at 1280 x 800
-//   dawn-about                             the About group with the goddess
+//   <theme>-about                          the About group with the goddess
 //   dawn-<scene>-800x600, -480x640         three window sizes (wide list,
 //                                          strip, and no list at all)
 //   dawn-go-busy-*                         glass over a hard page, three modes
@@ -169,7 +169,7 @@ import gl "vendor:OpenGL"
 		sx.group = .About
 		before := iris_art_drawn
 		frames(14, t, busy = true)
-		expect(iris_art_drawn > before, "About drew no goddess")
+		expect(iris_art_drawn > before, fmt.tprintf("%s: About drew no goddess", name))
 	}
 	ok := shot(t, dir, name)
 	go_close()
@@ -278,7 +278,7 @@ ui_shots :: proc(dir: string) -> int {
 	for pal in Palette_Name {
 		set_theme(pal)
 		nm := THEMES[pal].name
-		for sc in ([?]Scene{.Start, .Page, .Go, .Settings}) {
+		for sc in ([?]Scene{.Start, .Page, .Go, .Settings, .About}) {
 			if !scene(big, sc, strings.concatenate({nm, "-", SCENE_NAMES[sc]}, context.temp_allocator), dir) do return 1
 			if sc == .Page {
 				expect(button_rect_for_check(.Side_Tab).z > 0, fmt.tprintf("%s: the tab list shows no tabs", nm))
@@ -286,11 +286,6 @@ ui_shots :: proc(dir: string) -> int {
 			}
 		}
 	}
-	// the goddess in the About group, and the theme pose names
-	set_theme(.Dawn)
-	if !scene(big, .About, "dawn-about", dir) do return 1
-	for pal in Palette_Name do expect(len(THEMES[pal].pose) > 0, fmt.tprintf("%s names no pose", THEMES[pal].name))
-
 	// ---- three window sizes (the default theme)
 	for sz, i in ([2]Target{mid, small}) {
 		nm := i == 0 ? "800x600" : "480x640"

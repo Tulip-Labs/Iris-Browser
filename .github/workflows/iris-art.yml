@@ -1,0 +1,190 @@
+# Iris, the goddess, in eight poses (assets/iris/*.svg), drawn in characters.
+#   odin     type-checks the app's package, runs the unit tests of linux/src/iris_art_grid.odin (pure: no
+#            window, no GL; invariants, the cache, the size, the likeness of "standing" to the portrait)
+#            and prints what the first draw of each size costs, with its spread.
+#   site     builds the website (site/build.nim), runs its checks: every pose rasterises, no dark mode,
+#            each theme in its own pose, in headless Chrome.
+#   preview  tools/iris_art_preview.nim: contact sheets of the eight poses at S, M and L, kept on the
+#            ci-shots branch under art/<sha7>/ and as a workflow artifact; prints the raster times.
+# The times are of a shared CI runner: they bound what a laptop does, they do not measure it.
+name: Iris art
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "assets/iris/**"
+      - "linux/src/iris_art*.odin"
+      - "linux/src/svg.odin"
+      - "linux/src/raster.odin"
+      - "site/**"
+      - "tools/iris_art_preview.nim"
+      - ".github/workflows/iris-art.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: iris-art-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Odin dev-2026-11a, pinned by checksum (as linux.yml)
+  ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
+  ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+
+jobs:
+  odin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed clang gcc git diffutils > /dev/null
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - name: No em-dash in what this change touches
+        run: |
+          if grep -rIl "$(printf '\xe2\x80\x94')" assets/iris linux/src/iris_art*.odin linux/src/svg.odin site tools/iris_art_preview.nim .github/workflows/iris-art.yml; then
+            echo "an em-dash is in the files above"; exit 1
+          fi
+      - name: No brace in an Odin format string of the new files (the format check's rule)
+        run: |
+          if grep -nE '(printf|printfln|aprintf|tprintf|errorf|expectf)\(".*[{}]' linux/src/iris_art*.odin; then
+            echo "a brace in a format string must be doubled"; exit 1
+          fi
+      - name: Type-check the package (all of linux/src, with the new files)
+        run: cd linux && odin version && odin check src -collection:iris=.
+      - name: "Unit tests, optimised (the pure half, no window, no GL, no libraries)"
+        shell: bash
+        run: |
+          set -o pipefail
+          T=$(mktemp -d)
+          mkdir -p $T/linux/src $T/linux/resources $T/assets
+          cp linux/src/svg.odin linux/src/raster.odin linux/src/iris_art_grid.odin linux/src/iris_art_test.odin $T/linux/src/
+          cp linux/resources/ascii-hero-light.txt $T/linux/resources/
+          cp -r assets/iris $T/assets/
+          echo "T=$T" >> $GITHUB_ENV
+          # one thread: the grid cache is a global, as it is in the app (one thread draws)
+          odin test $T/linux/src -o:speed -define:ODIN_TEST_THREADS=1 2>&1 | tee /tmp/odin-speed.log
+      - name: Unit tests, unoptimised (what a debug build costs)
+        shell: bash
+        run: |
+          set -o pipefail
+          odin test $T/linux/src -o:none -define:ODIN_TEST_THREADS=1 2>&1 | tee /tmp/odin-none.log
+      - name: What the first draw costs
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "#### Iris art: the first draw of each size (a CI runner; the grid is cached after it)"
+            echo '```'
+            grep -h "raster time\|against the portrait" /tmp/odin-speed.log /tmp/odin-none.log || true
+            grep -h "cells have a character" /tmp/odin-speed.log | head -30 || true
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iris-art-odin-logs
+          path: /tmp/odin-*.log
+          if-no-files-found: ignore
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: stable
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the site
+        run: nim --version | head -1 && nim r site/build.nim "$PWD/built"
+      - name: "Check the build (files, no dark mode, every pose), then draw the page in headless Chrome"
+        run: |
+          google-chrome --version
+          nim r site/check.nim "$PWD/built" --render "$PWD/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iris-art-site
+          path: shots
+          if-no-files-found: warn
+
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # the sheets go to the ci-shots branch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: stable
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Contact sheets of the eight poses at S, M and L, and the raster times
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/art
+          nim --version | head -1
+          nim r -d:release tools/iris_art_preview.nim /tmp/art 2>&1 | tee /tmp/art/log.txt
+          ls -l /tmp/art
+          {
+            echo "#### Iris art: the first draw of each size, Nim native (a CI runner; 9 runs of each pose)"
+            echo '```'
+            cat /tmp/art/times.txt
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY
+      - name: Smaller PNGs (the tool writes them uncompressed; ffmpeg is not on the runner)
+        shell: bash
+        run: |
+          if ! command -v convert >/dev/null; then sudo apt-get install -y -q imagemagick; fi
+          for f in /tmp/art/art-*.png; do
+            before=$(stat -c %s "$f")
+            convert "$f" -define png:compression-level=9 -define png:compression-strategy=1 "$f.small.png"
+            mv "$f.small.png" "$f"
+            echo "$f: $before -> $(stat -c %s "$f") bytes"
+          done
+          # a sheet over 2 MB would bloat the ci-shots branch: fail, visibly
+          for f in /tmp/art/art-*.png; do
+            test "$(stat -c %s "$f")" -lt 2000000 || { echo "$f is still over 2 MB"; exit 1; }
+          done
+      - name: Sheets to the ci-shots branch (art/sha7)
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHOTS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set +e
+          dest=art/${SHOTS_SHA:0:7}
+          w=$(mktemp -d); cd $w
+          git init -q
+          git config user.name "iris-art CI"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
+          mkdir -p $dest
+          find /tmp/art -name '*.png' -size -2000k -exec cp {} $dest/ \;
+          cp /tmp/art/*.txt $dest/ 2>/dev/null
+          git add -A
+          git commit -q -m "iris-art $SHOTS_SHA" || exit 0
+          for i in 1 2 3 4 5 6; do
+            git push -q origin HEAD:refs/heads/ci-shots && { echo "pushed to ci-shots: $dest"; break; }
+            git fetch -q origin ci-shots && git rebase -q FETCH_HEAD
+            sleep $((RANDOM % 5 + 1))
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iris-art-sheets
+          path: |
+            /tmp/art/*.png
+            /tmp/art/*.txt
+          if-no-files-found: warn

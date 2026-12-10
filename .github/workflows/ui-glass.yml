@@ -17,11 +17,13 @@ on:
     paths:
       - "linux/**"
       - "core/**"
+      - "assets/iris/**"
       - ".github/workflows/ui-glass.yml"
   pull_request:
     paths:
       - "linux/**"
       - "core/**"
+      - "assets/iris/**"
       - ".github/workflows/ui-glass.yml"
   workflow_dispatch:
 
@@ -80,7 +82,7 @@ jobs:
         run: nim r linux/build.nim check-types
       - name: "Tests: the site matcher (yt, gh, wiki, maps, a typo, a sentence, a stubbed meaning), the settings, the glass contrast of every theme"
         run: |
-          NAMES="iris.test_directory_is_sound,iris.test_by_name_and_alias,iris.test_typos,iris.test_two_letters_are_quiet,iris.test_tabs_come_first,iris.test_site_names,iris.test_by_meaning_with_a_stub,iris.test_intent_sentences,iris.test_filter_matches,iris.test_search_template,iris.test_every_option_is_honest,iris.test_wired_choices_have_lists,iris.test_pixel_extremes,iris.test_wcag_contrast,iris.test_glass_alpha_solver,iris.test_every_theme_reads_on_glass,iris.test_borders_are_square,iris.test_path_parse,iris.test_the_greek_key_runs_on,iris.test_sidebar_text_reads_on_every_theme"
+          NAMES="iris.test_directory_is_sound,iris.test_by_name_and_alias,iris.test_typos,iris.test_two_letters_are_quiet,iris.test_tabs_come_first,iris.test_site_names,iris.test_by_meaning_with_a_stub,iris.test_intent_sentences,iris.test_filter_matches,iris.test_search_template,iris.test_every_option_is_honest,iris.test_wired_choices_have_lists,iris.test_pixel_extremes,iris.test_wcag_contrast,iris.test_glass_alpha_solver,iris.test_every_theme_reads_on_glass,iris.test_borders_are_square,iris.test_path_parse,iris.test_the_greek_key_runs_on,iris.test_sidebar_text_reads_on_every_theme,iris.test_every_theme_has_its_pose"
           IRIS_TEST_FLAGS="-o:none -define:ODIN_TEST_NAMES=$NAMES" CORE_PREBUILT=1 nim r linux/build.nim test 2>&1 | tee /tmp/test.log
           # (a name that matches no test is skipped without a word: the count must be the names')
           want=$(echo "$NAMES" | tr "," "\n" | wc -l)

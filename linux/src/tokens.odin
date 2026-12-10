@@ -2,9 +2,9 @@
 // of the eight themes is a white that goes into one hue (the wash, drawn once
 // into a texture: render.odin, paper_ensure), a faint tint for the grid of
 // character cells that lies over it, a glass tint (white, translucent), a
-// set of border characters, an accent and the pose of the goddess. All of
-// ink, lines and the steps of the accent are made from those. The chat
-// (chat.odin) draws only with these.
+// set of border characters and an accent. All of ink, lines and the steps of
+// the accent are made from those. The chat (chat.odin) draws only with these.
+// The goddess's pose and tint of each theme are IRIS_THEMES (iris_art_grid.odin).
 package iris
 
 import "core:strings"
@@ -42,18 +42,17 @@ Theme_Def :: struct {
 	accent: u32, // the colour of buttons and the lit text (dark enough for 4.5:1 on its tint)
 	hue:    u32, // what the white of the wash goes into
 	grid:   u32, // the cell grid's tint
-	pose:   string, // the goddess's pose, by id (iris_art_stub.odin)
 }
 
 @(rodata) THEMES := [Palette_Name]Theme_Def{
-	.Dawn = {"dawn", "Dawn", 0xB8304F, 0xFFB5C5, 0xD9667E, "standing"},
-	.Mist = {"mist", "Mist", 0x2C68B0, 0xB4D2F4, 0x5E8FCB, "flying"},
-	.Mint = {"mint", "Mint", 0x1B7F55, 0xB2EACA, 0x4FAF84, "kneeling-with-pitcher"},
-	.Citrus = {"citrus", "Citrus", 0x8F6A00, 0xFFE57A, 0xC9A21D, "running"},
-	.Lilac = {"lilac", "Lilac", 0x6F47B8, 0xD8C8F6, 0x9677D6, "seated"},
-	.Sand = {"sand", "Sand", 0x6E5F4B, 0xE6DACA, 0xA8987F, "reaching"},
-	.Sky = {"sky", "Sky", 0x0C7C9C, 0xB0E6F5, 0x4DB1CE, "arc"},
-	.Peach = {"peach", "Peach", 0xC4561F, 0xFFCDA6, 0xE59468, "resting"},
+	.Dawn = {"dawn", "Dawn", 0xB8304F, 0xFFB5C5, 0xD9667E},
+	.Mist = {"mist", "Mist", 0x2C68B0, 0xB4D2F4, 0x5E8FCB},
+	.Mint = {"mint", "Mint", 0x1B7F55, 0xB2EACA, 0x4FAF84},
+	.Citrus = {"citrus", "Citrus", 0x8F6A00, 0xFFE57A, 0xC9A21D},
+	.Lilac = {"lilac", "Lilac", 0x6F47B8, 0xD8C8F6, 0x9677D6},
+	.Sand = {"sand", "Sand", 0x6E5F4B, 0xE6DACA, 0xA8987F},
+	.Sky = {"sky", "Sky", 0x0C7C9C, 0xB0E6F5, 0x4DB1CE},
+	.Peach = {"peach", "Peach", 0xC4561F, 0xFFCDA6, 0xE59468},
 }
 
 /// the colours of the theme in use

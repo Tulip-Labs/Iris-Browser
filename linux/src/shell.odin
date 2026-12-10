@@ -60,78 +60,11 @@ shell_page_rect :: proc(w, h: f32) -> [4]f32 {
 GREEK := [?]string{"Α", "Β", "Γ", "Δ", "Ε", "Ζ", "Η", "Θ"}
 
 // ---------------------------------------------------------------- the art
-// ASCII made from the engraving (tools: see the 3.4.0 notes): her face by day
-// (dark characters on cream) and by night (light characters on dark), and her eye.
+// Her drawing is iris_art.odin. The poster gives her the room of 230 by 124 cells
+// at most (close to the figure's own shape), scaled down to fit the window.
 
-@(private="file") HERO_TXT := [2]string{#load("../resources/ascii-hero-light.txt", string), #load("../resources/ascii-hero-dark.txt", string)}
-@(private="file") HERO_CLS := [2]string{#load("../resources/ascii-hero-light.map", string), #load("../resources/ascii-hero-dark.map", string)}
-@(private="file") HERO_PAL := [2]string{#load("../resources/ascii-hero-light.pal", string), #load("../resources/ascii-hero-dark.pal", string)}
-/// the whole artwork in characters: 230 by 124 cells, each with a density
-/// (the character) and one of eight colours (the artwork's own)
 HERO_COLS :: 230
 HERO_ROWS :: 124
-
-@(private="file") Hero_Run :: struct { s: Shaped, k: int }
-@(private="file") Hero_Cache :: struct {
-	size:  f32,
-	pal:   [8][4]f32,
-	rows:  [HERO_ROWS][dynamic]Hero_Run,
-}
-@(private="file") hero_cache: [2]Hero_Cache
-
-/// the hero, shaped once per size: one run of text for each colour on each row
-@(private="file") hero_build :: proc(which: int, size: f32) {
-	hc := &hero_cache[which]
-	for &row in hc.rows {
-		for r in row do delete(r.s.glyphs)
-		clear(&row)
-	}
-	hc.size = size
-	i := 0
-	for w in strings.fields_iterator(&HERO_PAL[which]) { // the palette: eight hex colours
-		if i >= 8 do break
-		v: u32
-		for ch in w {
-			d: u32
-			switch ch {
-			case '0' ..= '9': d = u32(ch - '0')
-			case 'a' ..= 'f': d = u32(ch - 'a' + 10)
-			}
-			v = v * 16 + d
-		}
-		hc.pal[i] = hex(v)
-		i += 1
-	}
-	txt, cls := HERO_TXT[which], HERO_CLS[which]
-	y := 0
-	for line in strings.split_lines_iterator(&txt) {
-		c, _ := strings.split_lines_iterator(&cls)
-		if y >= HERO_ROWS do break
-		buf := make([]u8, len(line), context.temp_allocator)
-		for k in 0 ..< 8 {
-			any := false
-			for x in 0 ..< len(line) {
-				ck := x < len(c) ? int(c[x] >= 'a' ? c[x] - 'a' + 10 : c[x] - '0') : 0
-				if ck == k && line[x] != ' ' {
-					buf[x] = line[x]
-					any = true
-				} else do buf[x] = ' '
-			}
-			if any do append(&hc.rows[y], Hero_Run{s = shape(string(buf), size, .Regular, context.allocator, .Mono), k = k})
-		}
-		y += 1
-	}
-}
-
-draw_hero :: proc(x, y, s: f32) {
-	which := theme.dark ? 1 : 0
-	size := SIZE * s
-	if hero_cache[which].size != size do hero_build(which, size)
-	hc := &hero_cache[which]
-	for row, r in hc.rows {
-		for run in row do draw_shaped(run.s, x, y + f32(r) * CH * s + BASE * s, hc.pal[run.k])
-	}
-}
 
 /// the banner's letters: five rows of █
 @(private="file") block_glyph :: proc(r: rune) -> [5]string {
