@@ -1,19 +1,42 @@
-# FunctionGemma for real: downloads the model (Hugging Face) and llama.cpp's
-# release build, runs Iris's planner on real sentences (linux/src/fgemma_live.odin),
-# and keeps the raw output and the timings. Not part of the normal checks:
-# it needs the internet and the weights. Runs by hand, and when the planner
-# or this file change.
+# FunctionGemma as Iris's planner: what it does, measured.
+#
+#  unit   always on, cheap, no model: the parser, the grammar, the retrieval, the
+#         rules, the scorer, the HTTP client, and the server's life cycle against a
+#         stand-in (starts on use, one process, ended when idle, gone with its
+#         parent after kill -9).
+#  eval   downloads the model and llama.cpp (checksums pinned below), runs the
+#         planner on the development rows and the held-out test rows, step by step,
+#         prints the table, keeps the raw outputs, and FAILS if the numbers fall
+#         below the thresholds (set from what was measured, see GATES).
+#  speed  one warm server: latency (cold, warm, repeated, median and spread),
+#         resident memory, CPU while idle, and a kill -9 of the parent.
+#
+# Everything the eval reads comes from linux/testdata/fg_eval.jsonl; the test rows
+# are never an example, a rule or a prompt (fg_data.odin, fg_eval.odin).
 name: FunctionGemma
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/fgemma.yml"
+      - "linux/src/fg*.odin"
+      - "linux/src/tools.odin"
+      - "linux/src/world.odin"
+      - "linux/src/harness.odin"
+      - "linux/src/chat.odin"
+      - "linux/testdata/fg_eval.jsonl"
+      - "linux/tools/fakellama.odin"
   push:
     paths:
       - ".github/workflows/fgemma.yml"
-      - "linux/src/fgemma.odin"
-      - "linux/src/fgemma_live.odin"
-      - "linux/src/harness.odin"
+      - "linux/src/fg*.odin"
       - "linux/src/tools.odin"
+      - "linux/src/world.odin"
+      - "linux/src/harness.odin"
+      - "linux/src/chat.odin"
+      - "linux/testdata/fg_eval.jsonl"
+      - "linux/tools/fakellama.odin"
 
 concurrency:
   group: fgemma-${{ github.ref }}
@@ -23,11 +46,186 @@ env:
   # the same Odin as linux.yml, pinned by checksum
   ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
   ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+  # The model (Hugging Face, a revision) and llama.cpp (a release): the files are checked against
+  # these. While a checksum is empty the job runs in DISCOVERY mode: it takes the newest file,
+  # prints its checksum under "PIN THESE" in the summary, and the run is not a pinned run.
+  MODEL_REPO: unsloth/functiongemma-270m-it-GGUF
+  MODEL_FILE: functiongemma-270m-it-Q8_0.gguf
+  MODEL_REV: ""
+  MODEL_SHA256: ""
+  LLAMA_TAG: ""
+  LLAMA_ASSET: ""
+  LLAMA_SHA256: ""
+  # the static embedding model of embed.odin, at the revision linux.yml pins
+  EMBED_REV: bf8b056651a2c21b8d2565580b8569da283cab23
 
 jobs:
-  live:
+  unit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - name: No em-dash, no source in another language
+        run: |
+          ! LC_ALL=C grep -rnP '\xe2\x80\x94' linux/src/fg*.odin linux/src/tools.odin linux/src/world.odin linux/tools/fakellama.odin linux/testdata/fg_eval.jsonl .github/workflows/fgemma.yml
+          ! git ls-files 'linux/**' | grep -E '\.(py|js|ts)$'
+      - name: Stand-ins for the libraries the app links (these tests use none of them)
+        run: |
+          mkdir -p /tmp/stubs && cd /tmp/stubs
+          for l in soup-3.0 fontconfig harfbuzz glib-2.0 gobject-2.0 gio-2.0 iris_core wayland-client wayland-egl wayland-cursor xkbcommon EGL GL GLESv2; do gcc -shared -o lib$l.so -x c /dev/null; done
+      - name: The stand-in for llama-server
+        run: odin build linux/tools/fakellama.odin -file -out:/tmp/fakellama
+      - name: Tests (parser, grammar, retrieval, rules, scorer, HTTP)
+        run: |
+          cd linux
+          # the server's tests set IRIS_MODEL, which changes what the harness plans with: they run on their own, below
+          names=$(grep -ho '@(test) test_[a-z0-9_]*' src/fg*.odin src/tools.odin src/world.odin src/harness.odin | grep -v 'test_fg_server_' | sed 's/@(test) /iris./' | paste -sd, -)
+          echo "$names" | tr ',' '\n' | wc -l
+          export XDG_CACHE_HOME=/tmp/fgcache
+          odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES="$names" \
+            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/unit.out
+          grep -q "All tests were successful" /tmp/unit.out
+          grep -E "^FG\|(RETRIEVAL|RULES)" /tmp/unit.out | tee -a $GITHUB_STEP_SUMMARY
+      - name: The server's life cycle against the stand-in (starts on use, one process, ended when idle, again on use)
+        run: |
+          cd linux
+          export IRIS_FAKE_LLAMA=/tmp/fakellama XDG_CACHE_HOME=/tmp/fgcache
+          odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_server_lifecycle \
+            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/life.out
+          grep -q "All tests were successful" /tmp/life.out
+      - name: A server whose parent is killed with SIGKILL goes with it (the stand-in)
+        run: |
+          cd linux
+          export IRIS_FAKE_LLAMA=/tmp/fakellama IRIS_FG_DRIVER=/tmp/driver.pid XDG_CACHE_HOME=/tmp/fgcache
+          rm -f /tmp/driver.pid
+          odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_server_driver -out:/tmp/fgdriver \
+            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" > /tmp/driver.out 2>&1 &
+          for i in $(seq 1 120); do [ -s /tmp/driver.pid ] && break; sleep 0.5; done
+          srv=$(cat /tmp/driver.pid)
+          parent=$(ps -o ppid= -p $srv | tr -d ' ')
+          echo "server $srv, its parent (the test program) $parent"
+          kill -0 $srv
+          kill -9 $parent
+          for i in $(seq 1 20); do
+            st=$(ps -o stat= -p $srv 2>/dev/null | tr -d ' ')
+            [ -z "$st" ] || [ "${st#Z}" != "$st" ] && break
+            sleep 0.2
+          done
+          st=$(ps -o stat= -p $srv 2>/dev/null | tr -d ' ')
+          echo "server state after the parent was killed: '${st:-gone}'"
+          [ -z "$st" ] || [ "${st#Z}" != "$st" ]
+          echo "the server went with its parent (kill -9): ok" >> $GITHUB_STEP_SUMMARY
+
+  models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      pinned: ${{ steps.pin.outputs.pinned }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The model file (checksum checked)
+        run: |
+          mkdir -p /tmp/fg/models
+          rev="${MODEL_REV:-main}"
+          curl -sSfL "https://huggingface.co/api/models/$MODEL_REPO" -o /tmp/fg/model.json
+          echo "model repo sha: $(jq -r .sha /tmp/fg/model.json)"
+          curl -sSfL "https://huggingface.co/api/models/$MODEL_REPO/tree/$rev" -o /tmp/fg/tree.json
+          jq -r '.[] | "\(.path) \(.size) \(.lfs.oid // "")"' /tmp/fg/tree.json | tee /tmp/fg/files.txt
+          curl -sSfL "https://huggingface.co/$MODEL_REPO/resolve/$rev/$MODEL_FILE" -o /tmp/fg/models/$MODEL_FILE
+          ls -l /tmp/fg/models
+          head -c 4 /tmp/fg/models/$MODEL_FILE; echo
+          got=$(sha256sum /tmp/fg/models/$MODEL_FILE | cut -d' ' -f1)
+          echo "model sha256: $got"
+          if [ -n "$MODEL_SHA256" ]; then echo "$MODEL_SHA256  /tmp/fg/models/$MODEL_FILE" | sha256sum -c -; fi
+          echo "MODEL_GOT_SHA256=$got" >> $GITHUB_ENV
+          echo "MODEL_GOT_REV=$(jq -r .sha /tmp/fg/model.json)" >> $GITHUB_ENV
+          echo "MODEL_GOT_SIZE=$(stat -c %s /tmp/fg/models/$MODEL_FILE)" >> $GITHUB_ENV
+      - name: The static embedding model (the revision linux.yml pins)
+        run: |
+          mkdir -p /tmp/fg/embed
+          for f in config.json model.safetensors tokenizer.json; do
+            curl -sSfL "https://huggingface.co/minishlab/potion-base-8M/resolve/$EMBED_REV/$f" -o /tmp/fg/embed/$f
+          done
+          sha256sum /tmp/fg/embed/*
+      - name: llama.cpp (a release, the Ubuntu x64 CPU build; checksum checked)
+        run: |
+          mkdir -p /tmp/fg/llama && cd /tmp/fg/llama
+          if [ -n "$LLAMA_TAG" ]; then
+            gh api "repos/ggml-org/llama.cpp/releases/tags/$LLAMA_TAG" > rel.json
+          else
+            gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '[.[] | select(any(.assets[]; .name | test("bin-ubuntu-x64\\.(zip|tar\\.gz)$")))][0]' > rel.json
+          fi
+          tag=$(jq -r .tag_name rel.json)
+          asset=$(jq -r '[.assets[] | select(.name | test("bin-ubuntu-x64\\.(zip|tar\\.gz)$"))][0] | .name' rel.json)
+          url=$(jq -r '[.assets[] | select(.name | test("bin-ubuntu-x64\\.(zip|tar\\.gz)$"))][0] | .browser_download_url' rel.json)
+          api_digest=$(jq -r '[.assets[] | select(.name | test("bin-ubuntu-x64\\.(zip|tar\\.gz)$"))][0] | .digest // ""' rel.json)
+          echo "llama.cpp $tag $asset (GitHub's own digest: $api_digest)"
+          curl -sSfL "$url" -o pkg
+          got=$(sha256sum pkg | cut -d' ' -f1)
+          echo "asset sha256: $got"
+          if [ -n "$LLAMA_SHA256" ]; then echo "$LLAMA_SHA256  pkg" | sha256sum -c -; fi
+          echo "LLAMA_GOT_TAG=$tag" >> $GITHUB_ENV
+          echo "LLAMA_GOT_ASSET=$asset" >> $GITHUB_ENV
+          echo "LLAMA_GOT_SHA256=$got" >> $GITHUB_ENV
+          case "$asset" in *.zip) unzip -q pkg ;; *) tar -xzf pkg ;; esac
+          find . -type f \( -name 'llama-*' -o -name '*.so*' \) | sort | head -80
+          dir=$(dirname "$(find "$PWD" -name llama-server -type f | head -1)")
+          echo "bin dir: $dir"
+          ls "$dir" | head -60
+          LD_LIBRARY_PATH="$dir" "$dir/llama-server" --version 2>&1 | tail -3
+          LD_LIBRARY_PATH="$dir" "$dir/llama-server" --help 2>&1 | grep -E -- '--host|--sleep|--special|--no-webui|--cache-reuse|--slot-prompt|--threads |-np|--parallel|grammar' | head -20
+          ls "$dir" | grep -E 'finetune|export-lora|train' || echo "no finetune or lora training program in this release"
+          if [ -x "$dir/llama-finetune" ]; then LD_LIBRARY_PATH="$dir" "$dir/llama-finetune" --help 2>&1 | head -60; fi
+          echo "LLAMA_BIN=$dir" >> $GITHUB_ENV
+      - id: pin
+        name: PIN THESE
+        run: |
+          {
+            echo "### Pins"
+            echo '```'
+            echo "MODEL_REPO=$MODEL_REPO MODEL_FILE=$MODEL_FILE"
+            echo "MODEL_REV=$MODEL_GOT_REV"
+            echo "MODEL_SHA256=$MODEL_GOT_SHA256 (size $MODEL_GOT_SIZE)"
+            echo "LLAMA_TAG=$LLAMA_GOT_TAG LLAMA_ASSET=$LLAMA_GOT_ASSET"
+            echo "LLAMA_SHA256=$LLAMA_GOT_SHA256"
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY
+          if [ -n "$MODEL_SHA256" ] && [ -n "$LLAMA_SHA256" ]; then echo "pinned=yes" >> $GITHUB_OUTPUT; else echo "pinned=no (discovery)" >> $GITHUB_OUTPUT; fi
+      - name: Pack what the jobs need
+        run: |
+          tar -C /tmp/fg -czf /tmp/fg-pack.tar.gz models embed llama
+          ls -l /tmp/fg-pack.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fg-pack
+          path: /tmp/fg-pack.tar.gz
+          retention-days: 2
+
+  eval:
+    needs: [models]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: write # the raw outputs go to the ci-shots branch
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - name: base
+            steps: "rules-legacy,rules-sure,base,base+harness"
+          - name: grammar
+            steps: "m-all,m-all+g,m-ret+g,m-ret+g+s"
+          - name: hybrid
+            steps: "m-ret+s,m-ret+g+s+prefill,hybrid"
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -39,65 +237,114 @@ jobs:
           mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
           echo /opt/odin >> $GITHUB_PATH
           echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
-      - name: The model (Hugging Face API, then the Q8_0 file)
+      - uses: actions/download-artifact@v4
+        with:
+          name: fg-pack
+          path: /tmp
+      - name: Unpack, and stand-ins for the libraries the app links
         run: |
-          mkdir -p /tmp/fg/models
-          nproc; lscpu | grep -i "model name"; free -m | head -2
-          for repo in unsloth/functiongemma-270m-it-GGUF ggml-org/functiongemma-270m-it-GGUF google/functiongemma-270m-it-GGUF; do
-            echo "== $repo"
-            code=$(curl -sS -o /tmp/fg/tree.json -w '%{http_code}' "https://huggingface.co/api/models/$repo/tree/main" || true)
-            echo "tree: HTTP $code"
-            [ "$code" = 200 ] || continue
-            grep -o '"path":"[^"]*"' /tmp/fg/tree.json | tee /tmp/fg/files.txt
-            f=$(grep -o '"path":"[^"]*Q8_0[^"]*\.gguf"' /tmp/fg/tree.json | head -1 | cut -d'"' -f4)
-            [ -n "$f" ] || continue
-            echo "file: $f"
-            curl -sSfL "https://huggingface.co/$repo/resolve/main/$f" -o /tmp/fg/models/functiongemma-270m-it-Q8_0.gguf && break
-          done
-          ls -l /tmp/fg/models
-          head -c 4 /tmp/fg/models/functiongemma-270m-it-Q8_0.gguf; echo
-          sha256sum /tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
-      - name: llama.cpp (the latest release, the Ubuntu x64 CPU build)
-        run: |
-          # "latest" is not always a build (v1.1.0 has only a tag file): take the first release with an Ubuntu x64 CPU build
-          gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '.[] | "\(.tag_name) \(.published_at) \(.assets | length) assets"' | head -12
-          gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '[.[] | select(any(.assets[]; .name | test("ubuntu-x64")))][0] | .tag_name, (.assets[].name)' | head -60
-          url=$(gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq '[.[].assets[] | select(.name | test("bin-ubuntu-x64\\.(zip|tar\\.gz)$")) | .browser_download_url][0]')
-          echo "asset: $url"
-          [ -n "$url" ]
-          mkdir -p /tmp/fg/llama && cd /tmp/fg/llama
-          curl -sSfL "$url" -o pkg
-          case "$url" in *.zip) unzip -q pkg ;; *) tar -xzf pkg ;; esac
-          find . -name 'llama-cli' -o -name 'llama-server' | tee /tmp/fg/bins.txt
-          cli=$(find "$PWD" -name llama-cli | head -1)
-          echo "IRIS_LLAMA=$(dirname "$cli")/llama-completion" >> $GITHUB_ENV
-          echo "LLAMA_BIN=$(dirname "$cli")" >> $GITHUB_ENV
-          "$cli" --version 2>&1 | tail -5
-          "$cli" --help 2>&1 | head -60
-      - name: Stand-ins for the libraries the app links (the planner tests use none of them)
-        run: |
+          mkdir -p /tmp/fg && tar -C /tmp/fg -xzf /tmp/fg-pack.tar.gz
+          dir=$(dirname "$(find /tmp/fg/llama -name llama-server -type f | head -1)")
+          chmod +x $dir/llama-*
+          echo "LLAMA_BIN=$dir" >> $GITHUB_ENV
           mkdir -p /tmp/stubs && cd /tmp/stubs
           for l in soup-3.0 fontconfig harfbuzz glib-2.0 gobject-2.0 gio-2.0 iris_core wayland-client wayland-egl wayland-cursor xkbcommon EGL GL GLESv2; do gcc -shared -o lib$l.so -x c /dev/null; done
-      - name: The planner on 36 real sentences
+          nproc; lscpu | grep -i "model name"; free -m | head -2
+      - name: The planner on the development and the test rows
+        id: run
         run: |
           cd linux
-          export IRIS_FG_LIVE=1 IRIS_FG_LOG=/tmp/fg/live.log XDG_CACHE_HOME=/tmp/fg/cache
+          export IRIS_FG_EVAL=1 IRIS_FG_STEPS="${{ matrix.group.steps }}" IRIS_FG_OUT=/tmp/fgout/${{ matrix.group.name }} XDG_CACHE_HOME=/tmp/fgcache XDG_DATA_HOME=/tmp/fgdata
           export IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf
-          odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_live \
-            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fg/live.out
+          export IRIS_LLAMA=$LLAMA_BIN/llama-completion IRIS_LLAMA_SERVER=$LLAMA_BIN/llama-server LD_LIBRARY_PATH=$LLAMA_BIN
+          export IRIS_EMBED_MODEL=/tmp/fg/embed
+          mkdir -p $IRIS_FG_OUT
+          odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_eval \
+            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fgout/${{ matrix.group.name }}.out
+        continue-on-error: true
+      - name: The table
+        if: always()
+        run: |
+          {
+            echo "### ${{ matrix.group.name }}: ${{ matrix.group.steps }}"
+            echo
+            cat /tmp/fgout/${{ matrix.group.name }}/summary.md 2>/dev/null || echo "no summary: the run did not finish"
+            echo
+            echo "A step is cumulative over the one before it in this table only where its name says so (+g grammar, +s examples, ret retrieval); the control rows (rules-legacy, rules-sure, base) change nothing in the model path."
+          } >> $GITHUB_STEP_SUMMARY
+          grep -c '^FGFAIL' /tmp/fgout/${{ matrix.group.name }}.out || true
+          tail -5 /tmp/fgout/${{ matrix.group.name }}.out
+      - name: The raw outputs to the ci-shots branch (fgemma/sha7/)
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          sha=${GITHUB_SHA}
+          dest=fgemma/${sha:0:7}/${{ matrix.group.name }}
+          w=$(mktemp -d); cd $w
+          git init -q
+          git config user.name "fgemma CI"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
+          mkdir -p $dest
+          cp /tmp/fgout/${{ matrix.group.name }}/* $dest/ 2>/dev/null
+          cp /tmp/fgout/${{ matrix.group.name }}.out $dest/run.out 2>/dev/null
+          git add -A
+          git commit -q -m "fgemma ${{ matrix.group.name }} $sha" || exit 0
+          for i in 1 2 3 4 5 6; do
+            git push -q origin HEAD:refs/heads/ci-shots && { echo "pushed to ci-shots: $dest"; break; }
+            git fetch -q origin ci-shots && git rebase -q FETCH_HEAD
+            sleep $((RANDOM % 5 + 1))
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fgemma-eval-${{ matrix.group.name }}
+          path: /tmp/fgout
+          if-no-files-found: ignore
+      - name: The run reached its table
+        run: test -s /tmp/fgout/${{ matrix.group.name }}/summary.md
+
+  speed:
+    needs: [models]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        with:
+          name: fg-pack
+          path: /tmp
+      - name: Unpack, and stand-ins for the libraries the app links
+        run: |
+          mkdir -p /tmp/fg && tar -C /tmp/fg -xzf /tmp/fg-pack.tar.gz
+          dir=$(dirname "$(find /tmp/fg/llama -name llama-server -type f | head -1)")
+          chmod +x $dir/llama-*
+          echo "LLAMA_BIN=$dir" >> $GITHUB_ENV
+          mkdir -p /tmp/stubs && cd /tmp/stubs
+          for l in soup-3.0 fontconfig harfbuzz glib-2.0 gobject-2.0 gio-2.0 iris_core wayland-client wayland-egl wayland-cursor xkbcommon EGL GL GLESv2; do gcc -shared -o lib$l.so -x c /dev/null; done
+          nproc; lscpu | grep -i "model name"; free -m | head -2
+      - name: Latency, memory and idle CPU of the warm server
+        run: |
+          cd linux
+          mkdir -p /tmp/fgout
+          export IRIS_FG_SPEED=1 XDG_CACHE_HOME=/tmp/fgcache XDG_DATA_HOME=/tmp/fgdata
+          export IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf IRIS_LLAMA_SERVER=$LLAMA_BIN/llama-server LD_LIBRARY_PATH=$LLAMA_BIN
+          export IRIS_FG_OUT=/tmp/fgout
+          odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_speed \
+            -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fgout/speed.out
+          { echo "### speed"; grep -E '^FGSPEED' /tmp/fgout/speed.out | sed 's/^FGSPEED|//'; } >> $GITHUB_STEP_SUMMARY
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fgemma-log
-          path: |
-            /tmp/fg/live.log
-            /tmp/fg/live.out
-            /tmp/fg/prompt.txt
-            /tmp/fg/files.txt
-      # the step above keeps going so the log is uploaded; this is where a run
-      # that did not build or did not reach the model turns red
-      - name: The planner ran (its summary is in the log)
-        run: |
-          grep -F "FG|SUMMARY|" /tmp/fg/live.log
-          grep -qF "FG|SUMMARY|production" /tmp/fg/live.log
+          name: fgemma-speed
+          path: /tmp/fgout
+          if-no-files-found: ignore

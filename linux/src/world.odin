@@ -200,6 +200,18 @@ world_apply :: proc(w: ^World, c: Call) {
 		for &t in w.tabs do t.current = false
 		w.tabs[len(old)] = {id = nid, url = u, host = host, title = host, space = w.space, state = .Live, site = site_class(host), current = true}
 		w.cur_tab = nid
+	case "close_all_tabs":
+		w.tabs = nil
+		w.cur_tab = 0
+	case "new_tab", "new_private_tab":
+		nid := -(len(w.tabs) + 1)
+		old := w.tabs
+		w.tabs = make([]W_Tab, len(old) + 1, context.temp_allocator)
+		copy(w.tabs, old)
+		for &t in w.tabs do t.current = false
+		w.tabs[len(old)] = {id = nid, state = .Start, current = true, space = c.tool == "new_private_tab" ? PRIVATE_ID : w.space}
+		// a page is not in front until one is opened: cur_tab stays 0 for a start page
+		w.cur_tab = 0
 	case "new_space":
 		old := w.spaces
 		w.spaces = make([]W_Space, len(old) + 1, context.temp_allocator)

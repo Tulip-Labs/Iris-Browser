@@ -32,17 +32,27 @@ import "core:testing"
 import "core:thread"
 import "core:time"
 
-@(private="file") ESC :: "<escape>"
+FG_ESC :: "<escape>"
+@(private="file") ESC :: FG_ESC
 
 // ---------------------------------------------------------------- the prompt
 
 fg_declarations :: proc(b: ^strings.Builder, tools: []Tool_Def = nil) {
-	list := len(tools) > 0 ? tools : TOOLS[:]
+	list := len(tools) > 0 ? tools : TOOLS[:FG_TOOLS_V1]
 	for t in list {
 		fmt.sbprintf(b, "<start_function_declaration>declaration:%s{{description:%s%s%s,parameters:{{properties:{{", t.name, ESC, t.desc, ESC)
 		for p, i in t.params {
 			if i > 0 do strings.write_string(b, ",")
-			fmt.sbprintf(b, "%s:{{description:%s%s%s,type:%sSTRING%s}}", p.name, ESC, p.desc, ESC, ESC, ESC)
+			if opts := param_options(t.name, p.name); len(opts) > 0 {
+				fmt.sbprintf(b, "%s:{{description:%s%s%s,enum:[", p.name, ESC, p.desc, ESC)
+				for o, k in opts {
+					if k > 0 do strings.write_string(b, ",")
+					fmt.sbprintf(b, "%s%s%s", ESC, o, ESC)
+				}
+				fmt.sbprintf(b, "],type:%sSTRING%s}}", ESC, ESC)
+			} else {
+				fmt.sbprintf(b, "%s:{{description:%s%s%s,type:%sSTRING%s}}", p.name, ESC, p.desc, ESC, ESC, ESC)
+			}
 		}
 		strings.write_string(b, "},required:[")
 		first := true
@@ -353,7 +363,8 @@ fg_read :: proc(text, out: string) -> (Plan_Reply, bool) {
 	return {calls = fg_tidy(calls), say = say}, true
 }
 
-fg_plan :: proc(req: ^Plan_Request) -> (Plan_Reply, bool) {
+/// the planner as it was in Iris 4.0.5: one run of llama-completion with the ten tools (the baseline of the eval)
+fg_plan_legacy :: proc(req: ^Plan_Request) -> (Plan_Reply, bool) {
 	reply, _, ok := fg_plan_raw(req)
 	return reply, ok
 }

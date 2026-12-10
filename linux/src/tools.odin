@@ -27,7 +27,7 @@ call_arg :: proc(c: Call, key: string) -> string {
 	return ""
 }
 
-Param_Kind :: enum u8 { Text, Url, Tab, Space, Name }
+Param_Kind :: enum u8 { Text, Url, Tab, Space, Name, Choice }
 
 Param :: struct {
 	name:     string,
@@ -59,6 +59,43 @@ TOOLS := [?]Tool_Def{
 	{"recall", "Find what the user did or saw before, by topic and by when. Use for questions like what did I read, where did I see.", {{"query", .Text, "What to look for, with when if said (yesterday, last week)", true}}, .Read, .Search, "Look it up"},
 	{"show_downloads", "Show the downloaded files. Use for downloads.", {}, .Read, .Download, "Show downloads"},
 	{"change_palette", "Change the colour theme of Iris. Use for colors, theme or palette.", {}, .Setting, .Eye, "Change the colours"},
+	{"close_all_tabs", "Close every open tab. Use when the user says close all tabs.", {}, .Destroy, .Trash, "Finish every tab"},
+	{"new_tab", "Open a new empty tab.", {}, .Create, .Plus, "Open a new tab"},
+	{"new_private_tab", "Open a new private tab, which keeps nothing.", {}, .Create, .Mask, "Open a private tab"},
+	{"reopen_tab", "Bring back the tab that was closed last.", {}, .Create, .History, "Bring the tab back"},
+	{"set_theme", "Make Iris dark or light.", {{"mode", .Choice, "dark or light", true}}, .Setting, .Eye, "Set the theme"},
+	{"set_zoom", "Zoom the page in, out, or back to its normal size.", {{"direction", .Choice, "in, out or reset", true}}, .Setting, .Search, "Zoom the page"},
+	{"toggle_mute", "Mute or unmute the sound of the tab in front.", {}, .Setting, .Speaker_Off, "Mute the tab"},
+	{"go_back", "Go back one page in the tab in front.", {}, .Navigate, .Back, "Go back"},
+	{"go_forward", "Go forward one page in the tab in front.", {}, .Navigate, .Forward, "Go forward"},
+	{"reload_page", "Reload the page in front.", {}, .Navigate, .Reload, "Reload the page"},
+	{"read_page", "Show the page in front in the clean reader view. Use to read or summarize the page.", {}, .Navigate, .Reader, "Open the reader"},
+	{"find_in_page", "Find a word or phrase on the page in front.", {{"text", .Text, "The word or phrase to find", true}}, .Read, .Search, "Find on the page"},
+	{"save_page", "Remember the page in front, like a bookmark, so it can be recalled later.", {}, .Create, .Bookmark, "Remember the page"},
+	{"set_shields", "Turn Shields, the ad and tracker blocker, on or off for the site in front.", {{"state", .Choice, "on or off", true}}, .Setting, .Shield, "Set Shields"},
+	{"clear_data", "Forget the browsing data: closed tabs, the privacy report and site data.", {}, .Destroy, .Trash, "Forget my data"},
+}
+
+/// the tools Iris had before the model planner learned the rest: the first
+/// ten of the table (the baseline of the eval runs the model with only these)
+FG_TOOLS_V1 :: 10
+
+/// the values a Choice parameter may have
+param_options :: proc(tool, param: string) -> []string {
+	@(static) dark_light := [?]string{"dark", "light"}
+	@(static) zoom := [?]string{"in", "out", "reset"}
+	@(static) on_off := [?]string{"on", "off"}
+	switch {
+	case tool == "set_theme" && param == "mode": return dark_light[:]
+	case tool == "set_zoom" && param == "direction": return zoom[:]
+	case tool == "set_shields" && param == "state": return on_off[:]
+	}
+	return nil
+}
+
+/// a tool that is never run on a guess: the person is asked first, always
+tool_confirms :: proc(name: string) -> bool {
+	return name == "close_all_tabs" || name == "clear_data"
 }
 
 tool_by_name :: proc(name: string) -> (^Tool_Def, bool) {
@@ -92,29 +129,39 @@ url_openable :: proc(u: string) -> bool {
 /// the request, and a call that finishes a tab with none named needs the
 /// request to mean the one in front (this, current, it).
 grounded :: proc(c: Call, said0: string) -> Verdict {
-	said := strings.to_lower(said0, context.temp_allocator)
+	said := fg_fold(said0)
+	said_words := fg_words(said)
 	def, known := tool_by_name(c.tool)
 	if !known do return pass
 	for p in def.params {
-		val := strings.to_lower(strings.trim_space(call_arg(c, p.name)), context.temp_allocator)
+		// a choice (in, out, dark, on) is the model's reading of the request, not a word the person said
+		if p.kind == .Choice do continue
+		val := fg_fold(strings.trim_space(call_arg(c, p.name)))
 		if len(val) == 0 do continue
 		if p.kind == .Url {
 			u := strings.trim_prefix(strings.trim_prefix(val, "https://"), "http://")
 			u = strings.trim_suffix(strings.trim_prefix(u, "www."), "/")
-			if !strings.contains(said, u) do return no("grounded", fmt.tprintf("The request does not say %q.", val))
+			if !strings.contains(said, u) {
+				// a slip of the person's own ("youtbe.com") is not the model's invention
+				near := false
+				for w in said_words do if len(w) >= 5 && fg_one_slip(w, u) do near = true
+				if !near do return no("grounded", fmt.tprintf("The request does not say %q.", val))
+			}
 			continue
 		}
-		words := strings.fields_proc(val, proc(r: rune) -> bool { return !((r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r > 127) }, context.temp_allocator)
-		for word in words do if len(word) >= 2 && !strings.contains(said, word) {
-			return no("grounded", fmt.tprintf("The request does not say %q.", word))
+		for word in fg_words(val) {
+			if len(word) < 2 || strings.contains(said, word) do continue
+			near := false
+			for sw in said_words do if len(word) >= 4 && fg_one_slip(sw, word) do near = true
+			if !near do return no("grounded", fmt.tprintf("The request does not say %q.", word))
 		}
 	}
 	if c.tool == "finish_tab" && len(strings.trim_space(call_arg(c, "tab"))) == 0 {
-		words := strings.fields(said, context.temp_allocator)
 		this := false
-		for w in words {
-			switch strings.trim(w, ".,!?") {
-			case "this", "current", "it", "here", "that": this = true
+		for w in said_words {
+			switch w {
+			case "this", "current", "it", "here", "that", "esta", "este", "actual", "esa", "ese", "ella", "ciérrala", "cierrala", "la":
+				this = true
 			}
 		}
 		if !this do return no("clear", "Which tab? The request names one, and the call finishes the one in front.")
@@ -137,6 +184,11 @@ check_call :: proc(w: ^World, c: Call, said := "") -> Verdict {
 		v := strings.trim_space(call_arg(c, p.name))
 		if p.required && len(v) == 0 do return no("schema", fmt.tprintf("%s needs %s: %s.", c.tool, p.name, p.desc))
 		if len(v) > 2000 do return no("schema", fmt.tprintf("%s is too long.", p.name))
+		if p.kind == .Choice && len(v) > 0 {
+			ok := false
+			for o in param_options(c.tool, p.name) do if strings.equal_fold(o, v) do ok = true
+			if !ok do return no("schema", fmt.tprintf("%s must be one of: %s.", p.name, strings.join(param_options(c.tool, p.name), ", ", context.temp_allocator)))
+		}
 	}
 	switch c.tool {
 	case "open_url":
@@ -162,6 +214,14 @@ check_call :: proc(w: ^World, c: Call, said := "") -> Verdict {
 		case .Found:
 			if t, ok := world_tab(w, id); ok && t.state == .Start do return no("exists", "That is the start page, not a tab with a page.")
 		}
+	case "close_all_tabs":
+		any_tab := false
+		for t in w.tabs do if t.state != .Start do any_tab = true
+		if !any_tab do return no("exists", "There is no tab to finish.")
+	case "go_back", "go_forward", "reload_page", "read_page", "find_in_page", "save_page", "toggle_mute", "set_zoom", "set_shields":
+		// these act on the page in front
+		front, ok := world_tab(w, w.cur_tab)
+		if !ok || front.state == .Start do return no("exists", "There is no page in front to do that to.")
 	case "new_space":
 		name := strings.trim_space(call_arg(c, "name"))
 		if len(name) > 40 do return no("schema", "A space's name is at most 40 characters.")

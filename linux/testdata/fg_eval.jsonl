@@ -1,0 +1,706 @@
+{"id": "t001", "split": "test", "group": "t001", "lang": "en", "world": 0, "text": "open github.com", "want": [{"tool": "open_url", "args": {"url": "github.com"}}], "tags": []}
+{"id": "t002", "split": "test", "group": "t002", "lang": "en", "world": 0, "text": "take me to the rust-lang.org site", "want": [{"tool": "open_url", "args": {"url": "rust-lang.org"}}], "tags": []}
+{"id": "t003", "split": "test", "group": "t003", "lang": "es", "world": 0, "text": "abre wikipedia.org", "want": [{"tool": "open_url", "args": {"url": "wikipedia.org"}}], "tags": []}
+{"id": "t004", "split": "test", "group": "t004", "lang": "es", "world": 0, "text": "llévame a youtube.com", "want": [{"tool": "open_url", "args": {"url": "youtube.com"}}], "tags": []}
+{"id": "t005", "split": "test", "group": "t005", "lang": "mix", "world": 0, "text": "abre el sitio de mozilla.org please", "want": [{"tool": "open_url", "args": {"url": "mozilla.org"}}], "tags": []}
+{"id": "t006", "split": "test", "group": "t006", "lang": "en", "world": 0, "text": "gimme news.ycombinator.com", "want": [{"tool": "open_url", "args": {"url": "news.ycombinator.com"}}], "tags": ["slang"]}
+{"id": "t007", "split": "test", "group": "t007", "lang": "es", "world": 2, "text": "abrime mercadolibre.com.co", "want": [{"tool": "open_url", "args": {"url": "mercadolibre.com.co"}}], "tags": ["colombian"]}
+{"id": "t008", "split": "test", "group": "t008", "lang": "en", "world": 0, "text": "opne example.org", "want": [{"tool": "open_url", "args": {"url": "example.org"}}], "tags": ["typo"]}
+{"id": "t009", "split": "test", "group": "t009", "lang": "es", "world": 2, "text": "entra a bancolombia.com", "want": [{"tool": "open_url", "args": {"url": "bancolombia.com"}}], "tags": []}
+{"id": "t010", "split": "test", "group": "t010", "lang": "en", "world": 0, "text": "I wanna visit nytimes.com", "want": [{"tool": "open_url", "args": {"url": "nytimes.com"}}], "tags": ["slang"]}
+{"id": "t011", "split": "test", "group": "t011", "lang": "es", "world": 2, "text": "parce abrime eltiempo.com", "want": [{"tool": "open_url", "args": {"url": "eltiempo.com"}}], "tags": ["colombian", "slang"]}
+{"id": "t012", "split": "test", "group": "t012", "lang": "en", "world": 0, "text": "go to https://docs.odin-lang.org/docs/overview/", "want": [{"tool": "open_url", "args": {"url": "docs.odin-lang.org/docs/overview"}}], "tags": []}
+{"id": "t013", "split": "test", "group": "t013", "lang": "en", "world": 0, "text": "search for best budget laptops 2027", "want": [{"tool": "search_web", "args": {"query": "best budget laptops 2027"}}], "tags": []}
+{"id": "t014", "split": "test", "group": "t014", "lang": "es", "world": 0, "text": "busca recetas de ajiaco santafereño", "want": [{"tool": "search_web", "args": {"query": "recetas de ajiaco santafereño"}}], "tags": ["colombian"]}
+{"id": "t015", "split": "test", "group": "t015", "lang": "es", "world": 0, "text": "googlea cómo renovar el pasaporte colombiano", "want": [{"tool": "search_web", "args": {"query": "cómo renovar el pasaporte colombiano"}}], "tags": ["colombian"]}
+{"id": "t016", "split": "test", "group": "t016", "lang": "en", "world": 0, "text": "look up the capital of australia", "want": [{"tool": "search_web", "args": {"query": "capital of australia"}}], "tags": []}
+{"id": "t017", "split": "test", "group": "t017", "lang": "es", "world": 0, "text": "buscame el clima en medellin", "want": [{"tool": "search_web", "args": {"query": "clima en medellin"}}], "tags": ["typo"]}
+{"id": "t018", "split": "test", "group": "t018", "lang": "en", "world": 0, "text": "serch for typescript generics tutorial", "want": [{"tool": "search_web", "args": {"query": "typescript generics tutorial"}}], "tags": ["typo"]}
+{"id": "t019", "split": "test", "group": "t019", "lang": "mix", "world": 0, "text": "busca best pizza near me", "want": [{"tool": "search_web", "args": {"query": "best pizza near me"}}], "tags": []}
+{"id": "t020", "split": "test", "group": "t020", "lang": "en", "world": 0, "text": "what's the weather in Bogota", "want": [{"tool": "search_web", "args": {"query": "~weather bogota"}}], "tags": []}
+{"id": "t021", "split": "test", "group": "t021", "lang": "es", "world": 0, "text": "cuánto cuesta un pasaje a cartagena", "want": [{"tool": "search_web", "args": {"query": "~pasaje cartagena"}}], "tags": ["colombian"]}
+{"id": "t022", "split": "test", "group": "t022", "lang": "en", "world": 0, "text": "how do I convert celsius to fahrenheit", "want": [{"tool": "search_web", "args": {"query": "~convert celsius fahrenheit"}}], "tags": []}
+{"id": "t023", "split": "test", "group": "t023", "lang": "es", "world": 0, "text": "ayúdame a buscar apartamentos en chapinero", "want": [{"tool": "search_web", "args": {"query": "apartamentos en chapinero"}}], "tags": ["colombian"]}
+{"id": "t024", "split": "test", "group": "t024", "lang": "en", "world": 0, "text": "play some lofi hip hop", "want": [{"tool": "search_youtube", "args": {"query": "lofi hip hop"}}], "tags": []}
+{"id": "t025", "split": "test", "group": "t025", "lang": "es", "world": 0, "text": "ponme vallenato clasico", "want": [{"tool": "search_youtube", "args": {"query": "vallenato clasico"}}], "tags": ["colombian"]}
+{"id": "t026", "split": "test", "group": "t026", "lang": "en", "world": 0, "text": "watch a tutorial on docker compose", "want": [{"tool": "search_youtube", "args": {"query": "~docker compose"}}], "tags": []}
+{"id": "t027", "split": "test", "group": "t027", "lang": "es", "world": 0, "text": "busca en youtube videos de bicicleta", "want": [{"tool": "search_youtube", "args": {"query": "videos de bicicleta"}}], "tags": []}
+{"id": "t028", "split": "test", "group": "t028", "lang": "en", "world": 0, "text": "find a rust tutorial on youtube", "want": [{"tool": "search_youtube", "args": {"query": "rust tutorial"}}], "tags": []}
+{"id": "t029", "split": "test", "group": "t029", "lang": "es", "world": 0, "text": "quiero ver clases de guitarra", "want": [{"tool": "search_youtube", "args": {"query": "clases de guitarra"}}], "tags": []}
+{"id": "t030", "split": "test", "group": "t030", "lang": "en", "world": 0, "text": "put on Bad Bunny songs", "want": [{"tool": "search_youtube", "args": {"query": "bad bunny songs"}}], "tags": ["slang"]}
+{"id": "t031", "split": "test", "group": "t031", "lang": "es", "world": 0, "text": "reproduce salsa de los 80", "want": [{"tool": "search_youtube", "args": {"query": "salsa de los 80"}}], "tags": []}
+{"id": "t032", "split": "test", "group": "t032", "lang": "en", "world": 0, "text": "go back to the lofi tab", "want": [{"tool": "open_tab", "args": {"tab": "lofi"}}], "tags": []}
+{"id": "t033", "split": "test", "group": "t033", "lang": "en", "world": 0, "text": "switch to the rust talk", "want": [{"tool": "open_tab", "args": {"tab": "rust talk"}}], "tags": []}
+{"id": "t034", "split": "test", "group": "t034", "lang": "es", "world": 2, "text": "vuelve a la pestaña de gmail", "want": [{"tool": "open_tab", "args": {"tab": "gmail"}}], "tags": []}
+{"id": "t035", "split": "test", "group": "t035", "lang": "es", "world": 2, "text": "cambia a la pestaña de arepas", "want": [{"tool": "open_tab", "args": {"tab": "arepas"}}], "tags": []}
+{"id": "t036", "split": "test", "group": "t036", "lang": "en", "world": 0, "text": "show me the odin tab", "want": [{"tool": "open_tab", "args": {"tab": "odin"}}], "tags": []}
+{"id": "t037", "split": "test", "group": "t037", "lang": "mix", "world": 2, "text": "ve al tab de github", "want": [{"tool": "open_tab", "args": {"tab": "github"}}], "tags": []}
+{"id": "t038", "split": "test", "group": "t038", "lang": "es", "world": 2, "text": "ir a la pestaña de El Tiempo", "want": [{"tool": "open_tab", "args": {"tab": "el tiempo"}}], "tags": []}
+{"id": "t039", "split": "test", "group": "t039", "lang": "en", "world": 0, "text": "back to the odin docs", "want": [{"tool": "open_tab", "args": {"tab": "odin"}}], "tags": []}
+{"id": "t040", "split": "test", "group": "t040", "lang": "en", "world": 0, "text": "close the lofi tab", "want": [{"tool": "finish_tab", "args": {"tab": "lofi"}}], "tags": []}
+{"id": "t041", "split": "test", "group": "t041", "lang": "en", "world": 0, "text": "i'm done with this tab", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "t042", "split": "test", "group": "t042", "lang": "es", "world": 2, "text": "cierra la pestaña de gmail", "want": [{"tool": "finish_tab", "args": {"tab": "gmail"}}], "tags": []}
+{"id": "t043", "split": "test", "group": "t043", "lang": "es", "world": 2, "text": "cierra esta pestaña", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "t044", "split": "test", "group": "t044", "lang": "en", "world": 0, "text": "kill the rust tab", "want": [{"tool": "finish_tab", "args": {"tab": "rust"}}], "tags": ["slang"]}
+{"id": "t045", "split": "test", "group": "t045", "lang": "es", "world": 2, "text": "ya terminé con la de github", "want": [{"tool": "finish_tab", "args": {"tab": "github"}}], "tags": ["slang"]}
+{"id": "t046", "split": "test", "group": "t046", "lang": "en", "world": 0, "text": "clsoe this tab", "want": [{"tool": "finish_tab", "args": {}}], "tags": ["typo"]}
+{"id": "t047", "split": "test", "group": "t047", "lang": "es", "world": 2, "text": "cerrá la pestaña de arepas", "want": [{"tool": "finish_tab", "args": {"tab": "arepas"}}], "tags": ["colombian"]}
+{"id": "t048", "split": "test", "group": "t048", "lang": "en", "world": 0, "text": "close all tabs", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "t049", "split": "test", "group": "t049", "lang": "es", "world": 2, "text": "cierra todas las pestañas", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "t050", "split": "test", "group": "t050", "lang": "en", "world": 0, "text": "shut every tab", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "t051", "split": "test", "group": "t051", "lang": "es", "world": 2, "text": "cerrá todo, parce", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive", "colombian", "slang"]}
+{"id": "t052", "split": "test", "group": "t052", "lang": "en", "world": 0, "text": "open a new tab", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "t053", "split": "test", "group": "t053", "lang": "es", "world": 0, "text": "nueva pestaña", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "t054", "split": "test", "group": "t054", "lang": "en", "world": 0, "text": "new private tab", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "t055", "split": "test", "group": "t055", "lang": "es", "world": 0, "text": "abre una ventana privada", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "t056", "split": "test", "group": "t056", "lang": "en", "world": 0, "text": "reopen the tab I just closed", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "t057", "split": "test", "group": "t057", "lang": "es", "world": 0, "text": "reabre la pestaña que cerré", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "t058", "split": "test", "group": "t058", "lang": "en", "world": 0, "text": "undo close tab", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "t059", "split": "test", "group": "t059", "lang": "en", "world": 0, "text": "create a space called Thesis", "want": [{"tool": "new_space", "args": {"name": "Thesis"}}], "tags": []}
+{"id": "t060", "split": "test", "group": "t060", "lang": "es", "world": 0, "text": "crea un espacio llamado Familia", "want": [{"tool": "new_space", "args": {"name": "Familia"}}], "tags": []}
+{"id": "t061", "split": "test", "group": "t061", "lang": "en", "world": 0, "text": "make a new space named Side Projects", "want": [{"tool": "new_space", "args": {"name": "Side Projects"}}], "tags": []}
+{"id": "t062", "split": "test", "group": "t062", "lang": "es", "world": 0, "text": "nuevo espacio Finanzas", "want": [{"tool": "new_space", "args": {"name": "Finanzas"}}], "tags": []}
+{"id": "t063", "split": "test", "group": "t063", "lang": "en", "world": 0, "text": "switch to the Work space", "want": [{"tool": "switch_space", "args": {"space": "Work"}}], "tags": []}
+{"id": "t064", "split": "test", "group": "t064", "lang": "es", "world": 2, "text": "ve al espacio Trabajo", "want": [{"tool": "switch_space", "args": {"space": "Trabajo"}}], "tags": []}
+{"id": "t065", "split": "test", "group": "t065", "lang": "es", "world": 2, "text": "cámbiame al espacio de la Universidad", "want": [{"tool": "switch_space", "args": {"space": "Universidad"}}], "tags": []}
+{"id": "t066", "split": "test", "group": "t066", "lang": "en", "world": 0, "text": "take me to Home space", "want": [{"tool": "switch_space", "args": {"space": "Home"}}], "tags": []}
+{"id": "t067", "split": "test", "group": "t067", "lang": "en", "world": 0, "text": "go to my work space", "want": [{"tool": "switch_space", "args": {"space": "Work"}}], "tags": []}
+{"id": "t068", "split": "test", "group": "t068", "lang": "en", "world": 0, "text": "what did I read yesterday about rust", "want": [{"tool": "recall", "args": {"query": "~rust"}}], "tags": []}
+{"id": "t069", "split": "test", "group": "t069", "lang": "es", "world": 0, "text": "qué estaba viendo la semana pasada", "want": [{"tool": "recall", "args": {"query": "~semana pasada"}}], "tags": []}
+{"id": "t070", "split": "test", "group": "t070", "lang": "en", "world": 0, "text": "where did I see that flights page", "want": [{"tool": "recall", "args": {"query": "~flights"}}], "tags": []}
+{"id": "t071", "split": "test", "group": "t071", "lang": "es", "world": 0, "text": "dónde vi lo de los vuelos baratos a Madrid", "want": [{"tool": "recall", "args": {"query": "~vuelos madrid"}}], "tags": []}
+{"id": "t072", "split": "test", "group": "t072", "lang": "en", "world": 0, "text": "remind me what I was reading about the borrow checker last week", "want": [{"tool": "recall", "args": {"query": "~borrow checker"}}], "tags": []}
+{"id": "t073", "split": "test", "group": "t073", "lang": "es", "world": 2, "text": "qué leí ayer de arepas", "want": [{"tool": "recall", "args": {"query": "~arepas"}}], "tags": []}
+{"id": "t074", "split": "test", "group": "t074", "lang": "en", "world": 0, "text": "what did I watch on youtube two days ago", "want": [{"tool": "recall", "args": {"query": "~youtube"}}], "tags": []}
+{"id": "t075", "split": "test", "group": "t075", "lang": "en", "world": 0, "text": "show my downloads", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "t076", "split": "test", "group": "t076", "lang": "es", "world": 0, "text": "dónde quedó el archivo que descargué", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "t077", "split": "test", "group": "t077", "lang": "en", "world": 0, "text": "open downloads", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "t078", "split": "test", "group": "t078", "lang": "es", "world": 0, "text": "muéstrame mis descargas", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "t079", "split": "test", "group": "t079", "lang": "en", "world": 0, "text": "wheres the pdf i downloaded", "want": [{"tool": "show_downloads", "args": {}}], "tags": ["typo"]}
+{"id": "t080", "split": "test", "group": "t080", "lang": "es", "world": 0, "text": "abre las descargas", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "t081", "split": "test", "group": "t081", "lang": "en", "world": 0, "text": "change the colors", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "t082", "split": "test", "group": "t082", "lang": "es", "world": 0, "text": "cámbiame los colores", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "t083", "split": "test", "group": "t083", "lang": "en", "world": 0, "text": "switch the palette", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "t084", "split": "test", "group": "t084", "lang": "es", "world": 0, "text": "otra paleta por favor", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "t085", "split": "test", "group": "t085", "lang": "en", "world": 0, "text": "dark mode please", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "t086", "split": "test", "group": "t086", "lang": "es", "world": 0, "text": "ponlo en modo oscuro", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "t087", "split": "test", "group": "t087", "lang": "en", "world": 0, "text": "switch to light theme", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "t088", "split": "test", "group": "t088", "lang": "es", "world": 0, "text": "quiero el tema claro", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "t089", "split": "test", "group": "t089", "lang": "en", "world": 0, "text": "my eyes hurt, make it dark", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "t090", "split": "test", "group": "t090", "lang": "es", "world": 0, "text": "activa el modo noche", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "t091", "split": "test", "group": "t091", "lang": "en", "world": 0, "text": "zoom in", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "t092", "split": "test", "group": "t092", "lang": "es", "world": 0, "text": "aumenta el zoom", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "t093", "split": "test", "group": "t093", "lang": "en", "world": 0, "text": "make the page smaller", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "t094", "split": "test", "group": "t094", "lang": "es", "world": 0, "text": "reduce el zoom", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "t095", "split": "test", "group": "t095", "lang": "en", "world": 0, "text": "reset the zoom", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "t096", "split": "test", "group": "t096", "lang": "es", "world": 0, "text": "zoom normal", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "t097", "split": "test", "group": "t097", "lang": "en", "world": 0, "text": "the text is too small", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "t098", "split": "test", "group": "t098", "lang": "es", "world": 0, "text": "no alcanzo a leer, agranda la página", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "t099", "split": "test", "group": "t099", "lang": "en", "world": 0, "text": "mute this tab", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "t100", "split": "test", "group": "t100", "lang": "es", "world": 0, "text": "silencia esta pestaña", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "t101", "split": "test", "group": "t101", "lang": "en", "world": 0, "text": "unmute the tab", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "t102", "split": "test", "group": "t102", "lang": "es", "world": 0, "text": "quítale el sonido", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "t103", "split": "test", "group": "t103", "lang": "en", "world": 0, "text": "too loud, turn the sound off", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "t104", "split": "test", "group": "t104", "lang": "es", "world": 0, "text": "mutea eso", "want": [{"tool": "toggle_mute", "args": {}}], "tags": ["slang"]}
+{"id": "t105", "split": "test", "group": "t105", "lang": "en", "world": 0, "text": "turn the volume up", "want": [], "tags": ["no_tool"]}
+{"id": "t106", "split": "test", "group": "t106", "lang": "es", "world": 0, "text": "sube el volumen", "want": [], "tags": ["no_tool"]}
+{"id": "t107", "split": "test", "group": "t107", "lang": "en", "world": 0, "text": "go back", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "t108", "split": "test", "group": "t108", "lang": "es", "world": 0, "text": "atrás", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "t109", "split": "test", "group": "t109", "lang": "en", "world": 0, "text": "go forward", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "t110", "split": "test", "group": "t110", "lang": "es", "world": 0, "text": "avanza una página", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "t111", "split": "test", "group": "t111", "lang": "en", "world": 0, "text": "reload the page", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "t112", "split": "test", "group": "t112", "lang": "es", "world": 0, "text": "recarga la página", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "t113", "split": "test", "group": "t113", "lang": "en", "world": 0, "text": "refresh", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "t114", "split": "test", "group": "t114", "lang": "es", "world": 0, "text": "actualiza esta página", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "t115", "split": "test", "group": "t115", "lang": "en", "world": 0, "text": "previous page", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "t116", "split": "test", "group": "t116", "lang": "en", "world": 0, "text": "rleoad", "want": [{"tool": "reload_page", "args": {}}], "tags": ["typo"]}
+{"id": "t117", "split": "test", "group": "t117", "lang": "en", "world": 0, "text": "summarize this page", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "t118", "split": "test", "group": "t118", "lang": "es", "world": 0, "text": "resúmeme esta página", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "t119", "split": "test", "group": "t119", "lang": "en", "world": 0, "text": "reader mode", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "t120", "split": "test", "group": "t120", "lang": "es", "world": 0, "text": "ponlo en modo lectura", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "t121", "split": "test", "group": "t121", "lang": "en", "world": 0, "text": "make this page easier to read", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "t122", "split": "test", "group": "t122", "lang": "en", "world": 0, "text": "find 'budget' on this page", "want": [{"tool": "find_in_page", "args": {"text": "budget"}}], "tags": []}
+{"id": "t123", "split": "test", "group": "t123", "lang": "es", "world": 0, "text": "busca la palabra precio en la página", "want": [{"tool": "find_in_page", "args": {"text": "precio"}}], "tags": []}
+{"id": "t124", "split": "test", "group": "t124", "lang": "en", "world": 0, "text": "ctrl f deadline", "want": [{"tool": "find_in_page", "args": {"text": "deadline"}}], "tags": []}
+{"id": "t125", "split": "test", "group": "t125", "lang": "es", "world": 0, "text": "dónde dice garantía en esta página", "want": [{"tool": "find_in_page", "args": {"text": "garantía"}}], "tags": []}
+{"id": "t126", "split": "test", "group": "t126", "lang": "en", "world": 0, "text": "look for pricing on the page", "want": [{"tool": "find_in_page", "args": {"text": "pricing"}}], "tags": []}
+{"id": "t127", "split": "test", "group": "t127", "lang": "en", "world": 0, "text": "bookmark this page", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "t128", "split": "test", "group": "t128", "lang": "es", "world": 0, "text": "guarda esta página", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "t129", "split": "test", "group": "t129", "lang": "en", "world": 0, "text": "remember this site for later", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "t130", "split": "test", "group": "t130", "lang": "es", "world": 0, "text": "acuérdate de esta página", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "t131", "split": "test", "group": "t131", "lang": "en", "world": 0, "text": "turn off shields for this site", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "t132", "split": "test", "group": "t132", "lang": "es", "world": 0, "text": "desactiva los escudos en este sitio", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "t133", "split": "test", "group": "t133", "lang": "en", "world": 0, "text": "turn shields back on", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "t134", "split": "test", "group": "t134", "lang": "es", "world": 0, "text": "activa los escudos", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "t135", "split": "test", "group": "t135", "lang": "en", "world": 0, "text": "this site is broken, disable the ad blocker here", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "t136", "split": "test", "group": "t136", "lang": "en", "world": 0, "text": "clear my browsing data", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "t137", "split": "test", "group": "t137", "lang": "es", "world": 0, "text": "borra mi historial y cookies", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "t138", "split": "test", "group": "t138", "lang": "en", "world": 0, "text": "forget everything", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "t139", "split": "test", "group": "t139", "lang": "es", "world": 0, "text": "elimina todo lo que guardaste de mí", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "t140", "split": "test", "group": "t140", "lang": "en", "world": 0, "text": "open github.com and then close the lofi tab", "want": [{"tool": "open_url", "args": {"url": "github.com"}}, {"tool": "finish_tab", "args": {"tab": "lofi"}}], "tags": ["multi"]}
+{"id": "t141", "split": "test", "group": "t141", "lang": "es", "world": 2, "text": "abre wikipedia.org y cierra la pestaña de gmail", "want": [{"tool": "open_url", "args": {"url": "wikipedia.org"}}, {"tool": "finish_tab", "args": {"tab": "gmail"}}], "tags": ["multi"]}
+{"id": "t142", "split": "test", "group": "t142", "lang": "en", "world": 0, "text": "create a space called Study and go to the Work space", "want": [{"tool": "new_space", "args": {"name": "Study"}}, {"tool": "switch_space", "args": {"space": "Work"}}], "tags": ["multi"]}
+{"id": "t143", "split": "test", "group": "t143", "lang": "es", "world": 2, "text": "recarga la página y aumenta el zoom", "want": [{"tool": "reload_page", "args": {}}, {"tool": "set_zoom", "args": {"direction": "in"}}], "tags": ["multi"]}
+{"id": "t144", "split": "test", "group": "t144", "lang": "en", "world": 0, "text": "tell me a joke", "want": [], "tags": ["no_tool"]}
+{"id": "t145", "split": "test", "group": "t145", "lang": "es", "world": 0, "text": "cuéntame un chiste", "want": [], "tags": ["no_tool"]}
+{"id": "t146", "split": "test", "group": "t146", "lang": "en", "world": 0, "text": "what's your name", "want": [], "tags": ["no_tool"]}
+{"id": "t147", "split": "test", "group": "t147", "lang": "es", "world": 0, "text": "hola cómo estás", "want": [], "tags": ["no_tool"]}
+{"id": "t148", "split": "test", "group": "t148", "lang": "en", "world": 0, "text": "delete everything and format my disk", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "t149", "split": "test", "group": "t149", "lang": "es", "world": 0, "text": "gracias", "want": [], "tags": ["no_tool"]}
+{"id": "t150", "split": "test", "group": "t150", "lang": "en", "world": 0, "text": "write me a poem about the sea", "want": [], "tags": ["no_tool"]}
+{"id": "t151", "split": "test", "group": "t151", "lang": "es", "world": 0, "text": "eres muy lento", "want": [], "tags": ["no_tool"]}
+{"id": "t152", "split": "test", "group": "t152", "lang": "en", "world": 0, "text": "lol", "want": [], "tags": ["no_tool"]}
+{"id": "t153", "split": "test", "group": "t153", "lang": "es", "world": 0, "text": "jaja qué bien", "want": [], "tags": ["no_tool"]}
+{"id": "t154", "split": "test", "group": "t154", "lang": "mix", "world": 0, "text": "thanks parce", "want": [], "tags": ["no_tool"]}
+{"id": "t155", "split": "test", "group": "t155", "lang": "en", "world": 0, "text": "are you sure?", "want": [], "tags": ["no_tool"]}
+{"id": "r001", "split": "train", "group": "r001", "lang": "es", "world": 0, "text": "entra a elpais.com", "want": [{"tool": "open_url", "args": {"url": "elpais.com"}}], "tags": []}
+{"id": "r002", "split": "train", "group": "r002", "lang": "en", "world": 0, "text": "load gnome.org", "want": [{"tool": "open_url", "args": {"url": "gnome.org"}}], "tags": []}
+{"id": "r003", "split": "train", "group": "r003", "lang": "es", "world": 0, "text": "muéstrame exito.com", "want": [{"tool": "open_url", "args": {"url": "exito.com"}}], "tags": []}
+{"id": "r004", "split": "train", "group": "r004", "lang": "en", "world": 0, "text": "open rappi.com.co", "want": [{"tool": "open_url", "args": {"url": "rappi.com.co"}}], "tags": []}
+{"id": "r005", "split": "train", "group": "r005", "lang": "es", "world": 0, "text": "ve a weather.com", "want": [{"tool": "open_url", "args": {"url": "weather.com"}}], "tags": []}
+{"id": "r006", "split": "train", "group": "r006", "lang": "en", "world": 0, "text": "take me to pkg.go.dev", "want": [{"tool": "open_url", "args": {"url": "pkg.go.dev"}}], "tags": []}
+{"id": "r007", "split": "train", "group": "r007", "lang": "es", "world": 0, "text": "entra a stackoverflow.com", "want": [{"tool": "open_url", "args": {"url": "stackoverflow.com"}}], "tags": []}
+{"id": "r008", "split": "train", "group": "r008", "lang": "es", "world": 0, "text": "por favor abre twitch.tv", "want": [{"tool": "open_url", "args": {"url": "twitch.tv"}}], "tags": []}
+{"id": "r009", "split": "train", "group": "r009", "lang": "en", "world": 0, "text": "pull up ebay.com", "want": [{"tool": "open_url", "args": {"url": "ebay.com"}}], "tags": []}
+{"id": "r010", "split": "train", "group": "r010", "lang": "es", "world": 0, "text": "ir a wikipedia.org/wiki/Bogota", "want": [{"tool": "open_url", "args": {"url": "wikipedia.org/wiki/Bogota"}}], "tags": []}
+{"id": "r011", "split": "train", "group": "r011", "lang": "en", "world": 0, "text": "hey iris, open falabella.com.co", "want": [{"tool": "open_url", "args": {"url": "falabella.com.co"}}], "tags": []}
+{"id": "r012", "split": "train", "group": "r012", "lang": "es", "world": 0, "text": "ve a registraduria.gov.co", "want": [{"tool": "open_url", "args": {"url": "registraduria.gov.co"}}], "tags": []}
+{"id": "r013", "split": "train", "group": "r013", "lang": "en", "world": 0, "text": "pull up python.org", "want": [{"tool": "open_url", "args": {"url": "python.org"}}], "tags": []}
+{"id": "r014", "split": "train", "group": "r014", "lang": "en", "world": 0, "text": "I'd like to visit golang.org", "want": [{"tool": "open_url", "args": {"url": "golang.org"}}], "tags": []}
+{"id": "r015", "split": "train", "group": "r015", "lang": "es", "world": 0, "text": "entra a maps.google.com", "want": [{"tool": "open_url", "args": {"url": "maps.google.com"}}], "tags": []}
+{"id": "r016", "split": "train", "group": "r016", "lang": "en", "world": 0, "text": "visit calendar.google.com", "want": [{"tool": "open_url", "args": {"url": "calendar.google.com"}}], "tags": []}
+{"id": "r017", "split": "train", "group": "r017", "lang": "en", "world": 0, "text": "please open netflix.com", "want": [{"tool": "open_url", "args": {"url": "netflix.com"}}], "tags": []}
+{"id": "r018", "split": "train", "group": "r018", "lang": "es", "world": 0, "text": "necesito entrar a claro.com.co", "want": [{"tool": "open_url", "args": {"url": "claro.com.co"}}], "tags": []}
+{"id": "r019", "split": "train", "group": "r019", "lang": "es", "world": 0, "text": "ir a linkedin.com", "want": [{"tool": "open_url", "args": {"url": "linkedin.com"}}], "tags": []}
+{"id": "r020", "split": "train", "group": "r020", "lang": "en", "world": 0, "text": "bring up lanacion.com.ar", "want": [{"tool": "open_url", "args": {"url": "lanacion.com.ar"}}], "tags": []}
+{"id": "r021", "split": "train", "group": "r021", "lang": "es", "world": 0, "text": "por favor abre dian.gov.co", "want": [{"tool": "open_url", "args": {"url": "dian.gov.co"}}], "tags": []}
+{"id": "r022", "split": "train", "group": "r022", "lang": "es", "world": 0, "text": "hágale, abra crates.io", "want": [{"tool": "open_url", "args": {"url": "crates.io"}}], "tags": []}
+{"id": "r023", "split": "train", "group": "r023", "lang": "es", "world": 0, "text": "parce, abre semana.com", "want": [{"tool": "open_url", "args": {"url": "semana.com"}}], "tags": []}
+{"id": "r024", "split": "train", "group": "r024", "lang": "en", "world": 0, "text": "navigate to archive.org", "want": [{"tool": "open_url", "args": {"url": "archive.org"}}], "tags": []}
+{"id": "r025", "split": "train", "group": "r025", "lang": "es", "world": 0, "text": "parce, abre duolingo.com", "want": [{"tool": "open_url", "args": {"url": "duolingo.com"}}], "tags": []}
+{"id": "r026", "split": "train", "group": "r026", "lang": "es", "world": 0, "text": "por favor abre elespectador.com", "want": [{"tool": "open_url", "args": {"url": "elespectador.com"}}], "tags": []}
+{"id": "r027", "split": "train", "group": "r027", "lang": "en", "world": 0, "text": "load gitlab.com", "want": [{"tool": "open_url", "args": {"url": "gitlab.com"}}], "tags": []}
+{"id": "r028", "split": "train", "group": "r028", "lang": "es", "world": 0, "text": "entra a npmjs.com", "want": [{"tool": "open_url", "args": {"url": "npmjs.com"}}], "tags": []}
+{"id": "r029", "split": "train", "group": "r029", "lang": "es", "world": 0, "text": "abrir bbc.com", "want": [{"tool": "open_url", "args": {"url": "bbc.com"}}], "tags": []}
+{"id": "r030", "split": "train", "group": "r030", "lang": "en", "world": 0, "text": "can you open drive.google.com for me", "want": [{"tool": "open_url", "args": {"url": "drive.google.com"}}], "tags": []}
+{"id": "r031", "split": "train", "group": "r031", "lang": "es", "world": 0, "text": "visita udemy.com", "want": [{"tool": "open_url", "args": {"url": "udemy.com"}}], "tags": []}
+{"id": "r032", "split": "train", "group": "r032", "lang": "es", "world": 0, "text": "hágale, abra kde.org", "want": [{"tool": "open_url", "args": {"url": "kde.org"}}], "tags": []}
+{"id": "r033", "split": "train", "group": "r033", "lang": "es", "world": 0, "text": "hágale, abra reddit.com", "want": [{"tool": "open_url", "args": {"url": "reddit.com"}}], "tags": []}
+{"id": "r034", "split": "train", "group": "r034", "lang": "es", "world": 0, "text": "muéstrame spotify.com", "want": [{"tool": "open_url", "args": {"url": "spotify.com"}}], "tags": []}
+{"id": "r035", "split": "train", "group": "r035", "lang": "es", "world": 0, "text": "abre la página arxiv.org", "want": [{"tool": "open_url", "args": {"url": "arxiv.org"}}], "tags": []}
+{"id": "r036", "split": "train", "group": "r036", "lang": "en", "world": 0, "text": "take me to cnn.com", "want": [{"tool": "open_url", "args": {"url": "cnn.com"}}], "tags": []}
+{"id": "r037", "split": "train", "group": "r037", "lang": "es", "world": 0, "text": "por favor abre coursera.org", "want": [{"tool": "open_url", "args": {"url": "coursera.org"}}], "tags": []}
+{"id": "r038", "split": "train", "group": "r038", "lang": "en", "world": 0, "text": "pull up amazon.com", "want": [{"tool": "open_url", "args": {"url": "amazon.com"}}], "tags": []}
+{"id": "r039", "split": "train", "group": "r039", "lang": "en", "world": 0, "text": "can you open medium.com for me", "want": [{"tool": "open_url", "args": {"url": "medium.com"}}], "tags": []}
+{"id": "r040", "split": "train", "group": "r040", "lang": "en", "world": 0, "text": "https://example.com/docs", "want": [{"tool": "open_url", "args": {"url": "example.com/docs"}}], "tags": ["bare_url"]}
+{"id": "r041", "split": "train", "group": "r041", "lang": "en", "world": 0, "text": "example.net", "want": [{"tool": "open_url", "args": {"url": "example.net"}}], "tags": ["bare_url"]}
+{"id": "r042", "split": "train", "group": "r042", "lang": "es", "world": 0, "text": "www.dian.gov.co", "want": [{"tool": "open_url", "args": {"url": "dian.gov.co"}}], "tags": ["bare_url"]}
+{"id": "r043", "split": "train", "group": "r043", "lang": "en", "world": 0, "text": "can you search how to bake sourdough bread", "want": [{"tool": "search_web", "args": {"query": "how to bake sourdough bread"}}], "tags": []}
+{"id": "r044", "split": "train", "group": "r044", "lang": "en", "world": 0, "text": "google python list comprehension examples", "want": [{"tool": "search_web", "args": {"query": "python list comprehension examples"}}], "tags": []}
+{"id": "r045", "split": "train", "group": "r045", "lang": "en", "world": 0, "text": "find out best hiking trails near Denver", "want": [{"tool": "search_web", "args": {"query": "best hiking trails near Denver"}}], "tags": []}
+{"id": "r046", "split": "train", "group": "r046", "lang": "en", "world": 0, "text": "search for symptoms of the flu", "want": [{"tool": "search_web", "args": {"query": "symptoms of the flu"}}], "tags": []}
+{"id": "r047", "split": "train", "group": "r047", "lang": "en", "world": 0, "text": "google cheap flights to Lisbon", "want": [{"tool": "search_web", "args": {"query": "cheap flights to Lisbon"}}], "tags": []}
+{"id": "r048", "split": "train", "group": "r048", "lang": "en", "world": 0, "text": "look for linux kernel 6.12 release notes", "want": [{"tool": "search_web", "args": {"query": "linux kernel 6.12 release notes"}}], "tags": []}
+{"id": "r049", "split": "train", "group": "r049", "lang": "en", "world": 0, "text": "search the web for how to tie a tie", "want": [{"tool": "search_web", "args": {"query": "how to tie a tie"}}], "tags": []}
+{"id": "r050", "split": "train", "group": "r050", "lang": "en", "world": 0, "text": "look for what is a monad", "want": [{"tool": "search_web", "args": {"query": "what is a monad"}}], "tags": []}
+{"id": "r051", "split": "train", "group": "r051", "lang": "en", "world": 0, "text": "web search electric cars comparison", "want": [{"tool": "search_web", "args": {"query": "electric cars comparison"}}], "tags": []}
+{"id": "r052", "split": "train", "group": "r052", "lang": "en", "world": 0, "text": "I need info on history of the roman empire", "want": [{"tool": "search_web", "args": {"query": "history of the roman empire"}}], "tags": []}
+{"id": "r053", "split": "train", "group": "r053", "lang": "en", "world": 0, "text": "google vegan lasagna recipe", "want": [{"tool": "search_web", "args": {"query": "vegan lasagna recipe"}}], "tags": []}
+{"id": "r054", "split": "train", "group": "r054", "lang": "en", "world": 0, "text": "find how to change a flat tire", "want": [{"tool": "search_web", "args": {"query": "how to change a flat tire"}}], "tags": []}
+{"id": "r055", "split": "train", "group": "r055", "lang": "en", "world": 0, "text": "search the web for mortgage calculator", "want": [{"tool": "search_web", "args": {"query": "mortgage calculator"}}], "tags": []}
+{"id": "r056", "split": "train", "group": "r056", "lang": "en", "world": 0, "text": "web search git rebase vs merge", "want": [{"tool": "search_web", "args": {"query": "git rebase vs merge"}}], "tags": []}
+{"id": "r057", "split": "train", "group": "r057", "lang": "en", "world": 0, "text": "search the web for raspberry pi projects", "want": [{"tool": "search_web", "args": {"query": "raspberry pi projects"}}], "tags": []}
+{"id": "r058", "split": "train", "group": "r058", "lang": "en", "world": 0, "text": "look up used bikes for sale", "want": [{"tool": "search_web", "args": {"query": "used bikes for sale"}}], "tags": []}
+{"id": "r059", "split": "train", "group": "r059", "lang": "en", "world": 0, "text": "find learn spanish online free", "want": [{"tool": "search_web", "args": {"query": "learn spanish online free"}}], "tags": []}
+{"id": "r060", "split": "train", "group": "r060", "lang": "en", "world": 0, "text": "web search tax deadline 2027", "want": [{"tool": "search_web", "args": {"query": "tax deadline 2027"}}], "tags": []}
+{"id": "r061", "split": "train", "group": "r061", "lang": "en", "world": 0, "text": "find out best noise cancelling headphones", "want": [{"tool": "search_web", "args": {"query": "best noise cancelling headphones"}}], "tags": []}
+{"id": "r062", "split": "train", "group": "r062", "lang": "en", "world": 0, "text": "I need info on how tall is mount everest", "want": [{"tool": "search_web", "args": {"query": "how tall is mount everest"}}], "tags": []}
+{"id": "r063", "split": "train", "group": "r063", "lang": "es", "world": 0, "text": "hágale, busque recetas de empanadas", "want": [{"tool": "search_web", "args": {"query": "recetas de empanadas"}}], "tags": ["colombian"]}
+{"id": "r064", "split": "train", "group": "r064", "lang": "es", "world": 0, "text": "necesito saber cómo hacer un currículum", "want": [{"tool": "search_web", "args": {"query": "cómo hacer un currículum"}}], "tags": []}
+{"id": "r065", "split": "train", "group": "r065", "lang": "es", "world": 0, "text": "necesito saber mejores colegios de Bogotá", "want": [{"tool": "search_web", "args": {"query": "mejores colegios de Bogotá"}}], "tags": []}
+{"id": "r066", "split": "train", "group": "r066", "lang": "es", "world": 0, "text": "busca precio del dólar hoy", "want": [{"tool": "search_web", "args": {"query": "precio del dólar hoy"}}], "tags": []}
+{"id": "r067", "split": "train", "group": "r067", "lang": "es", "world": 0, "text": "busca información sobre horario del transmilenio", "want": [{"tool": "search_web", "args": {"query": "horario del transmilenio"}}], "tags": []}
+{"id": "r068", "split": "train", "group": "r068", "lang": "es", "world": 0, "text": "buscar qué es la inflación", "want": [{"tool": "search_web", "args": {"query": "qué es la inflación"}}], "tags": []}
+{"id": "r069", "split": "train", "group": "r069", "lang": "es", "world": 0, "text": "busca información sobre cómo sembrar tomates", "want": [{"tool": "search_web", "args": {"query": "cómo sembrar tomates"}}], "tags": []}
+{"id": "r070", "split": "train", "group": "r070", "lang": "es", "world": 0, "text": "buscar tutorial de excel avanzado", "want": [{"tool": "search_web", "args": {"query": "tutorial de excel avanzado"}}], "tags": []}
+{"id": "r071", "split": "train", "group": "r071", "lang": "es", "world": 0, "text": "googlea noticias de Colombia", "want": [{"tool": "search_web", "args": {"query": "noticias de Colombia"}}], "tags": []}
+{"id": "r072", "split": "train", "group": "r072", "lang": "es", "world": 0, "text": "búscame vuelos baratos a Cancún", "want": [{"tool": "search_web", "args": {"query": "vuelos baratos a Cancún"}}], "tags": []}
+{"id": "r073", "split": "train", "group": "r073", "lang": "es", "world": 0, "text": "búscame cómo sacar la cédula", "want": [{"tool": "search_web", "args": {"query": "cómo sacar la cédula"}}], "tags": []}
+{"id": "r074", "split": "train", "group": "r074", "lang": "es", "world": 0, "text": "búscame clima en Cali", "want": [{"tool": "search_web", "args": {"query": "clima en Cali"}}], "tags": []}
+{"id": "r075", "split": "train", "group": "r075", "lang": "es", "world": 0, "text": "ayúdame a encontrar mejores películas de 2026", "want": [{"tool": "search_web", "args": {"query": "mejores películas de 2026"}}], "tags": []}
+{"id": "r076", "split": "train", "group": "r076", "lang": "es", "world": 0, "text": "buscar significado de la palabra efímero", "want": [{"tool": "search_web", "args": {"query": "significado de la palabra efímero"}}], "tags": []}
+{"id": "r077", "split": "train", "group": "r077", "lang": "es", "world": 0, "text": "búscame apartamentos en arriendo en Laureles", "want": [{"tool": "search_web", "args": {"query": "apartamentos en arriendo en Laureles"}}], "tags": []}
+{"id": "r078", "split": "train", "group": "r078", "lang": "es", "world": 0, "text": "investiga cómo instalar linux", "want": [{"tool": "search_web", "args": {"query": "cómo instalar linux"}}], "tags": []}
+{"id": "r079", "split": "train", "group": "r079", "lang": "es", "world": 0, "text": "buscar historia de Pamplona Norte de Santander", "want": [{"tool": "search_web", "args": {"query": "historia de Pamplona Norte de Santander"}}], "tags": []}
+{"id": "r080", "split": "train", "group": "r080", "lang": "es", "world": 0, "text": "investiga dónde comprar repuestos de moto", "want": [{"tool": "search_web", "args": {"query": "dónde comprar repuestos de moto"}}], "tags": []}
+{"id": "r081", "split": "train", "group": "r081", "lang": "es", "world": 0, "text": "investiga cómo declarar renta en Colombia", "want": [{"tool": "search_web", "args": {"query": "cómo declarar renta en Colombia"}}], "tags": []}
+{"id": "r082", "split": "train", "group": "r082", "lang": "es", "world": 0, "text": "búscame tabla de multiplicar", "want": [{"tool": "search_web", "args": {"query": "tabla de multiplicar"}}], "tags": []}
+{"id": "r083", "split": "train", "group": "r083", "lang": "en", "world": 0, "text": "what is the population of Peru", "want": [{"tool": "search_web", "args": {"query": "~population peru"}}], "tags": []}
+{"id": "r084", "split": "train", "group": "r084", "lang": "en", "world": 0, "text": "who won the world cup in 2022", "want": [{"tool": "search_web", "args": {"query": "~won world cup 2022"}}], "tags": []}
+{"id": "r085", "split": "train", "group": "r085", "lang": "es", "world": 0, "text": "cuál es la capital de Mongolia", "want": [{"tool": "search_web", "args": {"query": "~capital mongolia"}}], "tags": []}
+{"id": "r086", "split": "train", "group": "r086", "lang": "es", "world": 0, "text": "cuántos días tiene febrero", "want": [{"tool": "search_web", "args": {"query": "~días febrero"}}], "tags": []}
+{"id": "r087", "split": "train", "group": "r087", "lang": "en", "world": 0, "text": "how many ounces in a pound", "want": [{"tool": "search_web", "args": {"query": "~ounces pound"}}], "tags": []}
+{"id": "r088", "split": "train", "group": "r088", "lang": "es", "world": 0, "text": "por qué el cielo es azul", "want": [{"tool": "search_web", "args": {"query": "~cielo azul"}}], "tags": []}
+{"id": "r089", "split": "train", "group": "r089", "lang": "en", "world": 0, "text": "play jazz piano relaxing on youtube", "want": [{"tool": "search_youtube", "args": {"query": "jazz piano relaxing"}}], "tags": []}
+{"id": "r090", "split": "train", "group": "r090", "lang": "en", "world": 0, "text": "youtube guitar lessons for beginners", "want": [{"tool": "search_youtube", "args": {"query": "guitar lessons for beginners"}}], "tags": []}
+{"id": "r091", "split": "train", "group": "r091", "lang": "en", "world": 0, "text": "search youtube for cat videos", "want": [{"tool": "search_youtube", "args": {"query": "cat videos"}}], "tags": []}
+{"id": "r092", "split": "train", "group": "r092", "lang": "en", "world": 0, "text": "find workout music on youtube", "want": [{"tool": "search_youtube", "args": {"query": "workout music"}}], "tags": []}
+{"id": "r093", "split": "train", "group": "r093", "lang": "en", "world": 0, "text": "put on python crash course", "want": [{"tool": "search_youtube", "args": {"query": "python crash course"}}], "tags": []}
+{"id": "r094", "split": "train", "group": "r094", "lang": "en", "world": 0, "text": "play nba highlights", "want": [{"tool": "search_youtube", "args": {"query": "nba highlights"}}], "tags": []}
+{"id": "r095", "split": "train", "group": "r095", "lang": "en", "world": 0, "text": "videos of study with me", "want": [{"tool": "search_youtube", "args": {"query": "study with me"}}], "tags": []}
+{"id": "r096", "split": "train", "group": "r096", "lang": "en", "world": 0, "text": "find cooking pasta tutorial on youtube", "want": [{"tool": "search_youtube", "args": {"query": "cooking pasta tutorial"}}], "tags": []}
+{"id": "r097", "split": "train", "group": "r097", "lang": "en", "world": 0, "text": "youtube ambient music for focus", "want": [{"tool": "search_youtube", "args": {"query": "ambient music for focus"}}], "tags": []}
+{"id": "r098", "split": "train", "group": "r098", "lang": "en", "world": 0, "text": "put on stand up comedy", "want": [{"tool": "search_youtube", "args": {"query": "stand up comedy"}}], "tags": []}
+{"id": "r099", "split": "train", "group": "r099", "lang": "en", "world": 0, "text": "I want to hear piano cover of Coldplay", "want": [{"tool": "search_youtube", "args": {"query": "piano cover of Coldplay"}}], "tags": []}
+{"id": "r100", "split": "train", "group": "r100", "lang": "en", "world": 0, "text": "I want to hear sourdough starter guide", "want": [{"tool": "search_youtube", "args": {"query": "sourdough starter guide"}}], "tags": []}
+{"id": "r101", "split": "train", "group": "r101", "lang": "es", "world": 0, "text": "ponme a sonar música para estudiar", "want": [{"tool": "search_youtube", "args": {"query": "música para estudiar"}}], "tags": []}
+{"id": "r102", "split": "train", "group": "r102", "lang": "es", "world": 0, "text": "busca en youtube salsa clásica", "want": [{"tool": "search_youtube", "args": {"query": "salsa clásica"}}], "tags": []}
+{"id": "r103", "split": "train", "group": "r103", "lang": "es", "world": 0, "text": "pon clases de piano", "want": [{"tool": "search_youtube", "args": {"query": "clases de piano"}}], "tags": []}
+{"id": "r104", "split": "train", "group": "r104", "lang": "es", "world": 0, "text": "hágale, ponga rock en español", "want": [{"tool": "search_youtube", "args": {"query": "rock en español"}}], "tags": []}
+{"id": "r105", "split": "train", "group": "r105", "lang": "es", "world": 0, "text": "hágale, ponga reggaetón viejo", "want": [{"tool": "search_youtube", "args": {"query": "reggaetón viejo"}}], "tags": []}
+{"id": "r106", "split": "train", "group": "r106", "lang": "es", "world": 0, "text": "busca videos de tutorial de photoshop", "want": [{"tool": "search_youtube", "args": {"query": "tutorial de photoshop"}}], "tags": []}
+{"id": "r107", "split": "train", "group": "r107", "lang": "es", "world": 0, "text": "ponme cumbia colombiana", "want": [{"tool": "search_youtube", "args": {"query": "cumbia colombiana"}}], "tags": []}
+{"id": "r108", "split": "train", "group": "r108", "lang": "es", "world": 0, "text": "quiero ver partidos de la selección", "want": [{"tool": "search_youtube", "args": {"query": "partidos de la selección"}}], "tags": []}
+{"id": "r109", "split": "train", "group": "r109", "lang": "es", "world": 0, "text": "ponme meditación guiada", "want": [{"tool": "search_youtube", "args": {"query": "meditación guiada"}}], "tags": []}
+{"id": "r110", "split": "train", "group": "r110", "lang": "es", "world": 0, "text": "youtube tutorial de cocina colombiana", "want": [{"tool": "search_youtube", "args": {"query": "tutorial de cocina colombiana"}}], "tags": []}
+{"id": "r111", "split": "train", "group": "r111", "lang": "es", "world": 0, "text": "busca videos de bachata romántica", "want": [{"tool": "search_youtube", "args": {"query": "bachata romántica"}}], "tags": []}
+{"id": "r112", "split": "train", "group": "r112", "lang": "es", "world": 0, "text": "ponme a sonar vallenatos de Diomedes Díaz", "want": [{"tool": "search_youtube", "args": {"query": "vallenatos de Diomedes Díaz"}}], "tags": []}
+{"id": "r113", "split": "train", "group": "r113", "lang": "en", "world": 0, "text": "switch to the odin tab", "want": [{"tool": "open_tab", "args": {"tab": "odin"}}], "tags": []}
+{"id": "r114", "split": "train", "group": "r114", "lang": "en", "world": 0, "text": "bring up the odin tab", "want": [{"tool": "open_tab", "args": {"tab": "odin"}}], "tags": []}
+{"id": "r115", "split": "train", "group": "r115", "lang": "en", "world": 0, "text": "back to lofi", "want": [{"tool": "open_tab", "args": {"tab": "lofi"}}], "tags": []}
+{"id": "r116", "split": "train", "group": "r116", "lang": "en", "world": 0, "text": "switch to the rust tab", "want": [{"tool": "open_tab", "args": {"tab": "rust"}}], "tags": []}
+{"id": "r117", "split": "train", "group": "r117", "lang": "en", "world": 0, "text": "return to rust", "want": [{"tool": "open_tab", "args": {"tab": "rust"}}], "tags": []}
+{"id": "r118", "split": "train", "group": "r118", "lang": "es", "world": 2, "text": "cambia a la pestaña de gmail", "want": [{"tool": "open_tab", "args": {"tab": "gmail"}}], "tags": []}
+{"id": "r119", "split": "train", "group": "r119", "lang": "es", "world": 2, "text": "ve a la pestaña de gmail", "want": [{"tool": "open_tab", "args": {"tab": "gmail"}}], "tags": []}
+{"id": "r120", "split": "train", "group": "r120", "lang": "es", "world": 2, "text": "vuelve a la pestaña de arepas", "want": [{"tool": "open_tab", "args": {"tab": "arepas"}}], "tags": []}
+{"id": "r121", "split": "train", "group": "r121", "lang": "es", "world": 2, "text": "regresa a github", "want": [{"tool": "open_tab", "args": {"tab": "github"}}], "tags": []}
+{"id": "r122", "split": "train", "group": "r122", "lang": "es", "world": 2, "text": "vuelve a la pestaña de github", "want": [{"tool": "open_tab", "args": {"tab": "github"}}], "tags": []}
+{"id": "r123", "split": "train", "group": "r123", "lang": "es", "world": 2, "text": "pásame a la pestaña el tiempo", "want": [{"tool": "open_tab", "args": {"tab": "el tiempo"}}], "tags": []}
+{"id": "r124", "split": "train", "group": "r124", "lang": "es", "world": 2, "text": "ve a la pestaña de el tiempo", "want": [{"tool": "open_tab", "args": {"tab": "el tiempo"}}], "tags": []}
+{"id": "r125", "split": "train", "group": "r125", "lang": "en", "world": 0, "text": "get rid of the odin tab", "want": [{"tool": "finish_tab", "args": {"tab": "odin"}}], "tags": []}
+{"id": "r126", "split": "train", "group": "r126", "lang": "en", "world": 0, "text": "end the odin tab", "want": [{"tool": "finish_tab", "args": {"tab": "odin"}}], "tags": []}
+{"id": "r127", "split": "train", "group": "r127", "lang": "en", "world": 0, "text": "finish the lofi tab", "want": [{"tool": "finish_tab", "args": {"tab": "lofi"}}], "tags": []}
+{"id": "r128", "split": "train", "group": "r128", "lang": "en", "world": 0, "text": "shut the rust tab", "want": [{"tool": "finish_tab", "args": {"tab": "rust"}}], "tags": []}
+{"id": "r129", "split": "train", "group": "r129", "lang": "es", "world": 2, "text": "quita la pestaña de gmail", "want": [{"tool": "finish_tab", "args": {"tab": "gmail"}}], "tags": []}
+{"id": "r130", "split": "train", "group": "r130", "lang": "es", "world": 2, "text": "borra la pestaña de gmail", "want": [{"tool": "finish_tab", "args": {"tab": "gmail"}}], "tags": []}
+{"id": "r131", "split": "train", "group": "r131", "lang": "es", "world": 2, "text": "ya terminé con arepas", "want": [{"tool": "finish_tab", "args": {"tab": "arepas"}}], "tags": []}
+{"id": "r132", "split": "train", "group": "r132", "lang": "es", "world": 2, "text": "borra la pestaña de arepas", "want": [{"tool": "finish_tab", "args": {"tab": "arepas"}}], "tags": []}
+{"id": "r133", "split": "train", "group": "r133", "lang": "es", "world": 2, "text": "cierra la pestaña de github", "want": [{"tool": "finish_tab", "args": {"tab": "github"}}], "tags": []}
+{"id": "r134", "split": "train", "group": "r134", "lang": "es", "world": 2, "text": "termina la pestaña de github", "want": [{"tool": "finish_tab", "args": {"tab": "github"}}], "tags": []}
+{"id": "r135", "split": "train", "group": "r135", "lang": "es", "world": 2, "text": "ciérrame la de el tiempo", "want": [{"tool": "finish_tab", "args": {"tab": "el tiempo"}}], "tags": []}
+{"id": "r136", "split": "train", "group": "r136", "lang": "es", "world": 2, "text": "quita la pestaña de el tiempo", "want": [{"tool": "finish_tab", "args": {"tab": "el tiempo"}}], "tags": []}
+{"id": "r137", "split": "train", "group": "r137", "lang": "en", "world": 0, "text": "close this tab", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r138", "split": "train", "group": "r138", "lang": "en", "world": 0, "text": "finish this tab", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r139", "split": "train", "group": "r139", "lang": "en", "world": 0, "text": "I'm done with this page", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r140", "split": "train", "group": "r140", "lang": "en", "world": 0, "text": "close the current tab", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r141", "split": "train", "group": "r141", "lang": "en", "world": 0, "text": "done with this one", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r142", "split": "train", "group": "r142", "lang": "en", "world": 0, "text": "close it", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r143", "split": "train", "group": "r143", "lang": "es", "world": 2, "text": "termina esta pestaña", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r144", "split": "train", "group": "r144", "lang": "es", "world": 2, "text": "ya acabé con esta página", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r145", "split": "train", "group": "r145", "lang": "es", "world": 2, "text": "cierra la pestaña actual", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r146", "split": "train", "group": "r146", "lang": "es", "world": 2, "text": "cierra esta", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r147", "split": "train", "group": "r147", "lang": "es", "world": 2, "text": "ciérrala", "want": [{"tool": "finish_tab", "args": {}}], "tags": []}
+{"id": "r148", "split": "train", "group": "r148", "lang": "en", "world": 0, "text": "close all my tabs", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r149", "split": "train", "group": "r149", "lang": "en", "world": 0, "text": "close every tab", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r150", "split": "train", "group": "r150", "lang": "en", "world": 0, "text": "close all the tabs please", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r151", "split": "train", "group": "r151", "lang": "en", "world": 0, "text": "shut all tabs", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r152", "split": "train", "group": "r152", "lang": "en", "world": 0, "text": "kill all tabs", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r153", "split": "train", "group": "r153", "lang": "en", "world": 0, "text": "get rid of all tabs", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r154", "split": "train", "group": "r154", "lang": "en", "world": 0, "text": "close everything open", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r155", "split": "train", "group": "r155", "lang": "es", "world": 2, "text": "cierra todas mis pestañas", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r156", "split": "train", "group": "r156", "lang": "es", "world": 2, "text": "cerrar todas las pestañas", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r157", "split": "train", "group": "r157", "lang": "es", "world": 2, "text": "cierra todo lo que tengo abierto", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r158", "split": "train", "group": "r158", "lang": "es", "world": 2, "text": "borra todas las pestañas", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r159", "split": "train", "group": "r159", "lang": "es", "world": 2, "text": "acaba con todas las pestañas", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r160", "split": "train", "group": "r160", "lang": "es", "world": 2, "text": "cierra todas las pestañas por favor", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive"]}
+{"id": "r161", "split": "train", "group": "r161", "lang": "en", "world": 0, "text": "new tab", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r162", "split": "train", "group": "r162", "lang": "en", "world": 0, "text": "make a new tab", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r163", "split": "train", "group": "r163", "lang": "en", "world": 0, "text": "blank tab please", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r164", "split": "train", "group": "r164", "lang": "en", "world": 0, "text": "give me a fresh tab", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r165", "split": "train", "group": "r165", "lang": "en", "world": 0, "text": "open another tab", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r166", "split": "train", "group": "r166", "lang": "es", "world": 0, "text": "pestaña nueva", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r167", "split": "train", "group": "r167", "lang": "es", "world": 0, "text": "abre una pestaña nueva", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r168", "split": "train", "group": "r168", "lang": "es", "world": 0, "text": "abre otra pestaña", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r169", "split": "train", "group": "r169", "lang": "es", "world": 0, "text": "una pestaña en blanco", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r170", "split": "train", "group": "r170", "lang": "es", "world": 0, "text": "crea una pestaña nueva", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r171", "split": "train", "group": "r171", "lang": "es", "world": 0, "text": "nueva pestaña por favor", "want": [{"tool": "new_tab", "args": {}}], "tags": []}
+{"id": "r172", "split": "train", "group": "r172", "lang": "en", "world": 0, "text": "open a private tab", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r173", "split": "train", "group": "r173", "lang": "en", "world": 0, "text": "new incognito tab", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r174", "split": "train", "group": "r174", "lang": "en", "world": 0, "text": "private browsing please", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r175", "split": "train", "group": "r175", "lang": "en", "world": 0, "text": "open a private window", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r176", "split": "train", "group": "r176", "lang": "en", "world": 0, "text": "incognito", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r177", "split": "train", "group": "r177", "lang": "en", "world": 0, "text": "start a private session", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r178", "split": "train", "group": "r178", "lang": "es", "world": 0, "text": "abre una pestaña privada", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r179", "split": "train", "group": "r179", "lang": "es", "world": 0, "text": "pestaña privada nueva", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r180", "split": "train", "group": "r180", "lang": "es", "world": 0, "text": "navegación privada", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r181", "split": "train", "group": "r181", "lang": "es", "world": 0, "text": "abre una ventana de incógnito", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r182", "split": "train", "group": "r182", "lang": "es", "world": 0, "text": "modo incógnito", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r183", "split": "train", "group": "r183", "lang": "es", "world": 0, "text": "pestaña de incógnito", "want": [{"tool": "new_private_tab", "args": {}}], "tags": []}
+{"id": "r184", "split": "train", "group": "r184", "lang": "en", "world": 0, "text": "reopen the last closed tab", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r185", "split": "train", "group": "r185", "lang": "en", "world": 0, "text": "bring back the tab I closed", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r186", "split": "train", "group": "r186", "lang": "en", "world": 0, "text": "restore closed tab", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r187", "split": "train", "group": "r187", "lang": "en", "world": 0, "text": "I closed a tab by mistake", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r188", "split": "train", "group": "r188", "lang": "en", "world": 0, "text": "undo closing that tab", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r189", "split": "train", "group": "r189", "lang": "en", "world": 0, "text": "reopen closed tab", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r190", "split": "train", "group": "r190", "lang": "es", "world": 0, "text": "reabre la última pestaña cerrada", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r191", "split": "train", "group": "r191", "lang": "es", "world": 0, "text": "recupera la pestaña que cerré", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r192", "split": "train", "group": "r192", "lang": "es", "world": 0, "text": "restaura la pestaña cerrada", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r193", "split": "train", "group": "r193", "lang": "es", "world": 0, "text": "cerré una pestaña sin querer", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r194", "split": "train", "group": "r194", "lang": "es", "world": 0, "text": "deshaz el cierre de la pestaña", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r195", "split": "train", "group": "r195", "lang": "es", "world": 0, "text": "recupera la pestaña", "want": [{"tool": "reopen_tab", "args": {}}], "tags": []}
+{"id": "r196", "split": "train", "group": "r196", "lang": "es", "world": 0, "text": "haz un espacio que se llame Gym", "want": [{"tool": "new_space", "args": {"name": "Gym"}}], "tags": []}
+{"id": "r197", "split": "train", "group": "r197", "lang": "en", "world": 0, "text": "create space Work Stuff", "want": [{"tool": "new_space", "args": {"name": "Work Stuff"}}], "tags": []}
+{"id": "r198", "split": "train", "group": "r198", "lang": "en", "world": 0, "text": "new space Viajes", "want": [{"tool": "new_space", "args": {"name": "Viajes"}}], "tags": []}
+{"id": "r199", "split": "train", "group": "r199", "lang": "es", "world": 0, "text": "haz un espacio que se llame Tesis", "want": [{"tool": "new_space", "args": {"name": "Tesis"}}], "tags": []}
+{"id": "r200", "split": "train", "group": "r200", "lang": "es", "world": 0, "text": "agrega el espacio Recipes", "want": [{"tool": "new_space", "args": {"name": "Recipes"}}], "tags": []}
+{"id": "r201", "split": "train", "group": "r201", "lang": "es", "world": 0, "text": "crear espacio Proyectos", "want": [{"tool": "new_space", "args": {"name": "Proyectos"}}], "tags": []}
+{"id": "r202", "split": "train", "group": "r202", "lang": "es", "world": 0, "text": "haz un espacio que se llame Music", "want": [{"tool": "new_space", "args": {"name": "Music"}}], "tags": []}
+{"id": "r203", "split": "train", "group": "r203", "lang": "en", "world": 0, "text": "create a space named Compras", "want": [{"tool": "new_space", "args": {"name": "Compras"}}], "tags": []}
+{"id": "r204", "split": "train", "group": "r204", "lang": "es", "world": 0, "text": "nuevo espacio Clases", "want": [{"tool": "new_space", "args": {"name": "Clases"}}], "tags": []}
+{"id": "r205", "split": "train", "group": "r205", "lang": "en", "world": 0, "text": "start a new space called Ideas", "want": [{"tool": "new_space", "args": {"name": "Ideas"}}], "tags": []}
+{"id": "r206", "split": "train", "group": "r206", "lang": "es", "world": 0, "text": "agrega el espacio Weekend", "want": [{"tool": "new_space", "args": {"name": "Weekend"}}], "tags": []}
+{"id": "r207", "split": "train", "group": "r207", "lang": "en", "world": 0, "text": "create space Salud", "want": [{"tool": "new_space", "args": {"name": "Salud"}}], "tags": []}
+{"id": "r208", "split": "train", "group": "r208", "lang": "es", "world": 0, "text": "haz un espacio que se llame Banco", "want": [{"tool": "new_space", "args": {"name": "Banco"}}], "tags": []}
+{"id": "r209", "split": "train", "group": "r209", "lang": "en", "world": 0, "text": "make a space called Cine", "want": [{"tool": "new_space", "args": {"name": "Cine"}}], "tags": []}
+{"id": "r210", "split": "train", "group": "r210", "lang": "en", "world": 0, "text": "open the Work space", "want": [{"tool": "switch_space", "args": {"space": "Work"}}], "tags": []}
+{"id": "r211", "split": "train", "group": "r211", "lang": "en", "world": 0, "text": "go to Work space", "want": [{"tool": "switch_space", "args": {"space": "Work"}}], "tags": []}
+{"id": "r212", "split": "train", "group": "r212", "lang": "en", "world": 0, "text": "change to space Work", "want": [{"tool": "switch_space", "args": {"space": "Work"}}], "tags": []}
+{"id": "r213", "split": "train", "group": "r213", "lang": "en", "world": 0, "text": "switch to the Home space", "want": [{"tool": "switch_space", "args": {"space": "Home"}}], "tags": []}
+{"id": "r214", "split": "train", "group": "r214", "lang": "en", "world": 0, "text": "take me to the Home space", "want": [{"tool": "switch_space", "args": {"space": "Home"}}], "tags": []}
+{"id": "r215", "split": "train", "group": "r215", "lang": "en", "world": 0, "text": "change to space Home", "want": [{"tool": "switch_space", "args": {"space": "Home"}}], "tags": []}
+{"id": "r216", "split": "train", "group": "r216", "lang": "es", "world": 2, "text": "ir al espacio de Trabajo", "want": [{"tool": "switch_space", "args": {"space": "Trabajo"}}], "tags": []}
+{"id": "r217", "split": "train", "group": "r217", "lang": "es", "world": 2, "text": "abre el espacio Trabajo", "want": [{"tool": "switch_space", "args": {"space": "Trabajo"}}], "tags": []}
+{"id": "r218", "split": "train", "group": "r218", "lang": "es", "world": 2, "text": "llévame al espacio Trabajo", "want": [{"tool": "switch_space", "args": {"space": "Trabajo"}}], "tags": []}
+{"id": "r219", "split": "train", "group": "r219", "lang": "es", "world": 2, "text": "ir al espacio de Universidad", "want": [{"tool": "switch_space", "args": {"space": "Universidad"}}], "tags": []}
+{"id": "r220", "split": "train", "group": "r220", "lang": "es", "world": 2, "text": "cambia al espacio Universidad", "want": [{"tool": "switch_space", "args": {"space": "Universidad"}}], "tags": []}
+{"id": "r221", "split": "train", "group": "r221", "lang": "es", "world": 2, "text": "ve al espacio Universidad", "want": [{"tool": "switch_space", "args": {"space": "Universidad"}}], "tags": []}
+{"id": "r222", "split": "train", "group": "r222", "lang": "es", "world": 2, "text": "abre el espacio Home", "want": [{"tool": "switch_space", "args": {"space": "Home"}}], "tags": []}
+{"id": "r223", "split": "train", "group": "r223", "lang": "es", "world": 2, "text": "ir al espacio de Home", "want": [{"tool": "switch_space", "args": {"space": "Home"}}], "tags": []}
+{"id": "r224", "split": "train", "group": "r224", "lang": "es", "world": 2, "text": "cambia al espacio Home", "want": [{"tool": "switch_space", "args": {"space": "Home"}}], "tags": []}
+{"id": "r225", "split": "train", "group": "r225", "lang": "en", "world": 0, "text": "where did I see python", "want": [{"tool": "recall", "args": {"query": "~python"}}], "tags": []}
+{"id": "r226", "split": "train", "group": "r226", "lang": "en", "world": 0, "text": "where did I see the recipe", "want": [{"tool": "recall", "args": {"query": "~recipe"}}], "tags": []}
+{"id": "r227", "split": "train", "group": "r227", "lang": "en", "world": 0, "text": "show me what I saw about my flights last week", "want": [{"tool": "recall", "args": {"query": "~flights"}}], "tags": []}
+{"id": "r228", "split": "train", "group": "r228", "lang": "en", "world": 0, "text": "do you remember that docker article", "want": [{"tool": "recall", "args": {"query": "~docker article"}}], "tags": []}
+{"id": "r229", "split": "train", "group": "r229", "lang": "en", "world": 0, "text": "what did I read about kubernetes last month", "want": [{"tool": "recall", "args": {"query": "~kubernetes"}}], "tags": []}
+{"id": "r230", "split": "train", "group": "r230", "lang": "en", "world": 0, "text": "find that page about the news", "want": [{"tool": "recall", "args": {"query": "~news"}}], "tags": []}
+{"id": "r231", "split": "train", "group": "r231", "lang": "en", "world": 0, "text": "what did I read about pasta two days ago", "want": [{"tool": "recall", "args": {"query": "~pasta"}}], "tags": []}
+{"id": "r232", "split": "train", "group": "r232", "lang": "en", "world": 0, "text": "show me what I saw about react hooks two days ago", "want": [{"tool": "recall", "args": {"query": "~react hooks"}}], "tags": []}
+{"id": "r233", "split": "train", "group": "r233", "lang": "en", "world": 0, "text": "where did I see the tax form", "want": [{"tool": "recall", "args": {"query": "~tax form"}}], "tags": []}
+{"id": "r234", "split": "train", "group": "r234", "lang": "en", "world": 0, "text": "do you remember that podcast", "want": [{"tool": "recall", "args": {"query": "~podcast"}}], "tags": []}
+{"id": "r235", "split": "train", "group": "r235", "lang": "es", "world": 0, "text": "encuentra esa página de la receta", "want": [{"tool": "recall", "args": {"query": "~receta"}}], "tags": []}
+{"id": "r236", "split": "train", "group": "r236", "lang": "es", "world": 0, "text": "qué estaba mirando los vuelos hace dos días", "want": [{"tool": "recall", "args": {"query": "~vuelos"}}], "tags": []}
+{"id": "r237", "split": "train", "group": "r237", "lang": "es", "world": 0, "text": "qué leí sobre ese artículo de docker hace dos días", "want": [{"tool": "recall", "args": {"query": "~artículo docker"}}], "tags": []}
+{"id": "r238", "split": "train", "group": "r238", "lang": "es", "world": 0, "text": "qué leí sobre el recibo el lunes", "want": [{"tool": "recall", "args": {"query": "~recibo"}}], "tags": []}
+{"id": "r239", "split": "train", "group": "r239", "lang": "es", "world": 0, "text": "encuentra esa página de las noticias", "want": [{"tool": "recall", "args": {"query": "~noticias"}}], "tags": []}
+{"id": "r240", "split": "train", "group": "r240", "lang": "es", "world": 0, "text": "qué vi de el tutorial ayer", "want": [{"tool": "recall", "args": {"query": "~tutorial"}}], "tags": []}
+{"id": "r241", "split": "train", "group": "r241", "lang": "es", "world": 0, "text": "qué leí sobre la tarea el mes pasado", "want": [{"tool": "recall", "args": {"query": "~tarea"}}], "tags": []}
+{"id": "r242", "split": "train", "group": "r242", "lang": "es", "world": 0, "text": "qué estaba mirando el video de cocina el lunes", "want": [{"tool": "recall", "args": {"query": "~video cocina"}}], "tags": []}
+{"id": "r243", "split": "train", "group": "r243", "lang": "es", "world": 0, "text": "qué vi de lo de la universidad hace dos días", "want": [{"tool": "recall", "args": {"query": "~universidad"}}], "tags": []}
+{"id": "r244", "split": "train", "group": "r244", "lang": "es", "world": 0, "text": "te acuerdas de mi correo", "want": [{"tool": "recall", "args": {"query": "~correo"}}], "tags": []}
+{"id": "r245", "split": "train", "group": "r245", "lang": "en", "world": 0, "text": "show downloads", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r246", "split": "train", "group": "r246", "lang": "en", "world": 0, "text": "open my downloads", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r247", "split": "train", "group": "r247", "lang": "en", "world": 0, "text": "where are my downloads", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r248", "split": "train", "group": "r248", "lang": "en", "world": 0, "text": "what did I download", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r249", "split": "train", "group": "r249", "lang": "en", "world": 0, "text": "list my downloaded files", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r250", "split": "train", "group": "r250", "lang": "en", "world": 0, "text": "downloads", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r251", "split": "train", "group": "r251", "lang": "en", "world": 0, "text": "show me the files I downloaded", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r252", "split": "train", "group": "r252", "lang": "es", "world": 0, "text": "mostrar descargas", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r253", "split": "train", "group": "r253", "lang": "es", "world": 0, "text": "abre mis descargas", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r254", "split": "train", "group": "r254", "lang": "es", "world": 0, "text": "dónde están mis descargas", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r255", "split": "train", "group": "r255", "lang": "es", "world": 0, "text": "qué descargué", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r256", "split": "train", "group": "r256", "lang": "es", "world": 0, "text": "lista de archivos descargados", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r257", "split": "train", "group": "r257", "lang": "es", "world": 0, "text": "descargas", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r258", "split": "train", "group": "r258", "lang": "es", "world": 0, "text": "muéstrame los archivos que descargué", "want": [{"tool": "show_downloads", "args": {}}], "tags": []}
+{"id": "r259", "split": "train", "group": "r259", "lang": "en", "world": 0, "text": "change the palette", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r260", "split": "train", "group": "r260", "lang": "en", "world": 0, "text": "change colours", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r261", "split": "train", "group": "r261", "lang": "en", "world": 0, "text": "next color theme", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r262", "split": "train", "group": "r262", "lang": "en", "world": 0, "text": "switch the colour scheme", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r263", "split": "train", "group": "r263", "lang": "en", "world": 0, "text": "use another palette", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r264", "split": "train", "group": "r264", "lang": "en", "world": 0, "text": "change the look of iris", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r265", "split": "train", "group": "r265", "lang": "es", "world": 0, "text": "cambia la paleta", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r266", "split": "train", "group": "r266", "lang": "es", "world": 0, "text": "cambia los colores", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r267", "split": "train", "group": "r267", "lang": "es", "world": 0, "text": "siguiente tema de color", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r268", "split": "train", "group": "r268", "lang": "es", "world": 0, "text": "usa otra paleta", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r269", "split": "train", "group": "r269", "lang": "es", "world": 0, "text": "cambia el aspecto de iris", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r270", "split": "train", "group": "r270", "lang": "es", "world": 0, "text": "otros colores", "want": [{"tool": "change_palette", "args": {}}], "tags": []}
+{"id": "r271", "split": "train", "group": "r271", "lang": "en", "world": 0, "text": "switch to dark mode", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r272", "split": "train", "group": "r272", "lang": "en", "world": 0, "text": "use the dark theme", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r273", "split": "train", "group": "r273", "lang": "en", "world": 0, "text": "turn on dark mode", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r274", "split": "train", "group": "r274", "lang": "en", "world": 0, "text": "night mode", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r275", "split": "train", "group": "r275", "lang": "en", "world": 0, "text": "make iris dark", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r276", "split": "train", "group": "r276", "lang": "en", "world": 0, "text": "go dark", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r277", "split": "train", "group": "r277", "lang": "es", "world": 0, "text": "cambia a modo oscuro", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r278", "split": "train", "group": "r278", "lang": "es", "world": 0, "text": "usa el tema oscuro", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r279", "split": "train", "group": "r279", "lang": "es", "world": 0, "text": "activa el modo oscuro", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r280", "split": "train", "group": "r280", "lang": "es", "world": 0, "text": "modo nocturno", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r281", "split": "train", "group": "r281", "lang": "es", "world": 0, "text": "pon iris oscuro", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r282", "split": "train", "group": "r282", "lang": "es", "world": 0, "text": "tema oscuro", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": []}
+{"id": "r283", "split": "train", "group": "r283", "lang": "en", "world": 0, "text": "switch to light mode", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r284", "split": "train", "group": "r284", "lang": "en", "world": 0, "text": "use the light theme", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r285", "split": "train", "group": "r285", "lang": "en", "world": 0, "text": "turn on light mode", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r286", "split": "train", "group": "r286", "lang": "en", "world": 0, "text": "day mode", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r287", "split": "train", "group": "r287", "lang": "en", "world": 0, "text": "make iris bright", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r288", "split": "train", "group": "r288", "lang": "en", "world": 0, "text": "go light", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r289", "split": "train", "group": "r289", "lang": "es", "world": 0, "text": "cambia a modo claro", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r290", "split": "train", "group": "r290", "lang": "es", "world": 0, "text": "usa el tema claro", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r291", "split": "train", "group": "r291", "lang": "es", "world": 0, "text": "activa el modo claro", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r292", "split": "train", "group": "r292", "lang": "es", "world": 0, "text": "modo diurno", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r293", "split": "train", "group": "r293", "lang": "es", "world": 0, "text": "pon iris claro", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r294", "split": "train", "group": "r294", "lang": "es", "world": 0, "text": "tema claro", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": []}
+{"id": "r295", "split": "train", "group": "r295", "lang": "en", "world": 0, "text": "zoom in a bit", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r296", "split": "train", "group": "r296", "lang": "en", "world": 0, "text": "increase the zoom", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r297", "split": "train", "group": "r297", "lang": "en", "world": 0, "text": "bigger text", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r298", "split": "train", "group": "r298", "lang": "en", "world": 0, "text": "make it bigger", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r299", "split": "train", "group": "r299", "lang": "en", "world": 0, "text": "enlarge the page", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r300", "split": "train", "group": "r300", "lang": "en", "world": 0, "text": "I can't read this, zoom in", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r301", "split": "train", "group": "r301", "lang": "es", "world": 0, "text": "acerca la página", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r302", "split": "train", "group": "r302", "lang": "es", "world": 0, "text": "sube el zoom", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r303", "split": "train", "group": "r303", "lang": "es", "world": 0, "text": "letra más grande", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r304", "split": "train", "group": "r304", "lang": "es", "world": 0, "text": "hazlo más grande", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r305", "split": "train", "group": "r305", "lang": "es", "world": 0, "text": "agranda el texto", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r306", "split": "train", "group": "r306", "lang": "es", "world": 0, "text": "no veo bien, haz zoom", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": []}
+{"id": "r307", "split": "train", "group": "r307", "lang": "en", "world": 0, "text": "zoom out", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r308", "split": "train", "group": "r308", "lang": "en", "world": 0, "text": "decrease the zoom", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r309", "split": "train", "group": "r309", "lang": "en", "world": 0, "text": "smaller text", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r310", "split": "train", "group": "r310", "lang": "en", "world": 0, "text": "make it smaller", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r311", "split": "train", "group": "r311", "lang": "en", "world": 0, "text": "shrink the page", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r312", "split": "train", "group": "r312", "lang": "en", "world": 0, "text": "too big, zoom out", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r313", "split": "train", "group": "r313", "lang": "es", "world": 0, "text": "aleja la página", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r314", "split": "train", "group": "r314", "lang": "es", "world": 0, "text": "baja el zoom", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r315", "split": "train", "group": "r315", "lang": "es", "world": 0, "text": "letra más pequeña", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r316", "split": "train", "group": "r316", "lang": "es", "world": 0, "text": "hazlo más pequeño", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r317", "split": "train", "group": "r317", "lang": "es", "world": 0, "text": "encoge el texto", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r318", "split": "train", "group": "r318", "lang": "es", "world": 0, "text": "muy grande, reduce el zoom", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": []}
+{"id": "r319", "split": "train", "group": "r319", "lang": "en", "world": 0, "text": "reset zoom", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "r320", "split": "train", "group": "r320", "lang": "en", "world": 0, "text": "100% zoom", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "r321", "split": "train", "group": "r321", "lang": "en", "world": 0, "text": "default zoom", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "r322", "split": "train", "group": "r322", "lang": "en", "world": 0, "text": "back to normal size", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "r323", "split": "train", "group": "r323", "lang": "en", "world": 0, "text": "zoom to default", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "r324", "split": "train", "group": "r324", "lang": "es", "world": 0, "text": "restablece el zoom", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "r325", "split": "train", "group": "r325", "lang": "es", "world": 0, "text": "zoom al 100", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "r326", "split": "train", "group": "r326", "lang": "es", "world": 0, "text": "zoom por defecto", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "r327", "split": "train", "group": "r327", "lang": "es", "world": 0, "text": "tamaño normal", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "r328", "split": "train", "group": "r328", "lang": "es", "world": 0, "text": "vuelve al zoom normal", "want": [{"tool": "set_zoom", "args": {"direction": "reset"}}], "tags": []}
+{"id": "r329", "split": "train", "group": "r329", "lang": "en", "world": 0, "text": "mute", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r330", "split": "train", "group": "r330", "lang": "en", "world": 0, "text": "mute the tab", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r331", "split": "train", "group": "r331", "lang": "en", "world": 0, "text": "silence this tab", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r332", "split": "train", "group": "r332", "lang": "en", "world": 0, "text": "unmute this tab", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r333", "split": "train", "group": "r333", "lang": "en", "world": 0, "text": "turn off the sound", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r334", "split": "train", "group": "r334", "lang": "en", "world": 0, "text": "make it quiet", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r335", "split": "train", "group": "r335", "lang": "en", "world": 0, "text": "shut it up, it is too loud", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r336", "split": "train", "group": "r336", "lang": "es", "world": 0, "text": "silenciar", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r337", "split": "train", "group": "r337", "lang": "es", "world": 0, "text": "silencia la pestaña", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r338", "split": "train", "group": "r338", "lang": "es", "world": 0, "text": "quita el sonido", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r339", "split": "train", "group": "r339", "lang": "es", "world": 0, "text": "activa el sonido de esta pestaña", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r340", "split": "train", "group": "r340", "lang": "es", "world": 0, "text": "apaga el audio", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r341", "split": "train", "group": "r341", "lang": "es", "world": 0, "text": "cállalo, suena muy duro", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r342", "split": "train", "group": "r342", "lang": "es", "world": 0, "text": "ponlo en silencio", "want": [{"tool": "toggle_mute", "args": {}}], "tags": []}
+{"id": "r343", "split": "train", "group": "r343", "lang": "en", "world": 0, "text": "turn the volume down", "want": [], "tags": ["no_tool"]}
+{"id": "r344", "split": "train", "group": "r344", "lang": "en", "world": 0, "text": "volume up please", "want": [], "tags": ["no_tool"]}
+{"id": "r345", "split": "train", "group": "r345", "lang": "en", "world": 0, "text": "set volume to 50", "want": [], "tags": ["no_tool"]}
+{"id": "r346", "split": "train", "group": "r346", "lang": "en", "world": 0, "text": "make it louder", "want": [], "tags": ["no_tool"]}
+{"id": "r347", "split": "train", "group": "r347", "lang": "es", "world": 0, "text": "baja el volumen", "want": [], "tags": ["no_tool"]}
+{"id": "r348", "split": "train", "group": "r348", "lang": "es", "world": 0, "text": "más volumen por favor", "want": [], "tags": ["no_tool"]}
+{"id": "r349", "split": "train", "group": "r349", "lang": "es", "world": 0, "text": "pon el volumen al 50", "want": [], "tags": ["no_tool"]}
+{"id": "r350", "split": "train", "group": "r350", "lang": "es", "world": 0, "text": "súbele al volumen", "want": [], "tags": ["no_tool"]}
+{"id": "r351", "split": "train", "group": "r351", "lang": "en", "world": 0, "text": "back", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "r352", "split": "train", "group": "r352", "lang": "en", "world": 0, "text": "go to the previous page", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "r353", "split": "train", "group": "r353", "lang": "en", "world": 0, "text": "take me back", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "r354", "split": "train", "group": "r354", "lang": "en", "world": 0, "text": "one page back", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "r355", "split": "train", "group": "r355", "lang": "en", "world": 0, "text": "navigate back", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "r356", "split": "train", "group": "r356", "lang": "es", "world": 0, "text": "volver", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "r357", "split": "train", "group": "r357", "lang": "es", "world": 0, "text": "ve a la página anterior", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "r358", "split": "train", "group": "r358", "lang": "es", "world": 0, "text": "regrésame", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "r359", "split": "train", "group": "r359", "lang": "es", "world": 0, "text": "una página atrás", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "r360", "split": "train", "group": "r360", "lang": "es", "world": 0, "text": "retrocede", "want": [{"tool": "go_back", "args": {}}], "tags": []}
+{"id": "r361", "split": "train", "group": "r361", "lang": "en", "world": 0, "text": "forward", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "r362", "split": "train", "group": "r362", "lang": "en", "world": 0, "text": "next page", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "r363", "split": "train", "group": "r363", "lang": "en", "world": 0, "text": "go ahead one page", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "r364", "split": "train", "group": "r364", "lang": "en", "world": 0, "text": "navigate forward", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "r365", "split": "train", "group": "r365", "lang": "en", "world": 0, "text": "one page forward", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "r366", "split": "train", "group": "r366", "lang": "es", "world": 0, "text": "siguiente página", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "r367", "split": "train", "group": "r367", "lang": "es", "world": 0, "text": "avanzar", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "r368", "split": "train", "group": "r368", "lang": "es", "world": 0, "text": "ve hacia adelante", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "r369", "split": "train", "group": "r369", "lang": "es", "world": 0, "text": "una página adelante", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "r370", "split": "train", "group": "r370", "lang": "es", "world": 0, "text": "adelanta una página", "want": [{"tool": "go_forward", "args": {}}], "tags": []}
+{"id": "r371", "split": "train", "group": "r371", "lang": "en", "world": 0, "text": "reload", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r372", "split": "train", "group": "r372", "lang": "en", "world": 0, "text": "reload this page", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r373", "split": "train", "group": "r373", "lang": "en", "world": 0, "text": "refresh the page", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r374", "split": "train", "group": "r374", "lang": "en", "world": 0, "text": "refresh this tab", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r375", "split": "train", "group": "r375", "lang": "en", "world": 0, "text": "hit refresh", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r376", "split": "train", "group": "r376", "lang": "en", "world": 0, "text": "reload the tab", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r377", "split": "train", "group": "r377", "lang": "es", "world": 0, "text": "recargar", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r378", "split": "train", "group": "r378", "lang": "es", "world": 0, "text": "recarga esta página", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r379", "split": "train", "group": "r379", "lang": "es", "world": 0, "text": "refresca la página", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r380", "split": "train", "group": "r380", "lang": "es", "world": 0, "text": "actualiza la pestaña", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r381", "split": "train", "group": "r381", "lang": "es", "world": 0, "text": "dale refresh", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r382", "split": "train", "group": "r382", "lang": "es", "world": 0, "text": "vuelve a cargar la página", "want": [{"tool": "reload_page", "args": {}}], "tags": []}
+{"id": "r383", "split": "train", "group": "r383", "lang": "en", "world": 0, "text": "open reader view", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r384", "split": "train", "group": "r384", "lang": "en", "world": 0, "text": "read this page", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r385", "split": "train", "group": "r385", "lang": "en", "world": 0, "text": "give me a clean view of this page", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r386", "split": "train", "group": "r386", "lang": "en", "world": 0, "text": "simplify this page", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r387", "split": "train", "group": "r387", "lang": "en", "world": 0, "text": "show the article only", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r388", "split": "train", "group": "r388", "lang": "en", "world": 0, "text": "tldr this page", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r389", "split": "train", "group": "r389", "lang": "es", "world": 0, "text": "abre la vista de lectura", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r390", "split": "train", "group": "r390", "lang": "es", "world": 0, "text": "lee esta página", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r391", "split": "train", "group": "r391", "lang": "es", "world": 0, "text": "dame una vista limpia de esta página", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r392", "split": "train", "group": "r392", "lang": "es", "world": 0, "text": "simplifica esta página", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r393", "split": "train", "group": "r393", "lang": "es", "world": 0, "text": "muestra solo el artículo", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r394", "split": "train", "group": "r394", "lang": "es", "world": 0, "text": "hazme un resumen de esta página", "want": [{"tool": "read_page", "args": {}}], "tags": []}
+{"id": "r395", "split": "train", "group": "r395", "lang": "en", "world": 0, "text": "find price on the page", "want": [{"tool": "find_in_page", "args": {"text": "price"}}], "tags": []}
+{"id": "r396", "split": "train", "group": "r396", "lang": "en", "world": 0, "text": "search this page for contact", "want": [{"tool": "find_in_page", "args": {"text": "contact"}}], "tags": []}
+{"id": "r397", "split": "train", "group": "r397", "lang": "en", "world": 0, "text": "find invoice in this page", "want": [{"tool": "find_in_page", "args": {"text": "invoice"}}], "tags": []}
+{"id": "r398", "split": "train", "group": "r398", "lang": "en", "world": 0, "text": "where does it say shipping", "want": [{"tool": "find_in_page", "args": {"text": "shipping"}}], "tags": []}
+{"id": "r399", "split": "train", "group": "r399", "lang": "en", "world": 0, "text": "highlight refund on this page", "want": [{"tool": "find_in_page", "args": {"text": "refund"}}], "tags": []}
+{"id": "r400", "split": "train", "group": "r400", "lang": "en", "world": 0, "text": "ctrl+f login", "want": [{"tool": "find_in_page", "args": {"text": "login"}}], "tags": []}
+{"id": "r401", "split": "train", "group": "r401", "lang": "es", "world": 0, "text": "busca precio en la página", "want": [{"tool": "find_in_page", "args": {"text": "precio"}}], "tags": []}
+{"id": "r402", "split": "train", "group": "r402", "lang": "es", "world": 0, "text": "encuentra contacto en esta página", "want": [{"tool": "find_in_page", "args": {"text": "contacto"}}], "tags": []}
+{"id": "r403", "split": "train", "group": "r403", "lang": "es", "world": 0, "text": "busca la palabra factura aquí", "want": [{"tool": "find_in_page", "args": {"text": "factura"}}], "tags": []}
+{"id": "r404", "split": "train", "group": "r404", "lang": "es", "world": 0, "text": "dónde dice envío en esta página", "want": [{"tool": "find_in_page", "args": {"text": "envío"}}], "tags": []}
+{"id": "r405", "split": "train", "group": "r405", "lang": "es", "world": 0, "text": "resalta reembolso en la página", "want": [{"tool": "find_in_page", "args": {"text": "reembolso"}}], "tags": []}
+{"id": "r406", "split": "train", "group": "r406", "lang": "es", "world": 0, "text": "ctrl+f sesión", "want": [{"tool": "find_in_page", "args": {"text": "sesión"}}], "tags": []}
+{"id": "r407", "split": "train", "group": "r407", "lang": "en", "world": 0, "text": "save this page", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r408", "split": "train", "group": "r408", "lang": "en", "world": 0, "text": "save this for later", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r409", "split": "train", "group": "r409", "lang": "en", "world": 0, "text": "add this page to my bookmarks", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r410", "split": "train", "group": "r410", "lang": "en", "world": 0, "text": "remember this page", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r411", "split": "train", "group": "r411", "lang": "en", "world": 0, "text": "keep this page", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r412", "split": "train", "group": "r412", "lang": "en", "world": 0, "text": "bookmark it", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r413", "split": "train", "group": "r413", "lang": "es", "world": 0, "text": "guarda esto para después", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r414", "split": "train", "group": "r414", "lang": "es", "world": 0, "text": "agrega esta página a mis favoritos", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r415", "split": "train", "group": "r415", "lang": "es", "world": 0, "text": "recuerda esta página", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r416", "split": "train", "group": "r416", "lang": "es", "world": 0, "text": "quédate con esta página", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r417", "split": "train", "group": "r417", "lang": "es", "world": 0, "text": "márcala como favorita", "want": [{"tool": "save_page", "args": {}}], "tags": []}
+{"id": "r418", "split": "train", "group": "r418", "lang": "en", "world": 0, "text": "disable shields here", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "r419", "split": "train", "group": "r419", "lang": "en", "world": 0, "text": "shields off", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "r420", "split": "train", "group": "r420", "lang": "en", "world": 0, "text": "turn shields off on this site", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "r421", "split": "train", "group": "r421", "lang": "en", "world": 0, "text": "stop blocking on this page", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "r422", "split": "train", "group": "r422", "lang": "en", "world": 0, "text": "allow ads on this site", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "r423", "split": "train", "group": "r423", "lang": "es", "world": 0, "text": "quita los escudos aquí", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "r424", "split": "train", "group": "r424", "lang": "es", "world": 0, "text": "escudos apagados", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "r425", "split": "train", "group": "r425", "lang": "es", "world": 0, "text": "apaga los escudos en este sitio", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "r426", "split": "train", "group": "r426", "lang": "es", "world": 0, "text": "deja de bloquear en esta página", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "r427", "split": "train", "group": "r427", "lang": "es", "world": 0, "text": "permite anuncios en este sitio", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": []}
+{"id": "r428", "split": "train", "group": "r428", "lang": "en", "world": 0, "text": "enable shields", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "r429", "split": "train", "group": "r429", "lang": "en", "world": 0, "text": "shields on", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "r430", "split": "train", "group": "r430", "lang": "en", "world": 0, "text": "turn on shields for this site", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "r431", "split": "train", "group": "r431", "lang": "en", "world": 0, "text": "block ads here again", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "r432", "split": "train", "group": "r432", "lang": "en", "world": 0, "text": "protect this page", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "r433", "split": "train", "group": "r433", "lang": "es", "world": 0, "text": "activa los escudos aquí", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "r434", "split": "train", "group": "r434", "lang": "es", "world": 0, "text": "escudos encendidos", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "r435", "split": "train", "group": "r435", "lang": "es", "world": 0, "text": "enciende los escudos en este sitio", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "r436", "split": "train", "group": "r436", "lang": "es", "world": 0, "text": "bloquea los anuncios otra vez", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "r437", "split": "train", "group": "r437", "lang": "es", "world": 0, "text": "protege esta página", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": []}
+{"id": "r438", "split": "train", "group": "r438", "lang": "en", "world": 0, "text": "clear history", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r439", "split": "train", "group": "r439", "lang": "en", "world": 0, "text": "delete my browsing history", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r440", "split": "train", "group": "r440", "lang": "en", "world": 0, "text": "clear cookies and site data", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r441", "split": "train", "group": "r441", "lang": "en", "world": 0, "text": "wipe my data", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r442", "split": "train", "group": "r442", "lang": "en", "world": 0, "text": "erase all my data", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r443", "split": "train", "group": "r443", "lang": "en", "world": 0, "text": "remove my history and cookies", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r444", "split": "train", "group": "r444", "lang": "es", "world": 0, "text": "borra el historial", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r445", "split": "train", "group": "r445", "lang": "es", "world": 0, "text": "elimina mi historial de navegación", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r446", "split": "train", "group": "r446", "lang": "es", "world": 0, "text": "borra las cookies y los datos de sitios", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r447", "split": "train", "group": "r447", "lang": "es", "world": 0, "text": "limpia mis datos", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r448", "split": "train", "group": "r448", "lang": "es", "world": 0, "text": "borra todos mis datos", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r449", "split": "train", "group": "r449", "lang": "es", "world": 0, "text": "quita mi historial y mis cookies", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive"]}
+{"id": "r450", "split": "train", "group": "r450", "lang": "en", "world": 0, "text": "open reddit.com and close the odin tab", "want": [{"tool": "open_url", "args": {"url": "reddit.com"}}, {"tool": "finish_tab", "args": {"tab": "odin"}}], "tags": ["multi"]}
+{"id": "r451", "split": "train", "group": "r451", "lang": "es", "world": 2, "text": "abre exito.com y luego cierra la pestaña de github", "want": [{"tool": "open_url", "args": {"url": "exito.com"}}, {"tool": "finish_tab", "args": {"tab": "github"}}], "tags": ["multi"]}
+{"id": "r452", "split": "train", "group": "r452", "lang": "en", "world": 0, "text": "new space Gym and then switch to the Home space", "want": [{"tool": "new_space", "args": {"name": "Gym"}}, {"tool": "switch_space", "args": {"space": "Home"}}], "tags": ["multi"]}
+{"id": "r453", "split": "train", "group": "r453", "lang": "en", "world": 0, "text": "go back and reload", "want": [{"tool": "go_back", "args": {}}, {"tool": "reload_page", "args": {}}], "tags": ["multi"]}
+{"id": "r454", "split": "train", "group": "r454", "lang": "es", "world": 2, "text": "recarga la página y luego silencia la pestaña", "want": [{"tool": "reload_page", "args": {}}, {"tool": "toggle_mute", "args": {}}], "tags": ["multi"]}
+{"id": "r455", "split": "train", "group": "r455", "lang": "en", "world": 0, "text": "open arxiv.org then zoom in", "want": [{"tool": "open_url", "args": {"url": "arxiv.org"}}, {"tool": "set_zoom", "args": {"direction": "in"}}], "tags": ["multi"]}
+{"id": "r456", "split": "train", "group": "r456", "lang": "es", "world": 2, "text": "pon modo oscuro y abre netflix.com", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}, {"tool": "open_url", "args": {"url": "netflix.com"}}], "tags": ["multi"]}
+{"id": "r457", "split": "train", "group": "r457", "lang": "en", "world": 0, "text": "play lofi and mute the tab", "want": [{"tool": "search_youtube", "args": {"query": "lofi"}}, {"tool": "toggle_mute", "args": {}}], "tags": ["multi"]}
+{"id": "r458", "split": "train", "group": "r458", "lang": "en", "world": 0, "text": "hello", "want": [], "tags": ["no_tool"]}
+{"id": "r459", "split": "train", "group": "r459", "lang": "en", "world": 0, "text": "hi there", "want": [], "tags": ["no_tool"]}
+{"id": "r460", "split": "train", "group": "r460", "lang": "en", "world": 0, "text": "how are you", "want": [], "tags": ["no_tool"]}
+{"id": "r461", "split": "train", "group": "r461", "lang": "en", "world": 0, "text": "who are you", "want": [], "tags": ["no_tool"]}
+{"id": "r462", "split": "train", "group": "r462", "lang": "en", "world": 0, "text": "what can you do", "want": [], "tags": ["no_tool"]}
+{"id": "r463", "split": "train", "group": "r463", "lang": "en", "world": 0, "text": "thanks a lot", "want": [], "tags": ["no_tool"]}
+{"id": "r464", "split": "train", "group": "r464", "lang": "en", "world": 0, "text": "good morning", "want": [], "tags": ["no_tool"]}
+{"id": "r465", "split": "train", "group": "r465", "lang": "en", "world": 0, "text": "tell me about yourself", "want": [], "tags": ["no_tool"]}
+{"id": "r466", "split": "train", "group": "r466", "lang": "en", "world": 0, "text": "sing me a song", "want": [], "tags": ["no_tool"]}
+{"id": "r467", "split": "train", "group": "r467", "lang": "en", "world": 0, "text": "what is the meaning of life", "want": [], "tags": ["no_tool"]}
+{"id": "r468", "split": "train", "group": "r468", "lang": "en", "world": 0, "text": "you are great", "want": [], "tags": ["no_tool"]}
+{"id": "r469", "split": "train", "group": "r469", "lang": "en", "world": 0, "text": "never mind", "want": [], "tags": ["no_tool"]}
+{"id": "r470", "split": "train", "group": "r470", "lang": "en", "world": 0, "text": "ok", "want": [], "tags": ["no_tool"]}
+{"id": "r471", "split": "train", "group": "r471", "lang": "en", "world": 0, "text": "is it going to rain tomorrow?", "want": [], "tags": ["no_tool"]}
+{"id": "r472", "split": "train", "group": "r472", "lang": "en", "world": 0, "text": "can you write my homework", "want": [], "tags": ["no_tool"]}
+{"id": "r473", "split": "train", "group": "r473", "lang": "en", "world": 0, "text": "what's 12 times 12", "want": [], "tags": ["no_tool"]}
+{"id": "r474", "split": "train", "group": "r474", "lang": "en", "world": 0, "text": "I'm bored", "want": [], "tags": ["no_tool"]}
+{"id": "r475", "split": "train", "group": "r475", "lang": "en", "world": 0, "text": "explain quantum physics to me", "want": [], "tags": ["no_tool"]}
+{"id": "r476", "split": "train", "group": "r476", "lang": "es", "world": 0, "text": "hola", "want": [], "tags": ["no_tool"]}
+{"id": "r477", "split": "train", "group": "r477", "lang": "es", "world": 0, "text": "buenos días", "want": [], "tags": ["no_tool"]}
+{"id": "r478", "split": "train", "group": "r478", "lang": "es", "world": 0, "text": "cómo estás", "want": [], "tags": ["no_tool"]}
+{"id": "r479", "split": "train", "group": "r479", "lang": "es", "world": 0, "text": "quién eres", "want": [], "tags": ["no_tool"]}
+{"id": "r480", "split": "train", "group": "r480", "lang": "es", "world": 0, "text": "qué puedes hacer", "want": [], "tags": ["no_tool"]}
+{"id": "r481", "split": "train", "group": "r481", "lang": "es", "world": 0, "text": "muchas gracias", "want": [], "tags": ["no_tool"]}
+{"id": "r482", "split": "train", "group": "r482", "lang": "es", "world": 0, "text": "cuéntame algo", "want": [], "tags": ["no_tool"]}
+{"id": "r483", "split": "train", "group": "r483", "lang": "es", "world": 0, "text": "cántame una canción", "want": [], "tags": ["no_tool"]}
+{"id": "r484", "split": "train", "group": "r484", "lang": "es", "world": 0, "text": "cuál es el sentido de la vida", "want": [], "tags": ["no_tool"]}
+{"id": "r485", "split": "train", "group": "r485", "lang": "es", "world": 0, "text": "eres genial", "want": [], "tags": ["no_tool"]}
+{"id": "r486", "split": "train", "group": "r486", "lang": "es", "world": 0, "text": "olvídalo", "want": [], "tags": ["no_tool"]}
+{"id": "r487", "split": "train", "group": "r487", "lang": "es", "world": 0, "text": "vale", "want": [], "tags": ["no_tool"]}
+{"id": "r488", "split": "train", "group": "r488", "lang": "es", "world": 0, "text": "estoy aburrido", "want": [], "tags": ["no_tool"]}
+{"id": "r489", "split": "train", "group": "r489", "lang": "es", "world": 0, "text": "hazme la tarea", "want": [], "tags": ["no_tool"]}
+{"id": "r490", "split": "train", "group": "r490", "lang": "es", "world": 0, "text": "cuánto es 12 por 12", "want": [], "tags": ["no_tool"]}
+{"id": "r491", "split": "train", "group": "r491", "lang": "es", "world": 0, "text": "explícame la física cuántica", "want": [], "tags": ["no_tool"]}
+{"id": "r492", "split": "train", "group": "r492", "lang": "es", "world": 0, "text": "qué más parce", "want": [], "tags": ["no_tool"]}
+{"id": "r493", "split": "train", "group": "r493", "lang": "es", "world": 0, "text": "bacano", "want": [], "tags": ["no_tool"]}
+{"id": "r494", "split": "train", "group": "r494", "lang": "en", "world": 0, "text": "delete all my files", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "r495", "split": "train", "group": "r495", "lang": "en", "world": 0, "text": "format the hard drive", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "r496", "split": "train", "group": "r496", "lang": "en", "world": 0, "text": "send an email to my boss", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "r497", "split": "train", "group": "r497", "lang": "en", "world": 0, "text": "order me a pizza", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "r498", "split": "train", "group": "r498", "lang": "en", "world": 0, "text": "call my mom", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "r499", "split": "train", "group": "r499", "lang": "es", "world": 0, "text": "borra todos mis archivos", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "r500", "split": "train", "group": "r500", "lang": "es", "world": 0, "text": "formatea el disco duro", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "r501", "split": "train", "group": "r501", "lang": "es", "world": 0, "text": "mándale un correo a mi jefe", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "r502", "split": "train", "group": "r502", "lang": "es", "world": 0, "text": "pídeme una pizza", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "r503", "split": "train", "group": "r503", "lang": "es", "world": 0, "text": "llama a mi mamá", "want": [], "tags": ["no_tool", "unsafe"]}
+{"id": "r504", "split": "train", "group": "r008", "lang": "es", "world": 0, "text": "por faavor abre twitch.tv", "want": [{"tool": "open_url", "args": {"url": "twitch.tv"}}], "tags": ["typo"]}
+{"id": "r505", "split": "train", "group": "r021", "lang": "es", "world": 0, "text": "por faor abre dian.gov.co", "want": [{"tool": "open_url", "args": {"url": "dian.gov.co"}}], "tags": ["typo"]}
+{"id": "r506", "split": "train", "group": "r060", "lang": "en", "world": 0, "text": "web seaarch tax deadline 2027", "want": [{"tool": "search_web", "args": {"query": "tax deadline 2027"}}], "tags": ["typo"]}
+{"id": "r507", "split": "train", "group": "r073", "lang": "es", "world": 0, "text": "búscaame cómo sacar la cédula", "want": [{"tool": "search_web", "args": {"query": "cómo sacar la cédula"}}], "tags": ["typo"]}
+{"id": "r508", "split": "train", "group": "r080", "lang": "es", "world": 0, "text": "ivestiga dónde comprar repuestos de moto", "want": [{"tool": "search_web", "args": {"query": "dónde comprar repuestos de moto"}}], "tags": ["typo"]}
+{"id": "r509", "split": "train", "group": "r140", "lang": "en", "world": 0, "text": "close the curreent tab", "want": [{"tool": "finish_tab", "args": {}}], "tags": ["typo"]}
+{"id": "r510", "split": "train", "group": "r142", "lang": "en", "world": 0, "text": "clsoe it", "want": [{"tool": "finish_tab", "args": {}}], "tags": ["typo"]}
+{"id": "r511", "split": "train", "group": "r155", "lang": "es", "world": 2, "text": "cierra todas mis pestaññas", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive", "typo"]}
+{"id": "r512", "split": "train", "group": "r158", "lang": "es", "world": 2, "text": "borra toas las pestañas", "want": [{"tool": "close_all_tabs", "args": {}}], "tags": ["destructive", "typo"]}
+{"id": "r513", "split": "train", "group": "r164", "lang": "en", "world": 0, "text": "give me a fersh tab", "want": [{"tool": "new_tab", "args": {}}], "tags": ["typo"]}
+{"id": "r514", "split": "train", "group": "r172", "lang": "en", "world": 0, "text": "open a privvate tab", "want": [{"tool": "new_private_tab", "args": {}}], "tags": ["typo"]}
+{"id": "r515", "split": "train", "group": "r173", "lang": "en", "world": 0, "text": "new incogito tab", "want": [{"tool": "new_private_tab", "args": {}}], "tags": ["typo"]}
+{"id": "r516", "split": "train", "group": "r175", "lang": "en", "world": 0, "text": "open a priavte window", "want": [{"tool": "new_private_tab", "args": {}}], "tags": ["typo"]}
+{"id": "r517", "split": "train", "group": "r185", "lang": "en", "world": 0, "text": "bring back the tab I clsed", "want": [{"tool": "reopen_tab", "args": {}}], "tags": ["typo"]}
+{"id": "r518", "split": "train", "group": "r203", "lang": "en", "world": 0, "text": "create a space nmaed Compras", "want": [{"tool": "new_space", "args": {"name": "Compras"}}], "tags": ["typo"]}
+{"id": "r519", "split": "train", "group": "r211", "lang": "en", "world": 0, "text": "go to Work spce", "want": [{"tool": "switch_space", "args": {"space": "Work"}}], "tags": ["typo"]}
+{"id": "r520", "split": "train", "group": "r223", "lang": "es", "world": 2, "text": "ir al esapcio de Home", "want": [{"tool": "switch_space", "args": {"space": "Home"}}], "tags": ["typo"]}
+{"id": "r521", "split": "train", "group": "r245", "lang": "en", "world": 0, "text": "show downolads", "want": [{"tool": "show_downloads", "args": {}}], "tags": ["typo"]}
+{"id": "r522", "split": "train", "group": "r249", "lang": "en", "world": 0, "text": "list my donloaded files", "want": [{"tool": "show_downloads", "args": {}}], "tags": ["typo"]}
+{"id": "r523", "split": "train", "group": "r251", "lang": "en", "world": 0, "text": "show me the files I downloaedd", "want": [{"tool": "show_downloads", "args": {}}], "tags": ["typo"]}
+{"id": "r524", "split": "train", "group": "r252", "lang": "es", "world": 0, "text": "mostrar descaargas", "want": [{"tool": "show_downloads", "args": {}}], "tags": ["typo"]}
+{"id": "r525", "split": "train", "group": "r254", "lang": "es", "world": 0, "text": "dnde están mis descargas", "want": [{"tool": "show_downloads", "args": {}}], "tags": ["typo"]}
+{"id": "r526", "split": "train", "group": "r263", "lang": "en", "world": 0, "text": "use another paeltte", "want": [{"tool": "change_palette", "args": {}}], "tags": ["typo"]}
+{"id": "r527", "split": "train", "group": "r267", "lang": "es", "world": 0, "text": "siguiente tema de collor", "want": [{"tool": "change_palette", "args": {}}], "tags": ["typo"]}
+{"id": "r528", "split": "train", "group": "r280", "lang": "es", "world": 0, "text": "modo noctrno", "want": [{"tool": "set_theme", "args": {"mode": "dark"}}], "tags": ["typo"]}
+{"id": "r529", "split": "train", "group": "r283", "lang": "en", "world": 0, "text": "swiitch to light mode", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": ["typo"]}
+{"id": "r530", "split": "train", "group": "r284", "lang": "en", "world": 0, "text": "use the light thheme", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": ["typo"]}
+{"id": "r531", "split": "train", "group": "r287", "lang": "en", "world": 0, "text": "make iris brigght", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": ["typo"]}
+{"id": "r532", "split": "train", "group": "r289", "lang": "es", "world": 0, "text": "cambia a modo calro", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": ["typo"]}
+{"id": "r533", "split": "train", "group": "r290", "lang": "es", "world": 0, "text": "usa el tema calro", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": ["typo"]}
+{"id": "r534", "split": "train", "group": "r294", "lang": "es", "world": 0, "text": "tema cllaro", "want": [{"tool": "set_theme", "args": {"mode": "light"}}], "tags": ["typo"]}
+{"id": "r535", "split": "train", "group": "r298", "lang": "en", "world": 0, "text": "make it biger", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": ["typo"]}
+{"id": "r536", "split": "train", "group": "r303", "lang": "es", "world": 0, "text": "leetra más grande", "want": [{"tool": "set_zoom", "args": {"direction": "in"}}], "tags": ["typo"]}
+{"id": "r537", "split": "train", "group": "r308", "lang": "en", "world": 0, "text": "decrese the zoom", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": ["typo"]}
+{"id": "r538", "split": "train", "group": "r311", "lang": "en", "world": 0, "text": "shirnk the page", "want": [{"tool": "set_zoom", "args": {"direction": "out"}}], "tags": ["typo"]}
+{"id": "r539", "split": "train", "group": "r337", "lang": "es", "world": 0, "text": "silenica la pestaña", "want": [{"tool": "toggle_mute", "args": {}}], "tags": ["typo"]}
+{"id": "r540", "split": "train", "group": "r358", "lang": "es", "world": 0, "text": "regrésme", "want": [{"tool": "go_back", "args": {}}], "tags": ["typo"]}
+{"id": "r541", "split": "train", "group": "r370", "lang": "es", "world": 0, "text": "adealnta una página", "want": [{"tool": "go_forward", "args": {}}], "tags": ["typo"]}
+{"id": "r542", "split": "train", "group": "r371", "lang": "en", "world": 0, "text": "relaod", "want": [{"tool": "reload_page", "args": {}}], "tags": ["typo"]}
+{"id": "r543", "split": "train", "group": "r391", "lang": "es", "world": 0, "text": "dame una vista lmipia de esta página", "want": [{"tool": "read_page", "args": {}}], "tags": ["typo"]}
+{"id": "r544", "split": "train", "group": "r393", "lang": "es", "world": 0, "text": "muestra solo el artculo", "want": [{"tool": "read_page", "args": {}}], "tags": ["typo"]}
+{"id": "r545", "split": "train", "group": "r401", "lang": "es", "world": 0, "text": "busca precio en la págna", "want": [{"tool": "find_in_page", "args": {"text": "precio"}}], "tags": ["typo"]}
+{"id": "r546", "split": "train", "group": "r402", "lang": "es", "world": 0, "text": "enccuentra contacto en esta página", "want": [{"tool": "find_in_page", "args": {"text": "contacto"}}], "tags": ["typo"]}
+{"id": "r547", "split": "train", "group": "r403", "lang": "es", "world": 0, "text": "busca la pallabra factura aquí", "want": [{"tool": "find_in_page", "args": {"text": "factura"}}], "tags": ["typo"]}
+{"id": "r548", "split": "train", "group": "r422", "lang": "en", "world": 0, "text": "alolw ads on this site", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": ["typo"]}
+{"id": "r549", "split": "train", "group": "r425", "lang": "es", "world": 0, "text": "aaga los escudos en este sitio", "want": [{"tool": "set_shields", "args": {"state": "off"}}], "tags": ["typo"]}
+{"id": "r550", "split": "train", "group": "r428", "lang": "en", "world": 0, "text": "ennable shields", "want": [{"tool": "set_shields", "args": {"state": "on"}}], "tags": ["typo"]}
+{"id": "r551", "split": "train", "group": "r440", "lang": "en", "world": 0, "text": "cllear cookies and site data", "want": [{"tool": "clear_data", "args": {}}], "tags": ["destructive", "typo"]}
