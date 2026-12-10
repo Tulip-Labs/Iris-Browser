@@ -1,0 +1,49 @@
+warning: no usable GPU found, --gpu-layers option will be ignored
+warning: one possible reason is that llama.cpp was compiled without GPU support
+warning: consult docs/build.md for compilation instructions
+0.00.001.764 I main: forcing load_mode = none to enable writable pointers to the weights
+0.00.001.767 I main: force changing k cache type to f32 due to a lack of f16 support for OUT_PROD
+0.00.001.768 I main: force changing v cache type to f32 due to a lack of f16 support for OUT_PROD
+0.00.315.304 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.778.311 I cmn          init: llama threadpool init, n_threads = 4
+0.00.817.414 I 
+0.00.817.543 I system_info: n_threads = 4 (n_threads_batch = 4) / 4 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | AMX_INT8 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.01.033.775 I -optimizer adamw -lr0 3e-05 -wd 0 -lr-min -1 -min-epochs -1 -epochs 4 -period 1 -val 0.05
+/tmp/llama-src/ggml/src/ggml.c:7465: unsupported glu op for backward pass: GEGLU
+/tmp/llama-src/build/bin/libggml-base.so.1(+0x16cfb)[0x7fd7ec05dcfb]
+/tmp/llama-src/build/bin/libggml-base.so.1(+0x1717c)[0x7fd7ec05e17c]
+/tmp/llama-src/build/bin/libggml-base.so.1(ggml_abort+0x15b)[0x7fd7ec05e35b]
+/tmp/llama-src/build/bin/libggml-base.so.1(ggml_build_backward_expand+0x1b0f)[0x7fd7ec0722bf]
+/tmp/llama-src/build/bin/libggml-base.so.1(+0x5a446)[0x7fd7ec0a1446]
+/tmp/llama-src/build/bin/libggml-base.so.1(ggml_opt_alloc+0x12d)[0x7fd7ec0a21cd]
+/tmp/llama-src/build/bin/libllama.so.1(_ZN13llama_context14opt_epoch_iterEP16ggml_opt_datasetP15ggml_opt_resultRKSt6vectorIiSaIiEES8_R15llama_batch_extPFvbP16ggml_opt_contextS1_S3_lllEblll+0x453)[0x7fd7eb6adf53]
+/tmp/llama-src/build/bin/libllama.so.1(_ZN13llama_context9opt_epochEP16ggml_opt_datasetP15ggml_opt_resultS3_lPFvbP16ggml_opt_contextS1_S3_lllES7_+0x28d)[0x7fd7eb6ae62d]
+/tmp/llama-src/build/bin/llama-finetune(+0x2889)[0x55a8520a3889]
+/lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca)[0x7fd7eac2a1ca]
+/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b)[0x7fd7eac2a28b]
+/tmp/llama-src/build/bin/llama-finetune(+0x2a95)[0x55a8520a3a95]
+timeout: the monitored command dumped core
+Command terminated by signal 6
+	Command being timed: "timeout 12000 /tmp/llama-src/build/bin/llama-finetune -m model-f32.gguf -f train.txt -c 256 -b 256 -ub 256 -t 4 -ngl 0 --epochs 4 --learning-rate 3e-5 --output tuned-f32.gguf"
+	User time (seconds): 0.72
+	System time (seconds): 1.96
+	Percent of CPU this job got: 24%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:11.18
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1386108
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 350947
+	Voluntary context switches: 1939
+	Involuntary context switches: 57
+	Swaps: 0
+	File system inputs: 112
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

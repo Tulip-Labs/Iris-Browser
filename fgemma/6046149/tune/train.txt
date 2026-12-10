@@ -1,0 +1,1652 @@
+<start_of_turn>user
+quién eres<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+close it<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+show me the files I downloaedd<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+shut all tabs<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+parce, abre semana.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>semana.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+change to space Home<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Home<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ponlo en silencio<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+zoom to default<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>reset<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+búscaame cómo sacar la cédula<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>cómo sacar la cédula<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+youtube guitar lessons for beginners<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>guitar lessons for beginners<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+delete my browsing history<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:clear_data{}<end_function_call><end_of_turn>
+<start_of_turn>user
+unmute this tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+haz un espacio que se llame Gym<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Gym<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+youtube tutorial de cocina colombiana<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>tutorial de cocina colombiana<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+súbele al volumen<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+borra la pestaña de gmail<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{tab:<escape>gmail<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+termina esta pestaña<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+create a space named Compras<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Compras<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+too big, zoom out<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+bookmark it<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:save_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+investiga dónde comprar repuestos de moto<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>dónde comprar repuestos de moto<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+búscame vuelos baratos a Cancún<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>vuelos baratos a Cancún<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+entra a stackoverflow.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>stackoverflow.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cllear cookies and site data<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:clear_data{}<end_function_call><end_of_turn>
+<start_of_turn>user
+letra más grande<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+turn on shields for this site<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+find cooking pasta tutorial on youtube<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>cooking pasta tutorial<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+highlight refund on this page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>refund<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+who won the world cup in 2022<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>won world cup 2022<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+buscar tutorial de excel avanzado<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>tutorial de excel avanzado<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+formatea el disco duro<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+borra todos mis archivos<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+lee esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+back<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_back{}<end_function_call><end_of_turn>
+<start_of_turn>user
+pestaña nueva<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+use the light thheme<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+por faavor abre twitch.tv<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>twitch.tv<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+hola<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+agrega el espacio Weekend<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Weekend<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+restaura la pestaña cerrada<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reopen_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+change to space Work<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Work<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+finish this tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+activa el modo oscuro<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+open a private tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+muy grande, reduce el zoom<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+pestaña privada nueva<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+estoy aburrido<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+use another palette<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+go to Work spce<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Work<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+reset zoom<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>reset<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+abre una pestaña privada<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+ve hacia adelante<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_forward{}<end_function_call><end_of_turn>
+<start_of_turn>user
+acaba con todas las pestañas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+restore closed tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reopen_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+remove my history and cookies<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:clear_data{}<end_function_call><end_of_turn>
+<start_of_turn>user
+downloads<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+enlarge the page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+kill all tabs<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+borra todas las pestañas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+quita la pestaña de el tiempo<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{tab:<escape>el tiempo<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+usa el tema oscuro<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+search this page for contact<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>contact<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+reopen the last closed tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reopen_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+abre otra pestaña<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+hágale, ponga rock en español<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>rock en español<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+create a space nmaed Compras<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Compras<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+put on stand up comedy<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>stand up comedy<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+make iris brigght<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+activa el modo claro<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+dónde dice envío en esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>envío<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+sing me a song<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+turn the volume down<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+hey iris, open falabella.com.co<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>falabella.com.co<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ir al espacio de Universidad<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Universidad<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+hágale, busque recetas de empanadas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>recetas de empanadas<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+change colours<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+leetra más grande<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cambia al espacio Universidad<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Universidad<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+find workout music on youtube<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>workout music<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+agrega el espacio Recipes<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Recipes<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+use another paeltte<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+make it bigger<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+siguiente página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_forward{}<end_function_call><end_of_turn>
+<start_of_turn>user
+qué vi de lo de la universidad hace dos días<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>universidad<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ok<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+format the hard drive<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+dame una vista limpia de esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+night mode<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+tema oscuro<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+back to normal size<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>reset<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+enable shields<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+take me to pkg.go.dev<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>pkg.go.dev<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+web search tax deadline 2027<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>tax deadline 2027<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ve a la pestaña de el tiempo<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_tab{tab:<escape>el tiempo<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+una página atrás<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_back{}<end_function_call><end_of_turn>
+<start_of_turn>user
+tema claro<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+web search git rebase vs merge<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>git rebase vs merge<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+I want to hear sourdough starter guide<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>sourdough starter guide<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+next page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_forward{}<end_function_call><end_of_turn>
+<start_of_turn>user
+ponme a sonar vallenatos de Diomedes Díaz<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>vallenatos de Diomedes Díaz<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+dame una vista lmipia de esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+explícame la física cuántica<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+navegación privada<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+modo incógnito<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+new space Viajes<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Viajes<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+muestra solo el artculo<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+qué puedes hacer<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+qué estaba mirando el video de cocina el lunes<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>video cocina<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+make it louder<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+búscame tabla de multiplicar<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>tabla de multiplicar<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+look for what is a monad<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>what is a monad<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+hit refresh<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+day mode<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+can you write my homework<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+limpia mis datos<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:clear_data{}<end_function_call><end_of_turn>
+<start_of_turn>user
+switch the colour scheme<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+100% zoom<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>reset<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+borra el historial<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:clear_data{}<end_function_call><end_of_turn>
+<start_of_turn>user
+where did I see the recipe<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>recipe<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+www.dian.gov.co<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>dian.gov.co<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+recarga la página y luego silencia la pestaña<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+hazlo más grande<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+qué vi de el tutorial ayer<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>tutorial<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+volver<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_back{}<end_function_call><end_of_turn>
+<start_of_turn>user
+block ads here again<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ennable shields<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+qué leí sobre el recibo el lunes<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>recibo<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ir al espacio de Trabajo<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Trabajo<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cántame una canción<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+abre exito.com y luego cierra la pestaña de github<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>exito.com<escape>}<end_function_call><start_function_call>call:finish_tab{tab:<escape>github<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cierra todas las pestañas por favor<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+you are great<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+shirnk the page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+quita los escudos aquí<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>off<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+visita udemy.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>udemy.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+zoom in a bit<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+por favor abre elespectador.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>elespectador.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+olvídalo<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+thanks a lot<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+lista de archivos descargados<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+tldr this page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+can you open drive.google.com for me<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>drive.google.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+dónde están mis descargas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+end the odin tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{tab:<escape>odin<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+tamaño normal<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>reset<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+hello<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+cuántos días tiene febrero<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>días febrero<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cierra todas mis pestañas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+pon modo oscuro y abre netflix.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><start_function_call>call:open_url{url:<escape>netflix.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+refresca la página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+qué descargué<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+videos of study with me<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>study with me<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+restablece el zoom<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>reset<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+where are my downloads<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+nueva pestaña por favor<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+cambia a la pestaña de gmail<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_tab{tab:<escape>gmail<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+open my downloads<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+make it biger<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+keep this page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:save_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+investiga cómo instalar linux<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>cómo instalar linux<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+take me to the Home space<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Home<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+I need info on history of the roman empire<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>history of the roman empire<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+delete all my files<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+recupera la pestaña<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reopen_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+busca información sobre horario del transmilenio<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>horario del transmilenio<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+what can you do<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+blank tab please<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+bring up the odin tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_tab{tab:<escape>odin<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+relaod<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+play nba highlights<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>nba highlights<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+show me what I saw about react hooks two days ago<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>react hooks<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ve a registraduria.gov.co<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>registraduria.gov.co<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+show me the files I downloaded<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+call my mom<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+pull up amazon.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>amazon.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+navigate forward<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_forward{}<end_function_call><end_of_turn>
+<start_of_turn>user
+ir a wikipedia.org/wiki/Bogota<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>wikipedia.org/wiki/Bogota<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+quédate con esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:save_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+what did I read about pasta two days ago<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>pasta<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+haz un espacio que se llame Tesis<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Tesis<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+turn shields off on this site<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>off<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+switch to light mode<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+shrink the page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+erase all my data<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:clear_data{}<end_function_call><end_of_turn>
+<start_of_turn>user
+busca precio del dólar hoy<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>precio del dólar hoy<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+read this page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+pídeme una pizza<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+agrega esta página a mis favoritos<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:save_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+shields off<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>off<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+necesito entrar a claro.com.co<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>claro.com.co<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+google python list comprehension examples<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>python list comprehension examples<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+disable shields here<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>off<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+can you search how to bake sourdough bread<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>how to bake sourdough bread<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+avanzar<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_forward{}<end_function_call><end_of_turn>
+<start_of_turn>user
+decrease the zoom<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+find that page about the news<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>news<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+use the dark theme<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+how many ounces in a pound<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>ounces pound<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+modo noctrno<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+save this for later<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:save_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+web seaarch tax deadline 2027<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>tax deadline 2027<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+use the light theme<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+abre la página arxiv.org<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>arxiv.org<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+por qué el cielo es azul<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>cielo azul<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+what is the meaning of life<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+open a priavte window<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+te acuerdas de mi correo<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>correo<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ir a linkedin.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>linkedin.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+make iris dark<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+mostrar descaargas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+siguiente tema de collor<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+private browsing please<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+borra la pestaña de arepas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{tab:<escape>arepas<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+vuelve a la pestaña de github<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_tab{tab:<escape>github<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+entra a npmjs.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>npmjs.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+explain quantum physics to me<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+web search electric cars comparison<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>electric cars comparison<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+termina la pestaña de github<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{tab:<escape>github<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+qué estaba mirando los vuelos hace dos días<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>vuelos<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+haz un espacio que se llame Banco<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Banco<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ciérrame la de el tiempo<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{tab:<escape>el tiempo<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+mostrar descargas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+recuerda esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:save_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+ivestiga dónde comprar repuestos de moto<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>dónde comprar repuestos de moto<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+vale<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+search youtube for cat videos<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>cat videos<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+go dark<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+I'm done with this page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+nuevo espacio Clases<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Clases<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+encuentra esa página de las noticias<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>noticias<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cierra todas mis pestaññas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+zoom por defecto<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>reset<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+save this page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:save_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+good morning<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+list my donloaded files<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+silenica la pestaña<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+adelanta una página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_forward{}<end_function_call><end_of_turn>
+<start_of_turn>user
+finish the lofi tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{tab:<escape>lofi<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+change the look of iris<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+muéstrame los archivos que descargué<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+vuelve a cargar la página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+haz un espacio que se llame Music<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Music<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+pestaña de incógnito<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+silenciar<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+go ahead one page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_forward{}<end_function_call><end_of_turn>
+<start_of_turn>user
+send an email to my boss<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+actualiza la pestaña<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+por favor abre twitch.tv<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>twitch.tv<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+what did I download<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:show_downloads{}<end_function_call><end_of_turn>
+<start_of_turn>user
+busca videos de bachata romántica<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>bachata romántica<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+alolw ads on this site<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>off<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+quiero ver partidos de la selección<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>partidos de la selección<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+I'd like to visit golang.org<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>golang.org<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ctrl+f sesión<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>sesión<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cuéntame algo<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+volume up please<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+cambia al espacio Home<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Home<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ya acabé con esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+cambia los colores<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+permite anuncios en este sitio<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>off<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+refresh this tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+siguiente tema de color<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+is it going to rain tomorrow?<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+incognito<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+clear cookies and site data<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:clear_data{}<end_function_call><end_of_turn>
+<start_of_turn>user
+make it quiet<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+silence this tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+escudos apagados<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>off<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+baja el volumen<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+allow ads on this site<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>off<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cambia a modo calro<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ponme cumbia colombiana<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>cumbia colombiana<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+qué más parce<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+increase the zoom<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+activa el sonido de esta pestaña<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+zoom out<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ve a la pestaña de gmail<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_tab{tab:<escape>gmail<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+muéstrame exito.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>exito.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+bring up lanacion.com.ar<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>lanacion.com.ar<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+search the web for mortgage calculator<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>mortgage calculator<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+recupera la pestaña que cerré<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reopen_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+google cheap flights to Lisbon<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>cheap flights to Lisbon<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+búscame clima en Cali<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>clima en Cali<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+letra más pequeña<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+busca la pallabra factura aquí<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>factura<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+what is the population of Peru<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>population peru<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+show me what I saw about my flights last week<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>flights<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+reload<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+https://example.com/docs<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>example.com/docs<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+clear history<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:clear_data{}<end_function_call><end_of_turn>
+<start_of_turn>user
+vuelve al zoom normal<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>reset<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+reload this page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+navigate to archive.org<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>archive.org<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+bloquea los anuncios otra vez<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ciérrala<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+abre una pestaña nueva<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+look up used bikes for sale<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>used bikes for sale<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+baja el zoom<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+do you remember that docker article<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>docker article<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+new incogito tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+I want to hear piano cover of Coldplay<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>piano cover of Coldplay<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+back to lofi<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_tab{tab:<escape>lofi<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+pásame a la pestaña el tiempo<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_tab{tab:<escape>el tiempo<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+visit calendar.google.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>calendar.google.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+open a privvate tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+I need info on how tall is mount everest<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>how tall is mount everest<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+show the article only<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+borra toas las pestañas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+pon clases de piano<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>clases de piano<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+look for linux kernel 6.12 release notes<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>linux kernel 6.12 release notes<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+I can't read this, zoom in<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+switch to the rust tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_tab{tab:<escape>rust<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+regrésame<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_back{}<end_function_call><end_of_turn>
+<start_of_turn>user
+find how to change a flat tire<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>how to change a flat tire<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+simplifica esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+go to the previous page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_back{}<end_function_call><end_of_turn>
+<start_of_turn>user
+close all the tabs please<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+give me a fresh tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+escudos encendidos<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+reload the tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+cerrar todas las pestañas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+ya terminé con arepas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{tab:<escape>arepas<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+make iris bright<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+hi there<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+encuentra contacto en esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>contacto<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+go to Work space<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Work<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+retrocede<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_back{}<end_function_call><end_of_turn>
+<start_of_turn>user
+shut the rust tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{tab:<escape>rust<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+regrésme<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_back{}<end_function_call><end_of_turn>
+<start_of_turn>user
+open arxiv.org then zoom in<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>arxiv.org<escape>}<end_function_call><start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+I'm bored<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+load gnome.org<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>gnome.org<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+remember this page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:save_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+googlea noticias de Colombia<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>noticias de Colombia<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ayúdame a encontrar mejores películas de 2026<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>mejores películas de 2026<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+encuentra esa página de la receta<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>receta<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+hazlo más pequeño<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+no veo bien, haz zoom<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+enciende los escudos en este sitio<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+modo diurno<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+new space Gym and then switch to the Home space<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Gym<escape>}<end_function_call><start_function_call>call:switch_space{space:<escape>Home<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+close everything open<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+protect this page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+busca la palabra factura aquí<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>factura<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+load gitlab.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>gitlab.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+muéstrame spotify.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>spotify.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ir al esapcio de Home<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Home<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+usa el tema claro<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cierra esta<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+buscar qué es la inflación<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>qué es la inflación<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+shut it up, it is too loud<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+one page back<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_back{}<end_function_call><end_of_turn>
+<start_of_turn>user
+llévame al espacio Trabajo<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Trabajo<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+ctrl+f login<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>login<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cuál es el sentido de la vida<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+usa otra paleta<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+do you remember that podcast<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:recall{query:<escape>podcast<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+make it smaller<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+can you open medium.com for me<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>medium.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+recarga esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reload_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+modo nocturno<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+deshaz el cierre de la pestaña<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reopen_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+open the Work space<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Work<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+reabre la última pestaña cerrada<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reopen_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+abre el espacio Home<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Home<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cuánto es 12 por 12<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+make a new tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+hágale, abra crates.io<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>crates.io<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+llama a mi mamá<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+enccuentra contacto en esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>contacto<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+cómo estás<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+switch to dark mode<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+how are you<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+navigate back<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:go_back{}<end_function_call><end_of_turn>
+<start_of_turn>user
+where does it say shipping<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>shipping<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+más volumen por favor<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:no_action{}<end_function_call><end_of_turn>
+<start_of_turn>user
+open reader view<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+find price on the page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:find_in_page{text:<escape>price<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+open a private window<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_private_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+create space Salud<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_space{name:<escape>Salud<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+borra las cookies y los datos de sitios<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:clear_data{}<end_function_call><end_of_turn>
+<start_of_turn>user
+ir al espacio de Home<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:switch_space{space:<escape>Home<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+hazme un resumen de esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+hágale, abra kde.org<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>kde.org<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+tema cllaro<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+open reddit.com and close the odin tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>reddit.com<escape>}<end_function_call><start_function_call>call:finish_tab{tab:<escape>odin<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+necesito saber cómo hacer un currículum<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>cómo hacer un currículum<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+close the current tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+quita el sonido<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+mute the tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+buscar historia de Pamplona Norte de Santander<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>historia de Pamplona Norte de Santander<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+deja de bloquear en esta página<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_shields{state:<escape>off<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+apaga el audio<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:toggle_mute{}<end_function_call><end_of_turn>
+<start_of_turn>user
+I closed a tab by mistake<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reopen_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+go light<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_theme{mode:<escape>light<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+clsoe it<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:finish_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+close all my tabs<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:close_all_tabs{}<end_function_call><end_of_turn>
+<start_of_turn>user
+crea una pestaña nueva<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:new_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+simplify this page<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:read_page{}<end_function_call><end_of_turn>
+<start_of_turn>user
+sube el zoom<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+undo closing that tab<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:reopen_tab{}<end_function_call><end_of_turn>
+<start_of_turn>user
+entra a maps.google.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>maps.google.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+busca en youtube salsa clásica<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>salsa clásica<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+otros colores<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+change the palette<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:change_palette{}<end_function_call><end_of_turn>
+<start_of_turn>user
+take me to cnn.com<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>cnn.com<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+busca videos de tutorial de photoshop<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_youtube{query:<escape>tutorial de photoshop<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+open rappi.com.co<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_url{url:<escape>rappi.com.co<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+buscar significado de la palabra efímero<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>significado de la palabra efímero<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+vuelve a la pestaña de arepas<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:open_tab{tab:<escape>arepas<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+find learn spanish online free<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>learn spanish online free<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+search for symptoms of the flu<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:search_web{query:<escape>symptoms of the flu<escape>}<end_function_call><end_of_turn>
+<start_of_turn>user
+borra todos mis datos<end_of_turn>
+<start_of_turn>model
+<start_function_call>call:clear_data{}<end_function_call><end_of_turn>
