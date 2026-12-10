@@ -1,0 +1,62 @@
+Hint: used config file '/home/runner/work/Iris-Browser/Iris-Browser/.nim_runtime/config/nim.cfg' [Conf]
+Hint: used config file '/home/runner/work/Iris-Browser/Iris-Browser/.nim_runtime/config/config.nims' [Conf]
+........................................................................................................................
+CC: ../site/irisart.nim
+CC: system.nim
+CC: iris_art_preview.nim
+CC: std/formatfloat.nim
+CC: strutils.nim
+CC: std/private/dragonbox.nim
+CC: system/exceptions.nim
+CC: strformat.nim
+CC: pathnorm.nim
+CC: times.nim
+CC: std/private/ospaths2.nim
+CC: ../site/themes.nim
+CC: std/syncio.nim
+CC: algorithm.nim
+CC: std/private/osdirs.nim
+CC: unicode.nim
+CC: parseutils.nim
+CC: std/cmdline.nim
+CC: std/oserrors.nim
+CC: std/private/digitsutils.nim
+CC: std/assertions.nim
+CC: std/monotimes.nim
+CC: system/dollars.nim
+CC: std/private/oscommon.nim
+CC: std/envvars.nim
+Hint:  [Link]
+Hint: mm: orc; threads: on; opt: speed; options: -d:release
+57369 lines; 1.917s; 73.508MiB peakmem; proj: /home/runner/work/Iris-Browser/Iris-Browser/tools/iris_art_preview.nim; out: /home/runner/.cache/nim/iris_art_preview_r/iris_art_preview_A27E74D2D4480586841CE45A905F03B8162C19D2 [SuccessX]
+Hint: /home/runner/.cache/nim/iris_art_preview_r/iris_art_preview_A27E74D2D4480586841CE45A905F03B8162C19D2 /tmp/art [Exec]
+raster time of the first draw (the grid is cached after it), Nim native, 8 poses x 9 runs each, microseconds
+S 36 x 19 standing  min     813. median     827. max    1051.
+S 36 x 19 flying    min     741. median     760. max     842.
+S 36 x 19 kneeling  min     566. median     588. max     655.
+S 36 x 19 running   min     568. median     589. max     657.
+S 36 x 19 seated    min     647. median     662. max     748.
+S 36 x 19 reaching  min     662. median     683. max     740.
+S 36 x 19 arc       min     842. median     862. max     941.
+S 36 x 19 resting   min     527. median     548. max     608.
+S: all poses together: min 527., median 679., p90 861., max 1051. microseconds
+M 64 x 34 standing  min    1539. median    1551. max    1631.
+M 64 x 34 flying    min    1391. median    1420. max    1480.
+M 64 x 34 kneeling  min    1111. median    1132. max    1177.
+M 64 x 34 running   min    1113. median    1138. max    1247.
+M 64 x 34 seated    min    1255. median    1271. max    1325.
+M 64 x 34 reaching  min    1250. median    1263. max    1313.
+M 64 x 34 arc       min    1551. median    1600. max    1755.
+M 64 x 34 resting   min    1081. median    1118. max    1190.
+M: all poses together: min 1081., median 1269., p90 1577., max 1755. microseconds
+L 110 x 59 standing  min    3635. median    3705. max    3759.
+L 110 x 59 flying    min    3256. median    3312. max    3327.
+L 110 x 59 kneeling  min    2706. median    2726. max    2769.
+L 110 x 59 running   min    2651. median    2667. max    2738.
+L 110 x 59 seated    min    2963. median    2996. max    3019.
+L 110 x 59 reaching  min    2987. median    3018. max    3174.
+L 110 x 59 arc       min    3519. median    3546. max    3589.
+L 110 x 59 resting   min    2648. median    2689. max    2712.
+L: all poses together: min 2648., median 2998., p90 3665., max 3759. microseconds
+
+sheets written to /tmp/art
