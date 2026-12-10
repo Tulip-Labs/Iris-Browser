@@ -1,0 +1,68 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.002] state: Compositor
+[   0.082] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.107] keymap from Iris's window: 35758 bytes
+[   0.144] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.145] compositor socket: /tmp/xdg/iris-engine-20311/wayland-1
+[   0.146] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.150] state: Session
+[   0.166] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.174] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.190] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.205] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.205] tabs: *[1] "" "http://127.0.0.1:8099/ticker.html"
+[   0.280] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.283] output: 995x576 scale 1
+[   0.409] parking page: 54C5C01AE0D5C626594AD60A037F1EA4
+[   0.409] state: Ready
+[   0.409] ready: Chromium 160.0.8195.19 (pid 20332)
+[   0.409] target for tab 1 is being made
+[   0.420] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.428] attached: tab 1 session 61276E6EAE675FD99E23C8016B36D7B2
+[   0.649] test: tab 1 page has 2 answer functions, title "iris-ticker" (the title Iris has: "iris-ticker")
+[   0.649] tabs: *[1] "iris-ticker" "http://127.0.0.1:8099/ticker.html"
+[   5.024] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[2] "" ""
+[   7.234] target for tab 3 is being made
+[   7.246] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   7.246] private ended: 0 addresses forgotten
+[   7.246] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   7.248] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   7.248] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[3] "" "http://127.0.0.1:8099/next.html"
+[   7.253] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[   7.271] attached: tab 3 session 059CE5CA5F8B0579F519681C88056569
+[   7.368] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[3] "iris-next" "http://127.0.0.1:8099/next.html"
+[   7.382] test: tab 3 page has 2 answer functions, title "iris-next" (the title Iris has: "iris-next")
+[   9.032] tab 1 frozen (out of sight)
+[  14.209] tab 1 woke
+[  14.209] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.222] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  14.241] tabs: *[1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | [3] "iris-next" "http://127.0.0.1:8099/next.html"
+[  15.711] cdp: Runtime.evaluate failed: -32000 Cannot find default execution context
+[  15.711] test: a script in tab 1 did not run: -32000 Cannot find default execution context
+[  15.711] test: tab 1 after waking: 
+[  18.211] cdp: Runtime.evaluate failed: -32000 Cannot find default execution context
+[  18.211] test: a script in tab 1 did not run: -32000 Cannot find default execution context
+[  18.211] test: tab 1 after waking: 
+[  18.230] tab 3 frozen (out of sight)
+[  28.229] tab 3 discarded (out of sight): http://127.0.0.1:8099/next.html at 0
+[  30.262] tab 3 restored: http://127.0.0.1:8099/next.html
+[  30.262] target for tab 3 is being made
+[  30.262] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  30.274] key to the nested keyboard: code=11 pressed=false (vkbd=true keymap_sent=true)
+[  30.295] attached: tab 3 session 482E01B6EFFF0206DB8B294ABA03AC46
+[  30.295] tabs: [1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | *[3] "iris-next" "http://127.0.0.1:8099/next.html"
+[  34.282] cdp: Runtime.evaluate failed: -32000 Cannot find default execution context
+[  34.282] test: a script in tab 1 did not run: -32000 Cannot find default execution context
+[  34.282] tab 1 frozen (out of sight)
+[  38.296] test: tab 3 has not finished loading; its events: frameStartedNavigating frameStartedLoading frameNavigated domContentEventFired loadEventFired frameStoppedLoading frameStartedNavigating frameStartedLoading frameStartedLoading frameNavigated domContentEventFired loadEventFired frameStoppedLoading (cr_url http://127.0.0.1:8099/next.html, busy false)
+[  44.282] tab 1 discarded (out of sight): http://127.0.0.1:8099/ticker.html at 576
+[  47.593] tab 1 restored: http://127.0.0.1:8099/ticker.html
+[  47.593] target for tab 1 is being made
+[  47.593] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  47.606] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  47.618] tabs: *[1] "iris-ticker" "http://127.0.0.1:8099/ticker.html" | [3] "iris-next" "http://127.0.0.1:8099/next.html"
+[  47.625] attached: tab 1 session FD1087AC094782595387FF6002870742
+[  51.614] tab 3 frozen (out of sight)
+[  55.626] test: tab 1 has not finished loading; its events: frameStartedNavigating frameStartedLoading frameStartedLoading frameNavigated domContentEventFired loadEventFired frameStoppedLoading frameStartedNavigating frameStartedLoading frameStartedLoading frameNavigated domContentEventFired loadEventFired frameStoppedLoading (cr_url http://127.0.0.1:8099/ticker.html, busy false)
+[  61.613] tab 3 discarded (out of sight): http://127.0.0.1:8099/next.html at 0
