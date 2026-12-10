@@ -1,2 +1,3 @@
 # Orchestrator log (append only)
 - 2026-12-09 23:10 Bogota: graph created; running: engine-green, ui-remake, art-poses, fgemma-real; next: ship-finish when a slot frees, extensions and perf after engine-green.
+- 2026-12-10 00:20 Bogota: orchestrator rules got the engineering method; main session reviewed chromium-ship by hand (zip extraction: per-entry size budget and exclusive no-follow create, tests fail before and pass after, pushed 1e71db8; CI in progress). chromium-engine CI red, agent still working. Next: confirm ship CI, mark ship-finish done, start extensions/perf when engine-green is Ok.
