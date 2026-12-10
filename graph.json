@@ -1,7 +1,7 @@
 {
  "version": 1,
  "repo": "Tulip-Labs/Iris-Browser",
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "nodes": [
   {
    "id": "engine-green",
@@ -143,8 +143,8 @@
     "ui-polish",
     "art-poses"
    ],
-   "status": "todo",
-   "owner": "",
+   "status": "running",
+   "owner": "scheduled tick 2026-12-10 06:07 worker",
    "accept": [
     "UI glass",
     "Iris art"
