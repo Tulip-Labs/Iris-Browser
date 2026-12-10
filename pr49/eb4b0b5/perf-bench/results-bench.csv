@@ -1,0 +1,9 @@
+speedometer_score,stock,1,19.376375115254113
+speedometer_cpu_s,stock,1,26.9
+speedometer_wall_s,stock,1,17.7
+speedometer_score,iris_fetch,1,15.853839696813782
+speedometer_cpu_s,iris_fetch,1,58.5
+speedometer_wall_s,iris_fetch,1,22.2
+speedometer_score,iris_none,1,15.846440204334272
+speedometer_cpu_s,iris_none,1,56.2
+speedometer_wall_s,iris_none,1,21.0

@@ -1,0 +1,9 @@
+--- bench speedometer: run 1, stock
+--- bench jetstream: run 1, stock
+stock run 1: jetstream gave no score in 25 min (events: 1796932171.152 bench_page=/js/index.html&v=stock )
+--- bench speedometer: run 1, iris_fetch
+--- bench jetstream: run 1, iris_fetch
+iris_fetch run 1: jetstream gave no score in 25 min (events: 1796933733.158 bench_page=/js/index.html&v=iris_fetch )
+--- bench speedometer: run 1, iris_none
+--- bench jetstream: run 1, iris_none
+iris_none run 1: jetstream gave no score in 25 min (events: 1796935294.378 bench_page=/js/index.html&v=iris_none )
