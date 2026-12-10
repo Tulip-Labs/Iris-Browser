@@ -730,6 +730,11 @@ jobs:
           sleep 3
           unset IRIS_ENGINE_FREEZE_S IRIS_ENGINE_DISCARD_S IRIS_ENGINE_TEST
 
+          tree_dump() { # what the private compositor has: each window, its title, floating, fullscreen, size
+            local ipc=$(ls $XDG_RUNTIME_DIR/iris-engine-$IRIS/sway-ipc.*.sock 2>/dev/null | head -1)
+            say "  windows of the private compositor ($1):"
+            swaymsg -r -s "$ipc" -t get_tree 2>&1 | jq -r '.. | objects | select(.app_id? != null and .pid? != null) | "    \(.name) | floating=\(.floating) fullscreen=\(.fullscreen_mode) rect=\(.rect.x),\(.rect.y) \(.rect.width)x\(.rect.height) focused=\(.focused)"' 2>&1 | tee -a $RESULTS
+          }
           # ---- X. extensions, as Iris adds them: Extensions.loadUnpacked over the pipe, the content script, the service worker
           # and its alarm, a container, the badge read from the worker, the popup and the options page as a pane over the
           # page. The test extension is written here (a heredoc), not committed. IRIS_UBOL=off: no fetch of uBO Lite in this part.
@@ -810,7 +815,7 @@ jobs:
           sleep 2
           NESTED=$XDG_RUNTIME_DIR/iris-engine-$IRIS
           SWIPC=$(ls $NESTED/sway-ipc.*.sock 2>/dev/null | head -1)
-          say "  the nested compositor's windows: $(swaymsg -r -s "$SWIPC" -t get_tree 2>&1 | tr -d '\n ' | grep -oE '"(app_id|name|floating|fullscreen_mode)":("[^"]*"|[a-z0-9]+)|"window_rect":\{[^}]*\}' | tr '\n' ' ' | cut -c1-1800)"
+          tree_dump "after the popup was opened"
           shot ext-popup; dumpimg ext-popup
           rect
           # the pane sits at the top right of the page rect: 360 wide, its orange page at its left edge
@@ -837,6 +842,24 @@ jobs:
           kill -9 $IRIS 2>/dev/null
           sleep 3
           unset IRIS_ENGINE_TEST IRIS_UBOL IRIS_EXT_DIR IRIS_EXT_PROBE_MV2 IRIS_EXT_OPEN
+
+          # ---- X13. the other ways to open a popup, tried (informational): Extensions.triggerAction, and chrome.windows.create run in the extension's worker
+          for mode in trigger swpopup; do
+            export IRIS_ENGINE_TEST=1 IRIS_UBOL=off IRIS_EXT_DIR=/tmp/ext/mv3 IRIS_EXT_OPEN=$mode
+            rm -f $XDG_DATA_HOME/iris/settings.json $XDG_DATA_HOME/iris/extensions.json
+            : > $EV
+            startiris http://127.0.0.1:8099/index.html
+            waitfor 120 iris_up
+            waitfor 60 grep -qE 'ext probe: (Extensions.triggerAction|chrome.windows.create popup)' $GKLOG
+            sleep 4
+            say "PROBE $mode: $(grep -E 'ext probe' $GKLOG | cut -c1-260 | tr '\n' ' ')"
+            tree_dump "after $mode"
+            shot ext-$mode; dumpimg ext-$mode
+            cp $GKLOG $OUT/iris-engine.X-$mode.log
+            kill -9 $IRIS 2>/dev/null
+            sleep 3
+          done
+          unset IRIS_ENGINE_TEST IRIS_UBOL IRIS_EXT_DIR IRIS_EXT_OPEN
 
           # ---- X12. extensions added from a zip and from a CRX (the Extensions panel's "Add from a file", with the path given by the test hook)
           (cd /tmp/ext/mv3 && rm -f ../test.zip && zip -qr ../test.zip .)
@@ -941,7 +964,7 @@ jobs:
           if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
           mkdir -p $dest
           cp /tmp/gk/*.png /tmp/gk/results.txt /tmp/gk/events.log $dest/ 2>/dev/null
-          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/events.X.log /tmp/gk/iris-engine.F.log /tmp/gk/iris-engine.X.log /tmp/gk/iris-engine.X2.log /tmp/gk/iris-engine.X3.log /tmp/gk/iris-engine.U.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
+          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/events.X.log /tmp/gk/iris-engine.F.log /tmp/gk/iris-engine.X.log /tmp/gk/iris-engine.X2.log /tmp/gk/iris-engine.X3.log /tmp/gk/iris-engine.X-trigger.log /tmp/gk/iris-engine.X-swpopup.log /tmp/gk/iris-engine.U.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
           [ -f /tmp/gk/iris-engine.run1.log ] && { grep -v 'stat 1s' /tmp/gk/iris-engine.run1.log | tail -n 700 > $dest/iris-engine.run1.log; grep 'stat 1s' /tmp/gk/iris-engine.run1.log > $dest/stats.run1.log; }
           for f in /tmp/gk/iris-engine.final.log /tmp/gk/nested-sway.log /tmp/gk/browser.log /tmp/gk/iris.log /tmp/gk/outer-sway.log /tmp/gk/cert-server.log; do
             [ -f $f ] && grep -v 'stat 1s' $f | tail -n 400 > $dest/$(basename $f)

@@ -96,10 +96,17 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search), run = q.get('run') || '0', v = q.get('v') || '', n = q.get('n') || '';
-  addEventListener('load', function () { setTimeout(function () {
+  var loaded = false, painted = false, sent = false;
+  function go() {
+    if (sent) return; sent = true;
     var nav = performance.getEntriesByType('navigation')[0], fcp = performance.getEntriesByName('first-contentful-paint')[0];
     fetch('/ev?load=' + Math.round(nav.loadEventEnd) + '&fcp=' + Math.round(fcp ? fcp.startTime : -1) + '&dcl=' + Math.round(nav.domContentLoadedEventEnd) + '&trackers=' + (window.__trackers || 0) + '&run=' + run + '&v=' + v + '&n=' + n + '&nt=' + nav.type).catch(function () {});
-  }, 50); });
+  }
+  function maybe() { if (loaded && painted) setTimeout(go, 50); }
+  new PerformanceObserver(function (l) { if (l.getEntries().some(function (e) { return e.name === 'first-contentful-paint'; })) { painted = true; maybe(); } }).observe({ type: 'paint', buffered: true });
+  addEventListener('load', function () { setTimeout(function () { loaded = true; maybe(); }, 0); });
+  // a page that is never painted (hidden) still reports, with fcp -1
+  setTimeout(function () { if (document.readyState === 'complete') go(); }, 4000);
 })();
 </script>
 </body></html>

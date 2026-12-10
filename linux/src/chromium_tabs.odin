@@ -31,6 +31,7 @@ cdp_event :: proc(m: ^Cdp_Msg) {
 		case "Page.frameNavigated": on_navigated(g, m.params)
 		case "Page.navigatedWithinDocument": on_same_document(g, m.params)
 		case "Page.domContentEventFired": if g.tab != nil && g.busy do g.tab.progress = max(g.tab.progress, 0.7)
+		case "Page.backForwardCacheNotUsed": bfcache_not_used(g, m.params)
 		case "Page.javascriptDialogOpening": dialog_opening(g, m.params)
 		case "Page.javascriptDialogClosed": dialog_closed(g)
 		case "Page.fileChooserOpened": file_chooser_opened(g, m.params)
@@ -1023,4 +1024,23 @@ engine_forget_container :: proc(id: string) {
 
 @(test) test_tab_state_names :: proc(t: ^testing.T) {
 	testing.expect_value(t, Cr_Life.Live, Cr_Life(0))
+}
+
+/// A history navigation that did not come from the back/forward cache: Chromium says why (the reasons
+/// are its names: "BrowsingInstanceNotSwapped", "JavaScriptExecution", ...). Logged, one line each,
+/// because a back that is not instant is the first thing a person feels.
+@(private="file") bfcache_not_used :: proc(g: ^Cr_Tab, params: string) {
+	expl, _ := jget(params, "notRestoredExplanations")
+	names := make([dynamic]string, context.temp_allocator)
+	rest := expl
+	for {
+		i := strings.index(rest, `"reason":"`)
+		if i < 0 do break
+		rest = rest[i + len(`"reason":"`):]
+		j := strings.index_byte(rest, '"')
+		if j < 0 do break
+		append(&names, rest[:j])
+		rest = rest[j:]
+	}
+	engine_log("tab %d: not from the back/forward cache: %s", g.tab != nil ? g.tab.id : 0, strings.join(names[:], ",", context.temp_allocator))
 }

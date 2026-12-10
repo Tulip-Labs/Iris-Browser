@@ -739,8 +739,11 @@ ext_badges :: proc() {
 			b, _ := arr[0].(json.String)
 			t, _ := arr[1].(json.String)
 			if i := ext_by_id(job.items[job.at].id); i >= 0 {
-				if exts[i].badge != string(b) do engine_log("extension badge: %s text=%s title=%s", exts[i].key, string(b), string(t))
-				set_str(&exts[i].badge, string(b))
+				// "<<declarativeNetRequestActionCount>>" is a template Chromium fills in with the count of
+				// requests an extension's rules blocked on the page: the number itself is not asked of the worker
+				text := strings.has_prefix(string(b), "<<") ? "" : string(b)
+				if exts[i].badge != text do engine_log("extension badge: %s text=%s title=%s", exts[i].key, string(b), string(t))
+				set_str(&exts[i].badge, text)
 				set_str(&exts[i].title, string(t))
 			}
 		}
@@ -1009,7 +1012,12 @@ ext_button_text :: proc(i: int, allocator := context.temp_allocator) -> string {
 			i := ext_index("test")
 			if i < 0 || !exts[i].loaded do return
 			engine_log("test: opening the %s of the test extension", what)
-			if what == "options" { ext_options(i) } else { ext_action(i) }
+			switch what {
+			case "options": ext_options(i)
+			case "trigger": ext_probe_trigger(i)
+			case "swpopup": ext_probe_swpopup(i)
+			case: ext_action(i)
+			}
 		}, rawptr(strings.clone_to_cstring(what)))
 	}
 	ext_probe()
@@ -1126,4 +1134,74 @@ ext_probe :: proc() {
 	// not a zip at all
 	_, err = zip_unpack(transmute([]u8)string("this is not a zip file, just text that is long enough"), dir)
 	testing.expect(t, len(err) > 0)
+}
+
+// ---------------------------------------------------------------- probes of the ways to open a popup (a test run)
+
+@(private="file") ext_probe_dump :: proc(what: string) {
+	cdp_send("", "Target.getTargets", "", proc(r: ^Cdp_Reply, _: rawptr) {
+		v := cdp_r_tree(r)
+		o, _ := v.(json.Object)
+		arr, _ := o["targetInfos"].(json.Array)
+		for e in arr {
+			t, _ := e.(json.Object)
+			url, _ := t["url"].(json.String)
+			kind, _ := t["type"].(json.String)
+			title, _ := t["title"].(json.String)
+			engine_log("ext probe: target %s %s [%s]", kind, url, title)
+		}
+	})
+}
+
+/// Extensions.triggerAction on the page in front: does Chromium open the action's popup with no toolbar?
+@(private="file") ext_probe_trigger :: proc(i: int) {
+	g := b.current != nil ? b.current.cv : nil
+	if g == nil || len(g.target_id) == 0 do return
+	cdp_send("", "Extensions.triggerAction", fmt.tprintf(`{{"id":"%s","targetId":"%s"}}`, exts[i].id, g.target_id), proc(r: ^Cdp_Reply, _: rawptr) {
+		engine_log("ext probe: Extensions.triggerAction: ok=%v %s", r.ok, r.ok ? "" : r.message)
+	})
+	after(2000, proc(_: rawptr) { ext_probe_dump("after triggerAction") }, nil)
+}
+
+/// chrome.windows.create({type: "popup"}) run in the extension's service worker
+@(private="file") ext_probe_swpopup :: proc(i: int) {
+	id := strings.clone(exts[i].id)
+	cdp_send("", "Target.getTargets", "", proc(r: ^Cdp_Reply, d: rawptr) {
+		id := cast(^string)d
+		v := cdp_r_tree(r)
+		o, _ := v.(json.Object)
+		arr, _ := o["targetInfos"].(json.Array)
+		for e in arr {
+			t, _ := e.(json.Object)
+			url, _ := t["url"].(json.String)
+			kind, _ := t["type"].(json.String)
+			tid, _ := t["targetId"].(json.String)
+			if kind != "service_worker" || !strings.has_prefix(string(url), strings.concatenate({"chrome-extension://", id^}, context.temp_allocator)) do continue
+			set_str(&badge_tid, string(tid))
+			cdp_send("", "Target.attachToTarget", fmt.tprintf(`{{"targetId":"%s","flatten":true}}`, string(tid)), proc(r: ^Cdp_Reply, _: rawptr) {
+				sess := strings.clone(cdp_r_str(r, "sessionId"))
+				js := `chrome.windows.create({url: chrome.runtime.getURL("popup.html"), type: "popup", width: 360, height: 540}).then(w => JSON.stringify({id: w.id, type: w.type, state: w.state, w: w.width, h: w.height}))`
+				cdp_send(sess, "Runtime.evaluate", fmt.tprintf(`{{"expression":%s,"awaitPromise":true,"returnByValue":true}}`, json_str(js, context.temp_allocator)), proc(r: ^Cdp_Reply, d: rawptr) {
+					engine_log("ext probe: chrome.windows.create popup: ok=%v %s", r.ok, r.ok ? r.result : r.message)
+				}, nil)
+				after(1500, proc(d: rawptr) {
+					s := cast(^string)d
+					cdp_fire("", "Target.detachFromTarget", fmt.tprintf(`{{"sessionId":"%s"}}`, s^))
+					set_str(&badge_tid, "")
+					delete(s^)
+					free(s)
+				}, new_clone(sess))
+			})
+			break
+		}
+		delete(id^)
+		free(id)
+	}, new_clone(id))
+	after(2500, proc(_: rawptr) { ext_probe_dump("after the popup window") }, nil)
+}
+
+@(private="file") new_clone :: proc(s: string) -> ^string {
+	p := new(string)
+	p^ = strings.clone(s)
+	return p
 }

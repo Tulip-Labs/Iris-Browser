@@ -187,7 +187,9 @@ jobs:
           loadurl() { V key ctrl+l , sleep 250 , type "$1" , key enter; }
           # ---- what a browser uses: every chrome process, Iris and the private compositor (the outer compositor is the runner's)
           sysprocs() { { pgrep -x chrome; pgrep -x iris; pgrep -x sway; } | grep -vx "$OUTER" | sort -u; }
-          cpu_ticks() { local t=0 p x; for p in $(sysprocs); do x=$(sed 's/^.*) //' /proc/$p/stat 2>/dev/null | awk '{ print $12 + $13 + $14 + $15 }'); t=$((t + ${x:-0})); done; echo $t; }
+          ticks_of() { local t=0 p x; for p in "$@"; do x=$(sed 's/^.*) //' /proc/$p/stat 2>/dev/null | awk '{ print $12 + $13 + $14 + $15 }'); t=$((t + ${x:-0})); done; echo $t; }
+          cpu_ticks() { ticks_of $(sysprocs); }
+          cpu_chrome() { ticks_of $(pgrep -x chrome); }
           mem_sums() { local r=0 s=0 n=0 p a b; for p in $(sysprocs); do a=$(awk '/^VmRSS:/ { print $2 }' /proc/$p/status 2>/dev/null); b=$(awk '/^Pss:/ { print $2 }' /proc/$p/smaps_rollup 2>/dev/null); r=$((r + ${a:-0})); s=$((s + ${b:-0})); n=$((n + 1)); done; echo "$((r / 1024)) $((s / 1024)) $n"; }
           bytes_reset() { curl -s "http://127.0.0.1:8099/bytes?reset=1" > /dev/null; }
           bytes_get() { curl -s http://127.0.0.1:8099/bytes; }
@@ -260,21 +262,23 @@ jobs:
             sleep 20
             [ $v != stock ] && rect
             # a news page with ten trackers and ten pixels: cold, then reloaded
-            : > $EV; bytes_reset; local c0=$(cpu_ticks)
+            : > $EV; bytes_reset; local c0=$(cpu_ticks) cc0=$(cpu_chrome)
             loadurl "http://127.0.0.1:8099/news.html?v=$v&run=$run&n=cold"
             waitfor 60 evhas 'load=' || say "$v run $run: the news page did not report"
             sleep 4
-            local c1=$(cpu_ticks) by=$(bytes_get)
+            local c1=$(cpu_ticks) cc1=$(cpu_chrome) by=$(bytes_get)
             rec news_load_event_ms $v $run $(evget load load); rec news_fcp_ms $v $run $(evget load fcp); rec news_dcl_ms $v $run $(evget load dcl)
             rec news_trackers_run $v $run $(evget load trackers)
             rec news_cpu_ms $v $run $(( (c1 - c0) * 10 ))
+            rec news_cpu_chrome_only_ms $v $run $(( (cc1 - cc0) * 10 ))
             rec news_bytes $v $run $(echo "$by" | sed -n 's/.*bytes=\([0-9]*\).*/\1/p')
             rec news_requests $v $run $(echo "$by" | sed -n 's/.*requests=\([0-9]*\).*/\1/p')
-            : > $EV; bytes_reset; c0=$(cpu_ticks)
+            : > $EV; bytes_reset; c0=$(cpu_ticks); cc0=$(cpu_chrome)
             V key ctrl+r
             waitfor 60 evhas 'load=' || say "$v run $run: the reload did not report"
             sleep 4
-            c1=$(cpu_ticks)
+            c1=$(cpu_ticks); cc1=$(cpu_chrome)
+            rec reload_cpu_chrome_only_ms $v $run $(( (cc1 - cc0) * 10 ))
             rec reload_load_event_ms $v $run $(evget load load); rec reload_fcp_ms $v $run $(evget load fcp)
             rec reload_cpu_ms $v $run $(( (c1 - c0) * 10 ))
             rec reload_bytes $v $run $(bytes_get | sed -n 's/.*bytes=\([0-9]*\).*/\1/p')
@@ -300,7 +304,7 @@ jobs:
             loadurl "http://127.0.0.1:8099/type.html?v=$v"
             sleep 3
             local ax=0 ay=140 aw=1280 ah=160 i
-            [ $v != stock ] && { ax=$PX; ay=$((PY + 20)); aw=$PW; ah=140; }
+            [ $v != stock ] && { ax=$PX; ay=$((PY + 20)); aw=$PW; ah=140; V click $((PX + 360)) $((PY + 80)); sleep 0.5; }
             for i in 1 2 3 4 5 6 7 8 9 10; do
               local before=$(strip_sum $ax $ay $aw $ah) k=$(now_ms) after e=0
               V key a
@@ -313,9 +317,11 @@ jobs:
               sleep 0.3
             done
             for x in $(grep -o 'key_to_frame_in_page=[0-9.]*' $EV | cut -d= -f2); do rec key_to_frame_in_page_ms $v $run $x; done
+            [ $v != stock ] && say "  $v run $run: $(grep 'back/forward cache' $GKLOG | tail -2 | cut -c1-300 | tr '\n' ' ')"
             # idle: nothing happens for 20 s
             sleep 3; c0=$(cpu_ticks); sleep 20; c1=$(cpu_ticks)
             rec idle_cpu_percent_20s $v $run $(awk -v a=$c0 -v b=$c1 'BEGIN { printf "%.2f", (b - a) / 20 }')
+            [ $v = iris_ubol ] && say "  top processes just after the idle window ($v run $run): $(ps -eo pid,pcpu,comm --sort=-pcpu | head -6 | tr '\n' ';')"
             rec processes_after_load $v $run $(sysprocs | wc -l)
             stop_browser
           }
