@@ -38,6 +38,7 @@ Fg_Config :: struct {
 	n_shots:     int, // examples from the train rows, in the call format
 	grammar:     Fg_Grammar_Mode,
 	all_tools:   bool, // the new table in full (when not retrieving)
+	restrict:    bool, // the examples shown are only those whose tools are declared (so the choice is among the retrieved few)
 	compact:     bool, // for a fine-tuned model: no functions declared, no examples; the sentence only, the grammar of the whole table
 	gate:        f64, // a model plan whose tool was chosen with less confidence than this is not used (0: no gate)
 }
@@ -181,8 +182,22 @@ fg_setup :: proc(cfg: Fg_Config, text: string, exclude_group: string) -> (tools:
 	}
 	// the tools of the examples are declared too: an example of a tool that is not declared teaches the wrong thing
 	if cfg.n_shots > 0 {
-		shots = fg_pick_shots(hits, cfg.n_shots)
 		idx := fg_index()
+		pool := hits
+		if cfg.restrict {
+			kept := make([dynamic]Fg_Hit, context.temp_allocator)
+			for h in hits {
+				inside := true
+				for c in idx.rows[h.row].want {
+					have := false
+					for d in list do if d.name == c.tool do have = true
+					if !have do inside = false
+				}
+				if inside do append(&kept, h)
+			}
+			pool = kept[:]
+		}
+		shots = fg_pick_shots(pool, cfg.n_shots)
 		for si in shots do for c in idx.rows[si].want {
 			have := false
 			for d in list do if d.name == c.tool do have = true
@@ -248,7 +263,7 @@ fg_plan_with :: proc(cfg: Fg_Config, w: ^World, text: string, exclude_group := "
 	o.calls, o.say, o.abstained = calls, say, abstained
 	if len(calls) > 0 && cfg.gate > 0 && o.conf_tool >= 0 && o.conf_tool < cfg.gate {
 		// the model was not sure of the tool: nothing is planned, the person is asked
-		o.calls, o.gated = nil, true
+		o.calls, o.gated, o.abstained = nil, true, true
 		o.verdict = pass
 		return
 	}

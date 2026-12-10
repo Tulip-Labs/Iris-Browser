@@ -234,7 +234,7 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 
 // ---------------------------------------------------------------- the configurations
 
-@(private="file") STEP_NAMES := [?]string{"rules-legacy", "rules-sure", "base", "base+harness", "m-all", "m-all+g", "m-ret+g", "m-ret+g+s", "m-ret+s", "m-ret+g+s+prefill", "hybrid", "ft", "ft+hybrid"}
+@(private="file") STEP_NAMES := [?]string{"rules-legacy", "rules-sure", "base", "base+harness", "m-all", "m-all+g", "m-ret+g", "m-ret+g+s", "m-ret+s", "m-ret+g+s+prefill", "hybrid", "h-t5r", "h-t3r", "h-t2r", "h-t1r", "h-s8", "h-s8t3r", "ft", "ft+hybrid"}
 
 @(private="file") config_of :: proc(name: string) -> (Fg_Config, bool) {
 	switch name {
@@ -245,6 +245,14 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 	case "m-ret+s": return {name = name, retrieve = true, n_tools = 5, n_shots = 4}, true
 	case "m-ret+g+s+prefill": return {name = name, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Prefill}, true
 	case "hybrid": return {name = name, rules_first = true, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal}, true
+	// one variable: how many tools are declared (and only their examples shown)
+	case "h-t5r": return {name = name, rules_first = true, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal, restrict = true}, true
+	case "h-t3r": return {name = name, rules_first = true, retrieve = true, n_tools = 3, n_shots = 4, grammar = .Literal, restrict = true}, true
+	case "h-t2r": return {name = name, rules_first = true, retrieve = true, n_tools = 2, n_shots = 4, grammar = .Literal, restrict = true}, true
+	case "h-t1r": return {name = name, rules_first = true, retrieve = true, n_tools = 1, n_shots = 4, grammar = .Literal, restrict = true}, true
+	// one variable: how many examples are shown
+	case "h-s8": return {name = name, rules_first = true, retrieve = true, n_tools = 5, n_shots = 8, grammar = .Literal}, true
+	case "h-s8t3r": return {name = name, rules_first = true, retrieve = true, n_tools = 3, n_shots = 8, grammar = .Literal, restrict = true}, true
 	// for a fine-tuned model: the sentence alone, the grammar of the whole table; with the rules first
 	case "ft": return {name = name, compact = true, grammar = .Literal}, true
 	case "ft+hybrid": return {name = name, rules_first = true, compact = true, grammar = .Literal}, true
@@ -376,7 +384,7 @@ fg_gated_tally :: proc(es: []Fg_Entry, tau: f64) -> Fg_Tally {
 	for e in es {
 		o := e.o
 		if o.source == .Model && len(o.calls) > 0 && o.conf_tool >= 0 && o.conf_tool < tau {
-			o.calls, o.confirm, o.verdict, o.gated = nil, false, pass, true
+			o.calls, o.confirm, o.verdict, o.gated, o.abstained = nil, false, pass, true, true
 		}
 		fg_tally_add(&t, e.r, o, fg_score(e.r.want, o))
 	}
@@ -399,7 +407,7 @@ fg_gate_report :: proc(step: string, entries: [][dynamic]Fg_Entry, summary: ^str
 		fmt.printfln("FGGATE|%s|the server gave no token probabilities: no gate", step)
 		return
 	}
-	grid := [?]f64{0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99}
+	grid := [?]f64{0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99, 0.995, 0.999, 0.9995, 0.9999}
 	best, best_tau := -1000.0, 0.0
 	b := strings.builder_make(context.temp_allocator)
 	fmt.sbprintf(&b, "\n#### gate sweep, %s (tau chosen on dev only: max exact minus wrong)\n\n| tau | dev exact | dev wrong | dev asked-instead | test exact | test wrong | test asked-instead |\n|---|---|---|---|---|---|---|\n", step)
@@ -554,6 +562,8 @@ fg_gate_report :: proc(step: string, entries: [][dynamic]Fg_Entry, summary: ^str
 	if len(env("IRIS_FG_SPEED_COMPACT")) > 0 {
 		// a fine-tuned model: the sentence alone
 		append(&cfgs, Fg_Config{name = "tuned model: the sentence alone, grammar of the whole table", compact = true, grammar = .Literal})
+	} else if len(env("IRIS_FG_SPEED_ONLY")) > 0 {
+		append(&cfgs, configs[1])
 	} else {
 		append(&cfgs, ..configs[:])
 	}
@@ -602,6 +612,7 @@ fg_gate_report :: proc(step: string, entries: [][dynamic]Fg_Entry, summary: ^str
 	}
 	// what the server said about its memory when it loaded
 	if data, ok := read_file(fmt.tprintf("%s/fgemma/server.log", cache_dir()), context.temp_allocator); ok {
+		if out := env("IRIS_FG_OUT"); len(out) > 0 do _ = os.write_entire_file(fmt.tprintf("%s/server-%s.log", out, len(env("IRIS_FG_TAG")) > 0 ? env("IRIS_FG_TAG") : "x"), data)
 		for line in strings.split_lines(string(data), context.temp_allocator) {
 			if strings.contains(line, "buffer size") || strings.contains(line, "KV self") || strings.contains(line, "model size") || strings.contains(line, "n_ctx") || strings.contains(line, "n_threads") {
 				fmt.printfln("FGSPEED|  server log: %s", strings.trim_space(line))
@@ -619,4 +630,36 @@ fg_gate_report :: proc(step: string, entries: [][dynamic]Fg_Entry, summary: ^str
 	fg_shutdown()
 	st, _ := fg_server_state()
 	fmt.printfln("FGSPEED|after fg_shutdown the server is %v", st)
+}
+
+/// A control that needs no model: of the development rows the sure rules leave over, how often is the
+/// wanted first tool the one the neighbours vote for (top 1), or among the top 2 and top 3. The model's own
+/// number on the same rows is the one to beat (read from the eval's table).
+@(test) test_fg_knn_control :: proc(t: ^testing.T) {
+	train := fg_rows("train")
+	n, want_n, top1, top2, top3, top5 := 0, 0, 0, 0, 0, 0
+	for r, i in train {
+		if !fg_is_dev(i) do continue
+		w := fg_world(r.world)
+		if _, ok := fg_rules(&w, r.text); ok do continue
+		n += 1
+		if len(r.want) == 0 do continue
+		want_n += 1
+		hits := fg_neighbors(r.text, 12, r.group)
+		for k in ([?]int{1, 2, 3, 5}) {
+			picked := fg_pick_tools(r.text, hits, k)
+			for p in picked do if p == r.want[0].tool {
+				switch k {
+				case 1: top1 += 1
+				case 2: top2 += 1
+				case 3: top3 += 1
+				case 5: top5 += 1
+				}
+				break
+			}
+		}
+	}
+	fmt.printfln("FG|KNN|dev rows left to the model %d (of them %d want a tool): the first tool is the top-1 vote %d (%s), in the top 2 %d (%s), top 3 %d (%s), top 5 %d (%s)", n, want_n,
+		top1, pct(top1, want_n), top2, pct(top2, want_n), top3, pct(top3, want_n), top5, pct(top5, want_n))
+	testing.expect(t, n > 0)
 }

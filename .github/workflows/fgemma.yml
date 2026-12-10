@@ -119,7 +119,7 @@ jobs:
           export IRIS_FAKE_LLAMA=/tmp/fakellama XDG_CACHE_HOME=/tmp/fgcache
           odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_server_lifecycle \
             -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/life.out
-          grep -q "All tests were successful" /tmp/life.out
+          grep -Eq "(All tests were|The test was) successful" /tmp/life.out
       - name: A server whose parent is killed with SIGKILL goes with it (the stand-in)
         run: |
           cd linux
@@ -246,8 +246,12 @@ jobs:
             steps: "m-all,m-all+g,m-ret+g,m-ret+g+s"
           - name: hybrid
             steps: "m-ret+s,m-ret+g+s+prefill,hybrid"
-          - name: gate
-            steps: "m-ret+g+s"
+          - name: tools
+            steps: "h-t5r,h-t3r"
+          - name: tools2
+            steps: "h-t2r,h-t1r"
+          - name: shots
+            steps: "h-s8,h-s8t3r"
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -348,7 +352,7 @@ jobs:
   speed:
     needs: [models]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Odin
@@ -378,10 +382,14 @@ jobs:
           export IRIS_FG_SPEED=1 XDG_DATA_HOME=/tmp/fgdata
           export IRIS_MODEL=/tmp/fg/models/functiongemma-270m-it-Q8_0.gguf IRIS_LLAMA_SERVER=$LLAMA_BIN/llama-server LD_LIBRARY_PATH=$LLAMA_BIN
           export IRIS_FG_OUT=/tmp/fgout
-          for ub in 512 128; do
-            IRIS_FG_UB=$ub XDG_CACHE_HOME=/tmp/fgcache-$ub odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_speed \
-              -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fgout/speed-ub$ub.out
-            { echo "### speed, micro-batch $ub (4 vCPU shared runner)"; grep -E '^FGSPEED' /tmp/fgout/speed-ub$ub.out | sed 's/^FGSPEED|//'; } >> $GITHUB_STEP_SUMMARY
+          # one variable at a time against Iris's own settings (micro-batch 128): the micro-batch 512, then no weight repacking
+          i=0
+          for v in "128|" "512|" "128|--no-repack"; do
+            ub=${v%%|*}; extra=${v#*|}; i=$((i+1))
+            only=""; [ $i -gt 1 ] && only=1
+            IRIS_FG_TAG=v$i IRIS_FG_SPEED_ONLY=$only IRIS_FG_UB=$ub IRIS_FG_ARGS="$extra" XDG_CACHE_HOME=/tmp/fgcache-$i odin test src -collection:iris=. -o:none -define:ODIN_TEST_NAMES=iris.test_fg_speed \
+              -extra-linker-flags:"-L/tmp/stubs -Wl,-rpath,/tmp/stubs -Wl,--unresolved-symbols=ignore-all" 2>&1 | tee /tmp/fgout/speed-v$i.out
+            { echo "### speed v$i: micro-batch $ub, extra args '$extra' (4 vCPU shared runner)"; grep -E '^FGSPEED' /tmp/fgout/speed-v$i.out | sed 's/^FGSPEED|//'; } >> $GITHUB_STEP_SUMMARY
           done
           pgrep -fa llama-server || echo "no llama-server left behind"
         continue-on-error: true
@@ -393,6 +401,9 @@ jobs:
           if-no-files-found: ignore
 
   tune:
+    # only when asked for (workflow_dispatch): it is the probe that found that llama-finetune cannot train
+    # this model (see the log of the "Train" step: unsupported glu op for backward pass, GEGLU)
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     needs: [models]
     runs-on: ubuntu-24.04
     timeout-minutes: 300

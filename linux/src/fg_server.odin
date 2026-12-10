@@ -130,6 +130,8 @@ fg_llama_dir :: proc() -> string {
 	args := [?]string{bin, "-m", model, "--host", sock, "--port", "0", "-c", "2048", "-np", "1", "-b", "512", "-ub", ub, "-t", fmt.tprintf("%d", threads), "--special", "--no-webui"}
 	argv := make([dynamic]cstring, context.temp_allocator)
 	for a in args do append(&argv, strings.clone_to_cstring(a, context.temp_allocator))
+	// extra arguments for the server, for the speed experiments (IRIS_FG_ARGS="--no-repack")
+	for a in strings.fields(env("IRIS_FG_ARGS"), context.temp_allocator) do append(&argv, strings.clone_to_cstring(a, context.temp_allocator))
 	append(&argv, nil)
 	envp := make([dynamic]cstring, context.temp_allocator)
 	vars, _ := os.environ(context.temp_allocator)
@@ -283,6 +285,8 @@ fg_llama_dir :: proc() -> string {
 	defer sync.mutex_unlock(&srv.mu)
 	if !srv.started {
 		srv.started = true
+		// the owner lives as long as the process: its record is not a test's to track
+		context.allocator = runtime.heap_allocator()
 		srv.owner = thread.create_and_start(owner_main, runtime.default_context())
 	}
 	t0 := ms_mono()
