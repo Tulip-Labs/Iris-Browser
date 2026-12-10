@@ -1,0 +1,325 @@
+[   0.002] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.002] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.096] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.149] keymap from Iris's window: 35758 bytes
+[   0.479] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.479] compositor socket: /tmp/xdg/iris-engine-1787/wayland-1
+[   0.481] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.485] state: Session
+[   0.510] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.520] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.520] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.544] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.566] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.665] output: 995x576 scale 1
+[   0.769] tabs: *[1] "" "http://127.0.0.1:8099/index.html"
+[   0.904] parking page: D997B6F1482AB8B0A7B9A91200594869
+[   0.952] state: Ready
+[   0.952] ready: Chromium 160.0.8195.19 (pid 1813)
+[   0.952] target for tab 1 is being made
+[   1.008] browser: Chrome/160.0.8195.19, protocol 1.3
+[   1.008] attached: tab 1 session 3D86693C98E311C8F93BD7576C464F28
+[   1.336] test: tab 1 page has 2 answer functions, title "iris-index" (the title Iris has: "iris-index")
+[   1.367] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+[   1.710] test: tab 1 in front is visible
+[   5.871] key to the nested keyboard: code=43 pressed=true (vkbd=true keymap_sent=true)
+[   5.890] key to the nested keyboard: code=43 pressed=false (vkbd=true keymap_sent=true)
+[   5.896] key to the nested keyboard: code=26 pressed=true (vkbd=true keymap_sent=true)
+[   5.915] key to the nested keyboard: code=26 pressed=false (vkbd=true keymap_sent=true)
+[   5.922] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[   5.940] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[   5.947] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[   5.959] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[   5.976] key to the nested keyboard: code=32 pressed=true (vkbd=true keymap_sent=true)
+[   5.995] key to the nested keyboard: code=32 pressed=false (vkbd=true keymap_sent=true)
+[   5.996] key to the nested keyboard: code=65 pressed=true (vkbd=true keymap_sent=true)
+[   6.014] key to the nested keyboard: code=65 pressed=false (vkbd=true keymap_sent=true)
+[   6.032] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[   6.034] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[   6.059] key to the nested keyboard: code=27 pressed=true (vkbd=true keymap_sent=true)
+[   6.059] key to the nested keyboard: code=27 pressed=false (vkbd=true keymap_sent=true)
+[   6.078] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[   6.096] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[   6.097] key to the nested keyboard: code=39 pressed=true (vkbd=true keymap_sent=true)
+[   6.115] key to the nested keyboard: code=39 pressed=false (vkbd=true keymap_sent=true)
+[   7.370] test: tab 1 page has 2 answer functions, title "iris-next" (the title Iris has: "iris-next")
+[   7.385] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
+[  10.046] print to PDF: /tmp/gk/test.pdf, 6869 bytes (true)
+[  10.046] test hook: print to PDF /tmp/gk/test.pdf: true
+[  10.845] target for tab 2 is being made
+[  10.852] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  10.860] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  10.860] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  10.861] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  10.874] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "" "http://127.0.0.1:8099/shield.html"
+[  10.883] attached: tab 2 session F1AD6E769035BC96957722A2F0D89F31
+[  10.977] shield blocked: http://ads.pubmatic.com:8099/ad.js (Script)
+[  10.977] shield blocked: http://ads.pubmatic.com:8099/pixel.png (Image)
+[  10.983] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "" "http://127.0.0.1:8099/shield.html" loading
+[  11.052] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-shield" "http://127.0.0.1:8099/shield.html"
+[  11.071] test: tab 2 page has 2 answer functions, title "iris-shield" (the title Iris has: "iris-shield")
+[  11.584] test: tab 2 in front is visible
+[  13.124] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-shield" "http://127.0.0.1:8099/shield.html" | *[3] "" ""
+[  14.402] target for tab 4 is being made
+[  14.417] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.417] private ended: 0 addresses forgotten
+[  14.417] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.417] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  14.422] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  14.429] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-shield" "http://127.0.0.1:8099/shield.html" | *[4] "" "http://127.0.0.1:8099/scroll.html"
+[  14.438] attached: tab 4 session 4F39A7ED349BF23B6DDA39F147DA10FC
+[  14.586] test: tab 4 page has 2 answer functions, title "iris-scroll" (the title Iris has: "iris-scroll")
+[  14.602] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-shield" "http://127.0.0.1:8099/shield.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  15.140] test: tab 4 in front is visible
+[  16.667] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  16.682] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  16.702] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-shield" "http://127.0.0.1:8099/shield.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  17.368] test: tab 1 in front is visible
+[  19.803] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  19.819] key to the nested keyboard: code=12 pressed=false (vkbd=true keymap_sent=true)
+[  19.841] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-shield" "http://127.0.0.1:8099/shield.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  20.504] test: tab 4 in front is visible
+[  25.109] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.124] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.124] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-shield" "http://127.0.0.1:8099/shield.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  25.216] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.232] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.232] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-shield" "http://127.0.0.1:8099/shield.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  25.917] test: tab 4 in front is visible
+[  26.387] page rect: x=74.5 y=90.0 w=1182 h=576 scale=1.000
+[  26.400] sidebar: mode=Strip cols=6 first_row=7 new_row=36 close_col=3 fold_col=3 tabs=3
+[  26.451] capture: path=shm buffer 1182 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  26.451] output: 1182x576 scale 1
+[  28.593] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  28.600] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  28.629] page rect: x=260.6 y=90.0 w=679 h=468 scale=1.000
+[  28.636] sidebar: mode=Wide cols=26 first_row=7 new_row=30 close_col=23 fold_col=22 tabs=3
+[  28.692] capture: path=shm buffer 679 x 468, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  28.692] output: 679x468 scale 1
+[  34.714] page rect: x=74.5 y=90.0 w=660 h=378 scale=1.000
+[  34.720] sidebar: mode=Strip cols=6 first_row=7 new_row=25 close_col=3 fold_col=3 tabs=3
+[  34.776] capture: path=shm buffer 660 x 378, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  34.776] output: 660x378 scale 1
+[  40.782] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  40.794] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  40.845] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  40.845] output: 995x576 scale 1
+[  44.101] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  44.101] private ended: 0 addresses forgotten
+[  44.108] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  44.119] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-shield" "http://127.0.0.1:8099/shield.html"
+[  44.803] test: tab 2 in front is visible
+[  46.414] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-shield" "http://127.0.0.1:8099/shield.html" | *[5] "" ""
+[  48.467] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  48.467] private ended: 0 addresses forgotten
+[  48.467] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  48.487] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-shield" "http://127.0.0.1:8099/shield.html"
+[  49.168] test: tab 2 in front is visible
+[  50.707] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  50.708] private ended: 0 addresses forgotten
+[  50.708] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  50.717] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[  50.727] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
+[  51.409] test: tab 1 in front is visible
+[  54.007] target for tab 6 is being made
+[  54.014] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  54.022] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  54.022] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  54.023] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  54.038] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[6] "" "http://127.0.0.1:8099/scroll.html"
+[  54.045] attached: tab 6 session 8049D17C5BCD5573377E16441E9843F5
+[  54.218] test: tab 6 page has 2 answer functions, title "iris-scroll" (the title Iris has: "iris-scroll")
+[  54.261] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[6] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  54.746] test: tab 6 in front is visible
+[  63.520] target for tab 7 is being made
+[  63.527] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  63.535] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  63.535] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  63.536] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  63.554] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | *[7] "" "http://127.0.0.1:8099/anim.html"
+[  63.563] attached: tab 7 session 71A60CCEFE0ED1A7CB426BA05C22CD8D
+[  63.747] test: tab 7 page has 2 answer functions, title "iris-anim" (the title Iris has: "iris-anim")
+[  63.841] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | *[7] "iris-anim" "http://127.0.0.1:8099/anim.html"
+[  64.264] test: tab 7 in front is visible
+[  76.058] target for tab 8 is being made
+[  76.058] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  76.058] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  76.067] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[  76.076] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  76.104] attached: tab 8 session E4ED1F3209C8F5B30E389F8C8A754028
+[  76.104] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | *[8] "" "http://127.0.0.1:8099/video.html"
+[  76.286] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | *[8] "iris-video" "http://127.0.0.1:8099/video.html" loading
+[  76.338] test: tab 8 page has 2 answer functions, title "iris-video" (the title Iris has: "iris-video")
+[  76.806] test: tab 8 in front is visible
+[  95.838] target for tab 9 is being made
+[  95.846] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=5
+[  95.856] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  95.856] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  95.857] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  95.871] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | *[9] "" "http://127.0.0.1:8099/slow.html"
+[  95.938] attached: tab 9 session 45D5F5A4587999C28C505493F90BD9E1
+[ 102.116] test: tab 9 in front is visible
+[ 102.153] test: tab 9 page has 2 answer functions, title "iris-slow" (the title Iris has: "iris-slow")
+[ 102.192] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | *[9] "iris-slow" "http://127.0.0.1:8099/slow.html"
+[ 103.646] target for tab 10 is being made
+[ 103.655] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=6
+[ 103.665] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 103.665] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 103.666] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 103.686] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | *[10] "" "http://127.0.0.1:8099/index.html"
+[ 103.720] attached: tab 10 session CF70C49BAAC2CB0C9FEE2F8557C9BF4B
+[ 103.833] test: tab 10 page has 2 answer functions, title "iris-index" (the title Iris has: "iris-index")
+[ 103.870] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | *[10] "iris-index" "http://127.0.0.1:8099/index.html"
+[ 104.422] test: tab 10 in front is visible
+[ 107.984] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 108.002] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 108.411] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 108.428] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 108.839] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 108.856] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 109.266] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 109.284] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 109.693] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 114.042] tab 1 frozen (out of sight)
+[ 116.332] target for tab 11 is being made
+[ 116.332] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 116.332] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 116.339] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=7
+[ 116.349] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | *[11] "" "http://127.0.0.1:8099/next.html"
+[ 116.358] attached: tab 11 session 3CDFADBA4B95CA171CC73D35A37CBA6F
+[ 116.575] test: tab 11 page has 2 answer functions, title "iris-next" (the title Iris has: "iris-next")
+[ 116.575] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | *[11] "iris-next" "http://127.0.0.1:8099/next.html"
+[ 117.059] test: tab 11 in front is visible
+[ 123.556] tab 6 frozen (out of sight)
+[ 136.079] tab 7 frozen (out of sight)
+[ 136.413] idle: Chromium was asked to give memory back, and Iris's own free heap was returned
+[ 141.097] target for tab 12 is being made
+[ 141.104] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=8
+[ 141.113] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 141.113] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 141.128] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | *[12] "" "http://127.0.0.1:8099/dialog.html"
+[ 141.134] attached: tab 12 session B877C43A461ED1E622CC53E9DCABCA85
+[ 141.201] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | *[12] "iris-dialog" "http://127.0.0.1:8099/dialog.html"
+[ 141.217] test: tab 12 page has 2 answer functions, title "iris-dialog" (the title Iris has: "iris-dialog")
+[ 141.835] test: tab 12 in front is visible
+[ 141.980] dialog asked: confirm "Keep going?"
+[ 142.162] dialog answered: true
+[ 142.198] dialog asked: prompt "Your name?"
+[ 142.349] dialog answered: true
+[ 142.384] dialog asked: alert "All done"
+[ 142.544] dialog answered: true
+[ 143.998] target for tab 13 is being made
+[ 144.005] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=9
+[ 144.013] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 144.013] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 144.026] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | *[13] "" "http://127.0.0.1:8099/perm.html"
+[ 144.032] attached: tab 13 session EFF1177F4D297C395A90CC72146C3CDC
+[ 144.209] test: tab 13 page has 2 answer functions, title "iris-perm" (the title Iris has: "iris-perm")
+[ 144.225] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | *[13] "iris-perm" "http://127.0.0.1:8099/perm.html"
+[ 144.733] test: tab 13 in front is visible
+[ 144.967] permission asked: geolocation for http://127.0.0.1:8099
+[ 144.984] permission asked: notifications for http://127.0.0.1:8099
+[ 145.135] permission geolocation for http://127.0.0.1:8099: allowed
+[ 145.135] permission notifications for http://127.0.0.1:8099: allowed
+[ 145.136] notification from 127.0.0.1: Hello from the page: it works
+[ 148.974] target for tab 14 is being made
+[ 148.982] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=10
+[ 148.990] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 148.990] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 149.006] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | *[14] "" "http://127.0.0.1:8099/getfile.html"
+[ 149.011] attached: tab 14 session 601924A6C5C848BFF8D1D7485B969790
+[ 149.205] test: tab 14 page has 2 answer functions, title "iris-download" (the title Iris has: "iris-download")
+[ 149.227] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | *[14] "iris-download" "http://127.0.0.1:8099/getfile.html"
+[ 149.713] test: tab 14 in front is visible
+[ 150.356] download 1 begins: iris-test.bin
+[ 150.377] download 1 done: iris-test.bin, 65536 bytes
+[ 150.421] test: tab 14 page has 2 answer functions, title "iris-download" (the title Iris has: "iris-download")
+[ 152.372] target for tab 15 is being made
+[ 152.380] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=11
+[ 152.388] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 152.388] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 152.402] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | *[15] "" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home"
+[ 152.408] attached: tab 15 session 2C5DCECFA6FD6C346EC6B9031B2121CB
+[ 152.546] test: tab 15 page has 2 answer functions, title "iris-iso" (the title Iris has: "iris-iso")
+[ 152.561] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | *[15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home"
+[ 153.109] test: tab 15 in front is visible
+[ 155.461] target for tab 16 is being made
+[ 155.470] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=12
+[ 155.480] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 155.480] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 155.498] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | *[16] "" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work"
+[ 155.504] attached: tab 16 session AD93434B516B8F32A1B1FB75B1BD330B
+[ 155.612] test hook: container "Work" (fc723fe1cf00596933962050c4e4f9cf) opens http://127.0.0.1:8099/iso.html?tag=work
+[ 155.612] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 155.624] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[ 155.687] browser context for space fc723fe1cf00596933962050c4e4f9cf: 23BDBB2AC10AC4F599C240B7B3221FAA
+[ 155.687] target for tab 17 is being made in its context
+[ 155.687] test: tab 16 page has 2 answer functions, title "iris-hook" (the title Iris has: "iris-hook")
+[ 155.704] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | *[17] "" "http://127.0.0.1:8099/iso.html?tag=work"
+[ 155.734] attached: tab 17 session 43513B8A2D004D5B195171E462995C1C
+[ 155.944] tab 8 frozen (out of sight)
+[ 155.944] test: tab 17 page has 2 answer functions, title "iris-iso" (the title Iris has: "iris-iso")
+[ 156.033] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | *[17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work"
+[ 156.434] test: tab 17 in front is visible
+[ 157.169] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | *[18] "" ""
+[ 159.446] target for tab 19 is being made
+[ 159.461] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 159.461] private ended: 0 addresses forgotten
+[ 159.461] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 159.467] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=13
+[ 159.476] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | *[19] "" "http://127.0.0.1:8099/iso.html?tag=home2"
+[ 159.481] attached: tab 19 session 8D4D2BE416726EEDEA97DA2322E9000B
+[ 159.631] test: tab 19 page has 2 answer functions, title "iris-iso" (the title Iris has: "iris-iso")
+[ 159.631] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | *[19] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=home2"
+[ 160.194] test: tab 19 in front is hidden
+[ 160.925] target for tab 20 is being made
+[ 160.930] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=14
+[ 160.938] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 160.938] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 160.952] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | [19] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=home2" | *[20] "" "https://127.0.0.1:8443/index.html"
+[ 160.958] attached: tab 20 session 0ED9A2CBE1784725C27064497816A266
+[ 161.021] certificate error for https://127.0.0.1:8443/index.html (ERR_CERT_AUTHORITY_INVALID): blocked, Iris's page
+[ 161.044] navigation to https://127.0.0.1:8443/index.html failed: net::ERR_ABORTED
+[ 161.660] test: tab 20 in front is hidden
+[ 161.744] test hook: Show anyway pressed
+[ 161.744] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 161.787] browser context for space iris-sandbox: BA60491F0216DB7E6E6B76A0CCE8FCC9
+[ 161.787] target for tab 20 is being made in its context
+[ 161.806] attached: tab 20 session 74CA67794E4451A0C713D9CCA924269A
+[ 161.992] certificate error for https://127.0.0.1:8443/index.html (ERR_CERT_AUTHORITY_INVALID): let through, by your choice in this sandboxed tab
+[ 162.108] certificate error for https://127.0.0.1:8443/favicon.ico (ERR_CERT_AUTHORITY_INVALID): let through, by your choice in this sandboxed tab
+[ 162.108] test: tab 20 page has 2 answer functions, title "iris-cert" (the title Iris has: "iris-cert")
+[ 162.127] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | [19] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=home2" | *[20] "iris-cert" "https://127.0.0.1:8443/index.html"
+[ 162.278] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | [19] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=home2" | [20] "iris-cert" "https://127.0.0.1:8443/index.html" | *[21] "" ""
+[ 163.694] tab 9 frozen (out of sight)
+[ 164.615] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 164.615] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 164.620] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[ 164.629] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | [19] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=home2" | [20] "iris-cert" "https://127.0.0.1:8443/index.html" | *[22] "" "http://127.0.0.1:8099/iso.html?tag=private"
+[ 164.632] browser context for private tabs: C226BE2C9E233859E0FC604CC07A3ECF
+[ 164.632] target for tab 22 is being made in its context
+[ 164.650] attached: tab 22 session 8E79259194B755C72ED2A025E36379BB
+[ 164.883] test: tab 22 page has 2 answer functions, title "iris-iso" (the title Iris has: "iris-iso")
+[ 164.937] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | [19] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=home2" | [20] "iris-cert" "https://127.0.0.1:8443/index.html" | *[22] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=private"
+[ 165.351] test: tab 22 in front is visible
+[ 165.474] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | [19] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=home2" | [20] "iris-cert" "https://127.0.0.1:8443/index.html" | [22] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=private" | *[23] "" ""
+[ 167.873] target for tab 24 is being made in its context
+[ 167.887] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 167.887] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 167.892] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[ 167.901] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | [19] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=home2" | [20] "iris-cert" "https://127.0.0.1:8443/index.html" | [22] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=private" | *[24] "" "http://127.0.0.1:8099/next.html?irisprivmark357730469"
+[ 167.906] attached: tab 24 session DCF247F8164A2B3E676994FE067D89DC
+[ 168.055] test: tab 24 page has 2 answer functions, title "iris-next" (the title Iris has: "iris-next")
+[ 168.125] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "iris-perm" "http://127.0.0.1:8099/perm.html" | [14] "iris-download" "http://127.0.0.1:8099/getfile.html" | [15] "iris-iso" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [17] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=work" | [19] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=home2" | [20] "iris-cert" "https://127.0.0.1:8443/index.html" | [22] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=private" | *[24] "iris-next" "http://127.0.0.1:8099/next.html?irisprivmark357730469"
+[ 168.608] test: tab 24 in front is visible
+[ 171.143] Iris ends: Iris quits (the window was closed, or the quit command)
+[ 171.143] Iris ends: the main loop ended
+[ 171.145] engine: stopping
+[ 171.145] stat final: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=27 shield_seen=238 shield_blocked=2 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[ 171.145] private ended: 2 addresses forgotten
+[ 171.145] browser context C226BE2C9E233859E0FC604CC07A3ECF ends (private browsing ended)
+[ 171.149] target 01038D804FE16391F806DD0B31FD9CC3 is gone: closing tab 24
+[ 171.150] target 7EB2E94EBC3E14286D651F0FFC8B5D1F is gone: closing tab 22
+[ 171.151] browser context disposed: true
+[ 171.363] state: Stopped
