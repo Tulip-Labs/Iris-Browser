@@ -52,7 +52,7 @@
    "deps": [
     "ui-remake"
    ],
-   "status": "running",
+   "status": "done",
    "owner": "agent ab2248537a30762fc (resumed)",
    "accept": [
     "Linux",
