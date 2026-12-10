@@ -60,7 +60,7 @@ jobs:
           fi
       - name: Type-check the package (all of linux/src, with the new files)
         run: cd linux && odin version && odin check src -collection:iris=.
-      - name: Unit tests, optimised (the pure half: no window, no GL, no libraries)
+      - name: "Unit tests, optimised (the pure half, no window, no GL, no libraries)"
         shell: bash
         run: |
           set -o pipefail
@@ -106,7 +106,7 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build the site
         run: nim --version | head -1 && nim r site/build.nim "$PWD/built"
-      - name: Check the build (files, no dark mode, every pose), then draw the page in headless Chrome
+      - name: "Check the build (files, no dark mode, every pose), then draw the page in headless Chrome"
         run: |
           google-chrome --version
           nim r site/check.nim "$PWD/built" --render "$PWD/shots"
