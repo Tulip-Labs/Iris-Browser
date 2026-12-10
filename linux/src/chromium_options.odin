@@ -331,6 +331,7 @@ engine_test_committed :: proc(url: string) {
 /// scenarios that cannot click Iris's chrome): a space made, a page printed
 engine_test_ready :: proc() {
 	if !ce.test_hooks do return
+	ext_probe()
 	if p := env("IRIS_TEST_PDF"); len(p) > 0 {
 		after(9000, proc(d: rawptr) {
 			if b.current == nil do return

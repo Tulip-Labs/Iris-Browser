@@ -388,6 +388,9 @@ chromium_flags :: proc(sandbox: Sandbox_Status) -> []string {
 	// ---- how it is driven
 	// the DevTools Protocol on fds 3 and 4: no port, no WebSocket, nothing for another program to reach
 	add(&f, "--remote-debugging-pipe")
+	// the Extensions domain of the protocol (loadUnpacked, uninstall, storage) answers only with this
+	// flag and a pipe, and a pipe is Iris's alone (no other program can reach it)
+	add(&f, "--enable-unsafe-extension-debugging")
 	// a Wayland client of Iris's private compositor, never the desktop's
 	add(&f, "--ozone-platform=wayland")
 	// fullscreen with no browser chrome (Iris draws the tabs, the address, the menus)

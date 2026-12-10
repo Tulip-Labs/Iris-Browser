@@ -730,6 +730,67 @@ jobs:
           sleep 3
           unset IRIS_ENGINE_FREEZE_S IRIS_ENGINE_DISCARD_S IRIS_ENGINE_TEST
 
+          # ---- X. extensions: what the downloaded Chrome for Testing does with them. A probe: each answer is in the
+          # log as PROBE-YES or PROBE-NO (it does not fail the run); the extensions are written here, not committed
+          probe() { local name=$1; shift; if "$@"; then say "PROBE-YES $name"; else say "PROBE-NO  $name"; fi; }
+          mkdir -p /tmp/ext/mv3 /tmp/ext/mv2
+          cat > /tmp/ext/mv3/manifest.json <<'EXT'
+          {"manifest_version":3,"name":"iris-test-ext","version":"1.0","permissions":["alarms","storage"],
+           "host_permissions":["http://127.0.0.1/*"],
+           "action":{"default_title":"Iris test","default_popup":"popup.html"},
+           "background":{"service_worker":"background.js"},
+           "content_scripts":[{"matches":["http://127.0.0.1/*"],"js":["content.js"],"run_at":"document_idle"}]}
+          EXT
+          cat > /tmp/ext/mv3/content.js <<'EXT'
+          document.documentElement.setAttribute('data-iris-ext', 'on');
+          fetch('http://127.0.0.1:8099/ev?cs=' + encodeURIComponent(document.title)).catch(function () {});
+          EXT
+          cat > /tmp/ext/mv3/background.js <<'EXT'
+          fetch('http://127.0.0.1:8099/ev?sw=started').catch(function () {});
+          chrome.runtime.onInstalled.addListener(function () {
+            chrome.action.setBadgeText({ text: '7' });
+            chrome.alarms.create('t', { delayInMinutes: 0.1 });
+            fetch('http://127.0.0.1:8099/ev?sw=installed').catch(function () {});
+          });
+          chrome.alarms.onAlarm.addListener(function () { fetch('http://127.0.0.1:8099/ev?alarm=1').catch(function () {}); });
+          EXT
+          cat > /tmp/ext/mv3/popup.html <<'EXT'
+          <!doctype html><html><head><meta charset="utf-8"><title>iris-popup</title></head>
+          <body style="margin:0;width:300px;height:200px;background:#f59f00;font:20px sans-serif">POPUP<script src="popup.js"></script></body></html>
+          EXT
+          cat > /tmp/ext/mv3/popup.js <<'EXT'
+          fetch('http://127.0.0.1:8099/ev?popup=1').catch(function () {});
+          EXT
+          cat > /tmp/ext/mv2/manifest.json <<'EXT'
+          {"manifest_version":2,"name":"iris-mv2","version":"1.0","content_scripts":[{"matches":["http://127.0.0.1/*"],"js":["c.js"]}]}
+          EXT
+          cat > /tmp/ext/mv2/c.js <<'EXT'
+          fetch('http://127.0.0.1:8099/ev?mv2cs=1').catch(function () {});
+          EXT
+          export IRIS_ENGINE_TEST=1 IRIS_EXT_PROBE=/tmp/ext/mv3 IRIS_EXT_PROBE_MV2=/tmp/ext/mv2
+          : > $EV
+          startiris http://127.0.0.1:8099/index.html
+          check "X0. the engine is ready (the extension probe runs at its start)" waitfor 120 iris_up
+          probe "X1. Extensions.loadUnpacked answered with an id (flag --enable-unsafe-extension-debugging, the pipe)" waitfor 30 grep -qE 'Extensions.loadUnpacked: ok=true id=[a-p]{32}' $GKLOG
+          probe "X1b. a manifest version 2 extension loaded" waitfor 10 grep -qE 'manifest version 2 extension\): ok=true' $GKLOG
+          sleep 7
+          say "  $(grep 'ext probe' $GKLOG | cut -c1-300)"
+          NESTED=$XDG_RUNTIME_DIR/iris-engine-$IRIS
+          SWIPC=$(ls $NESTED/sway-ipc.*.sock 2>/dev/null | head -1)
+          say "  the nested compositor's windows: $(swaymsg -r -s "$SWIPC" -t get_tree 2>&1 | grep -oE '"(app_id|name|type|floating|fullscreen_mode|focused)": ("[^"]*"|[a-z0-9]+)|"(width|height|x|y)": [0-9]+' | tr '\n' ' ' | cut -c1-1800)"
+          shot ext-popup
+          loadurl http://127.0.0.1:8099/next.html
+          probe "X2. a content script of the extension ran in a page opened after it (it sent the page's title)" waitfor 20 ev_since_start 'cs=iris-next'
+          probe "X2b. the content script of the MV2 extension ran" ev_since_start 'mv2cs=1'
+          probe "X3. the service worker ran" ev_since_start 'sw=started'
+          probe "X3b. its onInstalled ran (badge text set)" ev_since_start 'sw=installed'
+          probe "X4. its alarm fired (a service worker woken by chrome.alarms)" waitfor 30 ev_since_start 'alarm=1'
+          probe "X5. the popup page ran in its window" ev_since_start 'popup=1'
+          cp $GKLOG $OUT/iris-engine.X.log
+          kill -9 $IRIS 2>/dev/null
+          sleep 3
+          unset IRIS_ENGINE_TEST IRIS_EXT_PROBE IRIS_EXT_PROBE_MV2
+
           # ---- B. what the flags cost: the same three pages, with and without Chromium's low-end mode (informational: the default stays what it is unless this shows a clear gain)
           for mode in 0 1; do
             export IRIS_ENGINE_LOW_END=$mode
@@ -794,7 +855,7 @@ jobs:
           if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
           mkdir -p $dest
           cp /tmp/gk/*.png /tmp/gk/results.txt /tmp/gk/events.log $dest/ 2>/dev/null
-          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/iris-engine.F.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
+          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/iris-engine.F.log /tmp/gk/iris-engine.X.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
           [ -f /tmp/gk/iris-engine.run1.log ] && { grep -v 'stat 1s' /tmp/gk/iris-engine.run1.log | tail -n 700 > $dest/iris-engine.run1.log; grep 'stat 1s' /tmp/gk/iris-engine.run1.log > $dest/stats.run1.log; }
           for f in /tmp/gk/iris-engine.final.log /tmp/gk/nested-sway.log /tmp/gk/browser.log /tmp/gk/iris.log /tmp/gk/outer-sway.log /tmp/gk/cert-server.log; do
             [ -f $f ] && grep -v 'stat 1s' $f | tail -n 400 > $dest/$(basename $f)
