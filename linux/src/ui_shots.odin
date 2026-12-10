@@ -451,7 +451,7 @@ ui_shots :: proc(dir: string) -> int {
 	defer delete(px)
 	gl.BindFramebuffer(gl.FRAMEBUFFER, t.fbo)
 	gl.ReadPixels(0, 0, t.w, t.h, gl.RGBA, gl.UNSIGNED_BYTE, &px[0])
-	covered := 0
+	covered, run, longest := 0, 0, 0 // (a seam where two cells meet at a fractional pixel is a pixel or two wide: not a gap)
 	for x in x0 ..< x1 {
 		hit := false
 		for y in ya ..< yb {
@@ -459,10 +459,17 @@ ui_shots :: proc(dir: string) -> int {
 			l := rel_lum({f32(px[i]) / 255, f32(px[i + 1]) / 255, f32(px[i + 2]) / 255})
 			if l < 0.45 do hit = true // the ornament (gold, about 0.23) is darker than any theme's wash (the darkest is about 0.58)
 		}
-		if hit do covered += 1
+		if hit {
+			covered += 1
+			run = 0
+		} else {
+			run += 1
+			longest = max(longest, run)
+		}
 	}
 	frac := f32(covered) / f32(max(1, x1 - x0))
-	fmt.printfln("ui shots: %s: the Greek key's top line covers %.3f of its width", name, frac)
-	expect(frac >= 0.97, fmt.tprintf("%s: the Greek key has gaps (its top line covers %.3f of its width, 0.97 needed)", name, frac))
+	fmt.printfln("ui shots: %s: the Greek key's top line covers %.3f of its width, longest hole %d px", name, frac, longest)
+	// (the broken pattern had a hole of one cell, about 9 px, in every unit)
+	expect(longest <= 3 && frac >= 0.9, fmt.tprintf("%s: the Greek key has gaps (longest hole %d px, covers %.3f; 3 px and 0.9 allowed)", name, longest, frac))
 	if t.w >= 1000 && t.h >= 700 do expect(poster.banner_big, fmt.tprintf("%s: the banner fell back to the small line though the window is %dx%d", name, t.w, t.h))
 }

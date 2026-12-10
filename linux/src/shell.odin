@@ -19,6 +19,7 @@ import "core:fmt"
 import "core:slice"
 import "core:strings"
 import "core:unicode/utf8"
+import "core:testing"
 
 /// one cell: DejaVu Sans Mono at SIZE is 0.602 em wide and 1.164 em high, so
 /// the box-drawing characters of consecutive rows meet
@@ -859,4 +860,46 @@ chat_demo :: proc() -> (ch: Chat, spaces: []Shell_Space) {
 	sp[2] = {id = "s", name = "Study", color = space_colors()[1]}
 	sp[3] = {id = PRIVATE_ID, name = "Private", private = true}
 	return ch, sp
+}
+
+// ---------------------------------------------------------------- the ornament's invariant
+
+Arm :: enum u8 { Left, Right, Up, Down }
+
+/// which sides of its cell a box-drawing character reaches (only the ones the ornaments use)
+box_arms :: proc(r: rune) -> bit_set[Arm] {
+	switch r {
+	case '─': return {.Left, .Right}
+	case '│': return {.Up, .Down}
+	case '┌': return {.Right, .Down}
+	case '┐': return {.Left, .Down}
+	case '└': return {.Right, .Up}
+	case '┘': return {.Left, .Up}
+	case '┬': return {.Left, .Right, .Down}
+	case '┴': return {.Left, .Right, .Up}
+	case '├': return {.Up, .Down, .Right}
+	case '┤': return {.Up, .Down, .Left}
+	case '┼': return {.Left, .Right, .Up, .Down}
+	}
+	return {}
+}
+
+/// the invariant: the Greek key's top line is one line, however many units are laid side
+/// by side. A unit that ends in a corner and a next one that starts with a corner leave
+/// a cell of nothing between them, and each hook then looks like a stray bracket (what
+/// the first version did). Repeating it must join: the last character of the top row
+/// reaches to the right, the first reaches to the left, and the row is only line characters.
+@(test) test_the_greek_key_runs_on :: proc(t: ^testing.T) {
+	first, last: rune
+	n := 0
+	for r in MEANDER_TOP {
+		if n == 0 do first = r
+		last = r
+		n += 1
+		testing.expectf(t, card(box_arms(r)) >= 2, "the key's top row has %v, which is no line character", r)
+	}
+	testing.expect(t, .Right in box_arms(last), "the key's top row does not reach to the right: the next unit starts a cell late")
+	testing.expect(t, .Left in box_arms(first), "the key's top row does not reach to the left: the last unit ends a cell early")
+	// and the two rows are as wide as each other (a unit is a whole number of cells, equal in both)
+	testing.expect_value(t, utf8.rune_count_in_string(MEANDER_TOP), utf8.rune_count_in_string(MEANDER_LOW))
 }
