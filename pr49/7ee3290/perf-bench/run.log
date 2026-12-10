@@ -1,0 +1,12 @@
+--- bench speedometer: run 1, stock
+stock run 1: speedometer gave no score in 25 min (events: )
+--- bench jetstream: run 1, stock
+stock run 1: jetstream gave no score in 25 min (events: )
+--- bench speedometer: run 1, iris_fetch
+iris_fetch run 1: speedometer gave no score in 25 min (events: )
+--- bench jetstream: run 1, iris_fetch
+iris_fetch run 1: jetstream gave no score in 25 min (events: )
+--- bench speedometer: run 1, iris_none
+iris_none run 1: speedometer gave no score in 25 min (events: )
+--- bench jetstream: run 1, iris_none
+iris_none run 1: jetstream gave no score in 25 min (events: )

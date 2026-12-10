@@ -1,0 +1,35 @@
+[   0.001] engine: Chromium unknown at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.002] state: Compositor
+[   0.058] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.096] keymap from Iris's window: 35758 bytes
+[   0.316] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.316] compositor socket: /tmp/xdg/iris-engine-77048/wayland-1
+[   0.317] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/irisdata/iris_none-1/data/iris/chromium/profile --disk-cache-dir=/tmp/irisdata/iris_none-1/cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.320] state: Session
+[   0.336] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.342] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.354] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.371] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.404] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.404] output: 995x576 scale 1
+[   0.459] tabs: *[1] "" "http://127.0.0.1:8099/boot.html?v=iris_none"
+[   0.627] parking page: 1C8DCAA42C8CAD0E6E81329939BEB03C
+[   0.627] state: Ready
+[   0.627] ready: Chromium unknown (pid 77070)
+[   0.628] target for tab 1 is being made
+[   0.642] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.647] attached: tab 1 session 1BBA56FFE55781358030F25030BA8549
+[   0.742] tabs: *[1] "" "http://127.0.0.1:8099/boot.html?v=iris_none" loading
+[   0.800] tabs: *[1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none"
+[  19.698] target for tab 2 is being made
+[  19.703] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  19.710] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  19.710] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  19.711] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  19.721] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | *[2] "" "http://127.0.0.1:8099/js/index.html?startAutomatically=true&test=richards,deltablue,raytrace,splay,navier-stokes,crypto-md5&v=iris_none"
+[  19.730] attached: tab 2 session 2C22A6821637298FD3FAD828653E8E64
+[  19.768] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | *[2] "" "http://127.0.0.1:8099/js/index.html?startAutomatically=true&test=richards,deltablue,raytrace,splay,navier-stokes,crypto-md5&v=iris_none" loading
+[  19.837] tabs: [1] "iris-perf-boot" "http://127.0.0.1:8099/boot.html?v=iris_none" | *[2] "JetStream Next" "http://127.0.0.1:8099/js/index.html?startAutomatically=true&test=richards,deltablue,raytrace,splay,navier-stokes,crypto-md5&v=iris_none"
+[  39.780] idle: Chromium was asked to give memory back, and Iris's own free heap was returned
+[  79.732] tab 1 frozen (out of sight)
