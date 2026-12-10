@@ -1,0 +1,67 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.050] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.077] keymap from Iris's window: 35758 bytes
+[   0.138] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.138] compositor socket: /tmp/xdg/iris-engine-2849/wayland-1
+[   0.139] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.144] state: Session
+[   0.162] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.169] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.169] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.169] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.187] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.195] output: 995x594 scale 1
+[   0.196] tabs: *[1] "" "http://127.0.0.1:8099/keys.html"
+[   0.218] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.218] output: 995x576 scale 1
+[   0.452] parking page: B76D5EBA05B21BCCC4B254E42732277D
+[   0.456] state: Ready
+[   0.456] ready: Chromium 160.0.8195.19 (pid 2869)
+[   0.458] target for tab 1 is being made
+[   0.470] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.479] attached: tab 1 session D8DE44767998041A2F52F407E013FDE6
+[   0.718] test: tab 1 page has 2 answer functions, title "iris-keys" (the title Iris has: "iris-keys")
+[   0.752] tabs: *[1] "iris-keys" "http://127.0.0.1:8099/keys.html"
+[   1.180] test: tab 1 in front is visible
+[   3.448] key to the nested keyboard: code=28 pressed=true (vkbd=true keymap_sent=true)
+[   3.461] key to the nested keyboard: code=28 pressed=false (vkbd=true keymap_sent=true)
+[   3.488] key to the nested keyboard: code=43 pressed=true (vkbd=true keymap_sent=true)
+[   3.500] key to the nested keyboard: code=43 pressed=false (vkbd=true keymap_sent=true)
+[   3.512] key to the nested keyboard: code=26 pressed=true (vkbd=true keymap_sent=true)
+[   3.530] key to the nested keyboard: code=26 pressed=false (vkbd=true keymap_sent=true)
+[   3.536] key to the nested keyboard: code=65 pressed=true (vkbd=true keymap_sent=true)
+[   3.551] key to the nested keyboard: code=65 pressed=false (vkbd=true keymap_sent=true)
+[   3.561] key to the nested keyboard: code=24 pressed=true (vkbd=true keymap_sent=true)
+[   3.573] key to the nested keyboard: code=24 pressed=false (vkbd=true keymap_sent=true)
+[   3.585] key to the nested keyboard: code=30 pressed=true (vkbd=true keymap_sent=true)
+[   3.597] key to the nested keyboard: code=30 pressed=false (vkbd=true keymap_sent=true)
+[   3.609] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[   3.621] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[   3.633] key to the nested keyboard: code=54 pressed=true (vkbd=true keymap_sent=true)
+[   3.645] key to the nested keyboard: code=54 pressed=false (vkbd=true keymap_sent=true)
+[   3.657] key to the nested keyboard: code=45 pressed=true (vkbd=true keymap_sent=true)
+[   3.670] key to the nested keyboard: code=45 pressed=false (vkbd=true keymap_sent=true)
+[   3.682] key to the nested keyboard: code=65 pressed=true (vkbd=true keymap_sent=true)
+[   3.694] key to the nested keyboard: code=65 pressed=false (vkbd=true keymap_sent=true)
+[   3.706] key to the nested keyboard: code=56 pressed=true (vkbd=true keymap_sent=true)
+[   3.718] key to the nested keyboard: code=56 pressed=false (vkbd=true keymap_sent=true)
+[   3.730] key to the nested keyboard: code=27 pressed=true (vkbd=true keymap_sent=true)
+[   3.742] key to the nested keyboard: code=27 pressed=false (vkbd=true keymap_sent=true)
+[   3.754] key to the nested keyboard: code=32 pressed=true (vkbd=true keymap_sent=true)
+[   3.766] key to the nested keyboard: code=32 pressed=false (vkbd=true keymap_sent=true)
+[   3.779] key to the nested keyboard: code=25 pressed=true (vkbd=true keymap_sent=true)
+[   3.791] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[   3.803] key to the nested keyboard: code=57 pressed=true (vkbd=true keymap_sent=true)
+[   3.815] key to the nested keyboard: code=57 pressed=false (vkbd=true keymap_sent=true)
+[   3.827] key to the nested keyboard: code=65 pressed=true (vkbd=true keymap_sent=true)
+[   3.839] key to the nested keyboard: code=65 pressed=false (vkbd=true keymap_sent=true)
+[   3.851] key to the nested keyboard: code=41 pressed=true (vkbd=true keymap_sent=true)
+[   3.864] key to the nested keyboard: code=41 pressed=false (vkbd=true keymap_sent=true)
+[   3.875] key to the nested keyboard: code=32 pressed=true (vkbd=true keymap_sent=true)
+[   3.888] key to the nested keyboard: code=32 pressed=false (vkbd=true keymap_sent=true)
+[   3.900] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[   3.912] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[   3.924] key to the nested keyboard: code=65 pressed=true (vkbd=true keymap_sent=true)
+[   3.936] key to the nested keyboard: code=65 pressed=false (vkbd=true keymap_sent=true)

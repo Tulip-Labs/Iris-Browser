@@ -1,0 +1,56 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.061] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.098] keymap from Iris's window: 35758 bytes
+[   0.296] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.296] compositor socket: /tmp/xdg/iris-engine-1794/wayland-1
+[   0.297] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.301] state: Session
+[   0.321] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.329] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.329] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.329] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.331] output: 995x594 scale 1
+[   0.341] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.374] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.375] output: 995x576 scale 1
+[   0.375] tabs: *[1] "" "http://127.0.0.1:8099/iso.html?tag=A0"
+[   0.643] parking page: 724AF64B9AA0E73646E1204ABB141BE7
+[   0.643] state: Ready
+[   0.643] ready: Chromium 160.0.8195.19 (pid 1816)
+[   0.643] target for tab 1 is being made
+[   0.661] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.664] attached: tab 1 session 585E44FF0D08AC2F673C39A18BED7D14
+[   0.892] test: tab 1 page has 2 answer functions, title "iris-iso" (the title Iris has: "iris-iso")
+[   0.958] tabs: *[1] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A0"
+[   1.366] test: tab 1 in front is visible
+[   4.156] tabs: [1] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A0" | *[2] "" ""
+[   6.379] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   6.379] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   6.386] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   6.386] tabs: [1] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A0" | *[3] "" "http://127.0.0.1:8099/iso.html?tag=A1"
+[   6.389] browser context for private tabs: C824CA54A5C5DDFFECCEA1CAA8D4F6B0
+[   6.389] target for tab 3 is being made in its context
+[   6.406] attached: tab 3 session A31C348D1CE5F2C3017017B49822D425
+[   6.574] test: tab 3 page has 2 answer functions, title "iris-iso" (the title Iris has: "iris-iso")
+[   6.587] tabs: [1] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A0" | *[3] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A1"
+[   7.107] test: tab 3 in front is visible
+[  12.387] target for tab 4 is being made in its context
+[  12.391] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  12.396] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  12.396] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  12.403] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  12.403] tabs: [1] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A0" | [3] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A1" | *[4] "" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=A2"
+[  12.409] attached: tab 4 session 6071A98D201DAA982785052A934AB51B
+[  12.466] test hook: container "Work" (89e23c654b8a32627b662e8149ab7462) opens http://127.0.0.1:8099/iso.html?tag=A2
+[  12.466] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  12.475] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[  12.481] tabs: [1] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A0" | [3] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A1" | [4] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=A2" | *[5] "" "http://127.0.0.1:8099/iso.html?tag=A2"
+[  12.496] browser context for space 89e23c654b8a32627b662e8149ab7462: B107C4D9F51B4A8982C042C7A26E50F8
+[  12.496] target for tab 5 is being made in its context
+[  12.496] test: tab 4 page has 2 answer functions, title "iris-hook" (the title Iris has: "iris-hook")
+[  12.516] attached: tab 5 session 421DADABDC68464B44A39A803FF1CCDE
+[  12.702] test: tab 5 page has 2 answer functions, title "iris-iso" (the title Iris has: "iris-iso")
+[  12.730] tabs: [1] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A0" | [3] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A1" | [4] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=A2" | *[5] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A2"
+[  13.217] test: tab 5 in front is visible

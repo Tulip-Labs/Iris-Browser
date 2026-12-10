@@ -1,0 +1,337 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.044] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.070] keymap from Iris's window: 35758 bytes
+[   0.146] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.146] compositor socket: /tmp/xdg/iris-engine-2115/wayland-1
+[   0.147] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.151] state: Session
+[   0.170] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.177] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.177] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.177] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.187] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.201] output: 995x594 scale 1
+[   0.217] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.217] output: 995x576 scale 1
+[   0.217] tabs: *[1] "" "http://127.0.0.1:8099/tabn.html?n=1"
+[   0.511] parking page: E81BA13ABC9D728A08E895FBFB38C7B9
+[   0.511] state: Ready
+[   0.511] ready: Chromium 160.0.8195.19 (pid 2135)
+[   0.511] target for tab 1 is being made
+[   0.530] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.539] attached: tab 1 session 54649389FFF9490C053519DA00816DD8
+[   0.804] test: tab 1 page has 2 answer functions, title "tab-1" (the title Iris has: "tab-1")
+[   0.823] tabs: *[1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1"
+[   1.240] test: tab 1 in front is visible
+[   2.950] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | *[2] "" ""
+[   4.498] target for tab 3 is being made
+[   4.498] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   4.498] private ended: 0 addresses forgotten
+[   4.498] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   4.503] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[   4.507] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   4.507] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | *[3] "" "http://127.0.0.1:8099/tabn.html?n=2"
+[   4.512] attached: tab 3 session EC6C80B5E73149809B77EC5E0C8E7AB7
+[   4.584] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | *[3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2"
+[   4.598] test: tab 3 page has 2 answer functions, title "tab-2" (the title Iris has: "tab-2")
+[   4.742] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | *[4] "" ""
+[   6.317] target for tab 5 is being made
+[   6.325] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   6.325] private ended: 0 addresses forgotten
+[   6.325] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   6.328] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[   6.334] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   6.334] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | *[5] "" "http://127.0.0.1:8099/tabn.html?n=3"
+[   6.339] attached: tab 5 session 18F3EBB382EA5AA91991A311C13972FD
+[   6.406] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | *[5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3"
+[   6.409] test: tab 5 page has 2 answer functions, title "tab-3" (the title Iris has: "tab-3")
+[   6.576] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | *[6] "" ""
+[   8.151] target for tab 7 is being made
+[   8.161] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   8.161] private ended: 0 addresses forgotten
+[   8.161] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   8.164] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[   8.170] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   8.170] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | *[7] "" "http://127.0.0.1:8099/tabn.html?n=4"
+[   8.179] attached: tab 7 session B175CA01151859C650298FDA892BCCBA
+[   8.283] test: tab 7 page has 2 answer functions, title "tab-4" (the title Iris has: "tab-4")
+[   8.293] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | *[7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4"
+[   8.414] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | *[8] "" ""
+[   9.986] target for tab 9 is being made
+[   9.995] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   9.995] private ended: 0 addresses forgotten
+[   9.995] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   9.998] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=5
+[  10.003] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  10.003] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | *[9] "" "http://127.0.0.1:8099/tabn.html?n=5"
+[  10.008] attached: tab 9 session 98C6F35203D7D81C689CEB78E3DE4443
+[  10.075] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | *[9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5"
+[  10.077] test: tab 9 page has 2 answer functions, title "tab-5" (the title Iris has: "tab-5")
+[  10.242] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | *[10] "" ""
+[  11.821] target for tab 11 is being made
+[  11.829] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  11.829] private ended: 0 addresses forgotten
+[  11.829] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  11.832] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=6
+[  11.837] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  11.837] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | *[11] "" "http://127.0.0.1:8099/tabn.html?n=6"
+[  11.842] attached: tab 11 session E620FB9A16D8A90CA356F8F3E6152C5D
+[  11.905] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | *[11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6"
+[  11.908] test: tab 11 page has 2 answer functions, title "tab-6" (the title Iris has: "tab-6")
+[  12.093] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | *[12] "" ""
+[  13.656] target for tab 13 is being made
+[  13.664] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  13.664] private ended: 0 addresses forgotten
+[  13.664] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  13.667] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=7
+[  13.673] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  13.673] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | *[13] "" "http://127.0.0.1:8099/tabn.html?n=7"
+[  13.678] attached: tab 13 session 2C1AF1CFF126CAD5A3304BE361719DE3
+[  13.750] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | *[13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7"
+[  13.754] test: tab 13 page has 2 answer functions, title "tab-7" (the title Iris has: "tab-7")
+[  13.909] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | *[14] "" ""
+[  15.485] target for tab 15 is being made
+[  15.493] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  15.493] private ended: 0 addresses forgotten
+[  15.493] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  15.494] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | *[15] "" "http://127.0.0.1:8099/tabn.html?n=8"
+[  15.498] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=8
+[  15.519] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  15.519] attached: tab 15 session 0B9C8FB6A8AF5E34198072E84C4C5D05
+[  15.580] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | *[15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8"
+[  15.594] test: tab 15 page has 2 answer functions, title "tab-8" (the title Iris has: "tab-8")
+[  15.749] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | *[16] "" ""
+[  17.316] target for tab 17 is being made
+[  17.324] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  17.324] private ended: 0 addresses forgotten
+[  17.324] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  17.327] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=9
+[  17.332] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  17.332] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | *[17] "" "http://127.0.0.1:8099/tabn.html?n=9"
+[  17.337] attached: tab 17 session F00D57A9BD97CCEDB1CD1776400BFFBD
+[  17.404] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | *[17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" loading
+[  17.421] test: tab 17 page has 2 answer functions, title "tab-9" (the title Iris has: "tab-9")
+[  17.572] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | *[18] "" ""
+[  19.171] target for tab 19 is being made
+[  19.180] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  19.180] private ended: 0 addresses forgotten
+[  19.180] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  19.183] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=10
+[  19.188] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  19.188] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | *[19] "" "http://127.0.0.1:8099/tabn.html?n=10"
+[  19.195] attached: tab 19 session D79FEFBB2A7DD2386F41122C986BB4A2
+[  19.268] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | *[19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10"
+[  19.272] test: tab 19 page has 2 answer functions, title "tab-10" (the title Iris has: "tab-10")
+[  19.426] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | *[20] "" ""
+[  21.025] target for tab 21 is being made
+[  21.034] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  21.034] private ended: 0 addresses forgotten
+[  21.034] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  21.037] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=11
+[  21.042] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  21.042] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | *[21] "" "http://127.0.0.1:8099/tabn.html?n=11"
+[  21.049] attached: tab 21 session AA850356053E27965BDD22C11F8D6A7E
+[  21.163] test: tab 21 page has 2 answer functions, title "tab-11" (the title Iris has: "tab-11")
+[  21.163] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | *[21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11"
+[  21.289] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | *[22] "" ""
+[  22.885] target for tab 23 is being made
+[  22.893] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  22.893] private ended: 0 addresses forgotten
+[  22.893] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  22.896] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=12
+[  22.901] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  22.901] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | *[23] "" "http://127.0.0.1:8099/tabn.html?n=12"
+[  22.907] attached: tab 23 session FA6207B0BD83132C6711A784A7923F10
+[  22.979] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | *[23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12"
+[  22.994] test: tab 23 page has 2 answer functions, title "tab-12" (the title Iris has: "tab-12")
+[  23.144] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | *[24] "" ""
+[  24.745] target for tab 25 is being made
+[  24.753] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  24.753] private ended: 0 addresses forgotten
+[  24.753] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  24.756] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=13
+[  24.761] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  24.761] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | *[25] "" "http://127.0.0.1:8099/tabn.html?n=13"
+[  24.767] attached: tab 25 session A2D86AA9C2C44713E83AD83289FFF1B6
+[  24.830] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | *[25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13"
+[  24.833] test: tab 25 page has 2 answer functions, title "tab-13" (the title Iris has: "tab-13")
+[  25.002] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | *[26] "" ""
+[  26.602] target for tab 27 is being made
+[  26.610] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  26.610] private ended: 0 addresses forgotten
+[  26.610] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  26.613] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=14
+[  26.619] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  26.619] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | *[27] "" "http://127.0.0.1:8099/tabn.html?n=14"
+[  26.625] attached: tab 27 session 00C12A792481C6DFC6AFB7A3F7BF50DA
+[  26.694] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | *[27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14"
+[  26.707] test: tab 27 page has 2 answer functions, title "tab-14" (the title Iris has: "tab-14")
+[  26.863] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | *[28] "" ""
+[  28.463] target for tab 29 is being made
+[  28.471] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  28.471] private ended: 0 addresses forgotten
+[  28.471] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  28.472] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | *[29] "" "http://127.0.0.1:8099/tabn.html?n=15"
+[  28.475] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  28.485] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=15
+[  28.499] attached: tab 29 session 1ED51734ABAF7CB221B9800AC13F6E9C
+[  28.562] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | *[29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15"
+[  28.573] test: tab 29 page has 2 answer functions, title "tab-15" (the title Iris has: "tab-15")
+[  28.724] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | *[30] "" ""
+[  30.323] target for tab 31 is being made
+[  30.332] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  30.332] private ended: 0 addresses forgotten
+[  30.332] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  30.335] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=16
+[  30.340] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  30.340] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | *[31] "" "http://127.0.0.1:8099/tabn.html?n=16"
+[  30.346] attached: tab 31 session 33D69F03F0441D87793C9DD4A7A7B490
+[  30.438] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | *[31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16"
+[  30.451] test: tab 31 page has 2 answer functions, title "tab-16" (the title Iris has: "tab-16")
+[  30.584] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | *[32] "" ""
+[  32.186] target for tab 33 is being made
+[  32.194] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  32.194] private ended: 0 addresses forgotten
+[  32.194] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  32.198] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=17
+[  32.203] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  32.203] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | *[33] "" "http://127.0.0.1:8099/tabn.html?n=17"
+[  32.209] attached: tab 33 session 4D9CFBF6A5C1EA8AB80D35509981E5A7
+[  32.283] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | *[33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17"
+[  32.298] test: tab 33 page has 2 answer functions, title "tab-17" (the title Iris has: "tab-17")
+[  32.445] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | *[34] "" ""
+[  34.047] target for tab 35 is being made
+[  34.056] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  34.056] private ended: 0 addresses forgotten
+[  34.056] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  34.059] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=18
+[  34.064] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  34.064] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | *[35] "" "http://127.0.0.1:8099/tabn.html?n=18"
+[  34.070] attached: tab 35 session 99DEBE79291D20DDF95C498B27B2BA31
+[  34.153] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | *[35] "tab-18" "http://127.0.0.1:8099/tabn.html?n=18"
+[  34.168] test: tab 35 page has 2 answer functions, title "tab-18" (the title Iris has: "tab-18")
+[  34.304] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | [35] "tab-18" "http://127.0.0.1:8099/tabn.html?n=18" | *[36] "" ""
+[  35.904] target for tab 37 is being made
+[  35.913] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  35.913] private ended: 0 addresses forgotten
+[  35.913] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  35.916] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=19
+[  35.922] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  35.922] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | [35] "tab-18" "http://127.0.0.1:8099/tabn.html?n=18" | *[37] "" "http://127.0.0.1:8099/tabn.html?n=19"
+[  35.927] attached: tab 37 session 1C3643C2690D69BDFF26386C3414DD8C
+[  35.999] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | [35] "tab-18" "http://127.0.0.1:8099/tabn.html?n=18" | *[37] "tab-19" "http://127.0.0.1:8099/tabn.html?n=19"
+[  36.015] test: tab 37 page has 2 answer functions, title "tab-19" (the title Iris has: "tab-19")
+[  36.161] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | [35] "tab-18" "http://127.0.0.1:8099/tabn.html?n=18" | [37] "tab-19" "http://127.0.0.1:8099/tabn.html?n=19" | *[38] "" ""
+[  37.767] target for tab 39 is being made
+[  37.775] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  37.775] private ended: 0 addresses forgotten
+[  37.775] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  37.778] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=20
+[  37.783] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  37.783] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | [35] "tab-18" "http://127.0.0.1:8099/tabn.html?n=18" | [37] "tab-19" "http://127.0.0.1:8099/tabn.html?n=19" | *[39] "" "http://127.0.0.1:8099/tabn.html?n=20"
+[  37.789] attached: tab 39 session 5DA8A4245DB3ADF2B4E62799D4D86FC5
+[  37.873] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | [35] "tab-18" "http://127.0.0.1:8099/tabn.html?n=18" | [37] "tab-19" "http://127.0.0.1:8099/tabn.html?n=19" | *[39] "tab-20" "http://127.0.0.1:8099/tabn.html?n=20"
+[  37.892] test: tab 39 page has 2 answer functions, title "tab-20" (the title Iris has: "tab-20")
+[  38.490] test: tab 39 in front is visible
+[  40.365] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  40.365] private ended: 0 addresses forgotten
+[  40.365] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  40.370] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=19
+[  40.375] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | [35] "tab-18" "http://127.0.0.1:8099/tabn.html?n=18" | *[37] "tab-19" "http://127.0.0.1:8099/tabn.html?n=19"
+[  41.066] test: tab 37 in front is visible
+[  41.932] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  41.932] private ended: 0 addresses forgotten
+[  41.936] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=18
+[  41.942] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  41.942] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | [33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17" | *[35] "tab-18" "http://127.0.0.1:8099/tabn.html?n=18"
+[  42.187] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  42.187] private ended: 0 addresses forgotten
+[  42.191] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=17
+[  42.196] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  42.196] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | [31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16" | *[33] "tab-17" "http://127.0.0.1:8099/tabn.html?n=17"
+[  42.442] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  42.442] private ended: 0 addresses forgotten
+[  42.446] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=16
+[  42.452] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  42.452] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | [29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15" | *[31] "tab-16" "http://127.0.0.1:8099/tabn.html?n=16"
+[  42.699] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  42.699] private ended: 0 addresses forgotten
+[  42.704] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=15
+[  42.709] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  42.709] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | [27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14" | *[29] "tab-15" "http://127.0.0.1:8099/tabn.html?n=15"
+[  42.953] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  42.953] private ended: 0 addresses forgotten
+[  42.957] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=14
+[  42.962] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  42.962] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | [25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13" | *[27] "tab-14" "http://127.0.0.1:8099/tabn.html?n=14"
+[  43.209] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  43.209] private ended: 0 addresses forgotten
+[  43.213] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=13
+[  43.218] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  43.218] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | [23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12" | *[25] "tab-13" "http://127.0.0.1:8099/tabn.html?n=13"
+[  43.465] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  43.465] private ended: 0 addresses forgotten
+[  43.469] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=12
+[  43.474] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  43.474] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | [21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11" | *[23] "tab-12" "http://127.0.0.1:8099/tabn.html?n=12"
+[  43.721] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  43.721] private ended: 0 addresses forgotten
+[  43.725] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=11
+[  43.730] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  43.730] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | [19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10" | *[21] "tab-11" "http://127.0.0.1:8099/tabn.html?n=11"
+[  43.975] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  43.975] private ended: 0 addresses forgotten
+[  43.980] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=10
+[  43.985] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  43.985] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | [17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9" | *[19] "tab-10" "http://127.0.0.1:8099/tabn.html?n=10"
+[  44.230] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  44.230] private ended: 0 addresses forgotten
+[  44.234] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=9
+[  44.239] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  44.239] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | [15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8" | *[17] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9"
+[  44.486] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  44.486] private ended: 0 addresses forgotten
+[  44.490] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=8
+[  44.495] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  44.495] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | [13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7" | *[15] "tab-8" "http://127.0.0.1:8099/tabn.html?n=8"
+[  44.741] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  44.741] private ended: 0 addresses forgotten
+[  44.745] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=7
+[  44.750] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  44.750] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | [11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6" | *[13] "tab-7" "http://127.0.0.1:8099/tabn.html?n=7"
+[  44.997] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  44.997] private ended: 0 addresses forgotten
+[  45.001] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=6
+[  45.006] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  45.006] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | [9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5" | *[11] "tab-6" "http://127.0.0.1:8099/tabn.html?n=6"
+[  45.251] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  45.251] private ended: 0 addresses forgotten
+[  45.256] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=5
+[  45.260] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  45.260] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | [7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4" | *[9] "tab-5" "http://127.0.0.1:8099/tabn.html?n=5"
+[  45.507] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  45.507] private ended: 0 addresses forgotten
+[  45.511] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[  45.516] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  45.516] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | [5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3" | *[7] "tab-4" "http://127.0.0.1:8099/tabn.html?n=4"
+[  45.763] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  45.763] private ended: 0 addresses forgotten
+[  45.768] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  45.772] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  45.772] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2" | *[5] "tab-3" "http://127.0.0.1:8099/tabn.html?n=3"
+[  46.019] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  46.019] private ended: 0 addresses forgotten
+[  46.023] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  46.027] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  46.027] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | *[3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2"
+[  46.720] test: tab 3 in front is visible
+[  48.281] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  48.281] private ended: 0 addresses forgotten
+[  48.285] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[  48.290] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  48.290] tabs: *[1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1"
+[  48.983] test: tab 1 in front is visible
+[  49.842] private ended: 0 addresses forgotten
+[  49.850] tabs: *[40] "" ""

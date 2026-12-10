@@ -1,0 +1,63 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.042] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.067] keymap from Iris's window: 35758 bytes
+[   0.125] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.125] compositor socket: /tmp/xdg/iris-engine-4927/wayland-1
+[   0.126] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.129] state: Session
+[   0.151] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.158] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.158] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.158] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.168] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.183] output: 995x594 scale 1
+[   0.184] tabs: *[1] "" "http://127.0.0.1:8099/index.html"
+[   0.188] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.188] output: 995x576 scale 1
+[   0.417] parking page: 428EBD37263FC9DF841F44900FD752FC
+[   0.418] state: Ready
+[   0.418] ready: Chromium 160.0.8195.19 (pid 4947)
+[   0.418] target for tab 1 is being made
+[   0.433] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.438] attached: tab 1 session 8B492A372FBD850AEDFF37DCEAB111C2
+[   0.663] test: tab 1 page has 2 answer functions, title "iris-index" (the title Iris has: "iris-index")
+[   0.687] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+[   1.140] test: tab 1 in front is visible
+[   2.560] target for tab 2 is being made
+[   2.564] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[   2.569] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   2.569] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   2.579] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   2.579] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[2] "" "http://127.0.0.1:1/"
+[   2.585] attached: tab 2 session 0FF553990275B7B372377A07A792B540
+[   2.635] navigation to http://127.0.0.1:1/ failed: net::ERR_UNSAFE_PORT
+[   2.642] load failed: http://127.0.0.1:1/ (net::ERR_UNSAFE_PORT)
+[   2.689] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[2] "127.0.0.1" "http://127.0.0.1:1/"
+[   3.287] test: tab 2 in front is visible
+[   8.722] target for tab 3 is being made
+[   8.722] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   8.722] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   8.723] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   8.741] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[   8.772] attached: tab 3 session BE5926B34171ED4A03F7A8C8E5534DA5
+[   8.775] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "127.0.0.1" "http://127.0.0.1:1/" | *[3] "" "https://no-such-host.invalid/"
+[   8.847] navigation to https://no-such-host.invalid/ failed: net::ERR_NAME_NOT_RESOLVED
+[   8.850] load failed: https://no-such-host.invalid/ (net::ERR_NAME_NOT_RESOLVED)
+[   8.866] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "127.0.0.1" "http://127.0.0.1:1/" | *[3] "no-such-host.invalid" "https://no-such-host.invalid/"
+[   9.473] test: tab 3 in front is visible
+[  10.596] test: tab 2 has not finished loading; its events: frameStoppedLoading frameStartedNavigating frameStartedLoading frameNavigated domContentEventFired loadEventFired frameStoppedLoading frameStartedNavigating frameStartedLoading frameStoppedLoading frameStartedNavigating frameStartedLoading frameStoppedLoading (cr_url chrome-error://chromewebdata/, busy false)
+[  14.748] target for tab 4 is being made
+[  14.752] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[  14.758] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.758] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.766] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  14.766] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "127.0.0.1" "http://127.0.0.1:1/" | [3] "no-such-host.invalid" "https://no-such-host.invalid/" | *[4] "" "https://127.0.0.1:8099/"
+[  14.772] attached: tab 4 session 5B629AAC9F228F5494CDC1429EA4F44C
+[  14.812] navigation to https://127.0.0.1:8099/ failed: net::ERR_SSL_PROTOCOL_ERROR
+[  14.815] load failed: https://127.0.0.1:8099/ (net::ERR_SSL_PROTOCOL_ERROR)
+[  14.833] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "127.0.0.1" "http://127.0.0.1:1/" | [3] "no-such-host.invalid" "https://no-such-host.invalid/" | *[4] "127.0.0.1" "https://127.0.0.1:8099/"
+[  15.474] test: tab 4 in front is visible
+[  16.792] test: tab 3 has not finished loading; its events: frameStartedNavigating frameStartedLoading frameNavigated domContentEventFired loadEventFired frameStoppedLoading frameStartedNavigating frameStartedLoading frameStoppedLoading (cr_url chrome-error://chromewebdata/, busy false)
+[  22.785] test: tab 4 has not finished loading; its events: frameStoppedLoading frameStartedNavigating frameStartedLoading frameNavigated domContentEventFired loadEventFired frameStoppedLoading (cr_url chrome-error://chromewebdata/, busy false)

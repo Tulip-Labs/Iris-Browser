@@ -1,0 +1,35 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.047] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.073] keymap from Iris's window: 35758 bytes
+[   0.133] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.133] compositor socket: /tmp/xdg/iris-engine-5533/wayland-1
+[   0.134] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.138] state: Session
+[   0.161] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.169] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.169] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.169] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.169] output: 995x594 scale 1
+[   0.181] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.199] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.199] output: 995x576 scale 1
+[   0.199] tabs: *[1] "" "http://127.0.0.1:8099/fs.html"
+[   0.434] parking page: 83EF410C943E34E3E94F76AD678D14AC
+[   0.436] state: Ready
+[   0.436] ready: Chromium 160.0.8195.19 (pid 5553)
+[   0.436] target for tab 1 is being made
+[   0.453] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.463] attached: tab 1 session 5B69378AFBE3A912247EC7EF43D4448A
+[   0.737] test: tab 1 page has 2 answer functions, title "iris-fs" (the title Iris has: "iris-fs")
+[   0.737] tabs: *[1] "iris-fs" "http://127.0.0.1:8099/fs.html"
+[   1.164] test: tab 1 in front is visible
+[   2.928] page rect: x=0.0 y=0.0 w=1280 h=800 scale=1.000
+[   2.994] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   2.994] output: 1280x800 scale 1
+[   5.983] key to the nested keyboard: code=9 pressed=true (vkbd=true keymap_sent=true)
+[   5.999] key to the nested keyboard: code=9 pressed=false (vkbd=true keymap_sent=true)
+[   5.999] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   6.063] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   6.063] output: 995x576 scale 1

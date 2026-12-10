@@ -1,0 +1,27 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.067] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.090] keymap from Iris's window: 35758 bytes
+[   0.119] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.119] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.119] compositor socket: /tmp/xdg/iris-engine-4730/wayland-1
+[   0.120] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.126] state: Session
+[   0.143] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=3
+[   0.150] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.150] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.150] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.161] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[   0.178] output: 995x594 scale 1
+[   0.180] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.180] output: 995x576 scale 1
+[   0.180] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "iris-next" "http://127.0.0.1:8099/next.html" | [3] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[   0.404] parking page: 6A12AD83413E3F26BB94C5BC87586B37
+[   0.404] state: Ready
+[   0.404] ready: Chromium 160.0.8195.19 (pid 4751)
+[   0.404] target for tab 1 is being made
+[   0.411] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.419] attached: tab 1 session 882CBBA1048948C8E48CDAE8BC7D8D08
+[   0.654] test: tab 1 page has 2 answer functions, title "iris-index" (the title Iris has: "iris-index")
+[   1.119] test: tab 1 in front is visible

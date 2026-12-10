@@ -1,0 +1,54 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.047] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.074] keymap from Iris's window: 35758 bytes
+[   0.133] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.133] compositor socket: /tmp/xdg/iris-engine-4040/wayland-1
+[   0.135] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.139] state: Session
+[   0.158] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.164] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.164] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.164] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.182] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.189] output: 995x594 scale 1
+[   0.190] tabs: *[1] "" "http://127.0.0.1:8099/hang.html"
+[   0.212] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.212] output: 995x576 scale 1
+[   0.476] parking page: DEF4FD9206251AEFD9B1CC7E18B4D8C4
+[   0.476] state: Ready
+[   0.476] ready: Chromium 160.0.8195.19 (pid 4060)
+[   0.476] target for tab 1 is being made
+[   0.491] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.495] attached: tab 1 session 3E679B93637B89E495F8A264528B8CE3
+[   0.705] test: tab 1 page has 2 answer functions, title "iris-hang" (the title Iris has: "iris-hang")
+[   0.743] tabs: *[1] "iris-hang" "http://127.0.0.1:8099/hang.html"
+[   1.196] test: tab 1 in front is visible
+[   4.027] tabs: [1] "iris-hang" "http://127.0.0.1:8099/hang.html" | *[2] "" ""
+[   5.650] target for tab 3 is being made
+[   5.650] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   5.650] private ended: 0 addresses forgotten
+[   5.650] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   5.653] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[   5.661] tabs: [1] "iris-hang" "http://127.0.0.1:8099/hang.html" | *[3] "" "http://127.0.0.1:8099/tabn.html?n=9"
+[   5.661] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   5.670] attached: tab 3 session 42AB5E9EE0B38466CD7546A243CF6FF6
+[   5.817] test: tab 3 page has 2 answer functions, title "tab-9" (the title Iris has: "tab-9")
+[   5.832] tabs: [1] "iris-hang" "http://127.0.0.1:8099/hang.html" | *[3] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9"
+[   5.916] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   5.930] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[   5.947] tabs: *[1] "iris-hang" "http://127.0.0.1:8099/hang.html" | [3] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9"
+[   9.020] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   9.032] tabs: [1] "iris-hang" "http://127.0.0.1:8099/hang.html" | *[3] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9"
+[   9.047] key to the nested keyboard: code=11 pressed=false (vkbd=true keymap_sent=true)
+[   9.084] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   9.096] tabs: *[1] "iris-hang" "http://127.0.0.1:8099/hang.html" | [3] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9"
+[   9.109] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[   9.654] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   9.655] private ended: 0 addresses forgotten
+[   9.659] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   9.666] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[   9.666] tabs: *[3] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9"
+[   9.721] test: tab 3 in front is visible
+[  10.356] test: tab 3 in front is visible

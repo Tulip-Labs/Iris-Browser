@@ -1,0 +1,50 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.045] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.072] keymap from Iris's window: 35758 bytes
+[   0.129] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.129] compositor socket: /tmp/xdg/iris-engine-3682/wayland-1
+[   0.130] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.134] state: Session
+[   0.151] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.157] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.157] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.158] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.167] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.184] output: 995x594 scale 1
+[   0.205] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.206] output: 995x576 scale 1
+[   0.206] tabs: *[1] "" "http://127.0.0.1:8099/tabn.html?n=1"
+[   0.435] parking page: D813F449349F3EC91BE305E754B67D8B
+[   0.515] state: Ready
+[   0.515] ready: Chromium 160.0.8195.19 (pid 3702)
+[   0.515] target for tab 1 is being made
+[   0.559] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.559] attached: tab 1 session 43EE4957005F85BE10255CE0DFD93C7A
+[   0.717] test: tab 1 page has 2 answer functions, title "tab-1" (the title Iris has: "tab-1")
+[   0.744] tabs: *[1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1"
+[   0.916] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | *[2] "" ""
+[   2.526] target for tab 3 is being made
+[   2.535] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   2.535] private ended: 0 addresses forgotten
+[   2.535] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   2.537] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[   2.542] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   2.542] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | *[3] "" "http://127.0.0.1:8099/tabn.html?n=2"
+[   2.547] attached: tab 3 session C1BF8CCB31ECD8FE77494AFFAB6E70E1
+[   2.636] test: tab 3 page has 2 answer functions, title "tab-2" (the title Iris has: "tab-2")
+[   2.636] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | *[3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2"
+[   3.249] test: tab 3 in front is visible
+[   7.895] key to the nested keyboard: code=27 pressed=false (vkbd=true keymap_sent=true)
+[   7.977] test: tab 3 page has 2 answer functions, title "tab-2" (the title Iris has: "tab-2")
+[  10.172] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  10.181] tabs: *[1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | [3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2"
+[  10.195] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  12.233] cdp: Runtime.evaluate failed: -32000 Target crashed
+[  12.233] test: a script in tab 1 did not run: -32000 Target crashed
+[  12.233] test: tab 1 in front is 
+[  12.255] key to the nested keyboard: code=27 pressed=false (vkbd=true keymap_sent=true)
+[  12.339] test: tab 1 page has 2 answer functions, title "tab-1" (the title Iris has: "tab-1")
+[  12.496] FAILED: the browser closed
+[  12.497] state: Failed

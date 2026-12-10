@@ -1,0 +1,150 @@
+---- journey A starts at 11:24:46
+== A. private tab and spaces: the page only
+PASS  A0. the Home page loaded
+A page rect: x=261 y=90 w=995 h=576 scale=1.000
+PASS  A1. a Home tab shows the page alone (white strip across the top of the page rect)
+PASS  A2. the private page loaded
+FAIL  A3. a private tab shows the page alone (no tab strip or address bar of Chromium inside the page rect)
+PASS  A4. a tab in a space (container) loaded
+FAIL  A5. a tab in a space shows the page alone
+A tabs: [  12.730] tabs: [1] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A0" | [3] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A1" | [4] "iris-hook" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=A2" | *[5] "iris-iso" "http://127.0.0.1:8099/iso.html?tag=A2"
+PASS  A-sane. Iris is still running at the end of the journey
+PASS  A-sane2. no panic, crash or assertion in Iris's own output
+---- journey B starts at 11:25:03
+== B. twenty tabs
+PASS  B0. tab 1 loaded
+B 20 tabs opened in 35 s
+PASS  B1. twenty tabs are listed
+B tabs: 20 listed; loaded events: 20
+PASS  B2. every tab loaded its own page
+MEM 20 tabs: chrome_processes=33 chrome_rss_mb=4698 chrome_pss_mb=662 chrome_largest_process_rss_mb=293 iris_rss_mb=391 iris_pss_mb=367 sways_rss_mb=60
+  Iris's biggest mappings (KB, name): 116492 [heap] 55cd577d5000-55cd6015c000;55756  7f9a0be33000-7f9a10000000;40312 /usr/lib/libLLVM.so.23.1 7f99fe8cf000-7f9a0447c000;29992  7f99dc000000-7f99dfcf6000;8912  7f99e879e000-7f99e9053000;
+PASS  B3. Ctrl+W closes the active tab (19 are left)
+PASS  B4. one tab is current after the close
+B after one close: *[37] "tab-19"
+PASS  B5. closing 17 more leaves 2
+PASS  B6. one tab left
+B after closing the last tab: iris alive=yes; tabs: [  49.850] tabs: *[40] "" ""
+PASS  B7. closing the last tab leaves a window a person can use (Iris runs and has a tab, or has quit by itself)
+PASS  B-sane. Iris is still running at the end of the journey
+PASS  B-sane2. no panic, crash or assertion in Iris's own output
+---- journey C starts at 11:25:57
+== C. typing
+PASS  C0. the page loaded
+C typed 101 chars; the field has 101: The quick brown fox 0123456789 jumps; over (the) lazy-dog, Zebra? ABC xyz 100% [done] {ok} a/b\c ~!@#
+PASS  C1. every key typed arrived, in order (the field holds exactly what was typed)
+C pasted into the text area: 101 chars
+PASS  C2. select all, copy, Tab, paste puts the same text in the next field
+PASS  C3. undo takes the pasted text out again
+C text area after Enter: line\ one\<NL\>line\ two
+PASS  C4. Enter in a text area makes a new line
+PASS  C-sane. Iris is still running at the end of the journey
+PASS  C-sane2. no panic, crash or assertion in Iris's own output
+---- journey D starts at 11:26:13
+== D. window sizes and scales
+PASS  D0. the page loaded
+D 1280x800 scale 1: page rect w=995 h=576 scale=1.000; the page says inner nothing; iris alive=yes
+PASS  D1. at 1280x800 scale 1 Iris runs
+FAIL  D2. at 1280x800 scale 1 the page reports its size after the change (it was told)
+PASS  D3. at 1280x800 scale 1 the page is drawn (the orange bar of the test page is on screen)
+D 200x150 scale 1: page rect w=995 h=576 scale=1.000; the page says inner nothing; iris alive=yes
+PASS  D1. at 200x150 scale 1 Iris runs
+FAIL  D2. at 200x150 scale 1 the page reports its size after the change (it was told)
+FAIL  D3. at 200x150 scale 1 the page is drawn (the orange bar of the test page is on screen)
+D 320x240 scale 1: page rect w=279 h=18 scale=1.000; the page says inner 279x18@1; iris alive=yes
+PASS  D1. at 320x240 scale 1 Iris runs
+PASS  D2. at 320x240 scale 1 the page reports its size after the change (it was told)
+PASS  D3. at 320x240 scale 1 the page is drawn (the orange bar of the test page is on screen)
+D 1920x1080 scale 1: page rect w=1638 h=864 scale=1.000; the page says inner 1638x864@1; iris alive=yes
+PASS  D1. at 1920x1080 scale 1 Iris runs
+PASS  D2. at 1920x1080 scale 1 the page reports its size after the change (it was told)
+PASS  D3. at 1920x1080 scale 1 the page is drawn (the orange bar of the test page is on screen)
+D 1280x800 scale 1.5: page rect w=753 h=306 scale=1.500; the page says inner 753x306@1.5; iris alive=yes
+PASS  D1. at 1280x800 scale 1.5 Iris runs
+PASS  D2. at 1280x800 scale 1.5 the page reports its size after the change (it was told)
+PASS  D3. at 1280x800 scale 1.5 the page is drawn (the orange bar of the test page is on screen)
+D 1280x800 scale 2: page rect w=539 h=180 scale=2.000; the page says inner 539x180@2; iris alive=yes
+PASS  D1. at 1280x800 scale 2 Iris runs
+PASS  D2. at 1280x800 scale 2 the page reports its size after the change (it was told)
+PASS  D3. at 1280x800 scale 2 the page is drawn (the orange bar of the test page is on screen)
+D 1280x800 scale 1: page rect w=995 h=576 scale=1.000; the page says inner 995x576@1; iris alive=yes
+PASS  D1. at 1280x800 scale 1 Iris runs
+PASS  D2. at 1280x800 scale 1 the page reports its size after the change (it was told)
+PASS  D3. at 1280x800 scale 1 the page is drawn (the orange bar of the test page is on screen)
+PASS  D-sane. Iris is still running at the end of the journey
+PASS  D-sane2. no panic, crash or assertion in Iris's own output
+---- journey E starts at 11:26:49
+== E. crashes
+PASS  E0. tab 1 loaded
+PASS  E0b. tab 2 loaded
+E renderers: 5
+E after the renderers were killed: alive=yes; tabs: [   2.636] tabs: [1] "tab-1" "http://127.0.0.1:8099/tabn.html?n=1" | *[3] "tab-2" "http://127.0.0.1:8099/tabn.html?n=2"
+E log: [   0.130] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache 
+PASS  E1. Iris is running after the page's process was killed
+PASS  E2. Iris said so (a message about the page, in the log as a toast)
+PASS  E3. reload brings the page back (the page loaded again)
+PASS  E3b. and it is drawn (the page is white with text, not a sad-face page: no grey fill across the top)
+PASS  E4. the other tab reloads too
+E browser pid: 3702
+E after the browser was killed: iris alive=yes; browser now: ; log: [   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway [   0.129] compositor socket: /tmp/xdg/iris-engine-3682/wayland-1 [   0.130] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cach [   0.559] browser: Chrome/160.0.8195.19, protocol 1.3 [  12.496] FAILED: the browser closed 
+PASS  E5. Iris is running after the browser was killed
+FAIL  E6. Iris tells the person (log line naming it) and gets a browser again, or says it cannot
+PASS  E-sane. Iris is still running at the end of the journey
+PASS  E-sane2. no panic, crash or assertion in Iris's own output
+---- journey F starts at 11:27:17
+== F. a hung page
+PASS  F0. the page loaded
+PASS  F1. the click reached the page (it started to hang)
+PASS  F2. a new tab opens and loads while the first page hangs
+F the new tab took 1 s
+F ui_stall_ms_max=0.0 stalls_over_16ms=0 ticks=0
+F the hung tab on screen: [   5.947] tabs: *[1] "iris-hang" "http://127.0.0.1:8099/hang.html" | [3] "tab-9" "http://127.0.0.1:8099/tabn.html?n=9"
+PASS  F3. switching away from the hung tab works at once (tab 2 is current)
+PASS  F4. the hung tab can be closed (it goes from the list within 10 s)
+PASS  F5. the remaining tab still shows its page
+PASS  F-sane. Iris is still running at the end of the journey
+PASS  F-sane2. no panic, crash or assertion in Iris's own output
+---- journey G starts at 11:27:30
+== G. restart and persistence
+PASS  G0. page 1 loaded
+PASS  G0b. page 2 loaded
+PASS  G0c. page 3 loaded
+G before the quit: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [3] "iris-next" "http://127.0.0.1:8099/next.html" | *[5] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+G files after the quit: ls: cannot access '/tmp/home/.config/iris': No such file or directory /tmp/home/.local/share/iris: chromium fonts iris.db settings.json 
+PASS  G1. Iris starts again
+G after the restart: *[1] "iris-index" "http://127.0.0.1:8099/index.html" loading | [2] "iris-next" "http://127.0.0.1:8099/next.html" | [3] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+PASS  G2. the three tabs come back after a quit
+G after kill -9 of Iris: *[1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "iris-next" "http://127.0.0.1:8099/next.html" | [3] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+PASS  G3. the three tabs come back after kill -9
+FAIL  G4. the same tab is current as before
+PASS  G-sane. Iris is still running at the end of the journey
+PASS  G-sane2. no panic, crash or assertion in Iris's own output
+---- journey H starts at 11:27:57
+== H. addresses that fail
+PASS  H0. the start page loaded
+H http://127.0.0.1:1/ -> tabs: *[2] "127.0.0.1" "http://127.0.0.1:1/"
+H http://no-such-host.invalid/ -> tabs: *[3] "no-such-host.invalid" "https://no-such-host.invalid/"
+H https://127.0.0.1:8099/ -> tabs: *[4] "127.0.0.1" "https://127.0.0.1:8099/"
+H 127.0.0.1:8099/missing.html -> tabs: *[4] "127.0.0.1" "https://127.0.0.1:8099/"
+H toasts: 
+PASS  H-sane. Iris is still running at the end of the journey
+PASS  H-sane2. no panic, crash or assertion in Iris's own output
+---- journey I starts at 11:28:24
+== I. files, drop-down, context menu
+PASS  I0. the page loaded
+I after a click on the file field: toasts: ; log: 
+FAIL  I1. the click on a file field is answered in words (a toast says what happened) or a chooser is on screen
+PASS  I2. a drop-down: click, Down, Enter picks the next option (the page saw it)
+PASS  I3. a right click reaches the page (contextmenu event)
+PASS  I4. Escape closes the context menu (the page is drawn as before: grey box and nothing over it)
+PASS  I-sane. Iris is still running at the end of the journey
+PASS  I-sane2. no panic, crash or assertion in Iris's own output
+---- journey J starts at 11:28:39
+== J. a page goes fullscreen
+PASS  J0. the page loaded
+PASS  J1. the page went fullscreen (the page saw it)
+J fullscreen: fsstate=on:995x576  (the page rect was 995 x 576)
+PASS  J2. Escape leaves fullscreen (the page saw it)
+PASS  J3. the page is back in its place (orange bar on screen)
+PASS  J-sane. Iris is still running at the end of the journey
+PASS  J-sane2. no panic, crash or assertion in Iris's own output

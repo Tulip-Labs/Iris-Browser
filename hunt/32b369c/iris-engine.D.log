@@ -1,0 +1,50 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.048] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.074] keymap from Iris's window: 35758 bytes
+[   0.134] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.135] compositor socket: /tmp/xdg/iris-engine-3108/wayland-1
+[   0.137] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.141] state: Session
+[   0.158] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.164] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.165] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.165] capture: path=shm buffer 995 x 594, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.175] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.190] output: 995x594 scale 1
+[   0.190] tabs: *[1] "" "http://127.0.0.1:8099/size.html"
+[   0.192] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.192] output: 995x576 scale 1
+[   0.496] parking page: 7716D4824FCEEEDB612358578099F3ED
+[   0.513] state: Ready
+[   0.513] ready: Chromium 160.0.8195.19 (pid 3128)
+[   0.513] target for tab 1 is being made
+[   0.529] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.534] attached: tab 1 session 03E1B6B3E622B712A04CE26E8496D598
+[   0.776] test: tab 1 page has 2 answer functions, title "iris-size" (the title Iris has: "iris-size")
+[   0.801] tabs: *[1] "iris-size" "http://127.0.0.1:8099/size.html"
+[   1.235] test: tab 1 in front is visible
+[  11.005] page rect: x=18.6 y=90.0 w=279 h=18 scale=1.000
+[  11.067] capture: path=shm buffer 279 x 18, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  11.067] output: 279x18 scale 1
+[  15.065] page rect: x=260.6 y=90.0 w=1638 h=864 scale=1.000
+[  15.081] sidebar: mode=Wide cols=26 first_row=7 new_row=52 close_col=23 fold_col=22 tabs=1
+[  15.130] capture: path=shm buffer 1638 x 864, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  15.130] output: 1638x864 scale 1
+[  19.187] page rect: x=260.6 y=90.0 w=1638 h=864 scale=1.500
+[  19.270] page rect: x=74.5 y=90.0 w=753 h=306 scale=1.500
+[  19.282] sidebar: mode=Strip cols=6 first_row=7 new_row=21 close_col=3 fold_col=3 tabs=1
+[  19.346] capture: path=shm buffer 1130 x 459, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  19.346] output: 1130x459 scale 1.5
+[  20.570] idle: Chromium was asked to give memory back, and Iris's own free heap was returned
+[  23.295] page rect: x=74.5 y=90.0 w=753 h=306 scale=2.000
+[  23.329] page rect: x=74.5 y=90.0 w=539 h=180 scale=2.000
+[  23.335] sidebar: mode=Strip cols=6 first_row=7 new_row=14 close_col=3 fold_col=3 tabs=1
+[  23.414] capture: path=shm buffer 1078 x 360, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  23.414] output: 1078x360 scale 2
+[  27.378] page rect: x=74.5 y=90.0 w=539 h=180 scale=1.000
+[  27.385] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  27.389] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[  27.447] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  27.447] output: 995x576 scale 1
