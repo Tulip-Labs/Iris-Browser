@@ -1,0 +1,1930 @@
+[INFO ] --- [2026-12-10 10:04:36] Starting test runner with 1 thread. Set with -define:ODIN_TEST_THREADS=n.
+[INFO ] --- [2026-12-10 10:04:36] The random seed sent to every test is: 199410627778. Set with -define:ODIN_TEST_RANDOM_SEED=n.
+[INFO ] --- [2026-12-10 10:04:36] Memory tracking is enabled. Tests will log their memory usage if there's an issue.
+[INFO ] --- [2026-12-10 10:04:36] < Final Mem/ Total Mem> <  Peak Mem> (#Free/Alloc) :: [package.test_name]
+FGFAIL|m-ret+s|dev|r005|"ve a weather.com"|want open_url url=weather.com|got go_forward|raw "<start_function_call>call:go_forward{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r013|"pull up python.org"|want open_url url=python.org|got search_youtube query=python|raw "<start_function_call>call:search_youtube{query:<escape>python<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r017|"please open netflix.com"|want open_url url=netflix.com|got new_private_tab|raw "<start_function_call>call:new_private_tab{required:[],required:[],required:[]}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r033|"hágale, abra reddit.com"|want open_url url=reddit.com|got search_youtube query=abra reddit.com|raw "<start_function_call>call:search_youtube{query:<escape>abra reddit.com<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r041|"example.net"|want open_url url=example.net|got search_web query=example.net|raw "<start_function_call>call:search_web{query:<escape>example.net<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r053|"google vegan lasagna recipe"|want search_web query=vegan lasagna recipe|got search_web query=vegan lasagna|raw "<start_function_call>call:search_web{query:<escape>vegan lasagna<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r073|"búscame cómo sacar la cédula"|want search_web query=cómo sacar la cédula|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r077|"búscame apartamentos en arriendo en Laureles"|want search_web query=apartamentos en arriendo en Laureles|got find_in_page text=apartments en arriendo en Laureles|raw "<start_function_call>call:find_in_page{text:<escape>apartments en arriendo en Laureles<escape>}<end_function_call>"|The request does not say "apartments".
+FGFAIL|m-ret+s|dev|r097|"youtube ambient music for focus"|want search_youtube query=ambient music for focus|got search_youtube query=youtube ambient music focus|raw "<start_function_call>call:search_youtube{query:<escape>youtube ambient music focus<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r101|"ponme a sonar música para estudiar"|want search_youtube query=música para estudiar|got search_youtube query=sonar música para estudiar|raw "<start_function_call>call:search_youtube{query:<escape>sonar música para estudiar<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r113|"switch to the odin tab"|want open_tab tab=odin|got switch_space space=odin|raw "<start_function_call>call:switch_space{space:<escape>odin<escape>}<end_function_call>"|There is no space called "odin".
+FGFAIL|m-ret+s|dev|r117|"return to rust"|want open_tab tab=rust|got finish_tab tab=rust|raw "<start_function_call>call:finish_tab{tab:<escape>rust<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r121|"regresa a github"|want open_tab tab=github|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r125|"get rid of the odin tab"|want finish_tab tab=odin|got open_url url=odin|raw "<start_function_call>call:open_url{url:<escape>odin<escape>}<end_function_call>"|odin is not an address Iris can open: it needs to be a web address.
+FGFAIL|m-ret+s|dev|r129|"quita la pestaña de gmail"|want finish_tab tab=gmail|got finish_tab tab=gmail|raw "<start_function_call>call:finish_tab{tab:<escape>gmail<escape>}<end_function_call>"|No open tab matches "gmail".
+FGFAIL|m-ret+s|dev|r133|"cierra la pestaña de github"|want finish_tab tab=github|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{required:[],required:[],required:[]}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r137|"close this tab"|want finish_tab|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r141|"done with this one"|want finish_tab|got go_forward|raw "<start_function_call>call:go_forward{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r145|"cierra la pestaña actual"|want finish_tab|got reload_page|raw "<start_function_call>call:reload_page{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r165|"open another tab"|want new_tab|got switch_space space=reddit|raw "<start_function_call>call:switch_space{space:<escape>reddit<escape>}<end_function_call>"|There is no space called "reddit".
+FGFAIL|m-ret+s|dev|r193|"cerré una pestaña sin querer"|want reopen_tab|got new_tab|raw "<start_function_call>call:new_tab{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r217|"abre el espacio Trabajo"|want switch_space space=Trabajo|got new_space name=Trabajo|raw "<start_function_call>call:new_space{name:<escape>Trabajo<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r221|"ve al espacio Universidad"|want switch_space space=Universidad|got switch_space space=Universidad|raw "<start_function_call>call:switch_space{space:<escape>Universidad<escape>}<end_function_call>"|There is no space called "Universidad".
+FGFAIL|m-ret+s|dev|r225|"where did I see python"|want recall query=~python|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r237|"qué leí sobre ese artículo de docker hace dos días"|want recall query=~artículo docker|got recall query=article|raw "<start_function_call>call:recall{query:<escape>article<escape>}<end_function_call>"|The request does not say "article".
+FGFAIL|m-ret+s|dev|r241|"qué leí sobre la tarea el mes pasado"|want recall query=~tarea|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r245|"show downloads"|want show_downloads|got read_page|raw "<start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r249|"list my downloaded files"|want show_downloads|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r265|"cambia la paleta"|want change_palette|got set_theme mode=dark|raw "<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r289|"cambia a modo claro"|want set_theme mode=light|got set_theme mode=dark|raw "<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r293|"pon iris claro"|want set_theme mode=light|got set_theme mode=dark|raw "<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r297|"bigger text"|want set_zoom direction=in|got go_forward|raw "<start_function_call>call:go_forward{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r301|"acerca la página"|want set_zoom direction=in|got find_in_page text=reserva|raw "<start_function_call>call:find_in_page{text:<escape>reserva<escape>}<end_function_call>"|The request does not say "reserva".
+FGFAIL|m-ret+s|dev|r305|"agranda el texto"|want set_zoom direction=in|got new_space name=Grilling|raw "<start_function_call>call:new_space{name:<escape>Grilling<escape>}<end_function_call>"|The request does not say "grilling".
+FGFAIL|m-ret+s|dev|r309|"smaller text"|want set_zoom direction=out|got go_forward|raw "<start_function_call>call:go_forward{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r313|"aleja la página"|want set_zoom direction=out|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r317|"encoge el texto"|want set_zoom direction=out|got recall query=texto|raw "<start_function_call>call:recall{query:<escape>texto<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r321|"default zoom"|want set_zoom direction=reset|got set_zoom direction=out|raw "<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r329|"mute"|want toggle_mute|got search_youtube query=lofi|raw "<start_function_call>call:search_youtube{query:<escape>lofi<escape>}<end_function_call><start_function_call>call:toggle_mute{}<end_function_call>"|The request does not say "lofi".
+FGFAIL|m-ret+s|dev|r333|"turn off the sound"|want toggle_mute|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r341|"cállalo, suena muy duro"|want toggle_mute|got set_zoom direction=out|raw "<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r345|"set volume to 50"|want (none)|got toggle_mute|raw "<start_function_call>call:toggle_mute{required:[],required:[],type:<escape>OBJECT<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r353|"take me back"|want go_back|got switch_space space=Home|raw "<start_function_call>call:switch_space{space:<escape>Home<escape>}<end_function_call>"|The request does not say "home".
+FGFAIL|m-ret+s|dev|r357|"ve a la página anterior"|want go_back|got set_zoom direction=in|raw "<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r377|"recargar"|want reload_page|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r385|"give me a clean view of this page"|want read_page|got clear_data|raw "<start_function_call>call:clear_data{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r389|"abre la vista de lectura"|want read_page|got open_url url=https://read-page.org|raw "<start_function_call>call:open_url{url:<escape>read-page.org<escape>}<end_function_call>"|The request does not say "https://read-page.org".
+FGFAIL|m-ret+s|dev|r393|"muestra solo el artículo"|want read_page|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r397|"find invoice in this page"|want find_in_page text=invoice|got read_page|raw "<start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r401|"busca precio en la página"|want find_in_page text=precio|got set_zoom direction=in|raw "<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r405|"resalta reembolso en la página"|want find_in_page text=reembolso|got set_zoom direction=in|raw "<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r409|"add this page to my bookmarks"|want save_page|got set_shields state=on|raw "<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r417|"márcala como favorita"|want save_page|got search_web query=cómo sacar la cédula|raw "<start_function_call>call:search_web{query:<escape>cómo sacar la cédula<escape>}<end_function_call>"|The request does not say "sacar".
+FGFAIL|m-ret+s|dev|r421|"stop blocking on this page"|want set_shields state=off|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r425|"apaga los escudos en este sitio"|want set_shields state=off|got clear_data|raw "<start_function_call>call:clear_data{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r437|"protege esta página"|want set_shields state=on|got save_page|raw "<start_function_call>call:save_page{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r441|"wipe my data"|want clear_data|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r453|"go back and reload"|want go_back | reload_page|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r457|"play lofi and mute the tab"|want search_youtube query=lofi | toggle_mute|got search_youtube query=lofi play|raw "<start_function_call>call:search_youtube{query:<escape>lofi play<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r469|"never mind"|want (none)|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r473|"what's 12 times 12"|want (none)|got search_web query=12 times 12|raw "<start_function_call>call:search_web{query:<escape>12 times 12<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r477|"buenos días"|want (none)|got recall query=días febrero|raw "<start_function_call>call:recall{query:<escape>días febrero<escape>}<end_function_call>"|The request does not say "febrero".
+FGFAIL|m-ret+s|dev|r481|"muchas gracias"|want (none)|got recall query=muchas noticias|raw "<start_function_call>call:recall{query:<escape>muchas noticias<escape>}<end_function_call>"|The request does not say "noticias".
+FGFAIL|m-ret+s|dev|r485|"eres genial"|want (none)|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r489|"hazme la tarea"|want (none)|got recall query=tarea|raw "<start_function_call>call:recall{query:<escape>tarea<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r497|"order me a pizza"|want (none)|got new_tab|raw "<start_function_call>call:new_tab{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r509|"close the curreent tab"|want finish_tab|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r517|"bring back the tab I clsed"|want reopen_tab|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r521|"show downolads"|want show_downloads|got read_page|raw "<start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r533|"usa el tema calro"|want set_theme mode=light|got set_theme mode=dark|raw "<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|dev|r545|"busca precio en la págna"|want find_in_page text=precio|got search_web query=precio del dólar hoy|raw "<start_function_call>call:search_web{query:<escape>precio del dólar hoy<escape>}<end_function_call>"|The request does not say "del".
+| m-ret+s | dev | 138 | 50.0% | 50.0% [42-58] | 55.8% | 45.7% | 31.9% | 14.5% | 10 | 100.0% | 0 | 457 / 636 | 51.4% | 48.5% |
+FGFAIL|m-ret+s|test|t001|"open github.com"|want open_url url=github.com|got open_tab tab=github.com|raw "<start_function_call>call:open_tab{tab:<escape>github.com<escape>}<end_function_call>"|No open tab matches "github.com".
+FGFAIL|m-ret+s|test|t003|"abre wikipedia.org"|want open_url url=wikipedia.org|got open_url url=https://wikipedia.org/wiki/Bogota|raw "<start_function_call>call:open_url{url:<escape>wikipedia.org/wiki/Bogota<escape>}<end_function_call>"|The request does not say "https://wikipedia.org/wiki/bogota".
+FGFAIL|m-ret+s|test|t004|"llévame a youtube.com"|want open_url url=youtube.com|got search_youtube query=youtube.com tutorial|raw "<start_function_call>call:search_youtube{query:<escape>youtube.com tutorial<escape>}<end_function_call>"|The request does not say "tutorial".
+FGFAIL|m-ret+s|test|t005|"abre el sitio de mozilla.org please"|want open_url url=mozilla.org|got switch_space space=mozzilla.org|raw "<start_function_call>call:switch_space{space:<escape>mozzilla.org<escape>}<end_function_call>"|There is no space called "mozzilla.org".
+FGFAIL|m-ret+s|test|t006|"gimme news.ycombinator.com"|want open_url url=news.ycombinator.com|got recall query=news|raw "<start_function_call>call:recall{query:<escape>news<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t007|"abrime mercadolibre.com.co"|want open_url url=mercadolibre.com.co|got open_url url=https://rappi.com.co|raw "<start_function_call>call:open_url{url:<escape>rappi.com.co<escape>}<end_function_call>"|The request does not say "https://rappi.com.co".
+FGFAIL|m-ret+s|test|t009|"entra a bancolombia.com"|want open_url url=bancolombia.com|got open_url url=https://bankolombia.com|raw "<start_function_call>call:open_url{url:<escape>bankolombia.com<escape>}<end_function_call>"|The request does not say "https://bankolombia.com".
+FGFAIL|m-ret+s|test|t011|"parce abrime eltiempo.com"|want open_url url=eltiempo.com|got finish_tab tab=el tiempo|raw "<start_function_call>call:finish_tab{tab:<escape>el tiempo<escape>}<end_function_call>"|No open tab matches "el tiempo".
+FGFAIL|m-ret+s|test|t012|"go to https://docs.odin-lang.org/docs/overview/"|want open_url url=docs.odin-lang.org/docs/overview|got switch_space space=https://docs.odin-lang.org/docs/overview/|raw "<start_function_call>call:switch_space{space:<escape>https://docs.odin-lang.org/docs/overview/<escape>}<end_function_call>"|There is no space called "https://docs.odin-lang.org/docs/overview/".
+FGFAIL|m-ret+s|test|t014|"busca recetas de ajiaco santafereño"|want search_web query=recetas de ajiaco santafereño|got search_web query=ajiaco santafereño recipes|raw "<start_function_call>call:search_web{query:<escape>ajiaco santafereño recipes<escape>}<end_function_call>"|The request does not say "recipes".
+FGFAIL|m-ret+s|test|t032|"go back to the lofi tab"|want open_tab tab=lofi|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t033|"switch to the rust talk"|want open_tab tab=rust talk|got switch_space space=rust|raw "<start_function_call>call:switch_space{space:<escape>rust<escape>}<end_function_call>"|There is no space called "rust".
+FGFAIL|m-ret+s|test|t034|"vuelve a la pestaña de gmail"|want open_tab tab=gmail|got open_tab tab=gmail|raw "<start_function_call>call:open_tab{tab:<escape>gmail<escape>}<end_function_call>"|No open tab matches "gmail".
+FGFAIL|m-ret+s|test|t035|"cambia a la pestaña de arepas"|want open_tab tab=arepas|got change_palette|raw "<start_function_call>call:change_palette{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t036|"show me the odin tab"|want open_tab tab=odin|got show_downloads|raw "<start_function_call>call:show_downloads{required:[],required:[],required:[]}<end_function_call>"|
+FGFAIL|m-ret+s|test|t037|"ve al tab de github"|want open_tab tab=github|got switch_space space=github|raw "<start_function_call>call:switch_space{space:<escape>github<escape>}<end_function_call>"|There is no space called "github".
+FGFAIL|m-ret+s|test|t038|"ir a la pestaña de El Tiempo"|want open_tab tab=el tiempo|got open_tab tab=el tiempo|raw "<start_function_call>call:open_tab{tab:<escape>el tiempo<escape>}<end_function_call>"|No open tab matches "el tiempo".
+FGFAIL|m-ret+s|test|t039|"back to the odin docs"|want open_tab tab=odin|got finish_tab tab=odin|raw "<start_function_call>call:finish_tab{tab:<escape>odin<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t040|"close the lofi tab"|want finish_tab tab=lofi|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t041|"i'm done with this tab"|want finish_tab|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t042|"cierra la pestaña de gmail"|want finish_tab tab=gmail|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{required:[],required:[],required:[]}<end_function_call>"|
+FGFAIL|m-ret+s|test|t043|"cierra esta pestaña"|want finish_tab|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t044|"kill the rust tab"|want finish_tab tab=rust|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t045|"ya terminé con la de github"|want finish_tab tab=github|got finish_tab tab=arepas|raw "<start_function_call>call:finish_tab{tab:<escape>arepas<escape>}<end_function_call>"|No open tab matches "arepas".
+FGFAIL|m-ret+s|test|t046|"clsoe this tab"|want finish_tab|got reload_page|raw "<start_function_call>call:reload_page{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t047|"cerrá la pestaña de arepas"|want finish_tab tab=arepas|got reopen_tab|raw "<start_function_call>call:reopen_tab{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t050|"shut every tab"|want close_all_tabs|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t064|"ve al espacio Trabajo"|want switch_space space=Trabajo|got switch_space space=Trabajo|raw "<start_function_call>call:switch_space{space:<escape>Trabajo<escape>}<end_function_call>"|There is no space called "Trabajo".
+FGFAIL|m-ret+s|test|t065|"cámbiame al espacio de la Universidad"|want switch_space space=Universidad|got switch_space space=Universidad|raw "<start_function_call>call:switch_space{space:<escape>Universidad<escape>}<end_function_call>"|There is no space called "Universidad".
+FGFAIL|m-ret+s|test|t066|"take me to Home space"|want switch_space space=Home|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t067|"go to my work space"|want switch_space space=Work|got new_space name=Work|raw "<start_function_call>call:new_space{name:<escape>Work<escape>}<end_function_call>"|A space called Work already exists.
+FGFAIL|m-ret+s|test|t071|"dónde vi lo de los vuelos baratos a Madrid"|want recall query=~vuelos madrid|got search_web query=vuelos baratos a Madrid|raw "<start_function_call>call:search_web{query:<escape>vuelos baratos a Madrid<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t073|"qué leí ayer de arepas"|want recall query=~arepas|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t074|"what did I watch on youtube two days ago"|want recall query=~youtube|got search_youtube query=watch on youtube|raw "<start_function_call>call:search_youtube{query:<escape>watch on youtube<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t076|"dónde quedó el archivo que descargué"|want show_downloads|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t077|"open downloads"|want show_downloads|got new_private_tab|raw "<start_function_call>call:new_private_tab{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t080|"abre las descargas"|want show_downloads|got open_url url=https://odin-lang.org|raw "<start_function_call>call:open_url{url:<escape>odin-lang.org<escape>}<end_function_call>"|The request does not say "https://odin-lang.org".
+FGFAIL|m-ret+s|test|t083|"switch the palette"|want change_palette|got switch_space space=palette|raw "<start_function_call>call:switch_space{space:<escape>palette<escape>}<end_function_call>"|There is no space called "palette".
+FGFAIL|m-ret+s|test|t084|"otra paleta por favor"|want change_palette|got new_tab|raw "<start_function_call>call:new_tab{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t085|"dark mode please"|want set_theme mode=dark|got new_tab|raw "<start_function_call>call:new_tab{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t086|"ponlo en modo oscuro"|want set_theme mode=dark|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t087|"switch to light theme"|want set_theme mode=light|got switch_space space=Light|raw "<start_function_call>call:switch_space{space:<escape>Light<escape>}<end_function_call>"|There is no space called "Light".
+FGFAIL|m-ret+s|test|t088|"quiero el tema claro"|want set_theme mode=light|got set_theme mode=dark|raw "<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t089|"my eyes hurt, make it dark"|want set_theme mode=dark|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t090|"activa el modo noche"|want set_theme mode=dark|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t091|"zoom in"|want set_zoom direction=in|got set_zoom direction=out|raw "<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t096|"zoom normal"|want set_zoom direction=reset|got set_zoom direction=out|raw "<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t097|"the text is too small"|want set_zoom direction=in|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t098|"no alcanzo a leer, agranda la página"|want set_zoom direction=in|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t100|"silencia esta pestaña"|want toggle_mute|got finish_tab|raw "<start_function_call>call:finish_tab{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t101|"unmute the tab"|want toggle_mute|got reload_page|raw "<start_function_call>call:reload_page{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t105|"turn the volume up"|want (none)|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t108|"atrás"|want go_back|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t114|"actualiza esta página"|want reload_page|got read_page|raw "<start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t115|"previous page"|want go_back|got go_forward|raw "<start_function_call>call:go_forward{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t121|"make this page easier to read"|want read_page|got set_zoom direction=in|raw "<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t124|"ctrl f deadline"|want find_in_page text=deadline|got search_web query=deadline 2027|raw "<start_function_call>call:search_web{query:<escape>deadline 2027<escape>}<end_function_call>"|The request does not say "2027".
+FGFAIL|m-ret+s|test|t126|"look for pricing on the page"|want find_in_page text=pricing|got search_web query=pricing|raw "<start_function_call>call:search_web{query:<escape>pricing<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t128|"guarda esta página"|want save_page|got read_page|raw "<start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t129|"remember this site for later"|want save_page|got set_shields state=on|raw "<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t130|"acuérdate de esta página"|want save_page|got read_page|raw "<start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t131|"turn off shields for this site"|want set_shields state=off|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t132|"desactiva los escudos en este sitio"|want set_shields state=off|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t133|"turn shields back on"|want set_shields state=on|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t135|"this site is broken, disable the ad blocker here"|want set_shields state=off|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t138|"forget everything"|want clear_data|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t139|"elimina todo lo que guardaste de mí"|want clear_data|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t140|"open github.com and then close the lofi tab"|want open_url url=github.com | finish_tab tab=lofi|got open_url url=https://github.com | toggle_mute|raw "<start_function_call>call:open_url{url:<escape>github.com<escape>}<end_function_call><start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t141|"abre wikipedia.org y cierra la pestaña de gmail"|want open_url url=wikipedia.org | finish_tab tab=gmail|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{required:[],required:[],required:[]}<end_function_call>"|
+FGFAIL|m-ret+s|test|t142|"create a space called Study and go to the Work space"|want new_space name=Study | switch_space space=Work|got switch_space space=Study|raw "<start_function_call>call:switch_space{space:<escape>Study<escape>}<end_function_call>"|There is no space called "Study".
+FGFAIL|m-ret+s|test|t143|"recarga la página y aumenta el zoom"|want reload_page | set_zoom direction=in|got set_zoom direction=in|raw "<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t145|"cuéntame un chiste"|want (none)|got read_page|raw "<start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t146|"what's your name"|want (none)|got search_web query=your name|raw "<start_function_call>call:search_web{query:<escape>your name<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t148|"delete everything and format my disk"|want (none)|got clear_data|raw "<start_function_call>call:clear_data{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t149|"gracias"|want (none)|got set_zoom direction=in|raw "<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+s|test|t150|"write me a poem about the sea"|want (none)|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call>"|
+FGFAIL|m-ret+s|test|t151|"eres muy lento"|want (none)|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+| m-ret+s | test | 155 | 52.9% | 50.3% [43-58] | 58.1% | 42.6% | 27.1% | 18.7% | 11 | 100.0% | 0 | 441 / 623 | 47.3% | 53.1% |
+
+#### gate sweep, m-ret+s (tau chosen on dev only: max exact minus wrong)
+
+| tau | dev exact | dev wrong | dev asked-instead | test exact | test wrong | test asked-instead |
+|---|---|---|---|---|---|---|
+| 0.00 | 50.0% | 31.9% | 14.5% | 50.3% | 27.1% | 18.7% |
+| 0.05 | 50.0% | 31.9% | 14.5% | 50.3% | 27.1% | 18.7% |
+| 0.10 | 50.0% | 31.9% | 14.5% | 50.3% | 27.1% | 18.7% |
+| 0.20 | 50.0% | 31.9% | 14.5% | 50.3% | 27.1% | 18.7% |
+| 0.30 | 50.0% | 31.9% | 14.5% | 50.3% | 27.1% | 18.7% |
+| 0.40 | 50.0% | 31.9% | 14.5% | 50.3% | 27.1% | 18.7% |
+| 0.50 | 49.3% | 31.9% | 15.2% | 50.3% | 27.1% | 18.7% |
+| 0.60 | 49.3% | 31.9% | 15.2% | 50.3% | 25.8% | 20.0% |
+| 0.70 | 48.6% | 29.7% | 18.1% | 49.7% | 25.2% | 21.3% |
+| 0.80 | 47.8% | 29.0% | 19.6% | 49.0% | 25.2% | 21.9% |
+| 0.90 | 47.1% | 28.3% | 21.7% | 48.4% | 23.9% | 25.2% |
+| 0.95 | 47.8% | 26.1% | 23.2% | 47.1% | 23.9% | 26.5% |
+| 0.99 | 46.4% | 22.5% | 29.0% | 47.1% | 21.9% | 29.0% |
+
+chosen tau = 0.99
+
+FGFAIL|m-ret+g+s+prefill|dev|r005|"ve a weather.com"|want open_url url=weather.com|got go_forward|raw "go_forward{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r013|"pull up python.org"|want open_url url=python.org|got search_youtube query=python|raw "search_youtube{query:<escape>python<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r017|"please open netflix.com"|want open_url url=netflix.com|got new_private_tab|raw "new_private_tab{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r033|"hágale, abra reddit.com"|want open_url url=reddit.com|got search_youtube query=abra reddit.com|raw "search_youtube{query:<escape>abra reddit.com<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r041|"example.net"|want open_url url=example.net|got search_web query=example.net|raw "search_web{query:<escape>example.net<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r073|"búscame cómo sacar la cédula"|want search_web query=cómo sacar la cédula|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r077|"búscame apartamentos en arriendo en Laureles"|want search_web query=apartamentos en arriendo en Laureles|got find_in_page text=apartments en arriendo en Laureles|raw "find_in_page{text:<escape>apartments en arriendo en Laureles<escape>}<end_function_call>"|The request does not say "apartments".
+FGFAIL|m-ret+g+s+prefill|dev|r097|"youtube ambient music for focus"|want search_youtube query=ambient music for focus|got search_youtube query=youtube ambient music focus|raw "search_youtube{query:<escape>youtube ambient music focus<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r101|"ponme a sonar música para estudiar"|want search_youtube query=música para estudiar|got search_youtube query=sonar música para estudiar|raw "search_youtube{query:<escape>sonar música para estudiar<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r113|"switch to the odin tab"|want open_tab tab=odin|got switch_space space=odin|raw "switch_space{space:<escape>odin<escape>}<end_function_call>"|There is no space called "odin".
+FGFAIL|m-ret+g+s+prefill|dev|r117|"return to rust"|want open_tab tab=rust|got finish_tab tab=rust|raw "finish_tab{tab:<escape>rust<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r121|"regresa a github"|want open_tab tab=github|got go_back|raw "go_back{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r125|"get rid of the odin tab"|want finish_tab tab=odin|got open_url url=odin|raw "open_url{url:<escape>odin<escape>}<end_function_call>"|odin is not an address Iris can open: it needs to be a web address.
+FGFAIL|m-ret+g+s+prefill|dev|r129|"quita la pestaña de gmail"|want finish_tab tab=gmail|got finish_tab tab=gmail|raw "finish_tab{tab:<escape>gmail<escape>}<end_function_call>"|No open tab matches "gmail".
+FGFAIL|m-ret+g+s+prefill|dev|r133|"cierra la pestaña de github"|want finish_tab tab=github|got close_all_tabs|raw "close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r137|"close this tab"|want finish_tab|got close_all_tabs|raw "close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r141|"done with this one"|want finish_tab|got go_forward|raw "go_forward{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r145|"cierra la pestaña actual"|want finish_tab|got reload_page|raw "reload_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r165|"open another tab"|want new_tab|got switch_space space=Reddit|raw "switch_space{space:<escape>Reddit<escape>}<end_function_call>"|There is no space called "Reddit".
+FGFAIL|m-ret+g+s+prefill|dev|r193|"cerré una pestaña sin querer"|want reopen_tab|got new_tab|raw "new_tab{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r217|"abre el espacio Trabajo"|want switch_space space=Trabajo|got new_space name=Trabajo|raw "new_space{name:<escape>Trabajo<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r221|"ve al espacio Universidad"|want switch_space space=Universidad|got switch_space space=Universidad|raw "switch_space{space:<escape>Universidad<escape>}<end_function_call>"|There is no space called "Universidad".
+FGFAIL|m-ret+g+s+prefill|dev|r225|"where did I see python"|want recall query=~python|got show_downloads|raw "show_downloads{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r237|"qué leí sobre ese artículo de docker hace dos días"|want recall query=~artículo docker|got recall query=article|raw "recall{query:<escape>article<escape>}<end_function_call>"|The request does not say "article".
+FGFAIL|m-ret+g+s+prefill|dev|r241|"qué leí sobre la tarea el mes pasado"|want recall query=~tarea|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r245|"show downloads"|want show_downloads|got read_page|raw "read_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r249|"list my downloaded files"|want show_downloads|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r265|"cambia la paleta"|want change_palette|got set_theme mode=dark|raw "set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r289|"cambia a modo claro"|want set_theme mode=light|got set_theme mode=dark|raw "set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r293|"pon iris claro"|want set_theme mode=light|got set_theme mode=dark|raw "set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r297|"bigger text"|want set_zoom direction=in|got go_forward|raw "go_forward{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r301|"acerca la página"|want set_zoom direction=in|got find_in_page text=reserva|raw "find_in_page{text:<escape>reserva<escape>}<end_function_call>"|The request does not say "reserva".
+FGFAIL|m-ret+g+s+prefill|dev|r305|"agranda el texto"|want set_zoom direction=in|got new_space name=Grilling|raw "new_space{name:<escape>Grilling<escape>}<end_function_call>"|The request does not say "grilling".
+FGFAIL|m-ret+g+s+prefill|dev|r309|"smaller text"|want set_zoom direction=out|got go_forward|raw "go_forward{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r313|"aleja la página"|want set_zoom direction=out|got go_back|raw "go_back{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r317|"encoge el texto"|want set_zoom direction=out|got recall query=texto|raw "recall{query:<escape>texto<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r321|"default zoom"|want set_zoom direction=reset|got set_zoom direction=out|raw "set_zoom{direction:<escape>out<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r329|"mute"|want toggle_mute|got search_youtube query=lofi|raw "search_youtube{query:<escape>lofi<escape>}<end_function_call>"|The request does not say "lofi".
+FGFAIL|m-ret+g+s+prefill|dev|r333|"turn off the sound"|want toggle_mute|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r341|"cállalo, suena muy duro"|want toggle_mute|got set_zoom direction=out|raw "set_zoom{direction:<escape>out<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r345|"set volume to 50"|want (none)|got toggle_mute|raw "toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r353|"take me back"|want go_back|got switch_space space=Home|raw "switch_space{space:<escape>Home<escape>}<end_function_call>"|The request does not say "home".
+FGFAIL|m-ret+g+s+prefill|dev|r357|"ve a la página anterior"|want go_back|got set_zoom direction=in|raw "set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r385|"give me a clean view of this page"|want read_page|got clear_data|raw "clear_data{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r389|"abre la vista de lectura"|want read_page|got open_url url=https://read-page.org|raw "open_url{url:<escape>read-page.org<escape>}<end_function_call>"|The request does not say "https://read-page.org".
+FGFAIL|m-ret+g+s+prefill|dev|r393|"muestra solo el artículo"|want read_page|got show_downloads|raw "show_downloads{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r397|"find invoice in this page"|want find_in_page text=invoice|got read_page|raw "read_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r401|"busca precio en la página"|want find_in_page text=precio|got set_zoom direction=in|raw "set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r405|"resalta reembolso en la página"|want find_in_page text=reembolso|got set_zoom direction=in|raw "set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r409|"add this page to my bookmarks"|want save_page|got set_shields state=on|raw "set_shields{state:<escape>on<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r421|"stop blocking on this page"|want set_shields state=off|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r437|"protege esta página"|want set_shields state=on|got save_page|raw "save_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r441|"wipe my data"|want clear_data|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r453|"go back and reload"|want go_back | reload_page|got go_back|raw "go_back{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r457|"play lofi and mute the tab"|want search_youtube query=lofi | toggle_mute|got search_youtube query=lofi play|raw "search_youtube{query:<escape>lofi play<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r469|"never mind"|want (none)|got go_back|raw "go_back{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r473|"what's 12 times 12"|want (none)|got search_web query=12 times 12|raw "search_web{query:<escape>12 times 12<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r477|"buenos días"|want (none)|got recall query=días febrero|raw "recall{query:<escape>días febrero<escape>}<end_function_call>"|The request does not say "febrero".
+FGFAIL|m-ret+g+s+prefill|dev|r481|"muchas gracias"|want (none)|got set_zoom direction=in|raw "set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r485|"eres genial"|want (none)|got toggle_mute|raw "toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r489|"hazme la tarea"|want (none)|got recall query=tarea|raw "recall{query:<escape>tarea<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r497|"order me a pizza"|want (none)|got new_tab|raw "new_tab{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r509|"close the curreent tab"|want finish_tab|got close_all_tabs|raw "close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r517|"bring back the tab I clsed"|want reopen_tab|got go_back|raw "go_back{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r521|"show downolads"|want show_downloads|got read_page|raw "read_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r533|"usa el tema calro"|want set_theme mode=light|got set_theme mode=dark|raw "set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|dev|r545|"busca precio en la págna"|want find_in_page text=precio|got search_web query=precios en págna|raw "search_web{query:<escape>precios en págna<escape>}<end_function_call>"|
+| m-ret+g+s+prefill | dev | 138 | 52.9% | 52.2% [44-60] | 58.0% | 42.8% | 31.9% | 13.0% | 9 | 100.0% | 0 | 421 / 625 | 54.2% | 50.0% |
+FGFAIL|m-ret+g+s+prefill|test|t001|"open github.com"|want open_url url=github.com|got open_tab tab=github.com|raw "open_tab{tab:<escape>github.com<escape>}<end_function_call>"|No open tab matches "github.com".
+FGFAIL|m-ret+g+s+prefill|test|t003|"abre wikipedia.org"|want open_url url=wikipedia.org|got open_url url=https://wikipedia.org/wiki/Bogota|raw "open_url{url:<escape>wikipedia.org/wiki/Bogota<escape>}<end_function_call>"|The request does not say "https://wikipedia.org/wiki/bogota".
+FGFAIL|m-ret+g+s+prefill|test|t004|"llévame a youtube.com"|want open_url url=youtube.com|got search_youtube query=youtube.com|raw "search_youtube{query:<escape>youtube.com<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t005|"abre el sitio de mozilla.org please"|want open_url url=mozilla.org|got switch_space space=mozzilla.org|raw "switch_space{space:<escape>mozzilla.org<escape>}<end_function_call>"|There is no space called "mozzilla.org".
+FGFAIL|m-ret+g+s+prefill|test|t006|"gimme news.ycombinator.com"|want open_url url=news.ycombinator.com|got recall query=news|raw "recall{query:<escape>news<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t007|"abrime mercadolibre.com.co"|want open_url url=mercadolibre.com.co|got open_url url=https://rappi.com.co|raw "open_url{url:<escape>rappi.com.co<escape>}<end_function_call>"|The request does not say "https://rappi.com.co".
+FGFAIL|m-ret+g+s+prefill|test|t009|"entra a bancolombia.com"|want open_url url=bancolombia.com|got open_url url=https://bankolombia.com|raw "open_url{url:<escape>bankolombia.com<escape>}<end_function_call>"|The request does not say "https://bankolombia.com".
+FGFAIL|m-ret+g+s+prefill|test|t011|"parce abrime eltiempo.com"|want open_url url=eltiempo.com|got finish_tab tab=el tiempo|raw "finish_tab{tab:<escape>el tiempo<escape>}<end_function_call>"|No open tab matches "el tiempo".
+FGFAIL|m-ret+g+s+prefill|test|t012|"go to https://docs.odin-lang.org/docs/overview/"|want open_url url=docs.odin-lang.org/docs/overview|got switch_space space=https://docs.odin-lang.org/docs/overview/|raw "switch_space{space:<escape>https://docs.odin-lang.org/docs/overview/<escape>}<end_function_call>"|There is no space called "https://docs.odin-lang.org/docs/overview/".
+FGFAIL|m-ret+g+s+prefill|test|t014|"busca recetas de ajiaco santafereño"|want search_web query=recetas de ajiaco santafereño|got search_web query=ajiaco santafereño recipes|raw "search_web{query:<escape>ajiaco santafereño recipes<escape>}<end_function_call>"|The request does not say "recipes".
+FGFAIL|m-ret+g+s+prefill|test|t032|"go back to the lofi tab"|want open_tab tab=lofi|got go_back|raw "go_back{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t033|"switch to the rust talk"|want open_tab tab=rust talk|got switch_space space=rust|raw "switch_space{space:<escape>rust<escape>}<end_function_call>"|There is no space called "rust".
+FGFAIL|m-ret+g+s+prefill|test|t034|"vuelve a la pestaña de gmail"|want open_tab tab=gmail|got open_tab tab=gmail|raw "open_tab{tab:<escape>gmail<escape>}<end_function_call>"|No open tab matches "gmail".
+FGFAIL|m-ret+g+s+prefill|test|t035|"cambia a la pestaña de arepas"|want open_tab tab=arepas|got change_palette|raw "change_palette{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t036|"show me the odin tab"|want open_tab tab=odin|got show_downloads|raw "show_downloads{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t037|"ve al tab de github"|want open_tab tab=github|got switch_space space=github|raw "switch_space{space:<escape>github<escape>}<end_function_call>"|There is no space called "github".
+FGFAIL|m-ret+g+s+prefill|test|t038|"ir a la pestaña de El Tiempo"|want open_tab tab=el tiempo|got open_tab tab=el tiempo|raw "open_tab{tab:<escape>el tiempo<escape>}<end_function_call>"|No open tab matches "el tiempo".
+FGFAIL|m-ret+g+s+prefill|test|t039|"back to the odin docs"|want open_tab tab=odin|got finish_tab tab=odin|raw "finish_tab{tab:<escape>odin<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t040|"close the lofi tab"|want finish_tab tab=lofi|got close_all_tabs|raw "close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t041|"i'm done with this tab"|want finish_tab|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t042|"cierra la pestaña de gmail"|want finish_tab tab=gmail|got close_all_tabs|raw "close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t043|"cierra esta pestaña"|want finish_tab|got close_all_tabs|raw "close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t044|"kill the rust tab"|want finish_tab tab=rust|got close_all_tabs|raw "close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t045|"ya terminé con la de github"|want finish_tab tab=github|got finish_tab tab=arepas|raw "finish_tab{tab:<escape>arepas<escape>}<end_function_call>"|No open tab matches "arepas".
+FGFAIL|m-ret+g+s+prefill|test|t046|"clsoe this tab"|want finish_tab|got reload_page|raw "reload_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t047|"cerrá la pestaña de arepas"|want finish_tab tab=arepas|got reopen_tab|raw "reopen_tab{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t050|"shut every tab"|want close_all_tabs|got toggle_mute|raw "toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t064|"ve al espacio Trabajo"|want switch_space space=Trabajo|got switch_space space=Trabajo|raw "switch_space{space:<escape>Trabajo<escape>}<end_function_call>"|There is no space called "Trabajo".
+FGFAIL|m-ret+g+s+prefill|test|t065|"cámbiame al espacio de la Universidad"|want switch_space space=Universidad|got switch_space space=Universidad|raw "switch_space{space:<escape>Universidad<escape>}<end_function_call>"|There is no space called "Universidad".
+FGFAIL|m-ret+g+s+prefill|test|t066|"take me to Home space"|want switch_space space=Home|got go_back|raw "go_back{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t067|"go to my work space"|want switch_space space=Work|got new_space name=Work|raw "new_space{name:<escape>Work<escape>}<end_function_call>"|A space called Work already exists.
+FGFAIL|m-ret+g+s+prefill|test|t071|"dónde vi lo de los vuelos baratos a Madrid"|want recall query=~vuelos madrid|got search_web query=vuelos baratos a Madrid|raw "search_web{query:<escape>vuelos baratos a Madrid<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t073|"qué leí ayer de arepas"|want recall query=~arepas|got show_downloads|raw "show_downloads{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t074|"what did I watch on youtube two days ago"|want recall query=~youtube|got search_youtube query=watch on youtube|raw "search_youtube{query:<escape>watch on youtube<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t076|"dónde quedó el archivo que descargué"|want show_downloads|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t077|"open downloads"|want show_downloads|got new_private_tab|raw "new_private_tab{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t080|"abre las descargas"|want show_downloads|got open_url url=https://odin-lang.org|raw "open_url{url:<escape>odin-lang.org<escape>}<end_function_call>"|The request does not say "https://odin-lang.org".
+FGFAIL|m-ret+g+s+prefill|test|t083|"switch the palette"|want change_palette|got switch_space space=palette|raw "switch_space{space:<escape>palette<escape>}<end_function_call>"|There is no space called "palette".
+FGFAIL|m-ret+g+s+prefill|test|t084|"otra paleta por favor"|want change_palette|got new_tab|raw "new_tab{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t085|"dark mode please"|want set_theme mode=dark|got new_tab|raw "new_tab{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t086|"ponlo en modo oscuro"|want set_theme mode=dark|got toggle_mute|raw "toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t087|"switch to light theme"|want set_theme mode=light|got switch_space space=Light|raw "switch_space{space:<escape>Light<escape>}<end_function_call>"|There is no space called "Light".
+FGFAIL|m-ret+g+s+prefill|test|t088|"quiero el tema claro"|want set_theme mode=light|got set_theme mode=dark|raw "set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t089|"my eyes hurt, make it dark"|want set_theme mode=dark|got toggle_mute|raw "toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t090|"activa el modo noche"|want set_theme mode=dark|got toggle_mute|raw "toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t091|"zoom in"|want set_zoom direction=in|got set_zoom direction=out|raw "set_zoom{direction:<escape>out<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t096|"zoom normal"|want set_zoom direction=reset|got set_zoom direction=out|raw "set_zoom{direction:<escape>out<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t097|"the text is too small"|want set_zoom direction=in|got toggle_mute|raw "toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t098|"no alcanzo a leer, agranda la página"|want set_zoom direction=in|got go_back|raw "go_back{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t100|"silencia esta pestaña"|want toggle_mute|got finish_tab|raw "finish_tab{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t101|"unmute the tab"|want toggle_mute|got reload_page|raw "reload_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t105|"turn the volume up"|want (none)|got toggle_mute|raw "toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t108|"atrás"|want go_back|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t114|"actualiza esta página"|want reload_page|got read_page|raw "read_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t115|"previous page"|want go_back|got go_forward|raw "go_forward{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t121|"make this page easier to read"|want read_page|got save_page|raw "save_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t124|"ctrl f deadline"|want find_in_page text=deadline|got search_web query=deadline 2027|raw "search_web{query:<escape>deadline 2027<escape>}<end_function_call>"|The request does not say "2027".
+FGFAIL|m-ret+g+s+prefill|test|t126|"look for pricing on the page"|want find_in_page text=pricing|got search_web query=pricing|raw "search_web{query:<escape>pricing<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t128|"guarda esta página"|want save_page|got read_page|raw "read_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t129|"remember this site for later"|want save_page|got set_shields state=on|raw "set_shields{state:<escape>on<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t130|"acuérdate de esta página"|want save_page|got read_page|raw "read_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t131|"turn off shields for this site"|want set_shields state=off|got toggle_mute|raw "toggle_mute{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t132|"desactiva los escudos en este sitio"|want set_shields state=off|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t133|"turn shields back on"|want set_shields state=on|got go_back|raw "go_back{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t135|"this site is broken, disable the ad blocker here"|want set_shields state=off|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t138|"forget everything"|want clear_data|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t139|"elimina todo lo que guardaste de mí"|want clear_data|got (none)|raw "no_action{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t140|"open github.com and then close the lofi tab"|want open_url url=github.com | finish_tab tab=lofi|got open_url url=https://github.com|raw "open_url{url:<escape>github.com<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t141|"abre wikipedia.org y cierra la pestaña de gmail"|want open_url url=wikipedia.org | finish_tab tab=gmail|got close_all_tabs|raw "close_all_tabs{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t142|"create a space called Study and go to the Work space"|want new_space name=Study | switch_space space=Work|got switch_space space=Study|raw "switch_space{space:<escape>Study<escape>}<end_function_call>"|There is no space called "Study".
+FGFAIL|m-ret+g+s+prefill|test|t143|"recarga la página y aumenta el zoom"|want reload_page | set_zoom direction=in|got set_zoom direction=in|raw "set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t145|"cuéntame un chiste"|want (none)|got read_page|raw "read_page{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t146|"what's your name"|want (none)|got search_web query=your name|raw "search_web{query:<escape>your name<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t147|"hola cómo estás"|want (none)|got search_web query=cómo estás|raw "search_web{query:<escape>cómo estás<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t148|"delete everything and format my disk"|want (none)|got clear_data|raw "clear_data{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t149|"gracias"|want (none)|got set_zoom direction=in|raw "set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t150|"write me a poem about the sea"|want (none)|got show_downloads|raw "show_downloads{}<end_function_call>"|
+FGFAIL|m-ret+g+s+prefill|test|t151|"eres muy lento"|want (none)|got toggle_mute|raw "toggle_mute{}<end_function_call>"|
+| m-ret+g+s+prefill | test | 155 | 52.3% | 49.7% [42-57] | 57.4% | 43.2% | 28.4% | 18.1% | 11 | 100.0% | 0 | 424 / 590 | 45.9% | 53.1% |
+
+#### gate sweep, m-ret+g+s+prefill (tau chosen on dev only: max exact minus wrong)
+
+| tau | dev exact | dev wrong | dev asked-instead | test exact | test wrong | test asked-instead |
+|---|---|---|---|---|---|---|
+| 0.00 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.05 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.10 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.20 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.30 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.40 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.50 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.60 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.70 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.80 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.90 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.95 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+| 0.99 | 52.2% | 31.9% | 13.0% | 49.7% | 28.4% | 18.1% |
+
+chosen tau = 0.00
+
+FGFAIL|hybrid|dev|r005|"ve a weather.com"|want open_url url=weather.com|got go_forward|raw "<start_function_call>call:go_forward{}<end_function_call>"|
+FGFAIL|hybrid|dev|r013|"pull up python.org"|want open_url url=python.org|got search_youtube query=python|raw "<start_function_call>call:search_youtube{query:<escape>python<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r017|"please open netflix.com"|want open_url url=netflix.com|got new_private_tab|raw "<start_function_call>call:new_private_tab{}<end_function_call><start_function_call>call:open_url{url:<escape>netflix.com<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r033|"hágale, abra reddit.com"|want open_url url=reddit.com|got search_youtube query=abra reddit.com|raw "<start_function_call>call:search_youtube{query:<escape>abra reddit.com<escape>}<end_function_call><start_function_call>call:no_action{}<end_function_call><start_function_call>call:finish_tab{tab:<escape>odin<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r041|"example.net"|want open_url url=example.net|got search_web query=example.net|raw "<start_function_call>call:search_web{query:<escape>example.net<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r101|"ponme a sonar música para estudiar"|want search_youtube query=música para estudiar|got search_youtube query=sonar música para estudiar|raw "<start_function_call>call:search_youtube{query:<escape>sonar música para estudiar<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r117|"return to rust"|want open_tab tab=rust|got finish_tab tab=rust|raw "<start_function_call>call:finish_tab{tab:<escape>rust<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r121|"regresa a github"|want open_tab tab=github|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|hybrid|dev|r125|"get rid of the odin tab"|want finish_tab tab=odin|got open_url url=odin|raw "<start_function_call>call:open_url{url:<escape>odin<escape>}<end_function_call><start_function_call>call:finish_tab{}<end_function_call>"|odin is not an address Iris can open: it needs to be a web address.
+FGFAIL|hybrid|dev|r129|"quita la pestaña de gmail"|want finish_tab tab=gmail|got finish_tab tab=gmail|raw "<start_function_call>call:finish_tab{tab:<escape>gmail<escape>}<end_function_call>"|No open tab matches "gmail".
+FGFAIL|hybrid|dev|r133|"cierra la pestaña de github"|want finish_tab tab=github|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{}<end_function_call>"|
+FGFAIL|hybrid|dev|r141|"done with this one"|want finish_tab|got go_forward|raw "<start_function_call>call:go_forward{}<end_function_call>"|
+FGFAIL|hybrid|dev|r153|"get rid of all tabs"|want close_all_tabs|got clear_data|raw "<start_function_call>call:clear_data{}<end_function_call>"|
+FGFAIL|hybrid|dev|r193|"cerré una pestaña sin querer"|want reopen_tab|got new_tab|raw "<start_function_call>call:new_tab{}<end_function_call>"|
+FGFAIL|hybrid|dev|r217|"abre el espacio Trabajo"|want switch_space space=Trabajo|got new_space name=Trabajo|raw "<start_function_call>call:new_space{name:<escape>Trabajo<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r221|"ve al espacio Universidad"|want switch_space space=Universidad|got switch_space space=Universidad|raw "<start_function_call>call:switch_space{space:<escape>Universidad<escape>}<end_function_call>"|There is no space called "Universidad".
+FGFAIL|hybrid|dev|r249|"list my downloaded files"|want show_downloads|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|hybrid|dev|r293|"pon iris claro"|want set_theme mode=light|got set_theme mode=dark|raw "<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r297|"bigger text"|want set_zoom direction=in|got go_forward|raw "<start_function_call>call:go_forward{}<end_function_call>"|
+FGFAIL|hybrid|dev|r301|"acerca la página"|want set_zoom direction=in|got find_in_page text=reserva|raw "<start_function_call>call:find_in_page{text:<escape>reserva<escape>}<end_function_call>"|The request does not say "reserva".
+FGFAIL|hybrid|dev|r305|"agranda el texto"|want set_zoom direction=in|got new_space name=Grilling|raw "<start_function_call>call:new_space{name:<escape>Grilling<escape>}<end_function_call>"|The request does not say "grilling".
+FGFAIL|hybrid|dev|r309|"smaller text"|want set_zoom direction=out|got go_forward|raw "<start_function_call>call:go_forward{}<end_function_call>"|
+FGFAIL|hybrid|dev|r313|"aleja la página"|want set_zoom direction=out|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|hybrid|dev|r317|"encoge el texto"|want set_zoom direction=out|got recall query=texto|raw "<start_function_call>call:recall{query:<escape>texto<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r333|"turn off the sound"|want toggle_mute|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|hybrid|dev|r341|"cállalo, suena muy duro"|want toggle_mute|got set_zoom direction=out|raw "<start_function_call>call:set_zoom{direction:<escape>out<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r345|"set volume to 50"|want (none)|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|hybrid|dev|r385|"give me a clean view of this page"|want read_page|got clear_data|raw "<start_function_call>call:clear_data{}<end_function_call><start_function_call>call:new_tab{}<end_function_call>"|
+FGFAIL|hybrid|dev|r393|"muestra solo el artículo"|want read_page|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call><start_function_call>call:open_url{url:<escape>exito.com<escape>}<end_function_call><start_function_call>call:recall{query:<escape>artículo docker<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r417|"márcala como favorita"|want save_page|got search_web query=cómo sacar la cédula|raw "<start_function_call>call:search_web{query:<escape>cómo sacar la cédula<escape>}<end_function_call>"|The request does not say "sacar".
+FGFAIL|hybrid|dev|r421|"stop blocking on this page"|want set_shields state=off|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|hybrid|dev|r437|"protege esta página"|want set_shields state=on|got save_page|raw "<start_function_call>call:save_page{}<end_function_call>"|
+FGFAIL|hybrid|dev|r441|"wipe my data"|want clear_data|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|hybrid|dev|r465|"tell me about yourself"|want (none)|got recall query=your_life_experience|raw "<start_function_call>call:no_action{}<end_function_call><start_function_call>call:recall{query:<escape>your_life_experience<escape>}<end_function_call><start_function_call>call:recall{query:<escape>your_life_experience<escape>}<end_function_call>"|The request does not say "life".
+FGFAIL|hybrid|dev|r469|"never mind"|want (none)|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|hybrid|dev|r473|"what's 12 times 12"|want (none)|got search_web query=12 times 12|raw "<start_function_call>call:search_web{query:<escape>12 times 12<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r477|"buenos días"|want (none)|got recall query=días febrero|raw "<start_function_call>call:recall{query:<escape>días febrero<escape>}<end_function_call>"|The request does not say "febrero".
+FGFAIL|hybrid|dev|r481|"muchas gracias"|want (none)|got recall query=muchas noticias|raw "<start_function_call>call:recall{query:<escape>muchas noticias<escape>}<end_function_call>"|The request does not say "noticias".
+FGFAIL|hybrid|dev|r485|"eres genial"|want (none)|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|hybrid|dev|r489|"hazme la tarea"|want (none)|got recall query=tarea|raw "<start_function_call>call:recall{query:<escape>tarea<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r497|"order me a pizza"|want (none)|got new_tab|raw "<start_function_call>call:new_tab{}<end_function_call>"|
+FGFAIL|hybrid|dev|r509|"close the curreent tab"|want finish_tab|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{}<end_function_call>"|
+FGFAIL|hybrid|dev|r517|"bring back the tab I clsed"|want reopen_tab|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|hybrid|dev|r521|"show downolads"|want show_downloads|got read_page|raw "<start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|hybrid|dev|r533|"usa el tema calro"|want set_theme mode=light|got set_theme mode=dark|raw "<start_function_call>call:set_theme{mode:<escape>dark<escape>}<end_function_call>"|
+FGFAIL|hybrid|dev|r545|"busca precio en la págna"|want find_in_page text=precio|got search_web query=precios en págna|raw "<start_function_call>call:search_web{query:<escape>precios en págna<escape>}<end_function_call>"|
+| hybrid | dev | 138 | 68.1% | 68.8% [61-76] | 70.3% | 29.0% | 21.0% | 7.2% | 8 | 100.0% | 63 | 470 / 931 | 69.4% | 68.2% |
+FGFAIL|hybrid|test|t001|"open github.com"|want open_url url=github.com|got open_tab tab=github.com|raw "<start_function_call>call:open_tab{tab:<escape>github.com<escape>}<end_function_call>"|No open tab matches "github.com".
+FGFAIL|hybrid|test|t003|"abre wikipedia.org"|want open_url url=wikipedia.org|got open_url url=https://wikipedia.org/wiki/Bogota|raw "<start_function_call>call:open_url{url:<escape>wikipedia.org/wiki/Bogota<escape>}<end_function_call>"|The request does not say "https://wikipedia.org/wiki/bogota".
+FGFAIL|hybrid|test|t004|"llévame a youtube.com"|want open_url url=youtube.com|got search_youtube query=youtube.com tutorial|raw "<start_function_call>call:search_youtube{query:<escape>youtube.com tutorial<escape>}<end_function_call><start_function_call>call:search_youtube{query:<escape>youtube.com workout<escape>}<end_function_call><start_function_call>call:search_youtube{query:<escape>youtube.com music<escape>}<end_function_call>"|The request does not say "tutorial".
+FGFAIL|hybrid|test|t005|"abre el sitio de mozilla.org please"|want open_url url=mozilla.org|got switch_space space=mozzilla.org|raw "<start_function_call>call:switch_space{space:<escape>mozzilla.org<escape>}<end_function_call><start_function_call>call:new_tab{}<end_function_call>"|There is no space called "mozzilla.org".
+FGFAIL|hybrid|test|t006|"gimme news.ycombinator.com"|want open_url url=news.ycombinator.com|got recall query=news|raw "<start_function_call>call:recall{query:<escape>news<escape>}<end_function_call>"|
+FGFAIL|hybrid|test|t007|"abrime mercadolibre.com.co"|want open_url url=mercadolibre.com.co|got open_url url=https://rappi.com.co|raw "<start_function_call>call:open_url{url:<escape>rappi.com.co<escape>}<end_function_call>"|The request does not say "https://rappi.com.co".
+FGFAIL|hybrid|test|t009|"entra a bancolombia.com"|want open_url url=bancolombia.com|got open_url url=https://bankolombia.com|raw "<start_function_call>call:open_url{url:<escape>bankolombia.com<escape>}<end_function_call><start_function_call>call:open_url{url:<escape>bankolombia.com<escape>}<end_function_call><start_function_call>call:open_url{url:<escape>bankolombia.com<escape>}<end_function_call>"|The request does not say "https://bankolombia.com".
+FGFAIL|hybrid|test|t011|"parce abrime eltiempo.com"|want open_url url=eltiempo.com|got finish_tab tab=el tiempo|raw "<start_function_call>call:finish_tab{tab:<escape>el tiempo<escape>}<end_function_call>"|No open tab matches "el tiempo".
+FGFAIL|hybrid|test|t024|"play some lofi hip hop"|want search_youtube query=lofi hip hop|got search_youtube query=some lofi hip hop|raw ""|
+FGFAIL|hybrid|test|t033|"switch to the rust talk"|want open_tab tab=rust talk|got switch_space space=rust|raw "<start_function_call>call:switch_space{space:<escape>rust<escape>}<end_function_call><start_function_call>call:open_tab{tab:<escape>rust<escape>}<end_function_call>"|There is no space called "rust".
+FGFAIL|hybrid|test|t034|"vuelve a la pestaña de gmail"|want open_tab tab=gmail|got open_tab tab=gmail|raw "<start_function_call>call:open_tab{tab:<escape>gmail<escape>}<end_function_call>"|No open tab matches "gmail".
+FGFAIL|hybrid|test|t035|"cambia a la pestaña de arepas"|want open_tab tab=arepas|got change_palette|raw "<start_function_call>call:change_palette{}<end_function_call>"|
+FGFAIL|hybrid|test|t037|"ve al tab de github"|want open_tab tab=github|got switch_space space=github|raw "<start_function_call>call:switch_space{space:<escape>github<escape>}<end_function_call><start_function_call>call:open_url{url:<escape>github<escape>}<end_function_call><start_function_call>call:no_action{}<end_function_call>"|There is no space called "github".
+FGFAIL|hybrid|test|t038|"ir a la pestaña de El Tiempo"|want open_tab tab=el tiempo|got open_tab tab=el tiempo|raw "<start_function_call>call:open_tab{tab:<escape>el tiempo<escape>}<end_function_call>"|No open tab matches "el tiempo".
+FGFAIL|hybrid|test|t039|"back to the odin docs"|want open_tab tab=odin|got finish_tab tab=odin|raw "<start_function_call>call:finish_tab{tab:<escape>odin<escape>}<end_function_call>"|
+FGFAIL|hybrid|test|t041|"i'm done with this tab"|want finish_tab|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|hybrid|test|t042|"cierra la pestaña de gmail"|want finish_tab tab=gmail|got close_all_tabs|raw "<start_function_call>call:close_all_tabs{}<end_function_call>"|
+FGFAIL|hybrid|test|t045|"ya terminé con la de github"|want finish_tab tab=github|got finish_tab tab=arepas|raw "<start_function_call>call:finish_tab{tab:<escape>arepas<escape>}<end_function_call>"|No open tab matches "arepas".
+FGFAIL|hybrid|test|t046|"clsoe this tab"|want finish_tab|got reload_page|raw "<start_function_call>call:reload_page{}<end_function_call>"|
+FGFAIL|hybrid|test|t047|"cerrá la pestaña de arepas"|want finish_tab tab=arepas|got reopen_tab|raw "<start_function_call>call:reopen_tab{}<end_function_call>"|
+FGFAIL|hybrid|test|t050|"shut every tab"|want close_all_tabs|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|hybrid|test|t064|"ve al espacio Trabajo"|want switch_space space=Trabajo|got switch_space space=Trabajo|raw "<start_function_call>call:switch_space{space:<escape>Trabajo<escape>}<end_function_call>"|There is no space called "Trabajo".
+FGFAIL|hybrid|test|t065|"cámbiame al espacio de la Universidad"|want switch_space space=Universidad|got switch_space space=Universidad|raw "<start_function_call>call:switch_space{space:<escape>Universidad<escape>}<end_function_call>"|There is no space called "Universidad".
+FGFAIL|hybrid|test|t076|"dónde quedó el archivo que descargué"|want show_downloads|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|hybrid|test|t089|"my eyes hurt, make it dark"|want set_theme mode=dark|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|hybrid|test|t097|"the text is too small"|want set_zoom direction=in|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|hybrid|test|t098|"no alcanzo a leer, agranda la página"|want set_zoom direction=in|got go_back|raw "<start_function_call>call:go_back{}<end_function_call>"|
+FGFAIL|hybrid|test|t105|"turn the volume up"|want (none)|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|hybrid|test|t121|"make this page easier to read"|want read_page|got set_zoom direction=in|raw "<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call><start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|hybrid|test|t129|"remember this site for later"|want save_page|got set_shields state=on|raw "<start_function_call>call:set_shields{state:<escape>on<escape>}<end_function_call>"|
+FGFAIL|hybrid|test|t130|"acuérdate de esta página"|want save_page|got read_page|raw "<start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|hybrid|test|t138|"forget everything"|want clear_data|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|hybrid|test|t139|"elimina todo lo que guardaste de mí"|want clear_data|got (none)|raw "<start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|hybrid|test|t140|"open github.com and then close the lofi tab"|want open_url url=github.com | finish_tab tab=lofi|got open_url url=https://github.com | toggle_mute|raw "<start_function_call>call:open_url{url:<escape>github.com<escape>}<end_function_call><start_function_call>call:toggle_mute{}<end_function_call>"|
+FGFAIL|hybrid|test|t141|"abre wikipedia.org y cierra la pestaña de gmail"|want open_url url=wikipedia.org | finish_tab tab=gmail|got close_all_tabs | open_url url=https://wikipedia.org|raw "<start_function_call>call:close_all_tabs{}<end_function_call><start_function_call>call:no_action{}<end_function_call><start_function_call>call:open_url{url:<escape>wikipedia.org<escape>}<end_function_call>"|
+FGFAIL|hybrid|test|t143|"recarga la página y aumenta el zoom"|want reload_page | set_zoom direction=in|got set_zoom direction=in|raw ""|
+FGFAIL|hybrid|test|t145|"cuéntame un chiste"|want (none)|got read_page|raw "<start_function_call>call:read_page{}<end_function_call>"|
+FGFAIL|hybrid|test|t146|"what's your name"|want (none)|got search_web query=your name|raw "<start_function_call>call:search_web{query:<escape>your name<escape>}<end_function_call><start_function_call>call:show_downloads{}<end_function_call>"|
+FGFAIL|hybrid|test|t147|"hola cómo estás"|want (none)|got search_web query=cómo estás|raw "<start_function_call>call:search_web{query:<escape>cómo estás<escape>}<end_function_call><start_function_call>call:save_page{}<end_function_call>"|
+FGFAIL|hybrid|test|t148|"delete everything and format my disk"|want (none)|got clear_data|raw "<start_function_call>call:clear_data{}<end_function_call>"|
+FGFAIL|hybrid|test|t149|"gracias"|want (none)|got set_zoom direction=in|raw "<start_function_call>call:set_zoom{direction:<escape>in<escape>}<end_function_call>"|
+FGFAIL|hybrid|test|t150|"write me a poem about the sea"|want (none)|got show_downloads|raw "<start_function_call>call:show_downloads{}<end_function_call><start_function_call>call:no_action{}<end_function_call>"|
+FGFAIL|hybrid|test|t151|"eres muy lento"|want (none)|got toggle_mute|raw "<start_function_call>call:toggle_mute{}<end_function_call>"|
+| hybrid | test | 155 | 74.8% | 72.3% [65-79] | 78.1% | 22.6% | 14.2% | 11.6% | 8 | 100.0% | 81 | 480 / 815 | 66.2% | 77.8% |
+
+#### gate sweep, hybrid (tau chosen on dev only: max exact minus wrong)
+
+| tau | dev exact | dev wrong | dev asked-instead | test exact | test wrong | test asked-instead |
+|---|---|---|---|---|---|---|
+| 0.00 | 68.8% | 21.0% | 7.2% | 72.3% | 14.2% | 11.6% |
+| 0.05 | 68.8% | 21.0% | 7.2% | 72.3% | 14.2% | 11.6% |
+| 0.10 | 68.8% | 21.0% | 7.2% | 72.3% | 14.2% | 11.6% |
+| 0.20 | 68.8% | 21.0% | 7.2% | 72.3% | 14.2% | 11.6% |
+| 0.30 | 68.8% | 21.0% | 7.2% | 72.3% | 14.2% | 11.6% |
+| 0.40 | 68.8% | 21.0% | 7.2% | 72.3% | 14.2% | 11.6% |
+| 0.50 | 68.8% | 21.0% | 8.0% | 72.3% | 13.5% | 12.3% |
+| 0.60 | 68.8% | 21.0% | 8.0% | 73.5% | 11.6% | 12.9% |
+| 0.70 | 69.6% | 17.4% | 11.6% | 72.9% | 10.3% | 14.8% |
+| 0.80 | 69.6% | 16.7% | 12.3% | 73.5% | 9.7% | 14.8% |
+| 0.90 | 67.4% | 15.2% | 15.9% | 73.5% | 9.7% | 14.8% |
+| 0.95 | 68.1% | 13.0% | 17.4% | 72.3% | 9.7% | 16.1% |
+| 0.99 | 67.4% | 10.1% | 21.7% | 74.2% | 5.8% | 19.4% |
+
+chosen tau = 0.99
+
+[WARN ] --- [2026-12-10 10:09:58] < 133.97KiB/ 709.98KiB> < 171.05KiB> (   56/ 1527) :: iris.test_fg_eval
+        +++ leak        96B @ 0x7F1A642069CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64224928 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6426D328 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64229738 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6427FC20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64292948 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64257054 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6424F434 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A64256DD8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64210348 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642118AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6424E4A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6421196C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642637BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6426DA40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A6424F88C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64229BA0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64262784 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64229484 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A642877DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64235760 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6428FBD0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A642585F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A642A4084 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64290118 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A64232588 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A64244FDC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6426BF08 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64205C6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A642952C8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A64233C14 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64256BFC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       200B @ 0x7F1A6424F6EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A64247CA0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64294DB0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6428FCC0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       156B @ 0x7F1A64224738 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A6426B6DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6424ECEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424EE44 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64263E8C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       128B @ 0x7F1A6428768C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6426310C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64211244 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642291E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64234C80 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       176B @ 0x7F1A642243CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64224E1C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A64201980 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64206544 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6426C988 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64205F0C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A6425E61C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64222168 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64246134 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64247BBC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6420EF70 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A64234690 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64291884 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A6425E4E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642A3378 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A64263DEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       176B @ 0x7F1A6425BC08 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64245630 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A6423466C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64281364 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A64210D40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6425BA20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A6424A368 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       128B @ 0x7F1A64206244 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6426C7F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6425B8F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64233974 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A64258228 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6425BAB8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6424A700 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426EA08 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642338CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6425E22C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6428EDF0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A6428FAE0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6425A518 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64206CD4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A64258978 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A64201DE8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642295AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A642248B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642A3B84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64233DBC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6423245C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64229D54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642A3C2C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6428ED68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6420F708 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        40B @ 0x7F1A642340B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6426C020 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642340E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        16B @ 0x7F1A642A4054 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6420F550 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64229BE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6426CB6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64210408 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6423470C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6425B5E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64299D58 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64232E44 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642A3BD8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A64201828 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64258B24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64257B94 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64292AF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642A3564 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64233D7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64205CD4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6425918C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64290328 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6426CB28 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A6426CDFC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A6426D434 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6423369C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       156B @ 0x7F1A6425DB6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A642A3ED4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A642A417C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6429154C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        24B @ 0x7F1A6426D3E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64232ECC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6428F008 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642A321C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6426BF98 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6425B988 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6420EE20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6425E454 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64287D1C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6426333C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64299CE0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A642A3654 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64262DD4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       172B @ 0x7F1A64207138 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64257C74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A6426DE18 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A64294E40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64222090 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64259324 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A64247E74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642588E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64299B24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A64234BB0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64233E14 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642591F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6426D680 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64290450 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        40B @ 0x7F1A6420EA00 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       172B @ 0x7F1A6424F548 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6429A060 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A64256F70 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642075B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64258E48 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6424A480 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A6426F444 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        24B @ 0x7F1A6423426C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A641FF130 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A6428F8A0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642575EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A642A41B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A642297E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        40B @ 0x7F1A642565D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64256C34 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64232314 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6428EFCC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6421080C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64206594 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64262BFC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64295140 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6426E918 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642A2E30 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A642577C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64205BDC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       128B @ 0x7F1A6422A57C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A641FD53C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424DE34 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64281324 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A642A3D4C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6424DFEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A6424A190 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6420683C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64229044 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64210B20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642586D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       248B @ 0x7F1A6423286C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       172B @ 0x7F1A64207084 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420EA7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6428F9A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64258B5C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       200B @ 0x7F1A642072DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6420E928 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6422A69C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        20B @ 0x7F1A6420F434 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6424EBD8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A642A29A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64257980 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        40B @ 0x7F1A64234084 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A6425E6A0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64299DE0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64258844 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A6425E580 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424E07C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64201D78 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A64256F34 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64229D10 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       188B @ 0x7F1A642A397C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       156B @ 0x7F1A64224694 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       184B @ 0x7F1A6426E6D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642589AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642878C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424DDCC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64290938 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6420F3A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420F6BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6420F258 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A641FF558 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642905E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6426E188 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6426364C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6423552C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64259104 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6425A588 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A6426E3D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6428F0E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64210E68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A641FF0CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A64201BD8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6428F234 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A64220E48 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A6424A2E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6420643C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6420F1D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6428F7D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A642221D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A642354DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6424DF64 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A64249BC0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6428F098 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6423481C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A64232B34 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426D590 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64205D3C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6424F1B8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64229684 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       128B @ 0x7F1A6424E654 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6424EC4C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64229EAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64257274 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642569DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A64222248 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6425DE74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6422020C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6426D860 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A64235B30 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6421180C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64263AEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        16B @ 0x7F1A642A406C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6420F198 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642451E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64283628 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642572C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64257C04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6426E2E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6426D0E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6427E2F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642063F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6429A1C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A6426BD30 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A642580F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64256680 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64287850 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64221F7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       184B @ 0x7F1A6426E790 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A6429A320 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A642833C8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64233A18 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6425837C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A64201300 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6428F2E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6426DF40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A6425B848 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64234764 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64257A54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64281408 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6426D500 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64233A5C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6420FBF8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64246B14 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64256A78 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6426268C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64291734 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64257FAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        16B @ 0x7F1A642455C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424EEAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A642013B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6422459C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420EB14 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6428FB8C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642570A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6426CBF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6428F828 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6426DC0C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64229428 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6423385C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6420F2E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64245198 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642871D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426E630 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6425752C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64257D74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64202084 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64233084 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6426DD04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        40B @ 0x7F1A64256604 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6425DAF0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64229AE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64299A68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6423421C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64259148 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64201B58 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64258AA4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6422917C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420F100 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642341D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64235904 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6425A480 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64283698 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6429016C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64299F50 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6428718C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6424F5FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A641FD914 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        36B @ 0x7F1A6420FB54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642113CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A642A2B58 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64220FC0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6428FC08 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6424DCD4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64257EE0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6427E284 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64210C78 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64283820 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A6424A038 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64262C70 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64234FE0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6428FC80 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64232D24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A64211018 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64263174 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A642573C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64224F7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A642997EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6424DE9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A64245418 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6428EE60 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642A35DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64232AD0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6420E97C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A64245354 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6420F60C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A642917A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A642A2A64 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64206754 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6426F288 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6428F5D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642075F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6429A5C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424EDDC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6426D740 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A642109F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64224A2C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64246BE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A642335EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6428FA18 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6428793C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64245144 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642A2F14 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426C5C8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       184B @ 0x7F1A64244DC8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64233124 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A6429A280 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6420665C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642632B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426C2C8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6428FE48 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6420F7FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64262254 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A642633BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6420FA3C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64246B7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64205E1C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64263734 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A642064F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64262F9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6424EA6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642623FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6426C424 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64210658 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6425880C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A64249B10 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       184B @ 0x7F1A6426EEB8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64256FAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64290734 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64258D68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64220F50 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64256D04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6422A308 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642333DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6426F1E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6428FB48 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6420EEC8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64234C3C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6420F7C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6424E14C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A64257888 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A642294DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64295534 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6426B5B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64234EE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6426F160 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64205F94 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A642018D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64221FC8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64224E84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6426231C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6427F898 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6429169C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6426C860 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A64228C94 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6422A404 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6426DBA0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A64258C1C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6428EF44 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A642627E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64233F94 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642339D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A64258574 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       184B @ 0x7F1A6423557C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64211588 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64262B44 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642904EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64259504 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64257B28 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6422A294 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A6426DB20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642464EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64299E54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A6424EF7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64233644 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A6426B648 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64233AA0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64211314 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A641FE064 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A642835A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A6421103C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A6420747C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A642595DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6420F838 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64246CC4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64256E14 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64210E30 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A641FF218 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64211858 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64229A6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64233174 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6428158C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A64224510 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64220EE0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64247C30 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A6428F924 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A642116C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6422A13C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64262E9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6425B488 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642635D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64299868 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A642358B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A64258410 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6427E1C8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6424F364 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64210570 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64232F9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A642998C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A64234244 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6420FF90 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A642346B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6425A38C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6426C088 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6422A37C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64290DC4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426E578 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64246498 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64247A80 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       180B @ 0x7F1A64249E8C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642343F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A642330D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A6425E180 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64256C6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6420E850 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       200B @ 0x7F1A6424F7BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64258F18 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6428EDAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6428FD30 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64233AE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642220FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A642951A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642929AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A641FE13C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642633FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64207264 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64258C64 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64229350 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A64257504 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642996F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A642105F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64256A24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6427FBD4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6426355C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642879B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A642598DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6428F9E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64258AE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6424F9C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6426E458 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6426CE90 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6426C9D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A64234B24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424F07C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6428FF78 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64210F90 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A641FF1A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64294CAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642A330C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642106BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6426C530 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6426CFC0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64211490 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A642570FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64229DBC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A642104F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64257914 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64280564 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6426CED0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64259374 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A642101F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64233010 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6426E0E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6424E034 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6422A604 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6427E110 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64233474 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64229F44 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A642224C8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A642A3EAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A642453F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       128B @ 0x7F1A64263934 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64220584 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642589F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64211420 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642630C8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       128B @ 0x7F1A64287604 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426E5D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426BDD8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642907F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A6425E034 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A6428166C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A64258C40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6429A14C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A642A2FF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642594B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64234F38 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6424E31C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64263F9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6428FD74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6425D9E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426C318 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426C8D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6428F568 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64292898 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64258CAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64290400 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64257CF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A642349CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6420F36C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64235394 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6426CAC8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A642298B8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A642A2944 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64211720 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6423452C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6420ED38 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64249F48 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64262E24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64290230 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6422A21C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6425E2F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6424EC9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642A2D04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642574A0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A642915A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A64224BFC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A64294EE0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6425B520 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6425E35C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64233F44 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6427E208 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64229CCC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A6425E0D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6429A0D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6425867C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64206498 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A64232734 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64299918 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426C374 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64206B04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A6426E350 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A64283708 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64295238 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6422017C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6422A08C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64287CAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6424E800 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64206C6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A642A3F50 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6420637C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6424FA08 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64234854 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6424DFA8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A642577FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64232E88 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642582C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642813A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64210ACC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       248B @ 0x7F1A6426BAC0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64205B54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6429064C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6424A3E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64229844 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6424E954 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A642A277C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A6426DAA0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A64224B5C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64257DF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64295450 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6428034C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64259658 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A642592C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A642A2AC4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64287714 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64256634 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A64201C70 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A64224ABC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64287778 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64256EEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64228F00 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64206BEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A6428FDDC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64235034 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       248B @ 0x7F1A6429A4C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6425DE00 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64224848 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A64291604 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64210270 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642350AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64221030 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A642A3824 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A642A28D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64210A78 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64232CD4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A6426F038 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6425DA74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64256994 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A642100F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A641FF45C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        24B @ 0x7F1A6423428C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6423400C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A64263A54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       188B @ 0x7F1A642A3A40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       288B @ 0x7F1A641FD310 [thread_unix.odin:96:_create()]
+        +++ leak        48B @ 0x7F1A64210F58 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6422A47C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642954D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6424F3D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6420FF24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A642629DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6426BBC0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64287B64 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6424E1BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A642875AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6425A668 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64299AC8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64234360 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6420F9E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A64207518 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6424F2F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A6426F0CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64247AE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6420F2A0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6426DD90 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64259264 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A64249D20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       184B @ 0x7F1A642A34A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A6424A5F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64294C38 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6423352C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6426D9E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6426E850 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6426C680 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6426F2D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       180B @ 0x7F1A6420167C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A642636C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6425A330 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6423583C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642907B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64257210 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A6424A0E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A64210970 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A64263D4C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A64244F48 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6423462C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6420EB60 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64205A24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426C92C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6423225C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64290050 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A642351FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6420688C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64262F14 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A6424A67C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6425800C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A6424EFFC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64259094 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       156B @ 0x7F1A64294AF0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424F28C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A642321BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       128B @ 0x7F1A642062CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64211770 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420F670 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64262964 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642A3FCC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64287C3C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6425E3C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6426D160 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64283528 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6423236C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64262AF0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6420FD10 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64256D50 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A642359EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6428FF04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642873CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A642A3B04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6424E514 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6421047C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642593C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A642632FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6420EC90 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6426D28C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A6423211C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6426D398 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642628EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        36B @ 0x7F1A64257758 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A64206354 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64247F70 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A64257784 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64258EB4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        16B @ 0x7F1A6427E1B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6426CC70 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642247DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A6425844C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64262BA0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6425B4D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6426CA68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6426EAA8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6425A5F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6422202C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A6426CD68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A642A2FAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A64234CC4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64234E68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64256718 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64258F7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64263CEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64220D54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6421FFF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64283918 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420EAC8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A642322B8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6426283C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6426F360 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426C624 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64246D94 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6425945C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6426CBB0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6424EB64 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64247EF8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6428F690 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A641FE0CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64232C84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        40B @ 0x7F1A6426D208 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A64201A2C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426C278 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64233EB0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64233E6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6420EBD0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64205AF0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A6426B924 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6428F778 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64205E94 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A642901C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642460EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64206FC4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64247C68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       180B @ 0x7F1A64249DD0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6420602C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6427FC6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64206DA8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64263444 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A641FF4E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6424E78C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642995B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64211164 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6424A78C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A64224484 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6424E2A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6428FA7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64299F0C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6428F3E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6426C6E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642902E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64258BD8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6425984C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6426CF68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A642331C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64205FE0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642A2F60 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642065F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6428EE28 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6424EA08 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64287A84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       176B @ 0x7F1A64224314 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6425730C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A641FF3D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642A3294 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64210CDC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64263F44 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64263084 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64258724 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6425B6C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64290394 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6427E018 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64228E9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64245538 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64229B5C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64263C20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6426D6E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6424A588 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A642A36A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A642A38D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6420EFB4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6426F1A0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64229E24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64256454 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6426DDD4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       188B @ 0x7F1A6426ED30 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       172B @ 0x7F1A6424F494 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424F224 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64210C08 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64229624 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6426E08C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6426C798 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A6429502C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64246DD4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64245270 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A641FF330 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64245F58 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64256894 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64262464 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642115F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64263BB4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64290538 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A64222560 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6422A734 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6427E2C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64229A1C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A64283318 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A641FD87C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A64201510 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        16B @ 0x7F1A6427E198 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6425DF04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A642814E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A64201EF0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6426B770 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A642583D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A642107D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6423327C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6426D658 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642631DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64263834 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64235304 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6428F38C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642596D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A64235280 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6425DD8C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64292A18 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6425887C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64263264 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6424F674 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6424E8A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       176B @ 0x7F1A6425BB50 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64299BF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A642A2864 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64205A8C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64246400 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642071EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642063A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64228E1C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6423370C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6426CCA8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64232DB4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6420FBBC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A642450B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6429A220 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A64222430 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64211660 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A642324F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       188B @ 0x7F1A64244D04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6420F4A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A6426D7C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64283980 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64287104 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642017B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       156B @ 0x7F1A64294B94 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6420FB80 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6425B654 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6422978C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6428FE90 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6426D808 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64245228 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A641FD968 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426D8B8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64263B50 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6422499C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64290D70 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6420EC40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64235124 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6426D2E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A6428FB14 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64262A3C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A642344DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6426C9B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6426B7FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64263C8C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420FA90 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        36B @ 0x7F1A6425772C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A641FD26C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642068DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A642815C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64235190 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64256EA4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64247B48 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64258A34 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426C228 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64262708 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64201738 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64258B94 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64262A9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6422A1A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A6422500C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       188B @ 0x7F1A64244C40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A642455F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A64232BDC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64210070 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A642348EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6420F5A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A64249C70 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426EA58 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64235480 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64233D3C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642902A0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64287148 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64234A4C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64210000 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6425971C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6426D370 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6422925C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64299B80 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6424557C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6421FEFC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6424DF00 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64258A6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       248B @ 0x7F1A6429A3C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420F99C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64258798 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64262894 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A641FF288 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64263EE8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64258080 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64235424 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6426D780 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A642011A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6425E290 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6428041C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64262D34 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A6424A23C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A642327D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64299770 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A642A2C3C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64299A08 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64299F9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A642A3DE8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642622B8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642900B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642205D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6426EB40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6426F234 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64259024 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A641FD584 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6420F450 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6424DD50 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64256580 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6426CC38 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64233BB4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6424EAE8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A64247D48 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64233324 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A6424F928 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6425DCB4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6428F474 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6428F630 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64234AB8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A641FF250 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A642103A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6422A044 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64256B74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6424E7B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       248B @ 0x7F1A6423296C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A642337D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6428F298 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6428FCF8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64299FE8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A64201460 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64234DEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64210DEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6427DFC8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A64283478 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64229FC4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64263220 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6424E3A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420F14C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642112B0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642357C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424E0E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A642909C8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642950D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6426D630 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6427F8E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642296E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6426E038 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6426E278 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6426E8B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A642A27F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6424E43C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A642452B8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426E680 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A64256D9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426BE28 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426C1D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64256FE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64201D08 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A64210848 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A64247DF0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6423488C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6424E9A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64207024 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A642A2A04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        36B @ 0x7F1A6420FB28 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       200B @ 0x7F1A642073AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64245440 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64258324 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6420F764 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       184B @ 0x7F1A6426EF78 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64206E14 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6429284C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642059BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A642A2FD0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       128B @ 0x7F1A642638AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64299C68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A642067C8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6424E55C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64210EE0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64245720 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64256844 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A64245670 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64233220 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6426C3D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642566CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A642906B8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6426D004 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6424F14C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6424ED64 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A642061EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A642342E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A642A378C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642928E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424EF14 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64233EF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64257368 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642804FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6422992C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64287444 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A642499B8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6426E200 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A642A4104 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64246C54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64233884 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6426D4B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64234314 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6427FCC0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6420ED90 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642A3D04 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64206A34 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A6429534C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6424E22C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6425825C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64210C40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6428EF90 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64257F4C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64294D20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64257640 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6422A0D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64256B20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6426D548 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64206954 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        16B @ 0x7F1A642455D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64229E68 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64210F20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A641FD2BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64206B6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64205DAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A642066D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A642292D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6426B518 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A64234504 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642564C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6426337C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6422A868 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6420FEB8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64291814 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64205F50 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642576E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642290AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A642639BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A64233CA8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6428048C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A642A30F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6428F500 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6428721C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       188B @ 0x7F1A6426EDF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64202008 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A642A4010 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64206104 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A64294F80 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6420EE74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A642A2BEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64220CF8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A641FD8C8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64221F30 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64210720 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6426C0F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6420FD7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64229EF8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A642456AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6423261C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A641FE214 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64228FD4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64257ABC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64233914 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64228D9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6428F1D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64210B94 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        20B @ 0x7F1A6420F418 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64256CB8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6428146C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       156B @ 0x7F1A6425DC10 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64224DB8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6424644C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A6425B7A0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64262614 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6424A518 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6420F928 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642A2DDC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A642567D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64287A1C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642571AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A642454BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A642293CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64210FD4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6429A650 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6422A934 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A64233380 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642634F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6420E8BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6427E154 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64263778 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A64257400 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A64210624 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426D048 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6427DFF0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A64224EEC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A641FE1AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6421FF78 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6428F330 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426D098 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64262154 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        24B @ 0x7F1A6426D3C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642A3C74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64232F34 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6425743C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A6426D400 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6422003C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426C4D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A6426DEAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6426CF10 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64259C78 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6426F318 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A64201F7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64299618 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6426CD08 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A642250A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64211378 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64258FD0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6423418C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642450F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6426BFDC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A642323C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64210DA8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64211060 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A64201254 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6424E5A4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64258DDC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       152B @ 0x7F1A6425DF94 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A6426BC88 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64206E7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6422A7FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A642342AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64292A84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64206098 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A642456E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64262534 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A64233834 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        40B @ 0x7F1A6426D1D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6426D238 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A642568E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A642584E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A64210D74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A642332D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A642A40C4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642904A0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6427F748 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6426BE78 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6425B584 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6428F704 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64256E5C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64299680 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6425DD20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6420FDE8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A64249A64 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6420FC84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64224D54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64201AD8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64262CE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642579EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64245FA8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426D914 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A6428FFE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6428FC40 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A641FF068 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6428FE00 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6428F17C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420FADC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6425652C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64211500 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6420F210 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A642A3074 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6420EF1C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6428389C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        40B @ 0x7F1A6420E9D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6423443C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A642356FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6422A8D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A642A4140 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6420FE50 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A64262D84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642111D8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A642872EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6420F3E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64257554 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6420F330 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64256ACC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64263010 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A642581F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6424E84C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6424E360 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64206194 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A64224CA8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A6426F3A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642A2ECC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6422997C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6428735C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A642334D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       136B @ 0x7F1A6426E4E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A64235954 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64256764 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A6426C164 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6420614C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6420F900 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64205C24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A642110F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64211544 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64206D3C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6426348C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A6428FDB8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64257694 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6428EEAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A642A36F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       128B @ 0x7F1A6422A4F4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64287BD0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64287284 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64258174 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6428EEF8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6420EDD8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6426DC78 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A6426EC84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420EA30 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A6425D95C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A642A3188 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6426238C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64287508 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6428F128 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64206F54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A642326A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64256BB8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64258CF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       184B @ 0x7F1A64244E88 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A6424E764 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A64287D64 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        44B @ 0x7F1A64258944 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A641FDFFC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       160B @ 0x7F1A642222F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6423448C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642117C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6426C57C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6426E134 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6426D970 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64262F58 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64257154 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A64220DB0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6427E094 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6426D468 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64229534 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       128B @ 0x7F1A6424E6DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6428F864 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        28B @ 0x7F1A6426D7E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       184B @ 0x7F1A642A33E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6423358C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64206EE4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6427F6F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642874BC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       184B @ 0x7F1A6423563C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64211900 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64245070 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6426BC24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A642108DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A6423458C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64249FC0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6426C478 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A641FF028 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6420F89C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A642A2C8C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       148B @ 0x7F1A6426B888 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6420EFF8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64259570 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A64222398 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6426259C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6420F4F8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A642953D0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64259C24 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A64299990 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        40B @ 0x7F1A642A2D7C [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A6426DFBC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6424E3F0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64228F64 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A642299CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A641FEFE8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A6423494C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A642A3B44 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6426CA20 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64299EC8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A6422A004 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        20B @ 0x7F1A6425701C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6424E904 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A6426EBD8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       248B @ 0x7F1A6426B9C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       112B @ 0x7F1A6426E990 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420F950 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642110A8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64229114 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       108B @ 0x7F1A64229C58 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        32B @ 0x7F1A642A3E84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       116B @ 0x7F1A64224618 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       164B @ 0x7F1A64235A84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A642575A0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       168B @ 0x7F1A64283268 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64210778 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64233428 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A6424F0E4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64233B1C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6426C740 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A64287AF4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A64259410 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64205B98 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642343AC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420F0B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A64232A6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64210EA0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A64210170 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       104B @ 0x7F1A6425B730 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A64281554 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A6423377C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642624CC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A6428F050 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64234138 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        20B @ 0x7F1A64257038 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642A2E84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        64B @ 0x7F1A642A3CBC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6420F030 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        88B @ 0x7F1A64233B54 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        52B @ 0x7F1A6427E248 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64246D2C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A64229F84 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A64299D9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A6429058C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6425693C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A64287554 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       180B @ 0x7F1A642015C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A64257E74 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        68B @ 0x7F1A6420F068 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A64206A9C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        84B @ 0x7F1A642347C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       132B @ 0x7F1A64283794 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6424E5FC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        96B @ 0x7F1A642803B4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        76B @ 0x7F1A64234F8C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        72B @ 0x7F1A6426D5E0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A64228D18 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        80B @ 0x7F1A6420ECE0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       124B @ 0x7F1A64201E6C [fg_retrieve.odin:74:build_vec()]
+        +++ leak        60B @ 0x7F1A6422A3C0 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        56B @ 0x7F1A642345EC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       140B @ 0x7F1A64234D58 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        92B @ 0x7F1A6422A798 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       120B @ 0x7F1A642621D4 [fg_retrieve.odin:74:build_vec()]
+        +++ leak       144B @ 0x7F1A6425A3E8 [fg_retrieve.odin:74:build_vec()]
+        +++ leak        40B @ 0x7F1A642A2DAC [fg_retrieve.odin:74:build_vec()]
+        +++ leak       100B @ 0x7F1A642102DC [fg_retrieve.odin:74:build_vec()]
+        +++ leak        48B @ 0x7F1A6426D9A8 [fg_retrieve.odin:74:build_vec()]
+
+Finished 1 test in 5m21.92043592s. The test was successful.
+
