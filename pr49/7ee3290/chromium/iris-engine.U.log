@@ -1,0 +1,58 @@
+[   0.002] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.002] sandbox: ON (native: Chromium's own sandbox)
+[   0.005] state: Compositor
+[   0.167] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.209] keymap from Iris's window: 35758 bytes
+[   0.272] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.272] compositor socket: /tmp/xdg/iris-engine-17864/wayland-1
+[   0.274] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.280] state: Session
+[   0.300] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.311] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.343] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.363] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.363] tabs: *[1] "" "http://127.0.0.1:8099/index.html"
+[   0.412] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.414] output: 995x576 scale 1
+[   0.774] parking page: 9B2DC2C28FD5C7FA8B8014439713D785
+[   0.774] state: Ready
+[   0.774] ready: Chromium 160.0.8195.19 (pid 17889)
+[   0.774] target for tab 1 is being made
+[   0.801] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.812] attached: tab 1 session F2B57C550ABFC0A9D4CDE163BCBAF0C2
+[   1.006] stat 1s: capture_frames=4 uploads=4 upload_px=2743360 cdp_total=26 full_uploads=2 shield_seen=0 shield_blocked=0 busy_draw_n=7 busy_draw_ms_avg=47.1 busy_draw_ms_max=61.7 busy_draw_cpu_ms_max=29.8 busy_capture_n=6 busy_capture_ms_avg=35.9 busy_capture_ms_max=62.9 busy_capture_cpu_ms_max=9.1 busy_cdp_n=28 busy_cdp_ms_avg=0.0 busy_cdp_ms_max=0.2 busy_cdp_cpu_ms_max=0.2 busy_tick_n=12 busy_tick_ms_avg=0.7 busy_tick_ms_max=8.1 busy_tick_cpu_ms_max=7.0 cap_wait_ms_avg=107.0 cap_wait_ms_max=396.1 cap_up_ms_avg=1.00 cap_up_ms_max=2.90 cap_present_wait_ms_avg=50.4 cap_rects_per_frame=1.0 cap_px_per_frame=685840 cdp_cmds=26 cdp_events_in=37 cdp_writes=4 cdp_reads=28 cdp_kb_out=8 cdp_kb_in=4 cdp_rtt_ms_avg=121.08 cdp_rtt_ms_max=494.3
+[   1.229] test: tab 1 page has 2 answer functions, title "iris-index" (the title Iris has: "iris-index")
+[   1.265] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+[   1.513] test: tab 1 in front is visible
+[   2.007] stat 1s: capture_frames=2 uploads=2 upload_px=1146240 cdp_total=-16 full_uploads=2 shield_seen=2 shield_blocked=0 busy_draw_n=7 busy_draw_ms_avg=39.6 busy_draw_ms_max=56.9 busy_draw_cpu_ms_max=2.6 busy_capture_n=2 busy_capture_ms_avg=26.3 busy_capture_ms_max=52.3 busy_capture_cpu_ms_max=1.8 busy_cdp_n=6 busy_cdp_ms_avg=14.6 busy_cdp_ms_max=59.0 busy_cdp_cpu_ms_max=4.7 cap_wait_ms_avg=68.0 cap_wait_ms_max=93.4 cap_up_ms_avg=0.25 cap_up_ms_max=0.26 cap_present_wait_ms_avg=36.6 cap_rects_per_frame=1.0 cap_px_per_frame=573120 cdp_cmds=10 cdp_events_in=27 cdp_writes=4 cdp_reads=6 cdp_kb_out=3 cdp_kb_in=6 cdp_rtt_ms_avg=56.91 cdp_rtt_ms_max=165.1
+[   3.008] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-10 full_uploads=2 shield_seen=2 shield_blocked=0 busy_cdp_n=1 busy_cdp_ms_avg=0.0 busy_cdp_ms_max=0.0 busy_cdp_cpu_ms_max=0.0 cdp_cmds=0 cdp_events_in=1 cdp_writes=0 cdp_reads=1 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   4.009] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=2 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   5.009] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=2 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   6.010] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=2 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   6.776] uBO Lite: looking for the newest release
+[   7.482] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=2 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   7.988] uBO Lite: fetching 2026.1204.2038
+[   9.367] uBO Lite 2026.1204.2038 installed
+[   9.369] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=1 full_uploads=2 shield_seen=2 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=18.3 busy_draw_ms_max=18.3 busy_draw_cpu_ms_max=2.5 cdp_cmds=1 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  10.174] extension loaded: ubol id=dljjgblmabfmolfofdkjjjnddfjfafem
+[  10.174] shield engine: Ubol
+[  10.370] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=3 full_uploads=2 shield_seen=2 shield_blocked=0 busy_draw_n=2 busy_draw_ms_avg=18.5 busy_draw_ms_max=19.9 busy_draw_cpu_ms_max=2.3 busy_cdp_n=4 busy_cdp_ms_avg=5.3 busy_cdp_ms_max=21.0 busy_cdp_cpu_ms_max=3.1 cdp_cmds=4 cdp_events_in=9 cdp_writes=3 cdp_reads=4 cdp_kb_out=0 cdp_kb_in=2 cdp_rtt_ms_avg=212.73 cdp_rtt_ms_max=825.8
+[  11.371] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-4 full_uploads=2 shield_seen=2 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  12.372] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=2 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  12.678] extension badge: ubol text=<<declarativeNetRequestActionCount>> title=uBlock Origin Lite
+[  13.373] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=4 full_uploads=2 shield_seen=2 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=19.6 busy_draw_ms_max=19.6 busy_draw_cpu_ms_max=2.0 busy_cdp_n=8 busy_cdp_ms_avg=2.6 busy_cdp_ms_max=20.5 busy_cdp_cpu_ms_max=2.9 cdp_cmds=4 cdp_events_in=9 cdp_writes=4 cdp_reads=8 cdp_kb_out=0 cdp_kb_in=2 cdp_rtt_ms_avg=6.05 cdp_rtt_ms_max=20.9
+[  14.374] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-4 full_uploads=2 shield_seen=2 shield_blocked=0 busy_draw_n=4 busy_draw_ms_avg=17.9 busy_draw_ms_max=19.1 busy_draw_cpu_ms_max=2.1 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  15.380] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=2 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=15.8 busy_draw_ms_max=15.8 busy_draw_cpu_ms_max=1.7 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  16.385] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=2 shield_blocked=0 busy_draw_n=27 busy_draw_ms_avg=17.4 busy_draw_ms_max=22.5 busy_draw_cpu_ms_max=2.0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  16.601] target for tab 2 is being made
+[  16.609] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  16.619] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  16.619] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  16.620] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  16.635] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[2] "" "http://127.0.0.1:8099/shield.html"
+[  16.644] attached: tab 2 session A567FAC05846C6D3F1708573E0EDFC6E
+[  16.760] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[2] "" "http://127.0.0.1:8099/shield.html" loading
+[  16.872] test: tab 2 page has 2 answer functions, title "iris-shield" (the title Iris has: "iris-shield")
+[  16.933] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[2] "iris-shield" "http://127.0.0.1:8099/shield.html"
+[  17.347] test: tab 2 in front is visible
+[  17.386] stat 1s: capture_frames=2 uploads=2 upload_px=1146240 cdp_total=22 full_uploads=3 shield_seen=2 shield_blocked=0 busy_draw_n=18 busy_draw_ms_avg=23.1 busy_draw_ms_max=49.8 busy_draw_cpu_ms_max=2.3 busy_capture_n=2 busy_capture_ms_avg=20.6 busy_capture_ms_max=40.9 busy_capture_cpu_ms_max=2.3 busy_cdp_n=29 busy_cdp_ms_avg=3.5 busy_cdp_ms_max=50.8 busy_cdp_cpu_ms_max=3.2 cap_wait_ms_avg=7818.4 cap_wait_ms_max=15609.5 cap_up_ms_avg=0.57 cap_up_ms_max=0.89 cap_present_wait_ms_avg=20.1 cap_rects_per_frame=1.0 cap_px_per_frame=573120 cdp_cmds=22 cdp_events_in=43 cdp_writes=7 cdp_reads=29 cdp_kb_out=10 cdp_kb_in=7 cdp_rtt_ms_avg=26.63 cdp_rtt_ms_max=55.1

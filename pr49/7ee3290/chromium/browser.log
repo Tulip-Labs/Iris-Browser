@@ -1,0 +1,92 @@
+[1813:1837:1210/110725.814398:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[1813:1837:1210/110725.814648:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1813:1210/110725.816173:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:41] drmGetDevices2() has not found any devices: Permission denied (13)
+[1813:1837:1210/110725.919454:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[1813:1837:1210/110725.919520:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[1813:1837:1210/110725.919581:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[1813:1837:1210/110725.919622:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1837:1210/110725.920016:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1849:1210/110725.921204:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1849:1210/110725.921656:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1849:1210/110725.921699:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1837:1210/110725.945667:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+[1813:1813:1210/110726.086374:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1813:1837:1210/110726.086504:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1813:1210/110726.088213:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1813:1837:1210/110726.090099:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+[1813:1813:1210/110726.103921:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1813:1813:1210/110726.122797:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1813:1837:1210/110726.122927:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1837:1210/110726.123017:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1837:1210/110726.123253:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[1813:1837:1210/110726.123310:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[1813:1813:1210/110726.123359:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1813:1837:1210/110726.123421:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1813:1210/110726.136241:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1813:1813:1210/110726.136310:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type: 
+[1813:1813:1210/110726.140467:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1813:1837:1210/110726.140611:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1813:1210/110726.191368:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1813:1837:1210/110726.191495:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+[1813:1813:1210/110726.223277:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+Hash Manager Error : 1
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+[1813:1837:1210/110841.623848:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1813:1210/110841.624033:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1813:1837:1210/110841.624099:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1813:1210/110841.624181:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Hash Manager Error : 1
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Warning: vkCreateInstance: Found no drivers!
+Warning: vkCreateInstance failed with VK_ERROR_INCOMPATIBLE_DRIVER
+    at CheckVkSuccessImpl (../../third_party/dawn/src/dawn/native/vulkan/VulkanError.cpp:106)
+
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+[1813:1837:1210/110950.449927:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[1813:1813:1210/110950.450051:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.NetworkManager.GetDevices: object_path= /org/freedesktop/NetworkManager: unknown error type: 
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+[1813:1837:1210/110955.689063:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /tmp/xdg/iris-engine-1787/no-session-bus: No such file or directory
+[1813:1813:1210/110955.689605:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+[1860:1907:1210/111006.429848:ERROR:net/socket/ssl_client_socket_impl.cc:946] handshake failed; returned -1, SSL error code 1, net_error -202
+[1860:1907:1210/111006.433104:ERROR:net/socket/ssl_client_socket_impl.cc:946] handshake failed; returned -1, SSL error code 1, net_error -202
+[1860:1907:1210/111006.434843:ERROR:net/socket/ssl_client_socket_impl.cc:946] handshake failed; returned -1, SSL error code 1, net_error -202
+[1860:1907:1210/111006.457868:ERROR:net/socket/ssl_client_socket_impl.cc:946] handshake failed; returned -1, SSL error code 1, net_error -202
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
+[1860:1907:1210/111007.310118:ERROR:net/socket/ssl_client_socket_impl.cc:946] handshake failed; returned -1, SSL error code 1, net_error -202
+[1860:1907:1210/111007.393272:ERROR:net/socket/ssl_client_socket_impl.cc:946] handshake failed; returned -1, SSL error code 1, net_error -202
+[1860:1907:1210/111007.519402:ERROR:net/socket/ssl_client_socket_impl.cc:946] handshake failed; returned -1, SSL error code 1, net_error -202
+Error: unrecognized flag --scavenger_direct_old_allocation
+Try --help for options
