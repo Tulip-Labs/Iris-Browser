@@ -1,0 +1,85 @@
+iris: Iris's own drawing runs on a SOFTWARE renderer (llvmpipe (LLVM 23.1.5, 256 bits)): the window will use a lot of CPU; the Flatpak needs --device=dri and the GL runtime for your GPU (flatpak info shows the runtime's GL extensions)
+ui shots: dawn-start: the goddess is at x 593 y 54, 605 by 630 (room from y 54 to 684)
+ui shots: dawn-start: the Greek key's top line covers 0.966 of its width, longest hole 1 px
+render check: 1280×800 frame, 2612 colours, written to /tmp/ui/dawn-start.ppm
+render check: 1280×800 frame, 941 colours, written to /tmp/ui/dawn-page.ppm
+render check: 1280×800 frame, 3528 colours, written to /tmp/ui/dawn-go.ppm
+render check: 1280×800 frame, 6105 colours, written to /tmp/ui/dawn-settings.ppm
+render check: 1280×800 frame, 6410 colours, written to /tmp/ui/dawn-about.ppm
+ui shots: mist-start: the goddess is at x 593 y 54, 605 by 630 (room from y 54 to 684)
+ui shots: mist-start: the Greek key's top line covers 0.966 of its width, longest hole 1 px
+render check: 1280×800 frame, 1794 colours, written to /tmp/ui/mist-start.ppm
+render check: 1280×800 frame, 886 colours, written to /tmp/ui/mist-page.ppm
+render check: 1280×800 frame, 3582 colours, written to /tmp/ui/mist-go.ppm
+render check: 1280×800 frame, 6436 colours, written to /tmp/ui/mist-settings.ppm
+render check: 1280×800 frame, 6362 colours, written to /tmp/ui/mist-about.ppm
+ui shots: mint-start: the goddess is at x 593 y 54, 605 by 630 (room from y 54 to 684)
+ui shots: mint-start: the Greek key's top line covers 0.966 of its width, longest hole 1 px
+render check: 1280×800 frame, 1675 colours, written to /tmp/ui/mint-start.ppm
+render check: 1280×800 frame, 923 colours, written to /tmp/ui/mint-page.ppm
+render check: 1280×800 frame, 3594 colours, written to /tmp/ui/mint-go.ppm
+render check: 1280×800 frame, 6186 colours, written to /tmp/ui/mint-settings.ppm
+render check: 1280×800 frame, 6034 colours, written to /tmp/ui/mint-about.ppm
+ui shots: citrus-start: the goddess is at x 593 y 54, 605 by 630 (room from y 54 to 684)
+ui shots: citrus-start: the Greek key's top line covers 0.966 of its width, longest hole 1 px
+render check: 1280×800 frame, 2204 colours, written to /tmp/ui/citrus-start.ppm
+render check: 1280×800 frame, 1209 colours, written to /tmp/ui/citrus-page.ppm
+render check: 1280×800 frame, 3858 colours, written to /tmp/ui/citrus-go.ppm
+render check: 1280×800 frame, 6227 colours, written to /tmp/ui/citrus-settings.ppm
+render check: 1280×800 frame, 6029 colours, written to /tmp/ui/citrus-about.ppm
+ui shots: lilac-start: the goddess is at x 593 y 54, 605 by 630 (room from y 54 to 684)
+ui shots: lilac-start: the Greek key's top line covers 0.966 of its width, longest hole 1 px
+render check: 1280×800 frame, 1545 colours, written to /tmp/ui/lilac-start.ppm
+render check: 1280×800 frame, 704 colours, written to /tmp/ui/lilac-page.ppm
+render check: 1280×800 frame, 3390 colours, written to /tmp/ui/lilac-go.ppm
+render check: 1280×800 frame, 6214 colours, written to /tmp/ui/lilac-settings.ppm
+render check: 1280×800 frame, 6146 colours, written to /tmp/ui/lilac-about.ppm
+ui shots: sand-start: the goddess is at x 593 y 54, 605 by 630 (room from y 54 to 684)
+ui shots: sand-start: the Greek key's top line covers 0.966 of its width, longest hole 1 px
+render check: 1280×800 frame, 1465 colours, written to /tmp/ui/sand-start.ppm
+render check: 1280×800 frame, 773 colours, written to /tmp/ui/sand-page.ppm
+render check: 1280×800 frame, 3319 colours, written to /tmp/ui/sand-go.ppm
+render check: 1280×800 frame, 5437 colours, written to /tmp/ui/sand-settings.ppm
+render check: 1280×800 frame, 5432 colours, written to /tmp/ui/sand-about.ppm
+ui shots: sky-start: the goddess is at x 593 y 54, 605 by 630 (room from y 54 to 684)
+ui shots: sky-start: the Greek key's top line covers 0.966 of its width, longest hole 1 px
+render check: 1280×800 frame, 1601 colours, written to /tmp/ui/sky-start.ppm
+render check: 1280×800 frame, 855 colours, written to /tmp/ui/sky-page.ppm
+render check: 1280×800 frame, 3588 colours, written to /tmp/ui/sky-go.ppm
+render check: 1280×800 frame, 6482 colours, written to /tmp/ui/sky-settings.ppm
+render check: 1280×800 frame, 6339 colours, written to /tmp/ui/sky-about.ppm
+ui shots: peach-start: the goddess is at x 593 y 54, 605 by 630 (room from y 54 to 684)
+ui shots: peach-start: the Greek key's top line covers 0.966 of its width, longest hole 1 px
+render check: 1280×800 frame, 1806 colours, written to /tmp/ui/peach-start.ppm
+render check: 1280×800 frame, 957 colours, written to /tmp/ui/peach-page.ppm
+render check: 1280×800 frame, 3591 colours, written to /tmp/ui/peach-go.ppm
+render check: 1280×800 frame, 6145 colours, written to /tmp/ui/peach-settings.ppm
+render check: 1280×800 frame, 6002 colours, written to /tmp/ui/peach-about.ppm
+ui shots: dawn-start-800x600: the Greek key's top line covers 0.967 of its width, longest hole 1 px
+render check: 800×600 frame, 1049 colours, written to /tmp/ui/dawn-start-800x600.ppm
+render check: 800×600 frame, 721 colours, written to /tmp/ui/dawn-page-800x600.ppm
+render check: 800×600 frame, 2626 colours, written to /tmp/ui/dawn-go-800x600.ppm
+render check: 800×600 frame, 3740 colours, written to /tmp/ui/dawn-settings-800x600.ppm
+ui shots: dawn-start-480x640: the Greek key's top line covers 0.973 of its width, longest hole 1 px
+render check: 480×640 frame, 730 colours, written to /tmp/ui/dawn-start-480x640.ppm
+render check: 480×640 frame, 437 colours, written to /tmp/ui/dawn-page-480x640.ppm
+render check: 480×640 frame, 1760 colours, written to /tmp/ui/dawn-go-480x640.ppm
+render check: 480×640 frame, 2652 colours, written to /tmp/ui/dawn-settings-480x640.ppm
+ui shots: idle check: 56 blur(s) up to the first settled frame, none and no new paper in 30 frames without a page frame, exactly 1 blur for the next page frame
+render check: 1280×800 frame, 5609 colours, written to /tmp/ui/dawn-go-intent.ppm
+render check: 1280×800 frame, 4004 colours, written to /tmp/ui/dawn-go-busy-full.ppm
+render check: 1280×800 frame, 2359 colours, written to /tmp/ui/dawn-go-busy-off.ppm
+render check: 1280×800 frame, 3528 colours, written to /tmp/ui/dawn-go-busy-low.ppm
+ui shots: cost per mode, this machine's GL (CI: Mesa software rendering, so an UPPER BOUND, not a GPU's time)
+ui shots: glass off  whole frame (page + chrome with the Go box open, a new page frame each): median 11.72 ms, spread 10.38 to 12.03 (5 samples of 20 frames)
+ui shots: glass low  whole frame (page + chrome with the Go box open, a new page frame each): median 14.78 ms, spread 14.56 to 14.90 (5 samples of 20 frames)
+ui shots: glass low  the blur alone, 1280x800 scene: median 2.28 ms, spread 2.23 to 2.39
+ui shots: glass full whole frame (page + chrome with the Go box open, a new page frame each): median 17.69 ms, spread 15.55 to 17.96 (5 samples of 20 frames)
+ui shots: glass full the blur alone, 1280x800 scene: median 3.58 ms, spread 3.57 to 4.36
+ui shots: BUDGET glass low, whole frame, new look                           median 12.95 ms (spread 12.77 to 13.02)
+ui shots: BUDGET glass low, whole frame, old sheet only                     median 13.45 ms (spread 13.35 to 13.47)
+ui shots: BUDGET glass low, whole frame, no caustic only                    median 12.93 ms (spread 12.75 to 13.22)
+ui shots: BUDGET glass low, whole frame, no icons only                      median 12.90 ms (spread 12.83 to 13.04)
+ui shots: BUDGET glass low, whole frame, first glass's look (all three old) median 13.43 ms (spread 13.31 to 13.44)
+ui shots: BUDGET the new look costs -0.48 ms more than the first glass's look (-3.6%); same run, same scene, 5 interleaved samples of 20 frames
+ui shots: ok
