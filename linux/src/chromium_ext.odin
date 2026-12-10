@@ -46,7 +46,12 @@ ext_probe :: proc() {
 				engine_log("ext probe: sway placed the newest window: %v", ok)
 			})
 		}, nil)
-		after(5000, proc(_: rawptr) { ext_probe_targets() }, nil)
+		after(5000, proc(_: rawptr) {
+			ext_probe_targets()
+			cdp_send("", "Extensions.getExtensions", "", proc(r: ^Cdp_Reply, _: rawptr) {
+				engine_log("ext probe: Extensions.getExtensions after the load: ok=%v %s", r.ok, r.ok ? r.result : r.message)
+			})
+		}, nil)
 	})
 	// the same folder as a MV2-or-MV3 question: the manifest's own version is in the folder
 	if mv2 := env("IRIS_EXT_PROBE_MV2"); len(mv2) > 0 {
@@ -65,9 +70,8 @@ ext_probe :: proc() {
 			t, _ := e.(json.Object)
 			url, _ := t["url"].(json.String)
 			kind, _ := t["type"].(json.String)
-			if strings.has_prefix(string(url), "chrome-extension://") {
-				engine_log("ext probe: target %s %s", kind, url)
-			}
+			id, _ := t["targetId"].(json.String)
+			engine_log("ext probe: target %s %s %s", kind, id, url)
 		}
 		engine_log("ext probe: %d targets in all", len(arr))
 	})

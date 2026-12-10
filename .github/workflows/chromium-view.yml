@@ -169,7 +169,7 @@ jobs:
           # a server with a certificate Chromium does not trust, for the interstitial
           (cd /tmp/certsite && openssl s_server -accept 8443 -cert cert.pem -key key.pem -HTTP > $OUT/cert-server.log 2>&1 &)
           sleep 1
-          curl -sik --max-time 5 https://127.0.0.1:8443/index.html > $OUT/cert-curl.txt 2>&1
+          curl -vsik --http1.1 --max-time 5 https://127.0.0.1:8443/index.html > $OUT/cert-curl.txt 2>&1; openssl version >> $OUT/cert-curl.txt
           # ---- helpers
           GKLOG=$OUT/iris-engine.log
           FAILS=0; RESULTS=$OUT/results.txt; : > $RESULTS
@@ -622,7 +622,7 @@ jobs:
           check "C2. once you chose to see it, it is let through for that host, in the sandboxed tab" waitfor 30 grep -q 'let through, by your choice in this sandboxed tab' $GKLOG
           check "C3. and the page shows (its title is in the tab list)" waitfor 30 bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q iris-cert"
           check "C4. the sandbox is a browser context of its own" grep -q 'browser context for space iris-sandbox' $GKLOG
-          say "  what the certificate server sends (curl -ik): $(head -c 300 $OUT/cert-curl.txt | tr '\r\n' '  ')"
+          say "  what the certificate server sends (curl -ik): $(head -c 1500 $OUT/cert-curl.txt | tr '\r\n' '  ')"
           say "  $(grep -E 'certificate error' $GKLOG | cut -c1-200 | tr '\n' ' ')"
 
           # (the private block comes last: once a private tab has been in front, what is typed opens a private tab until a space is chosen)
@@ -777,7 +777,7 @@ jobs:
           say "  $(grep 'ext probe' $GKLOG | cut -c1-300)"
           NESTED=$XDG_RUNTIME_DIR/iris-engine-$IRIS
           SWIPC=$(ls $NESTED/sway-ipc.*.sock 2>/dev/null | head -1)
-          say "  the nested compositor's windows: $(swaymsg -r -s "$SWIPC" -t get_tree 2>&1 | grep -oE '"(app_id|name|type|floating|fullscreen_mode|focused)": ("[^"]*"|[a-z0-9]+)|"(width|height|x|y)": [0-9]+' | tr '\n' ' ' | cut -c1-1800)"
+          say "  the nested compositor's windows: $(swaymsg -r -s "$SWIPC" -t get_tree 2>&1 | tr -d '\n ' | grep -oE '"(app_id|name|floating|fullscreen_mode)":("[^"]*"|[a-z0-9]+)|"window_rect":\{[^}]*\}' | tr '\n' ' ' | cut -c1-1800)"
           shot ext-popup
           loadurl http://127.0.0.1:8099/next.html
           probe "X2. a content script of the extension ran in a page opened after it (it sent the page's title)" waitfor 20 ev_since_start 'cs=iris-next'

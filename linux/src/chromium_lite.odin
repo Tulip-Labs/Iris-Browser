@@ -240,8 +240,9 @@ lite_schedule :: proc() {
 		g.life = .Frozen
 		lite.frozen_n += 1
 		cdp_fire(g.session, "Page.setWebLifecycleState", `{"state":"frozen"}`)
-		// the page's JavaScript memory is given back as far as it can be
-		cdp_fire(g.session, "Memory.forciblyPurgeJavaScriptMemory", "")
+		// (not Memory.forciblyPurgeJavaScriptMemory here: it simulates Chromium's out-of-memory
+		// intervention, which stops the page for good: after the wake no timer ran and no script
+		// could be evaluated ("Cannot find default execution context"), measured on the CI runner)
 		engine_log("tab %d frozen (out of sight)", t.id)
 	}, t)
 }
@@ -299,6 +300,9 @@ lite_wake :: proc(g: ^Cr_Tab) {
 	clear(&g.children)
 	set_str(&g.target_id, "")
 	set_str(&g.session, "")
+	// the page made again has a main frame of its own: the old one's id would hide its loading events
+	set_str(&g.main_frame, "")
+	g.iso_ctx = 0
 	g.created, g.attached, g.fetch_on, g.busy = false, false, false, false
 	g.life = .Discarded
 	lite.discarded_n += 1
