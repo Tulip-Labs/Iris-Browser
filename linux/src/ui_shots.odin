@@ -152,6 +152,14 @@ import gl "vendor:OpenGL"
 		frames(6, t)
 		// (the artwork needs 0.26 of its full scale, about 33 rows by 85 columns of grid: a smaller window keeps the page for the words, by design)
 		if t.w >= 1000 && t.h >= 700 do expect(iris_art_drawn > before, fmt.tprintf("%s: the start page drew no goddess (chat has %d messages)", name, len(chat_cur().msgs)))
+		if iris_art_drawn > before {
+			// invariant: she is whole, under the header and above the bottom pane, inside the window
+			bx := iris_art_box
+			lw, lh := f32(t.w) / t.scale, f32(t.h) / t.scale
+			floor := f32(int(lh / CH) - 6) * CH
+			fmt.printfln("ui shots: %s: the goddess is at x %.0f y %.0f, %.0f by %.0f (room from y %.0f to %.0f)", name, bx.x, bx.y, bx.z, bx.w, 3 * CH, floor)
+			expect(bx.x >= 0 && bx.x + bx.z <= lw + 0.5 && bx.y >= 3 * CH - 0.5 && bx.y + bx.w <= floor + 0.5, fmt.tprintf("%s: the goddess leaves her room", name))
+		}
 		check_poster(t, name)
 	case .Page:
 		frames(6, t)
@@ -287,6 +295,7 @@ ui_shots :: proc(dir: string) -> int {
 		}
 	}
 	// ---- three window sizes (the default theme)
+	set_theme(.Dawn)
 	for sz, i in ([2]Target{mid, small}) {
 		nm := i == 0 ? "800x600" : "480x640"
 		for sc in ([?]Scene{.Start, .Page, .Go, .Settings}) {

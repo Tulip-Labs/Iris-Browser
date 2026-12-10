@@ -20,6 +20,8 @@ iris_art_colours :: proc() -> Iris_Art_Colours { return iris_art_colours_for_the
 
 /// how many times her glyphs were issued (a check: the start page and About must draw her)
 iris_art_drawn: u64
+/// the figure's box when last drawn (x, y, w, h; logical pixels), for the check that she is whole
+iris_art_box: [4]f32
 
 @(private="file") Art_Run :: struct {
 	row, slot: int,
@@ -104,7 +106,10 @@ iris_art_draw :: proc(pose_id: string, rect: [4]f32, colours: Iris_Art_Colours) 
 	for run in ad.runs {
 		draw_shaped(run.s, x0, y0 + f32(run.row) * ch + base, iris_slot_colour(colours, u8(run.slot)))
 	}
-	if len(ad.runs) > 0 do iris_art_drawn += 1
+	if len(ad.runs) > 0 {
+		iris_art_drawn += 1
+		iris_art_box = {x0, y0, fw, fh}
+	}
 }
 
 // invariant: every theme of the UI has its own entry in IRIS_THEMES and its own pose that

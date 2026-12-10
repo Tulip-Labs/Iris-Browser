@@ -653,7 +653,8 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		hero_cols := int(hero_px / CW) + 1
 		x := nc >= 80 ? 4 : 2
 		tw := nc - x - hero_cols - 3
-		if show_hero do iris_art_draw(iris_art_pose(), {f32(nc) * CW - hero_px, 0, hero_px, f32(nr) * CH}, iris_art_colours())
+		// the whole figure, between the header (rows 0 to 2) and the bottom pane (from row nr - 6)
+		if show_hero do iris_art_draw(iris_art_pose(), {f32(nc) * CW - hero_px, 3 * CH, hero_px, f32(nr - 9) * CH}, iris_art_colours())
 		poster = {}
 		y := max(3, (nr - 34) / 3)
 		put(x, y, "ΙΡΙΣ  ΑΓΓΕΛΟΣ", tk.gold)
