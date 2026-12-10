@@ -171,9 +171,12 @@ unlock :: proc(fd: linux.Fd) {
 }
 
 /// a file for writing a download or an extracted file: created or truncated, readable by you alone until it is finished
-create_file :: proc(p: string, append_to := false) -> (linux.Fd, bool) {
+create_file :: proc(p: string, append_to := false, exclusive := false) -> (linux.Fd, bool) {
 	flags := linux.Open_Flags{.WRONLY, .CREAT, .CLOEXEC}
 	if !append_to do flags += {.TRUNC}
+	// exclusive: the name must be new and is never a link (nothing is written through one)
+	if exclusive do flags += {.EXCL, .NOFOLLOW}
+	if exclusive do flags -= {.TRUNC}
 	fd, err := linux.open(cstr(p), flags, {.IRUSR, .IWUSR})
 	if err != .NONE do return -1, false
 	if append_to do linux.lseek(fd, 0, .END)

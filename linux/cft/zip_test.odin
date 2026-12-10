@@ -93,3 +93,56 @@ test_zip_names :: proc(t: ^testing.T) {
 }
 
 _ :: os
+
+/// Invariant: an entry never writes more bytes than its directory entry declares.
+/// A zip whose directory under-states a file (a bomb, or damage) must stop at the
+/// declared size, not fill the disk and only then notice.
+@(test)
+test_zip_never_writes_past_declared_size :: proc(t: ^testing.T) {
+	dir := test_dir("zip3")
+	defer remove_all(dir)
+	lying := make([]u8, len(MINI_ZIP))
+	defer delete(lying)
+	copy(lying, MINI_ZIP)
+	// find a deflated file in the central directory and declare it one byte smaller
+	name, declared := "", u64(0)
+	for i := 0; i + 46 < len(lying); i += 1 {
+		if u32le(lying, i) != 0x02014b50 do continue
+		method, usize := u16le(lying, i + 10), u32le(lying, i + 24)
+		nlen := int(u16le(lying, i + 28))
+		if method == 8 && usize > 64 && i + 46 + nlen <= len(lying) {
+			name = string(lying[i + 46:i + 46 + nlen])
+			declared = u64(usize) - 1
+			put := u32(declared)
+			lying[i + 24], lying[i + 25], lying[i + 26], lying[i + 27] = u8(put), u8(put >> 8), u8(put >> 16), u8(put >> 24)
+			break
+		}
+	}
+	testing.expect(t, name != "", "the mini zip has a deflated file to lie about")
+	z, err := zip_open(write_mini(dir, lying))
+	defer zip_close(&z)
+	testing.expect_value(t, err, "")
+	out := path(dir, "out")
+	mkdir_all(out)
+	e := zip_extract(&z, out)
+	testing.expect(t, e != "", "a file bigger than its directory says is refused")
+	testing.expect(t, u64(max(file_size(path(out, name)), 0)) <= declared, "no byte past the declared size reached the disk")
+}
+
+/// Invariant: nothing is written through a link or over a file made earlier: a
+/// zip that names the same path twice is refused, not followed.
+@(test)
+test_create_file_exclusive_refuses_existing_and_links :: proc(t: ^testing.T) {
+	dir := test_dir("excl")
+	defer remove_all(dir)
+	a := path(dir, "a")
+	fd, ok := create_file(a, exclusive = true)
+	testing.expect(t, ok, "the first one is made")
+	linux.close(fd)
+	_, again := create_file(a, exclusive = true)
+	testing.expect(t, !again, "the same name again is refused")
+	l := path(dir, "l")
+	testing.expect(t, linux.symlink(cstr("a"), cstr(l)) == .NONE)
+	_, through := create_file(l, exclusive = true)
+	testing.expect(t, !through, "a link is not written through")
+}

@@ -217,10 +217,19 @@ zip_open :: proc(file: string) -> (z: Zip, err: string) {
 	into:    ^[dynamic]u8, // symlink targets are kept in memory
 	progress: proc(user: rawptr, bytes: u64),
 	puser:   rawptr,
+	left:    u64, // the bytes this entry may still write: what its directory entry declared
+	over:    bool, // it tried to write more than that
 }
 
 @(private) out_write :: proc(user: rawptr, data: []u8) -> bool {
 	o := cast(^Out)user
+	// the invariant: an entry never writes past the size its directory declares, so
+	// a lying or damaged zip stops at once instead of filling the disk first
+	if u64(len(data)) > o.left {
+		o.over = true
+		return false
+	}
+	o.left -= u64(len(data))
 	if o.into != nil {
 		if len(o.into) + len(data) > 4096 do return false
 		append(o.into, ..data)
@@ -247,14 +256,19 @@ zip_open :: proc(file: string) -> (z: Zip, err: string) {
 			if got == 0 do break
 			crc = crc32_update(crc, buf[:got])
 			n += u64(got)
-			if !out_write(out, buf[:got]) do return "the file could not be written (the disk is full?)", false
+			if !out_write(out, buf[:got]) {
+				if out.over do return "a file in the zip is bigger than its directory says", false
+				return "the file could not be written (the disk is full?)", false
+			}
 		}
 	} else {
 		e: Inflate_Error
 		n, crc, e = inflate(inf, Source{entry_fill, rawptr(&rd)}, out_write, out)
 		switch e {
 		case .None:
-		case .Sink_Failed: return "the file could not be written (the disk is full?)", false
+		case .Sink_Failed:
+			if out.over do return "a file in the zip is bigger than its directory says", false
+			return "the file could not be written (the disk is full?)", false
 		case .Truncated: return "a file in the zip is cut short", false
 		case .Bad_Block, .Bad_Code, .Bad_Distance: return "a file in the zip is damaged", false
 		}
@@ -288,16 +302,16 @@ zip_extract :: proc(z: ^Zip, dest: string, progress: proc(user: rawptr, bytes: u
 		if ent.mode & 0o170000 == 0o120000 {
 			buf: [dynamic]u8
 			defer delete(buf)
-			o := Out{fd = -1, into = &buf}
+			o := Out{fd = -1, into = &buf, left = ent.usize}
 			if msg, ok := entry_data(z, &ent, inf, &o); !ok do return msg
 			t := string(buf[:])
 			if !link_target_ok(t) do return "the zip has a link that leaves its folder"
 			if linux.symlink(cstr(t), cstr(target)) != .NONE do return "a link could not be made"
 			continue
 		}
-		fd, ok := create_file(target)
-		if !ok do return "a file could not be created"
-		o := Out{fd = fd, progress = progress, puser = user}
+		fd, ok := create_file(target, exclusive = true)
+		if !ok do return "a file could not be created (or the zip names a path twice)"
+		o := Out{fd = fd, progress = progress, puser = user, left = ent.usize}
 		msg, good := entry_data(z, &ent, inf, &o)
 		if good && linux.fsync(fd) != .NONE {
 			msg, good = "the file could not reach the disk", false
