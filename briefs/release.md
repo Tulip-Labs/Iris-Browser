@@ -1,0 +1,2 @@
+# release-candidate and release-gate
+Open a non-draft PR iris5 -> main with the standard body, wait for green, build the Flatpak from the PR head and smoke-install it (Weston), summarise measured numbers vs unverified. STOP at the gate: only Cesar's explicit go in the live chat allows merging to main and dispatching .github/workflows/release-cef.yml with inputs[tag]=cef-v5.0.0 (tags are never pushed; the release must not become repo 'latest'). After release: verify assets (Iris-Cef-x86_64.flatpak, SHA256SUMS) and install command.

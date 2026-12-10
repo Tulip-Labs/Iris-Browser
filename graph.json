@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "repo": "Tulip-Labs/Iris-Browser",
+  "updated": "2026-12-09",
+  "nodes": [
+    {"id": "engine-green", "title": "Chromium engine (CDP over a pipe) green in CI, rebased on main", "branch": "chromium-engine", "deps": [], "status": "running", "owner": "agent ac214dcc612948ce6", "accept": ["Chromium view", "Linux"], "brief": "briefs/engine.md", "est": 3},
+    {"id": "ui-remake", "title": "UI: light only, gradient + grid, liquid glass, SVG icons, 8 themes, Go box fix", "branch": "chromium-ui", "deps": [], "status": "running", "owner": "agent ab2248537a30762fc", "accept": ["Linux", "UI glass", "Terminal"], "brief": "briefs/ui.md", "est": 4},
+    {"id": "art-poses", "title": "Goddess Iris: 8 SVG poses, adaptive ASCII renderer, site themes", "branch": "iris-art", "deps": [], "status": "running", "owner": "agent a7cfd289cbe06b317", "accept": ["Iris art"], "brief": "briefs/art.md", "est": 3},
+    {"id": "fgemma-real", "title": "FunctionGemma works: held-out eval >= 85%, grammar, retrieval, warm model, wired", "branch": "fgemma-real2", "deps": [], "status": "running", "owner": "agent a24af9ea3981cb4a2", "accept": ["FunctionGemma"], "brief": "briefs/fgemma.md", "est": 4},
+    {"id": "ship-finish", "title": "Chromium fetcher, Flatpak without Firefox, sandbox decision, 5.0.0 notes", "branch": "chromium-ship", "deps": [], "status": "todo", "owner": "agent a8def00382ef2d6f3 (resume)", "accept": ["Linux", "Site", "Chromium fetch (live)"], "brief": "briefs/ship.md", "est": 1},
+    {"id": "engine-extensions", "title": "Extensions: install paths proven on the real build, list UI, toolbar actions, popups as panes", "branch": "chromium-engine", "deps": ["engine-green"], "status": "todo", "owner": "", "accept": ["Chromium view"], "brief": "briefs/extensions.md", "est": 4},
+    {"id": "engine-perf", "title": "Perf vs stock Chromium: measured, optimised, honest", "branch": "chromium-engine", "deps": ["engine-green"], "status": "todo", "owner": "", "accept": ["Perf vs stock"], "brief": "briefs/perf.md", "est": 4},
+    {"id": "art-into-ui", "title": "Swap the art stub for iris_art in the UI (start page, About, themes)", "branch": "iris5", "deps": ["ui-remake", "art-poses"], "status": "todo", "owner": "", "accept": ["UI glass", "Iris art"], "brief": "briefs/integrate.md", "est": 1},
+    {"id": "integrate-core", "title": "Merge main + ui + art + engine + ship + fgemma into iris5, all CI green", "branch": "iris5", "deps": ["engine-green", "ui-remake", "art-poses", "fgemma-real", "ship-finish"], "status": "todo", "owner": "", "accept": ["Linux", "Chromium view", "UI glass", "Iris art", "FunctionGemma", "Site", "Terminal"], "brief": "briefs/integrate.md", "est": 3},
+    {"id": "integrate-extras", "title": "Bring extensions and perf into iris5", "branch": "iris5", "deps": ["integrate-core", "engine-extensions", "engine-perf"], "status": "todo", "owner": "", "accept": ["Chromium view", "Perf vs stock"], "brief": "briefs/integrate.md", "est": 1},
+    {"id": "verify-screens", "title": "Screenshots of all 8 themes, poses, Go box, settings, extensions, on iris5; look at each", "branch": "iris5", "deps": ["integrate-core", "art-into-ui"], "status": "todo", "owner": "", "accept": ["UI glass"], "brief": "briefs/verify.md", "est": 1},
+    {"id": "release-candidate", "title": "PR iris5 -> main (not draft), CI green, flatpak built and smoke-installed", "branch": "iris5", "deps": ["integrate-extras", "verify-screens"], "status": "todo", "owner": "", "accept": ["Linux", "Chromium view", "Site", "Terminal"], "brief": "briefs/release.md", "est": 1},
+    {"id": "release-gate", "title": "Cesar says go: merge to main and dispatch release-cef.yml with tag cef-v5.0.0", "branch": "", "deps": ["release-candidate"], "status": "human", "owner": "Cesar", "accept": [], "gate": "needs Cesar's explicit go in the live chat; a scheduled tick never publishes (the updater would push 5.0.0 to every install)", "brief": "briefs/release.md", "est": 0},
+    {"id": "files-app", "title": "Files app: open and upload only", "branch": "", "deps": ["release-gate"], "status": "backlog", "owner": "", "accept": [], "brief": "", "est": 6},
+    {"id": "distro-image", "title": "Silverblue-style image in Actions: KDE/niri options, Iris, terminal, files, no store, fast Odin login, installer, distrobox", "branch": "", "deps": ["files-app"], "status": "backlog", "owner": "", "accept": [], "brief": "", "est": 20},
+    {"id": "android-shell", "title": "Android Iris Shell launcher (needs special permissions: flag when started)", "branch": "", "deps": ["release-gate"], "status": "backlog", "owner": "", "accept": [], "brief": "", "est": 10}
+  ]
+}
