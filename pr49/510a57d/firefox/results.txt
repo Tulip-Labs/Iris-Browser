@@ -1,0 +1,125 @@
+browser: firefox (/opt/browser/firefox/firefox)
+PASS  engine ready (compositor, browser, Marionette session)
+PASS  the page loaded in Zen/Firefox (the server saw it)
+page rect: x=261 y=90 w=995 h=576 scale=1.000
+PASS  page rect has a size
+  orange bar in the page rect: fraction=1.0000
+PASS  1. the page shows in the page rect (the orange bar of the test page)
+  1px stripes in Iris's window: hard=6096 soft=0 hard_share=1.0000
+METRIC stripes_hard_share=1.0000
+PASS  2a. 1px black/white stripes stay hard (hard_share >= 0.95)
+  square edges: hard=120 soft=0 hard_share=1.0000
+PASS  2b. a black square on white has no grey edge pixels (soft <= 4)
+  Iris window against the nested compositor's own screenshot: mean_abs_diff=0.000 exactly_equal=1.0000 strongly_different=0.0000
+METRIC iris_vs_nested_mean_abs_diff=0.000 exactly_equal=1.0000
+PASS  2c. Iris's page rect equals the browser's own pixels (mean diff <= 1.5, 97% identical)
+PASS  3a. a click into the field reaches the page (focus event)
+METRIC click_to_page_event_s=0.049
+PASS  3b. typing reaches the field (the page saw: hello iris)
+  the field's pixels in Iris's window before and after typing: changed=0.0906
+PASS  3c. the typed text is drawn in Iris's window (the field's pixels changed)
+PASS  3d. a click on the link navigates (the next page loaded)
+METRIC click_to_next_page_loaded_s=0.142
+PASS  3e. the new page is drawn (green)
+PASS  3f. the filter test page loaded and reported
+  the page saw: 1796875801.877 filter=adscript=0,clean=1,adbanner_hidden=1
+PASS  3g. the add-on blocked the ad script (it never ran), the clean script ran
+PASS  3h. the add-on hid the ad banner (cosmetic filter)
+PASS  3i. the ad script never reached the server
+PASS  3j. Iris learned of the block through the shared-memory ring
+  the bridge's filter service: port 38977, {"asked":21,"blocked":1}
+PASS  3k. the bridge answers a filter question directly (1 = block)
+bridge log:
+[bridge] filter engine: built
+[bridge] listening for Iris on 54767, filter service on 38977, browser on 57295
+[bridge] Marionette is up
+[bridge] Addon:Install ok
+tabs now: [  11.594] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+PASS  4a. the tab list has the open tab (title and url)
+PASS  4a2. a page script reaches the tab on screen (Marionette's handle of it)
+PASS  4b. a new tab is listed
+PASS  4c. the new tab navigated (scroll.html loaded)
+tabs now: [  14.745] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+PASS  4d. both tabs are listed with their titles
+PASS  4e. switching to the first tab selects it (it is the current one in the list)
+PASS  4f. and the green page is what the window shows
+  the scroll page is tab 3 in the list
+PASS  4g. switching back shows the second tab's page (red band of scroll.html)
+PASS  5a. the wheel scrolls the page (the page reports scrollY > 0)
+  page pixels before and after the wheel: changed=0.7490
+PASS  5b. and the new position is drawn (the page's pixels changed)
+scrollY events: 1796875813.442 scrollY=660
+sidebar: [  14.480] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+page rect with the sidebar: x=261 y=90 w=995 h=576
+PASS  S1. a wide window (1280 px) shows the expanded sidebar
+PASS  S2. the page starts right of the sidebar (x >= 200)
+  sidebar rows: tabs=3 first_row=7 new_row=36 close_col=23 fold_col=22
+PASS  S3. a click on the first row in the sidebar switches to that tab
+PASS  S4. a click on the third row switches to the scroll tab
+PASS  S5. the fold button collapses the list to a strip
+page rect with the strip: x=75 w=1182
+PASS  S6. the page grows into the room (x < 100)
+  sidebar area, wide against strip: changed=0.7230
+PASS  S7. the sidebar area looks different folded (the list is drawn)
+PASS  S8. the strip's button expands it again
+PASS  S9. at 960x700 the sidebar is Wide (by width)
+  960x700: [  28.899] sidebar: mode=Wide cols=26 first_row=7 new_row=30 close_col=23 fold_col=22 tabs=3  page rect x=261 w=679
+PASS  S9. at 760x600 the sidebar is Strip (by width)
+  760x600: [  34.958] sidebar: mode=Strip cols=6 first_row=7 new_row=25 close_col=3 fold_col=3 tabs=3  page rect x=75 w=660
+PASS  S10. back at 1280x800 the sidebar is expanded again
+PASS  S11. the close mark on a row closes that tab
+PASS  S12. the new tab row opens a tab
+tabs now: [  51.196] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
+PASS  4h. closing a tab removes it from the list
+scrolling test lasted 5 s
+  CPU during the first 4 s of the scroll, per process (one core is 100%), on 4 cores:
+      222.8% iris(2182)
+      25.5% firefox-bin(2206)
+      3.0% sway(2188)
+      2.5% Isolated Web Co(2496)
+      1.0% WebExtensions(2318)
+      0.8% sway(2146)
+      0.2% ipc_bridge(2205)
+      0.0% forkserver(2298)
+    total_cpu_percent=255.75 over 4.0s, 16 processes
+6a. scrolling page (150 wheel steps): seconds=5 uploads_per_s=50.6 capture_frames_per_s=50.6 upload_mpx_per_s=29.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC scroll seconds=5 uploads_per_s=50.6 capture_frames_per_s=50.6 upload_mpx_per_s=29.00 latency_ms_avg=0.0 latency_ms_max=0.0
+PASS  6a. frames reached Iris while scrolling (uploads_per_s >= 3)
+  steady scrolling (without the first and last second of the window): 57.3 peak=60 lines=3 uploads/s into Iris (target 55)
+METRIC scroll_steady_uploads_per_s=57.3 peak=60 lines=3
+PASS  6a2. steady scrolling reaches Iris at 40 uploads/s or more (the target is 55, reported above)
+  while scrolling, the page's own requestAnimationFrame ticked 62.0 times/s (the page's refresh rate under load; Iris got 50.6 uploads/s)
+METRIC scroll_page_raf_fps=62.0
+  where the time goes: cap_wait_ms_avg=30.8 cap_upload_ms_avg=0.19 cap_upload_ms_max=0.3 present_wait_ms_avg=10.2 px_per_frame=573120 iris_draws_per_s=50.4 draw_ms_avg=11.4 draw_ms_max=17.3 draw_cpu_ms_max=0.3 capture_work_ms_max=18.3 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC scroll_timings cap_wait_ms_avg=30.8 cap_upload_ms_avg=0.19 cap_upload_ms_max=0.3 present_wait_ms_avg=10.2 px_per_frame=573120 iris_draws_per_s=50.4 draw_ms_avg=11.4 draw_ms_max=17.3 draw_cpu_ms_max=0.3 capture_work_ms_max=18.3 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+6b. canvas animation (requestAnimationFrame): seconds=8 uploads_per_s=61.5 capture_frames_per_s=61.5 upload_mpx_per_s=14.17 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC anim seconds=8 uploads_per_s=61.5 capture_frames_per_s=61.5 upload_mpx_per_s=14.17 latency_ms_avg=0.0 latency_ms_max=0.0
+  the page itself drew 61.9 frames/s (software WebRender in the nested compositor)
+METRIC anim_page_raf_fps=61.9
+PASS  6b. the animation reaches Iris (uploads_per_s >= 3)
+  where the time goes: cap_wait_ms_avg=14.7 cap_upload_ms_avg=0.11 cap_upload_ms_max=0.2 present_wait_ms_avg=7.2 px_per_frame=230400 iris_draws_per_s=59.6 draw_ms_avg=11.3 draw_ms_max=19.9 draw_cpu_ms_max=0.3 capture_work_ms_max=13.0 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC anim_timings cap_wait_ms_avg=14.7 cap_upload_ms_avg=0.11 cap_upload_ms_max=0.2 present_wait_ms_avg=7.2 px_per_frame=230400 iris_draws_per_s=59.6 draw_ms_avg=11.3 draw_ms_max=19.9 draw_cpu_ms_max=0.3 capture_work_ms_max=13.0 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+INFO  animation: 61.5 uploads/s into Iris, the page drew 61.9 frames/s (target 55)
+6c. video (VP9 webm, 30 fps, 640x360): seconds=8 uploads_per_s=30.0 capture_frames_per_s=30.0 upload_mpx_per_s=6.91 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC video seconds=8 uploads_per_s=30.0 capture_frames_per_s=30.0 upload_mpx_per_s=6.91 latency_ms_avg=0.0 latency_ms_max=0.0
+  video events: 1796875877.492 videoframes=330&dropped=1&t=4.96
+PASS  6c. the video plays and reaches Iris (uploads_per_s >= 3)
+  where the time goes: cap_wait_ms_avg=21.1 cap_upload_ms_avg=0.11 cap_upload_ms_max=0.1 present_wait_ms_avg=12.1 px_per_frame=230400 iris_draws_per_s=30.0 draw_ms_avg=11.4 draw_ms_max=19.7 draw_cpu_ms_max=0.4 capture_work_ms_max=20.6 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC video_timings cap_wait_ms_avg=21.1 cap_upload_ms_avg=0.11 cap_upload_ms_max=0.1 present_wait_ms_avg=12.1 px_per_frame=230400 iris_draws_per_s=30.0 draw_ms_avg=11.4 draw_ms_max=19.7 draw_cpu_ms_max=0.4 capture_work_ms_max=20.6 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+6d. UI loop stalls, a still window for 4 s: ui_stall_ms_max=14.4 stalls_over_16ms=0 ticks=649
+  what the thread was doing: cap_wait_ms_avg=20.9 cap_upload_ms_avg=0.11 cap_upload_ms_max=0.2 present_wait_ms_avg=12.4 px_per_frame=230400 iris_draws_per_s=30.0 draw_ms_avg=11.5 draw_ms_max=14.1 draw_cpu_ms_max=0.4 capture_work_ms_max=15.1 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+6d. UI loop stalls, during the 6 s navigation and typing in the address field: ui_stall_ms_max=31.9 stalls_over_16ms=9 ticks=1052
+  what the thread was doing: cap_wait_ms_avg=29.6 cap_upload_ms_avg=0.13 cap_upload_ms_max=0.4 present_wait_ms_avg=4.1 px_per_frame=236990 iris_draws_per_s=23.3 draw_ms_avg=13.7 draw_ms_max=22.0 draw_cpu_ms_max=2.2 capture_work_ms_max=14.4 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC ui_stall_navigating_work cap_wait_ms_avg=29.6 cap_upload_ms_avg=0.13 cap_upload_ms_max=0.4 present_wait_ms_avg=4.1 px_per_frame=236990 iris_draws_per_s=23.3 draw_ms_avg=13.7 draw_ms_max=22.0 draw_cpu_ms_max=2.2 capture_work_ms_max=14.4 marionette_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC ui_stall_still ui_stall_ms_max=14.4 stalls_over_16ms=0 ticks=649
+METRIC ui_stall_navigating ui_stall_ms_max=31.9 stalls_over_16ms=9 ticks=1052
+PASS  6d. the slow page loaded in the end
+PASS  6e. the window thread was never held up for 100 ms or more by the navigation (max stall of a 4 ms timer)
+  longest single piece of non-drawing work on the window thread (browser answers, bridge events, tick): 0.1 ms of CPU (0.1 ms of wall time, which includes the thread waiting for a core on a busy runner)
+METRIC ui_nondraw_cpu_ms_max=0.1
+METRIC ui_nondraw_wall_ms_max=0.1
+PASS  6e2. the browser's answers, the bridge's events and the tick never take 5 ms of CPU on the window thread
+PASS  6e3. the window thread's timer is never late by more than three frames (50 ms) during the navigation (a draw on llvmpipe takes 11-20 ms and the stats run waits for it with glFinish)
+capture: [   0.354] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+PASS  6f. no glReadPixels call in the Gecko engine's sources
+PASS  6g. the frames came by shared memory with damage (not the whole screen each time)
