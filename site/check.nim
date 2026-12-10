@@ -5,18 +5,28 @@
 ##                                              google-chrome), drives it through the DevTools protocol and
 ##                                              writes screenshots and a report into SHOTS
 ##
-## What the render checks. The page reports on its portrait box (data-cols, data-rows, data-frame,
-## data-ink: how many of the canvas's sampled pixels are not the background); the rest is read
+## What the files check: the pages and the stylesheet are there and have no em dash; there is no
+## dark mode anywhere (no prefers-color-scheme, no dark theme, color-scheme is light); each of the
+## eight themes has its variables and its button; and each of the eight poses rasterises (pure
+## ASCII, something drawn and not a solid block, the rainbow's bands showing, no two poses alike)
+## at three sizes, with the same code the page runs (site/irisart.nim).
+##
+## What the render checks. The page reports on its portrait box (data-pose, data-cols, data-rows,
+## data-frame, data-ink: how many of the canvas's sampled pixels are drawn on); the rest is read
 ## from the page and its canvas.
 ##   - at 390, 1024 and 1920 pixels wide: the box has more columns on a bigger window (never
-##     fewer than 56 or more than 230), the rows keep the art's aspect, the canvas is not blank
+##     fewer than 56 or more than 200), the rows keep the figure's aspect, the canvas is not blank
 ##     and not a solid fill, and the page does not scroll sideways
-##   - at night (prefers-color-scheme: dark) the page is dark and the canvas is drawn
+##   - each of the eight themes (?theme=NAME), with the browser asking for dark: the page is
+##     light (white ground, dark text, color-scheme light), the theme's button is pressed, the
+##     portrait is in the theme's pose, and the eight portraits are eight different pictures
+##   - a click on a theme button changes the theme and the pose with no reload
 ##   - the window changes size without a reload and the portrait is laid out again
 ##   - the picture moves, the pointer turns characters gold, a click scrambles characters, and it
 ##     sleeps (no frames) while it is scrolled out of view and wakes when it comes back
 ##   - with prefers-reduced-motion it draws once and does not move
 import std/[base64, httpclient, json, net, os, osproc, random, strformat, strutils]
+import irisart
 
 var failures: seq[string]
 var report: seq[string]
@@ -55,6 +65,51 @@ proc checkFiles(outDir: string) =
   for f in walkDirRec(outDir):
     let l = f.toLowerAscii
     if l.endsWith(".png") or l.endsWith(".jpg") or l.endsWith(".ico"): fail "the site holds a raster image: " & f
+  # no dark mode: not in the stylesheet, not in the pages
+  let css = text(outDir / "style.css")
+  for bad in ["prefers-color-scheme", "data-theme=\"dark\"", "color-scheme: light dark", "color-scheme: dark", "#110607"]:
+    if bad in css: fail "style.css has dark mode (" & bad & ")"
+  for f in ["index.html", "docs/index.html", "404.html"]:
+    let t = text(outDir / f)
+    for bad in ["prefers-color-scheme", "data-theme=\"dark\"", "Night", "Day ]"]:
+      if bad in t: fail f & " has dark mode (" & bad & ")"
+    if "<html lang=\"en\" data-theme=\"dawn\">" notin t: fail f & " does not start in the dawn theme"
+    if "name=\"color-scheme\" content=\"light\"" notin t: fail f & " does not say it is light only"
+  if "color-scheme: light;" notin css: fail "style.css does not say color-scheme: light"
+  for t in Themes:
+    if "html[data-theme=\"" & t.name & "\"]" notin css: fail "style.css has no variables for the theme " & t.name
+    if "--wash:" notin css: fail "style.css has no gradient colour"
+    for f in ["index.html", "docs/index.html", "404.html"]:
+      if "data-pick=\"" & t.name & "\"" notin text(outDir / f): fail f & " has no button for the theme " & t.name
+
+proc checkPoses() =
+  ## each pose rasterises at three sizes, by the code the page runs
+  var seen: seq[string]
+  for pi in 0 ..< Poses.len:
+    var at64 = ""
+    for cols in [36, 64, 110]:
+      let g = rasterise(pi, cols, mMixed)
+      let id = Poses[pi].id
+      if g.rows != rowsFor(cols) or g.cells.len != cols * g.rows: fail &"{id} at {cols}: the grid is {g.cols} by {g.rows}"
+      var ink, dense, bad = 0
+      var bands: array[7, bool]
+      for c in g.cells:
+        if ord(c.ch) < 32 or ord(c.ch) > 126: inc bad
+        if c.ch != ' ':
+          inc ink
+          if c.slot >= SlotBody: bands[c.slot - SlotBody] = true
+        if c.d >= 8: inc dense
+      var nb = 0
+      for b in bands:
+        if b: inc nb
+      note &"pose {id} at {cols} columns: {g.rows} rows, {ink * 100 div g.cells.len}% of the cells have a character, {dense * 100 div g.cells.len}% are dense, {nb} bands show"
+      if bad > 0: fail &"{id} at {cols}: {bad} characters are not printable ASCII"
+      if ink * 100 < g.cells.len * 6 or ink * 100 > g.cells.len * 90: fail &"{id} at {cols}: {ink} of {g.cells.len} cells have a character (empty or solid)"
+      if dense * 2 > g.cells.len: fail &"{id} at {cols}: {dense} of {g.cells.len} cells are dense (a solid block)"
+      if nb < (if cols >= 64: 5 else: 3): fail &"{id} at {cols}: only {nb} bands of the rainbow show"
+      if cols == 64: at64 = toText(g)
+    if at64 in seen: fail &"{Poses[pi].id} is the same picture as an earlier pose"
+    seen.add at64
 
 # ---------------------------------------------------------------- DevTools: a WebSocket and a few calls
 
@@ -166,7 +221,12 @@ proc waitUntil(d: var DevTools, expr: string, seconds: int): bool =
 const InfoJs = """(() => {
   const b = document.getElementById('portrait'), c = b && b.querySelector('canvas');
   const n = a => b ? parseInt(b.getAttribute(a) || '-1') : -1;
-  return {vw: innerWidth, vh: innerHeight, box: b ? b.clientWidth : -1, cols: n('data-cols'), rows: n('data-rows'),
+  const px = e => (getComputedStyle(e).backgroundColor.match(/[0-9.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+  const fg = (getComputedStyle(document.body).color.match(/[0-9.]+/g) || [255, 255, 255]).slice(0, 3).map(Number);
+  const pk = document.querySelector('.pick[aria-pressed="true"]');
+  return {pose: b ? b.getAttribute('data-pose') : null, bg: px(document.documentElement), fg: fg, scheme: getComputedStyle(document.documentElement).colorScheme,
+    pressed: pk ? pk.getAttribute('data-pick') : null, saved: (() => { try { return localStorage.getItem('iris-theme'); } catch (e) { return null; } })(),
+    vw: innerWidth, vh: innerHeight, box: b ? b.clientWidth : -1, cols: n('data-cols'), rows: n('data-rows'),
     ink: n('data-ink'), frame: n('data-frame'), cw: c ? c.width : -1, ch: c ? c.height : -1,
     scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight,
     theme: document.documentElement.getAttribute('data-theme'), live: b ? b.classList.contains('is-live') : false};
@@ -208,7 +268,10 @@ proc mouse(d: var DevTools, kind: string, x, y: float) =
 
 proc frame(d: var DevTools): int = d.info(){"frame"}.getInt
 
+var shots_dir = ""
+
 proc render(outDir, shots: string) =
+  shots_dir = shots
   createDir shots
   randomize()
   let chromeBin = findExe(getEnv("CHROME", "google-chrome"))
@@ -267,8 +330,8 @@ proc render(outDir, shots: string) =
     note &"{name}: window {vw} wide, box {box} px, canvas {cw} by {ch}, {cols} columns by {rows} rows, ink {ink} per thousand, page {scrollW} wide, frame {fr}"
     if vw != w: fail &"{name}: the window is {vw} wide, not {w}"
     if not i{"live"}.getBool: fail &"{name}: the portrait box was never made live"
-    if cols < 56 or cols > 230: fail &"{name}: {cols} columns are not in 56..230 (did the portrait draw?)"
-    if rows < 1 or abs(rows - int(float(cols) * 124 / 230 + 0.5)) > 1: fail &"{name}: {rows} rows do not keep the art's aspect with {cols} columns"
+    if cols < 56 or cols > 200: fail &"{name}: {cols} columns are not in 56..200 (did the portrait draw?)"
+    if rows < 1 or abs(rows - rowsFor(cols)) > 1: fail &"{name}: {rows} rows do not keep the figure's aspect with {cols} columns"
     if ink < 15: fail &"{name}: the canvas is blank (ink {ink})"
     if ink > 900: fail &"{name}: the canvas is a solid fill (ink {ink})"
     if scrollW > w + 1: fail &"{name}: the page scrolls sideways ({scrollW} wide in a {w} wide window)"
@@ -276,17 +339,57 @@ proc render(outDir, shots: string) =
 
   # the sizes, by day and by night
   var cols: seq[int]
-  for (name, w, h, dark) in [("390", 390, 844, false), ("1024", 1024, 768, false), ("1920", 1920, 1080, false), ("night-1024", 1024, 768, true)]:
-    let i = d.visit(url, w, h, dark, false)
+  for (name, w, h) in [("390", 390, 844), ("1024", 1024, 768), ("1920", 1920, 1080)]:
+    let i = d.visit(url, w, h, false, false)
     shape(name, i, w)
-    if dark and i{"theme"}.getStr != "dark": fail "the night run is not dark"
-    if not dark: cols.add i{"cols"}.getInt
+    if i{"theme"}.getStr != "dawn": fail &"{name}: the page does not start in the dawn theme"
+    cols.add i{"cols"}.getInt
     d.screenshot(shots / ("iris-site-" & name & "-top.png"))
     d.screenshot(shots / ("iris-site-" & name & "-page.png"), %*{"x": 0, "y": 0, "width": w, "height": i{"scrollH"}.getInt, "scale": 1}, beyond = true)
     d.screenshot(shots / ("iris-site-" & name & "-portrait.png"), d.boxClip())
   if cols.len == 3:
     if not (cols[0] < cols[1] and cols[1] < cols[2]): fail "the columns do not grow with the window: " & $cols
     else: note "the columns grow with the window: " & $cols
+
+  # the eight themes, with the browser asking for dark: every page is light, in its own pose
+  block:
+    var shots: seq[string]
+    for t in Themes:
+      let i = d.visit(url & "?theme=" & t.name, 1024, 768, true, false)
+      shape("theme-" & t.name, i, 1024)
+      let bg = i{"bg"}
+      let fg = i{"fg"}
+      let lumBg = (bg[0].getFloat * 0.299 + bg[1].getFloat * 0.587 + bg[2].getFloat * 0.114) / 255.0
+      let lumFg = (fg[0].getFloat * 0.299 + fg[1].getFloat * 0.587 + fg[2].getFloat * 0.114) / 255.0
+      let (pageTheme, pose, pressed, scheme) = (i{"theme"}.getStr, i{"pose"}.getStr, i{"pressed"}.getStr, i{"scheme"}.getStr)
+      note &"theme {t.name}: page {pageTheme}, pose {pose}, button {pressed}, scheme {scheme}, ground {lumBg:.2f}, text {lumFg:.2f}"
+      if pageTheme != t.name: fail &"theme {t.name}: the page is in the theme {pageTheme}"
+      if pose != t.pose: fail &"theme {t.name}: the portrait is in the pose {pose}, not {t.pose}"
+      if pressed != t.name: fail &"theme {t.name}: the pressed button is {pressed}"
+      if scheme != "light": fail &"theme {t.name}: color-scheme is {scheme}, not light (dark mode)"
+      if lumBg < 0.9: fail &"theme {t.name}: the page's ground is dark (luminance {lumBg:.2f}) when the browser asks for dark"
+      if lumFg > 0.45: fail &"theme {t.name}: the text is pale (luminance {lumFg:.2f})"
+      d.screenshot(shots_dir / ("iris-site-theme-" & t.name & "-top.png"))
+      d.screenshot(shots_dir / ("iris-site-theme-" & t.name & "-portrait.png"), d.boxClip())
+      shots.add readFile(shots_dir / ("iris-site-theme-" & t.name & "-portrait.png"))
+    for a in 0 ..< shots.len:
+      for b in a + 1 ..< shots.len:
+        if shots[a] == shots[b]: fail &"the portraits of {Themes[a].name} and {Themes[b].name} are the same picture"
+
+  # a click on a theme button changes the theme and the pose, with no reload, and is kept
+  block:
+    discard d.visit(url, 1024, 768, false, false)
+    discard d.js("document.querySelector('.pick[data-pick=\"sky\"]').click()")
+    let ok = d.waitUntil("(() => { const b = document.getElementById('portrait'); return b.getAttribute('data-pose') === 'arc' && document.documentElement.getAttribute('data-theme') === 'sky'; })()", 10)
+    sleep 300
+    let i = d.info()
+    let (nowTheme, nowPose, nowPressed, nowSaved) = (i{"theme"}.getStr, i{"pose"}.getStr, i{"pressed"}.getStr, i{"saved"}.getStr)
+    note &"click on the sky button: theme {nowTheme}, pose {nowPose}, pressed {nowPressed}, saved {nowSaved}"
+    if not ok: fail "a click on the sky button did not change the theme and the pose"
+    if i{"pressed"}.getStr != "sky": fail "the sky button is not pressed after a click on it"
+    if i{"saved"}.getStr != "sky": fail "the chosen theme is not kept"
+    if i{"cols"}.getInt < 56: fail "the portrait was not drawn after the theme changed"
+    discard d.js("localStorage.removeItem('iris-theme')")
 
   # a window that changes size, with no reload
   block:
@@ -385,6 +488,7 @@ when isMainModule:
   let a = commandLineParams()
   if a.len == 0: quit("usage: check OUT [--render SHOTS]", 2)
   checkFiles(a[0])
+  checkPoses()
   if a.len >= 3 and a[1] == "--render":
     try: render(a[0], a[2])
     except CatchableError as e: fail "the render check stopped: " & e.msg

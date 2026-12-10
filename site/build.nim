@@ -2,20 +2,20 @@
 ## and the portrait (nim js). Nothing it makes is committed; CI builds it and publishes it.
 ##   nim r site/build.nim [OUT]        (default: site/_site)
 import std/[os, osproc, strutils]
-import style
+import style, themes
 
 const Repo = "https://github.com/Tulip-Labs/Iris-Browser"
 const Base = "/Iris-Browser/"
 
 const Head = """<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dawn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@TITLE@</title>
 <meta name="description" content="@DESC@">
-<meta name="theme-color" content="#F8F3E8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#110607" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://tulip-labs.github.io/Iris-Browser/@PATH@">
 <link rel="icon" type="image/svg+xml" href="@UP@assets/iris.svg">
 <meta property="og:type" content="website">
@@ -28,6 +28,13 @@ const Head = """<!DOCTYPE html>
 <body>
 """
 
+proc picker(): string =
+  ## the eight themes as a row of words: the pressed one is in brackets (site/theme.nim)
+  result = "<div class=\"themes\" role=\"group\" aria-label=\"Theme\">"
+  for t in Themes:
+    result.add "<button class=\"pick\" type=\"button\" data-pick=\"" & t.name & "\" aria-pressed=\"false\" title=\"" & t.name & ": Iris " & t.pose & "\">" & t.name & "</button>"
+  result.add "</div>\n"
+
 proc header(up, current: string): string =
   proc item(href, name, key: string): string =
     "<li><a href=\"" & href & "\"" & (if key == current: " aria-current=\"page\"" else: "") & ">" & name & "</a></li>\n"
@@ -35,7 +42,7 @@ proc header(up, current: string): string =
   "<a class=\"brand\" href=\"" & up & "index.html\" aria-label=\"Iris, home\"><img src=\"" & up & "assets/iris.svg\" alt=\"\">IRIS <small>ΑΓΓΕΛΟΣ</small></a>\n<ul class=\"nav\">\n" &
   (if current == "home": item("#window", "Window", "") & item("#say", "Say it", "") & item("#rest", "Tabs", "") & item("#install", "Install", "") else: "") &
   item(up & "docs/index.html", "Docs", "docs") & item(Repo, "GitHub", "") &
-  "</ul>\n<button class=\"theme\" type=\"button\" aria-label=\"Switch between day and night\">[ Night ]</button>\n</div>\n</header>\n"
+  "</ul>\n" & picker() & "</div>\n</header>\n"
 
 proc footer(up: string, extra = ""): string =
   "<footer class=\"foot\">\n<span>Iris, by Tulip Labs. GPL-3.0.</span>\n<span><a href=\"" & up & "index.html\">Home</a> · <a href=\"" & up & "docs/index.html\">Docs</a> · <a href=\"" & Repo & "/issues\">Issues</a> · <a href=\"" & Repo & "/blob/main/PRIVACY.md\">Privacy</a> · <a href=\"" & Repo & "/blob/main/THIRD_PARTY_NOTICES.md\">Credits</a></span>\n" & extra & "</footer>\n"
@@ -80,8 +87,8 @@ proc home(): string =
 </div>
 <div class="art">
 <figure class="portrait">
-<div id="portrait" role="img" aria-label="Iris, the messenger of the gods, drawn in characters"></div>
-<p class="cap"><span>move the pointer, click</span><span>Iris, in characters</span></p>
+<div id="portrait" role="img" aria-label="Iris, the goddess of the rainbow and messenger of the gods, drawn in characters, in the pose of the chosen theme"></div>
+<p class="cap"><span>move the pointer, click</span><span>Iris, a pose for each theme</span></p>
 </figure>
 <figure class="window">
 """ & Sample & """
@@ -98,7 +105,7 @@ proc home(): string =
 <div class="cols">
 <div><h3>Spaces</h3><p>A strip above the input, as many as you want. Each space is a dropdown of its tabs and chats. Each keeps its own cookies, storage and sign-ins, and Private keeps nothing.</p></div>
 <div><h3>Nothing else on screen</h3><p>No bar on the left. The palette and the downloads are two buttons beside the input.</p></div>
-<div><h3>In characters</h3><p>The whole interface is a grid of characters on a Swiss layout, drawn by Iris's own renderer: cream and crimson by day, black, crimson and gold by night.</p></div>
+<div><h3>In characters</h3><p>The whole interface is a grid of characters on a Swiss layout, drawn by Iris's own renderer, in eight light themes: a white-to-colour gradient with the grid of characters behind it.</p></div>
 </div>
 </div>
 </section>
@@ -315,7 +322,7 @@ proc main() =
   writeFile(outDir / "index.html", home())
   writeFile(outDir / "docs/index.html", docs())
   writeFile(outDir / "404.html", notFound())
-  writeFile(outDir / "style.css", Css)
+  writeFile(outDir / "style.css", css())
   # the one icon: the vector eye in characters that the Flatpak installs
   copyFile(here.parentDir / "linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg", outDir / "assets/iris.svg")
   for (src, dst) in [("theme.nim", "site.js"), ("portrait.nim", "portrait.js")]:

@@ -1,24 +1,34 @@
-## The stylesheet of the site: cream and crimson by day, black and crimson
-## and gold by night. Written out by site/build.nim.
+## The stylesheet of the site: eight light themes (dawn, mist, mint, citrus, lilac, sand, sky,
+## peach), each a white-to-colour gradient with a grid of characters behind it. There is no dark
+## mode. Written out by site/build.nim.
+import std/strutils
+import themes
 
-const Css* = """/* Iris: the website, in characters. Cream and crimson by day, black and crimson and gold by night.
+proc themeBlocks(): string =
+  ## one block of variables per theme, from the table in themes.nim, and a swatch colour for its button
+  for t in Themes:
+    let p = paletteOf(t.name)
+    result.add "html[data-theme=\"" & t.name & "\"] {\n  --wash: " & hex6(p.wash) & "; --paper2: " & hex6(p.paper2) &
+      "; --ink: " & hex6(p.ink) & "; --ink2: " & hex6(p.ink2) & "; --ink3: " & hex6(p.ink3) &
+      ";\n  --red: " & hex6(p.accent) & "; --red2: " & hex6(p.accent2) & "; --gold: " & hex6(p.gold) & "; --edge: " & hex6(p.edge) & ";\n}\n"
+    result.add ".pick[data-pick=\"" & t.name & "\"] { --sw: " & hex6(p.accent) & "; }\n"
+
+const Base = """/* Iris: the website, in characters. Eight light themes: white at the top to a tint of the
+   theme's colour at the foot, a faint grid of characters behind everything, no dark mode.
    One monospace face (the visitor's own: DejaVu Sans Mono, Menlo, Consolas), a grid of cells,
    rules made of lines. No pictures but the icon (an SVG of characters) and the portrait
-   (characters on a canvas, drawn by portrait.nim). */
+   (characters on a canvas, drawn by portrait.nim, in the pose of the theme). */
 :root {
-  --paper: #F8F3E8; --paper2: #F0E8D8; --ink: #3B0409; --ink2: #6B3A3F; --ink3: #9A7B7E;
-  --red: #9A0A20; --red2: #C4141F; --gold: #A9761F; --edge: #CDB9A8;
+  --paper: #FFFFFF;
   --mono: "DejaVu Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --cell: 0.5ch; --col: 78ch;
 }
-html[data-theme="dark"] {
-  --paper: #110607; --paper2: #1A0A0C; --ink: #F1D4C4; --ink2: #C9A89B; --ink3: #8C6B66;
-  --red: #F07A6A; --red2: #C4141F; --gold: #D8AA6C; --edge: #4A2326;
-}
 * { box-sizing: border-box; }
-html { background: var(--paper); color-scheme: light dark; scroll-behavior: smooth; }
-html[data-theme="dark"] { color-scheme: dark; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--mono); -webkit-font-smoothing: antialiased; }
+html { background: #FFFFFF; color-scheme: light; scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); font: 15px/1.6 var(--mono); -webkit-font-smoothing: antialiased; min-height: 100vh;
+  background-color: #FFFFFF;
+  background-image: radial-gradient(color-mix(in srgb, var(--edge) 70%, transparent) 0.7px, transparent 0.9px), linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 12%, var(--wash) 100%);
+  background-size: 9px 18px, 100% 100%; background-attachment: scroll, fixed; }
 a { color: var(--red); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--red) 40%, transparent); }
 a:hover { color: var(--red2); border-bottom-color: currentColor; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
@@ -32,7 +42,7 @@ pre code { background: none; border: 0; padding: 0; }
 /* the frame */
 .wrap { width: min(100% - 6ch, 118ch); margin: 0 auto; }
 @media (min-width: 1500px) { .wrap { width: min(100% - 10ch, 150ch); } }
-.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 94%, transparent); border-bottom: 1px solid var(--edge); backdrop-filter: blur(6px); }
+.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, #FFFFFF 78%, transparent); border-bottom: 1px solid var(--edge); backdrop-filter: blur(6px); }
 .top .wrap { display: flex; align-items: center; gap: 3ch; height: 56px; }
 .brand { display: flex; align-items: center; gap: 1.4ch; border: 0; color: var(--ink); font-weight: 700; letter-spacing: .3em; }
 .brand img { width: 30px; height: 30px; display: block; }
@@ -40,8 +50,13 @@ pre code { background: none; border: 0; padding: 0; }
 .nav { display: flex; gap: 3ch; margin: 0 0 0 auto; padding: 0; list-style: none; font-size: 13px; }
 .nav a { color: var(--ink2); border: 0; text-transform: uppercase; letter-spacing: .08em; }
 .nav a:hover, .nav a[aria-current] { color: var(--red); }
-.theme { font: inherit; font-size: 13px; background: none; border: 1px solid var(--edge); color: var(--ink2); padding: 3px 1.4ch; cursor: pointer; text-transform: uppercase; letter-spacing: .08em; }
-.theme:hover { border-color: var(--red); color: var(--red); }
+.themes { display: flex; flex-wrap: wrap; gap: 0 1.6ch; margin: 0 0 0 auto; padding: 0; font-size: 12px; }
+.nav + .themes { margin-left: 3ch; }
+.pick { font: inherit; background: none; border: 0; color: var(--sw, var(--ink2)); padding: 4px 0; cursor: pointer; letter-spacing: .04em; }
+.pick:hover { text-decoration: underline; }
+.pick[aria-pressed="true"] { font-weight: 700; }
+.pick[aria-pressed="true"]::before { content: "["; }
+.pick[aria-pressed="true"]::after { content: "]"; }
 
 /* the first screen */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 5ch; align-items: center; padding: 56px 0 40px; }
@@ -114,7 +129,12 @@ section.s > *, .docs > * { min-width: 0; }
   .docs { grid-template-columns: 1fr; }
   .docs nav { position: static; }
   .nav { display: none; }
-  .theme { margin-left: auto; }
+  .top .wrap { flex-wrap: wrap; height: auto; min-height: 56px; padding: 6px 0; gap: 0 2ch; }
+  .themes { margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 """
+
+proc css*(): string =
+  ## the whole stylesheet: the themes' variables, then the rules
+  themeBlocks() & Base

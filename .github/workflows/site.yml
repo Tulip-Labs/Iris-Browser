@@ -10,6 +10,7 @@ on:
       - "site/**"
       - "linux/resources/icons/**"
       - "linux/resources/ascii-hero-*"
+      - "assets/iris/**"
       - ".github/workflows/site.yml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

@@ -172,6 +172,10 @@ modules:
       - type: dir
         path: ../../tools
         dest: tools
+      # the drawings of Iris (assets/iris/*.svg), embedded into the app with #load from linux/src
+      - type: dir
+        path: ../../assets
+        dest: assets
       - type: dir
         path: ../linux
         dest: desktop
