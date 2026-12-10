@@ -1,0 +1,10 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-tabn</title>
+<style>html, body { margin: 0; background: #fff; font: 48px sans-serif; }</style></head>
+<body><p id="p" style="margin:40px"></p>
+<script>
+var n = new URLSearchParams(location.search).get('n') || '0';
+document.title = 'tab-' + n;
+p.textContent = 'tab ' + n;
+fetch('/ev?loaded=tabn:' + n).catch(function () {});
+</script></body></html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-fs</title>
+<style>html, body { margin: 0; background: #fff; } #bar { height: 12px; background: #e8590c; }
+#v { position: absolute; left: 40px; top: 60px; width: 320px; height: 180px; background: #2f9e44; }
+#b { position: absolute; left: 40px; top: 260px; width: 260px; height: 60px; font-size: 22px; }</style></head>
+<body><div id="bar"></div><div id="v"></div><button id="b">go fullscreen</button>
+<script>
+function ev(s) { return fetch('/ev?' + s).catch(function () {}); }
+b.addEventListener('click', function () { v.requestFullscreen().then(function () { ev('fs=entered'); }, function (e) { ev('fs=refused:' + e.name); }); });
+document.addEventListener('fullscreenchange', function () { ev('fsstate=' + (document.fullscreenElement ? 'on' : 'off') + ':' + innerWidth + 'x' + innerHeight); });
+ev('loaded=fs');
+</script></body></html>

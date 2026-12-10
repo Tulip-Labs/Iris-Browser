@@ -1,0 +1,670 @@
+# The bug hunter's workflow: Iris with the Chromium engine used the way a person uses it, journey by
+# journey (A, B, C, ...), each one a function in the scenario below that starts Iris afresh on a
+# headless sway, does what a person would do (click, type, Ctrl+T/W, resize, kill the browser), takes
+# screenshots (kept on the ci-shots branch under hunt/<sha7>/ to be LOOKED at) and checks what a person
+# would notice. A red check here is a bug until shown otherwise; each is logged in hunt/bugs.md.
+#
+# Dispatch with `only` = a list of journey letters (for example "A C") to run just those.
+# Software GL on a shared runner, a headless sway: no real GPU, no real KDE/GNOME session, no real audio.
+name: Hunt
+
+on:
+  push:
+    branches: ["hunt"]
+    paths:
+      - "linux/**"
+      - "core/**"
+      - ".github/workflows/hunt.yml"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "journey letters to run, separated by spaces (empty: all)"
+        required: false
+        default: ""
+
+concurrency:
+  group: hunt-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  # Odin dev-2026-11a, pinned by checksum (as linux.yml)
+  ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
+  ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+
+jobs:
+  chromium:
+    name: chromium (Chrome for Testing, Stable)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: write # the screenshots go to the ci-shots branch (the artifact store cannot be read from where these runs are reviewed)
+    container:
+      image: archlinux:latest
+      options: --privileged --shm-size=1g --init
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wayland, EGL, sway, Rust, and what Chromium links to
+        run: |
+          pacman -Syu --noconfirm --needed libsoup3 harfbuzz fontconfig wayland wayland-protocols libxkbcommon mesa libdrm \
+            pkgconf clang gcc nim python diffutils git rust sway grim procps-ng ffmpeg jq curl tar xz unzip util-linux openssl \
+            ttf-dejavu noto-fonts dbus pixman nss alsa-lib at-spi2-core cups gtk3 libxcomposite libxdamage libxrandr libxfixes \
+            pango cairo libx11 libxext libxcb libxshmfence expat glib2 > /dev/null
+          pkg-config --modversion wayland-client wayland-egl egl glesv2 wayland-protocols
+          sway --version
+      - name: Mojo (the format-string check; Python only installs it)
+        run: python -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo
+      - name: Odin
+        run: |
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+          echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
+      - name: No format string with a brace (Odin reads { as a placeholder)
+        run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo
+      - name: No em-dash in what this change adds
+        run: |
+          ! LC_ALL=C grep -rnP '\xe2\x80\x94' linux/src/chromium_*.odin linux/src/remote_*.odin linux/src/options.odin linux/tools linux/testdata/chromium .github/workflows/chromium-view.yml .github/workflows/hunt.yml hunt
+      - name: Type-check (Iris and the input tool)
+        run: nim r linux/build.nim check-types
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            core/target
+          key: core-${{ hashFiles('core/Cargo.lock') }}
+      - name: The Rust core
+        run: cd core && cargo build --release --locked
+      - name: Build Iris with the Chromium engine, the input tool and the checkers
+        run: |
+          CORE_PREBUILT=1 nim r linux/build.nim release
+          nim r linux/build.nim tools
+          mkdir -p /opt/gt
+          nim c -d:release --hints:off --warnings:off -o:/opt/gt/geckocheck linux/tools/geckocheck.nim
+          nim c -d:release --hints:off --warnings:off -o:/opt/gt/geckoserve linux/tools/geckoserve.nim
+          ls -l linux/iris linux/vinput /opt/gt
+          linux/iris --version
+      - name: "Chromium: Chrome for Testing, Stable, as it is now (the version is printed)"
+        run: |
+          json=$(curl -sSfL https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json)
+          ver=$(echo "$json" | jq -r '.channels.Stable.version')
+          url=$(echo "$json" | jq -r '.channels.Stable.downloads.chrome[] | select(.platform == "linux64") | .url')
+          echo "Chrome for Testing Stable: $ver"
+          echo "  from $url"
+          curl -sSfL "$url" -o /tmp/chrome.zip
+          mkdir -p /opt/cft && unzip -q /tmp/chrome.zip -d /opt/cft
+          mv /opt/cft/chrome-linux64 /opt/chrome
+          ls /opt/chrome | head -20
+          echo "missing libraries: $(ldd /opt/chrome/chrome | grep 'not found' | tr '\n' ' ')"
+          /opt/chrome/chrome --version
+          echo "IRIS_CHROMIUM_BIN=/opt/chrome/chrome" >> $GITHUB_ENV
+          echo "IRIS_CHROMIUM_VERSION=$ver" >> $GITHUB_ENV
+          { echo "### Chromium view"; echo "Chrome for Testing Stable **$ver** ($(/opt/chrome/chrome --version))"; } >> $GITHUB_STEP_SUMMARY
+      - name: "A user that is not root, and whether Chromium's own sandbox can run for it"
+        run: |
+          useradd -m -s /bin/bash ci
+          chmod -R go+rX "$GITHUB_WORKSPACE" /opt/chrome /opt/gt
+          # the runner image restricts unprivileged user namespaces with an AppArmor rule: a CI VM's
+          # setting, lifted here for this run, said out loud (the kernel is the runner's, not Iris's)
+          sysctl kernel.apparmor_restrict_unprivileged_userns kernel.unprivileged_userns_clone user.max_user_namespaces 2>&1 || true
+          sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>&1 || true
+          sysctl -w kernel.unprivileged_userns_clone=1 2>&1 || true
+          if runuser -u ci -- unshare --user --pid --net --mount --fork true 2>/tmp/unshare.err; then
+            echo "user namespaces work for a plain user: Chromium's own sandbox will be used"
+            echo "SANDBOX_NOTE=native: Chromium's own sandbox, as a non-root user" >> $GITHUB_ENV
+          else
+            echo "user namespaces do NOT work for a plain user here: $(cat /tmp/unshare.err)"
+            echo "IRIS_CHROMIUM_SANDBOX=off" >> $GITHUB_ENV
+            echo "SANDBOX_NOTE=OFF: this runner does not allow user namespaces, so the scenario runs with IRIS_CHROMIUM_SANDBOX=off (Iris says so in its log)" >> $GITHUB_ENV
+          fi
+          # an alias that Shields' own list blocks: the scenario's server answers on it, to see whether a request ever arrives
+          echo "127.0.0.1 ads.pubmatic.com" >> /etc/hosts
+          # a certificate Chromium does not trust, for the certificate test
+          mkdir -p /tmp/certsite && cd /tmp/certsite
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 2 -subj "/CN=127.0.0.1" -addext "subjectAltName=IP:127.0.0.1" 2>/dev/null
+          cp "$GITHUB_WORKSPACE/linux/testdata/chromium/cert.html" index.html
+          chmod -R a+rX /tmp/certsite
+      - name: "Unit tests (the ones the hunt adds are named in hunt/bugs.md)"
+        continue-on-error: true
+        run: CORE_PREBUILT=1 nim r linux/build.nim test 2>&1 | tail -n 60
+      - name: "Journeys: Iris used like a person uses it, on a headless sway, as a plain user"
+        id: scenario
+        timeout-minutes: 35
+        shell: runuser -u ci -- bash --noprofile --norc {0}
+        env:
+          HUNT_ONLY_IN: ${{ inputs.only }}
+        run: |
+          set +e
+          export PATH=/opt/gt:/usr/local/bin:/usr/bin:/bin
+          export OUT=/tmp/gk BIN=/opt/gt
+          mkdir -p $OUT
+          echo "sandbox note: $SANDBOX_NOTE" > $OUT/notes.txt
+          # ---- the outer compositor: what a person's niri, GNOME or KDE session is, for this test: a Wayland socket and nothing else
+          export XDG_RUNTIME_DIR=/tmp/xdg HOME=/tmp/home XDG_DATA_HOME=/tmp/home/.local/share XDG_CONFIG_HOME=/tmp/home/.config XDG_CACHE_HOME=/tmp/home/.cache
+          mkdir -p -m 700 $XDG_RUNTIME_DIR $HOME $HOME/Downloads
+          printf 'output HEADLESS-1 resolution 1280x800\ndefault_border none\nfocus_follows_mouse no\n' > /tmp/outer.conf
+          WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 WLR_HEADLESS_OUTPUTS=1 sway -c /tmp/outer.conf > $OUT/outer-sway.log 2>&1 &
+          OUTER=$!
+          for i in $(seq 1 100); do ls $XDG_RUNTIME_DIR/wayland-* >/dev/null 2>&1 && break; sleep 0.1; done
+          export WAYLAND_DISPLAY=$(basename $(ls $XDG_RUNTIME_DIR/wayland-* | grep -v lock | head -1))
+          echo "outer compositor: $WAYLAND_DISPLAY (pid $OUTER), running as $(id -un) ($(id -u))"
+          # ---- the pages, and a clip for the video test
+          cp -r linux/testdata/chromium $OUT/site
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=30 -t 6 -c:v libvpx -b:v 800k -an $OUT/site/clip.webm
+          EV=$OUT/events.log; : > $EV
+          $BIN/geckoserve $OUT/site 8099 $EV > $OUT/server.log 2>&1 &
+          # a server with a certificate Chromium does not trust, for the interstitial
+          (cd /tmp/certsite && openssl s_server -accept 8443 -cert cert.pem -key key.pem -WWW > $OUT/cert-server.log 2>&1 &)
+          sleep 1
+          curl -vsik --http1.1 --max-time 5 https://127.0.0.1:8443/index.html > $OUT/cert-curl.txt 2>&1; openssl version >> $OUT/cert-curl.txt
+          # ---- helpers
+          GKLOG=$OUT/iris-engine.log
+          FAILS=0; RESULTS=$OUT/results.txt; : > $RESULTS
+          say() { echo "$*" | tee -a $RESULTS; }
+          # a run that ends before its last check says so (never a silent stop)
+          trap 'rc=$?; [ -n "$SCENARIO_DONE" ] || echo "FAIL  the scenario stopped early (exit $rc): no check after the last line above ran" | tee -a $RESULTS' EXIT
+          check() { local name=$1; shift; if "$@"; then say "PASS  $name"; else say "FAIL  $name"; FAILS=$((FAILS+1)); fi; }
+          metric() { say "METRIC $*"; }
+          # one long-lived virtual keyboard and pointer (the outer sway drops a seat's device when the program that made it
+          # exits, and Iris does not take a device again that it had before: a real keyboard stays)
+          coproc VIN { linux/vinput -W 1280 -H 800 serve; }
+          V() { local line="$*"; printf '%s\n' "$line" >&${VIN[1]}; read -r -t 180 -u ${VIN[0]} _ack || echo "vinput gave no answer to: $line"; }
+          waitfor() { local t=$1; shift; local end=$((SECONDS + t)); while [ $SECONDS -lt $end ]; do "$@" && return 0; sleep 0.2; done; return 1; }
+          mark() { MARK=$(wc -l < $EV); }
+          ev_since() { tail -n +$((MARK + 1)) $EV | grep -q -- "$1"; }
+          ev_time() { tail -n +$((MARK + 1)) $EV | grep -- "$1" | head -1 | cut -d' ' -f1; }
+          gkmark() { GKMARK=$(wc -l < $GKLOG); }
+          rect() {
+            local l=$(grep 'page rect:' $GKLOG | tail -1)
+            PX=$(echo "$l" | sed -E 's/.*x=([0-9.-]+) .*/\1/' | awk '{printf "%d", $1 + 0.5}')
+            PY=$(echo "$l" | sed -E 's/.*y=([0-9.-]+) .*/\1/' | awk '{printf "%d", $1 + 0.5}')
+            PW=$(echo "$l" | sed -E 's/.* w=([0-9.]+) .*/\1/' | awk '{printf "%d", $1}')
+            PH=$(echo "$l" | sed -E 's/.* h=([0-9.]+) .*/\1/' | awk '{printf "%d", $1}')
+            PSCALE=$(echo "$l" | sed -E 's/.*scale=([0-9.]+).*/\1/')
+          }
+          shot() { grim -t ppm $OUT/$1.ppm && grim -t png $OUT/$1.png; }
+          window() { # stats of the 1 s lines since gkmark
+            tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "uploads") u += a[2]; if (a[1] == "capture_frames") f += a[2]; if (a[1] == "upload_px") p += a[2]; if (a[1] == "latency_ms_avg") { la += a[2]; ln++ } if (a[1] == "latency_ms_max" && a[2] + 0 > lm) lm = a[2] + 0 } n++ }
+              END { if (n == 0) { print "no_stat_lines"; exit } printf "seconds=%d uploads_per_s=%.1f capture_frames_per_s=%.1f upload_mpx_per_s=%.2f latency_ms_avg=%.1f latency_ms_max=%.1f\n", n, u / n, f / n, p / n / 1e6, (ln ? la / ln : 0), lm }'
+          }
+          steady() { # uploads per second without the first and the last 1 s line of the window (the scroll starts and ends inside a second)
+            tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "uploads") { n++; u[n] = a[2] + 0 } } }
+              END { if (n < 3) { print "n/a"; exit } for (i = 2; i < n; i++) { s += u[i]; if (u[i] > pk) pk = u[i] } printf "%.1f peak=%d lines=%d\n", s / (n - 2), pk, n - 2 }'
+          }
+          timings() { # where the time goes: the capture loop and the window thread, from the 1 s lines since gkmark
+            tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '
+              { for (i = 1; i <= NF; i++) { split($i, a, "="); v = a[2] + 0
+                  if (a[1] == "cap_wait_ms_avg") { cw += v; cwn++ }
+                  if (a[1] == "cap_up_ms_avg") { cu += v; cun++ }
+                  if (a[1] == "cap_up_ms_max" && v > cum) cum = v
+                  if (a[1] == "cap_present_wait_ms_avg") { pw += v; pwn++ }
+                  if (a[1] == "cap_px_per_frame") { px += v; pxn++ }
+                  if (a[1] == "busy_draw_n") { dn += v; dnn++ }
+                  if (a[1] == "busy_draw_ms_avg") { da += v; dan++ }
+                  if (a[1] == "busy_draw_ms_max" && v > dm) dm = v
+                  if (a[1] == "busy_draw_cpu_ms_max" && v > dc) dc = v
+                  if (a[1] == "busy_capture_ms_max" && v > cm) cm = v
+                  if (a[1] == "busy_cdp_ms_max" && v > mm) mm = v
+                  if (a[1] == "busy_events_ms_max" && v > em) em = v
+                  if (a[1] == "busy_tick_ms_max" && v > tm) tm = v
+                  if (a[1] == "busy_cdp_cpu_ms_max" && v > mc) mc = v
+                  if (a[1] == "busy_events_cpu_ms_max" && v > ec) ec = v
+                  if (a[1] == "busy_tick_cpu_ms_max" && v > tc) tc = v } n++ }
+              END { if (n == 0) { print "no_stat_lines"; exit }
+                printf "cap_wait_ms_avg=%.1f cap_upload_ms_avg=%.2f cap_upload_ms_max=%.1f present_wait_ms_avg=%.1f px_per_frame=%d iris_draws_per_s=%.1f draw_ms_avg=%.1f draw_ms_max=%.1f draw_cpu_ms_max=%.1f capture_work_ms_max=%.1f cdp_work_ms_max=%.1f events_work_ms_max=%.1f tick_work_ms_max=%.1f nondraw_cpu_ms_max=%.1f\n",
+                  (cwn ? cw / cwn : 0), (cun ? cu / cun : 0), cum, (pwn ? pw / pwn : 0), (pxn ? px / pxn : 0), dn / n, (dan ? da / dan : 0), dm, dc, cm, mm, em, tm, (mc > ec ? (mc > tc ? mc : tc) : (ec > tc ? ec : tc)) }'
+          }
+          ui_stall() { # the probe's numbers from the 1 s lines since gkmark
+            tail -n +$((GKMARK + 1)) $GKLOG | grep 'stat 1s:' | awk '{ for (i = 1; i <= NF; i++) { split($i, a, "="); if (a[1] == "ui_stall_ms_max" && a[2] + 0 > m) m = a[2] + 0; if (a[1] == "ui_stalls_over_16ms") o += a[2]; if (a[1] == "ui_ticks") t += a[2] } } END { printf "ui_stall_ms_max=%.1f stalls_over_16ms=%d ticks=%d\n", m, o, t }'
+          }
+          startiris() {
+            : > $GKLOG
+            IRIS_ENGINE_LOG=$GKLOG IRIS_ENGINE_STATS=1 IRIS_ENGINE_SOFTWARE=1 IRIS_NO_UPDATE_CHECK=1 LIBGL_ALWAYS_SOFTWARE=1 \
+              linux/iris "$@" > $OUT/iris.log 2>&1 &
+            IRIS=$!
+          }
+          iris_up() { grep -q 'ready:' $GKLOG; }
+          # the artifact store is not reachable from the agent that reads these runs: the logs
+          # (and, as base64, the screenshots to look at) go into the job log too
+          dumplogs() {
+            local d=$XDG_RUNTIME_DIR/iris-engine-$IRIS
+            ls -la $d 2>&1 | head -20
+            for f in $d/sway.log $d/browser.log $OUT/iris.log $GKLOG $OUT/outer-sway.log $OUT/server.log; do
+              echo "::group::$f"; grep -v 'stat 1s' $f 2>&1 | tail -n ${1:-80} | cut -c1-300; echo "::endgroup::"
+            done
+          }
+          dumpimg() { echo "IMAGE-BEGIN $1"; base64 -w0 $OUT/$1.png; echo; echo "IMAGE-END $1"; }
+          page_loaded() { grep -q -- "loaded=$1" $EV; }
+          tabs_line() { grep 'tabs:' $GKLOG | tail -1; }
+          tabs_count() { tabs_line | sed 's/.*tabs: //' | awk -F' [|] ' '{ print NF }'; }
+          tabs_gt() { [ "$(tabs_count)" -gt "$1" ]; }
+          tab_pos() { tabs_line | sed 's/.*tabs: //' | awk -F' [|] ' -v n="$1" '{ for (i = 1; i <= NF; i++) if (index($i, n)) { print i; exit } }'; }
+          sb() { grep 'sidebar:' $GKLOG | tail -1; }
+          sbf() { sb | sed -n "s/.* $1=\([A-Za-z0-9]*\).*/\1/p"; }
+          sb_mode() { sb | grep -q "mode=$1"; }
+          cellx() { awk -v c="$1" 'BEGIN { printf "%d", (c + 0.5) * 9.3077 }'; }
+          celly() { echo $(($1 * 18 + 9)); }
+          tab_selected() { tabs_line | grep -q "[*]\[[0-9]*\] \"$1\""; }
+          tabs_lt() { [ "$(tabs_count)" -lt "$1" ]; }
+          swaycmd() { swaymsg -s $XDG_RUNTIME_DIR/sway-ipc.$(id -u).$OUTER.sock "$@" > /dev/null; }
+          num_ge() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 >= b + 0) }'; }
+          num_le() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 <= b + 0) }'; }
+          field() { echo "$1" | tr ' ' '\n' | sed -n "s/^$2=//p" | head -1; }
+
+          memsnap() { # label: Chromium's processes and Iris, as RSS (every page of each, shared ones counted in each) and PSS (shared pages shared out): the sum over all processes
+            local cn=0 cr=0 cp=0 mx=0 p r s
+            for p in $(pgrep -f '^/opt/chrome/chrome'); do
+              r=$(awk '/^VmRSS:/ { print $2 }' /proc/$p/status 2>/dev/null); s=$(awk '/^Pss:/ { print $2 }' /proc/$p/smaps_rollup 2>/dev/null)
+              cn=$((cn + 1)); cr=$((cr + ${r:-0})); cp=$((cp + ${s:-0})); [ ${r:-0} -gt $mx ] && mx=${r:-0}
+            done
+            local ir=$(awk '/^VmRSS:/ { print $2 }' /proc/$IRIS/status 2>/dev/null) ip=$(awk '/^Pss:/ { print $2 }' /proc/$IRIS/smaps_rollup 2>/dev/null)
+            local sw=0 q; for q in $(pgrep -f 'sway'); do s=$(awk '/^VmRSS:/ { print $2 }' /proc/$q/status 2>/dev/null); sw=$((sw + ${s:-0})); done
+            say "MEM $1: chrome_processes=$cn chrome_rss_mb=$((cr / 1024)) chrome_pss_mb=$((cp / 1024)) chrome_largest_process_rss_mb=$((mx / 1024)) iris_rss_mb=$(( ${ir:-0} / 1024 )) iris_pss_mb=$(( ${ip:-0} / 1024 )) sways_rss_mb=$((sw / 1024))"
+            say "  Iris's biggest mappings (KB, name): $(awk '/^[0-9a-f]+-[0-9a-f]+ /{ name = $6 " " $1 } /^Rss:/{ print $2, name }' /proc/$IRIS/smaps 2>/dev/null | sort -rn | head -5 | tr '\n' ';')"
+          }
+          sampler() { # a line a second: the peak is read from these at the end
+            while :; do
+              local cr=0 cp=0 r s p
+              for p in $(pgrep -f '^/opt/chrome/chrome'); do
+                r=$(awk '/^VmRSS:/ { print $2 }' /proc/$p/status 2>/dev/null); s=$(awk '/^Pss:/ { print $2 }' /proc/$p/smaps_rollup 2>/dev/null)
+                cr=$((cr + ${r:-0})); cp=$((cp + ${s:-0}))
+              done
+              local ir=$(awk '/^VmRSS:/ { print $2 }' /proc/$IRIS/status 2>/dev/null)
+              echo "$cr $cp ${ir:-0}" >> $OUT/mem.csv
+              sleep 1
+            done
+          }
+          peaks() { awk '{ if ($1 > a) a = $1; if ($2 > b) b = $2; if ($3 > c) c = $3 } END { printf "chrome_rss_peak_mb=%d chrome_pss_peak_mb=%d iris_rss_peak_mb=%d samples=%d", a / 1024, b / 1024, c / 1024, NR }' $OUT/mem.csv; }
+          ev_since_start() { grep -q -- "$1" $EV; }
+          loadurl() { V key ctrl+l , sleep 300 , type "$1" , key enter; }
+
+          # ======================================================================================================
+          # The hunt: helpers of its own, then one function per journey
+          # ======================================================================================================
+          export IRIS_UBOL=off IRIS_ENGINE_TEST=1
+          export IRIS_HOME_DATA=$XDG_DATA_HOME/iris
+          stopiris() {
+            if [ -n "$IRIS" ] && kill -0 $IRIS 2>/dev/null; then
+              V key ctrl+q
+              waitfor 20 bash -c "! kill -0 $IRIS 2>/dev/null" || { say "NOTE  Iris did not quit on ctrl+q within 20 s: kill -9"; kill -9 $IRIS; }
+            fi
+            sleep 1
+            pkill -9 -f '^/opt/chrome/chrome' 2>/dev/null
+            true
+          }
+          wipe() { rm -rf $XDG_DATA_HOME/iris $XDG_CONFIG_HOME/iris $XDG_CACHE_HOME/iris; rm -f $HOME/Downloads/*; }
+          fresh() { # a clean profile and a new Iris on the arguments
+            stopiris
+            wipe
+            : > $EV
+            startiris "$@"
+            waitfor 120 iris_up
+          }
+          # a journey ends by keeping its log (without the one-second stat lines) for reading, and a check that nothing broke inside
+          endj() {
+            grep -v 'stat 1s' $GKLOG > $OUT/iris-engine.$1.log 2>/dev/null
+            check "$1-sane. Iris is still running at the end of the journey" kill -0 $IRIS
+            check "$1-sane2. no panic, crash or assertion in Iris's own output" bash -c "! grep -E -i 'panic|segmentation|assertion failed|runtime error|SIGSEGV|SIGABRT' $OUT/iris.log $GKLOG | grep -v 'crashpad' | head -3 | grep ."
+          }
+          want() { # journey letter: is it selected?
+            [ -z "$HUNT_ONLY" ] && return 0
+            case " $HUNT_ONLY " in *" $1 "*) return 0;; esac
+            return 1
+          }
+          strip_white() { # shot: a strip across the top of the page rect is white (a page that is white there, and nothing of a browser's own chrome)
+            $BIN/geckocheck color $OUT/$1.ppm $((PX + 4)) $((PY + 2)) $((PW - 8)) 10 255 255 255 6 0.98 > /dev/null
+          }
+          ppm_w() { head -c 30 $OUT/$1.ppm | sed -n 2p | cut -d" " -f1; }
+          ppm_h() { head -c 30 $OUT/$1.ppm | sed -n 2p | cut -d" " -f2; }
+          tabs_eq() { [ "$(tabs_count)" = "$1" ]; }
+          X() { echo $((PX + $1)); }
+          Y() { echo $((PY + $1)); }
+          alive() { kill -0 $IRIS 2>/dev/null; }
+          lastval() { grep " $1=" $EV | tail -1 | sed "s/^[^ ]* .*$1=//"; }
+          toasts() { grep -i 'toast' $GKLOG | tail -${1:-3} | cut -c1-200 | tr '\n' ' '; }
+
+          # ---- A. a private tab, a space (container) and the sandbox look like every other tab: the page, and nothing of Chromium's own window
+          j_A() {
+            say "== A. private tab and spaces: the page only"
+            fresh "http://127.0.0.1:8099/iso.html?tag=A0"
+            check "A0. the Home page loaded" waitfor 60 ev_since_start 'iso=A0'
+            sleep 3; rect; say "A page rect: x=$PX y=$PY w=$PW h=$PH scale=$PSCALE"
+            shot A-home
+            check "A1. a Home tab shows the page alone (white strip across the top of the page rect)" strip_white A-home
+            mark
+            V key ctrl+shift+n , sleep 800
+            loadurl "http://127.0.0.1:8099/iso.html?tag=A1"
+            check "A2. the private page loaded" waitfor 30 ev_since 'iso=A1'
+            sleep 3; shot A-private
+            check "A3. a private tab shows the page alone (no tab strip or address bar of Chromium inside the page rect)" strip_white A-private
+            mark
+            loadurl "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=A2"
+            check "A4. a tab in a space (container) loaded" waitfor 30 ev_since 'iso=A2'
+            sleep 3; shot A-work
+            check "A5. a tab in a space shows the page alone" strip_white A-work
+            say "A tabs: $(tabs_line | cut -c1-400)"
+            endj A
+          }
+
+          # ---- B. twenty tabs, closing the active one, closing them all
+          j_B() {
+            say "== B. twenty tabs"
+            fresh "http://127.0.0.1:8099/tabn.html?n=1"
+            check "B0. tab 1 loaded" waitfor 60 ev_since_start 'loaded=tabn:1'
+            sleep 2; rect
+            T0=$SECONDS
+            for i in $(seq 2 20); do
+              V key ctrl+t , sleep 250
+              loadurl "http://127.0.0.1:8099/tabn.html?n=$i"
+              waitfor 20 ev_since_start "loaded=tabn:$i" || say "NOTE  tab $i did not load within 20 s"
+            done
+            say "B 20 tabs opened in $((SECONDS - T0)) s"
+            sleep 2
+            check "B1. twenty tabs are listed" waitfor 5 tabs_eq 20
+            say "B tabs: $(tabs_count) listed; loaded events: $(grep -c 'loaded=tabn:' $EV)"
+            check "B2. every tab loaded its own page" test "$(grep -c 'loaded=tabn:' $EV)" -ge 20
+            shot B-20tabs
+            memsnap "20 tabs"
+            V key ctrl+w; sleep 1.5
+            check "B3. Ctrl+W closes the active tab (19 are left)" waitfor 8 tabs_eq 19
+            check "B4. one tab is current after the close" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q '[*]\['"
+            say "B after one close: $(tabs_line | grep -o '[*]\[[0-9]*\] "[^"]*"')"
+            for i in $(seq 1 17); do V key ctrl+w , sleep 200; done
+            sleep 2
+            check "B5. closing 17 more leaves 2" waitfor 10 tabs_eq 2
+            V key ctrl+w; sleep 1.5
+            check "B6. one tab left" waitfor 8 tabs_eq 1
+            V key ctrl+w; sleep 3
+            say "B after closing the last tab: iris alive=$(alive && echo yes || echo no); tabs: $(tabs_line | cut -c1-200)"
+            shot B-last-closed
+            check "B7. closing the last tab leaves a window a person can use (Iris runs and has a tab, or has quit by itself)" bash -c "kill -0 $IRIS 2>/dev/null && [ \"\$(grep 'tabs:' $GKLOG | tail -1 | sed 's/.*tabs: //' | awk -F' [|] ' '{ print NF }')\" -ge 1 ] || ! kill -0 $IRIS 2>/dev/null"
+            endj B
+          }
+
+          # ---- C. typing: a hundred keys, paste, select all, undo
+          j_C() {
+            say "== C. typing"
+            fresh "http://127.0.0.1:8099/keys.html"
+            check "C0. the page loaded" waitfor 60 ev_since_start 'loaded=keys'
+            sleep 2; rect
+            V click $(X 300) $(Y 35)
+            sleep 0.5
+            S="The quick brown fox 0123456789 jumps; over (the) lazy-dog, Zebra? ABC xyz 100% [done] {ok} a/b\\c ~!@#"
+            V type "$S"
+            sleep 2
+            got=$(grep ' akeys=' $EV | tail -1 | sed 's/^[^ ]* akeys=[0-9]*&aval=//')
+            say "C typed ${#S} chars; the field has ${#got}: $got"
+            check "C1. every key typed arrived, in order (the field holds exactly what was typed)" test "$got" = "$S"
+            V key ctrl+a , key ctrl+c , key tab , sleep 300 , key ctrl+v
+            sleep 1.5
+            b=$(grep ' bval=' $EV | tail -1 | sed 's/^[^ ]* bval=//')
+            say "C pasted into the text area: ${#b} chars"
+            check "C2. select all, copy, Tab, paste puts the same text in the next field" test "$b" = "$S"
+            V key ctrl+z; sleep 1.5
+            b2=$(grep ' bval=' $EV | tail -1 | sed 's/^[^ ]* bval=//')
+            check "C3. undo takes the pasted text out again" test "$b2" = ""
+            V type "line one" , key enter , type "line two"
+            sleep 1.5
+            b3=$(grep ' bval=' $EV | tail -1 | sed 's/^[^ ]* bval=//')
+            say "C text area after Enter: $(printf '%q' "$b3")"
+            check "C4. Enter in a text area makes a new line" bash -c "grep -q ' bval=line one<NL>line two' $EV"
+            shot C-typed
+            # a key held down in the address field and then Esc, the way a person abandons an address
+            V key ctrl+l , sleep 300 , type "half an address" , key escape , sleep 500
+            shot C-esc
+            endj C
+          }
+
+          # ---- D. the window: tiny, huge, 1.5x and 2x
+          j_D() {
+            say "== D. window sizes and scales"
+            fresh "http://127.0.0.1:8099/size.html"
+            check "D0. the page loaded" waitfor 60 ev_since_start 'loaded=size'
+            sleep 2
+            for cfg in "1280x800 1" "200x150 1" "320x240 1" "1920x1080 1" "1280x800 1.5" "1280x800 2" "1280x800 1"; do
+              set -- $cfg
+              mark; gkmark
+              swaycmd output HEADLESS-1 resolution $1 scale $2
+              sleep 4; rect
+              nm=D-$1-s$2
+              shot $nm
+              ev=$(tail -n +$((MARK + 1)) $EV | grep ' size=' | tail -1 | sed 's/.* size=//')
+              say "D $1 scale $2: page rect w=$PW h=$PH scale=$PSCALE; the page says inner ${ev:-nothing}; iris alive=$(alive && echo yes || echo no)"
+              check "D1. at $1 scale $2 Iris runs" alive
+              check "D2. at $1 scale $2 the page reports its size after the change (it was told)" test -n "$ev"
+              check "D3. at $1 scale $2 the page is drawn (the orange bar of the test page is on screen)" $BIN/geckocheck color $OUT/$nm.ppm 0 0 $(ppm_w $nm) $(ppm_h $nm) 232 89 12 14 0.001
+            done
+            swaycmd output HEADLESS-1 resolution 1280x800 scale 1
+            sleep 3
+            endj D
+          }
+
+          browser_pid() { ps -eo pid,args | awk '$2 == "/opt/chrome/chrome" && $0 !~ /--type=/ { print $1; exit }'; }
+
+          # ---- E. crashes: the page's process dies, then the whole browser dies
+          j_E() {
+            say "== E. crashes"
+            fresh "http://127.0.0.1:8099/tabn.html?n=1"
+            check "E0. tab 1 loaded" waitfor 60 ev_since_start 'loaded=tabn:1'
+            V key ctrl+t , sleep 300
+            loadurl "http://127.0.0.1:8099/tabn.html?n=2"
+            check "E0b. tab 2 loaded" waitfor 30 ev_since_start 'loaded=tabn:2'
+            sleep 2; rect
+            say "E renderers: $(pgrep -fc 'type=renderer')"
+            mark; gkmark
+            pkill -9 -f 'type=renderer'
+            sleep 3
+            shot E-renderer-killed
+            say "E after the renderers were killed: alive=$(alive && echo yes || echo no); tabs: $(tabs_line | cut -c1-300)"
+            say "E log: $(grep -i -E 'crash|stopped working|toast' $GKLOG | tail -4 | cut -c1-200 | tr '\n' ' ')"
+            check "E1. Iris is running after the page's process was killed" alive
+            check "E2. Iris said so (a message about the page, in the log as a toast)" bash -c "grep -q 'stopped working\|crashed' $GKLOG"
+            V key ctrl+r
+            check "E3. reload brings the page back (the page loaded again)" waitfor 20 ev_since 'loaded=tabn:2'
+            sleep 2; shot E-renderer-reloaded
+            check "E3b. and it is drawn (the page is white with text, not a sad-face page: no grey fill across the top)" strip_white E-renderer-reloaded
+            # the other tab must still work
+            V key ctrl+1; sleep 2
+            mark
+            V key ctrl+r
+            check "E4. the other tab reloads too" waitfor 20 ev_since 'loaded=tabn:1'
+            # the whole browser dies
+            bp=$(browser_pid); say "E browser pid: $bp"
+            mark; gkmark
+            kill -9 $bp
+            sleep 8
+            shot E-browser-killed
+            say "E after the browser was killed: iris alive=$(alive && echo yes || echo no); browser now: $(browser_pid); log: $(grep -i -E 'browser|engine|exited|restart|died|lost' $GKLOG | tail -6 | cut -c1-220 | tr '\n' ' ')"
+            check "E5. Iris is running after the browser was killed" alive
+            check "E6. Iris tells the person (log line naming it) and gets a browser again, or says it cannot" bash -c "grep -q -i 'browser.*\(exited\|died\|lost\|stopped\|restart\)' $GKLOG && { [ -n \"\$(ps -eo pid,args | awk '\$2 == \"/opt/chrome/chrome\" && \$0 !~ /--type=/ { print \$1 }')\" ] || grep -q -i 'cannot\|could not\|not running' $GKLOG; }"
+            sleep 6
+            shot E-browser-after
+            endj E
+          }
+
+          # ---- F. a hung page must not hang Iris or the other tabs
+          j_F() {
+            say "== F. a hung page"
+            fresh "http://127.0.0.1:8099/hang.html"
+            check "F0. the page loaded" waitfor 60 ev_since_start 'loaded=hang'
+            sleep 2; rect
+            V click $(X 190) $(Y 80)
+            check "F1. the click reached the page (it started to hang)" waitfor 10 ev_since_start 'hang=starting'
+            sleep 1
+            V key ctrl+t , sleep 300
+            gkmark; mark; T0=$SECONDS
+            loadurl "http://127.0.0.1:8099/tabn.html?n=9"
+            check "F2. a new tab opens and loads while the first page hangs" waitfor 20 ev_since 'loaded=tabn:9'
+            say "F the new tab took $((SECONDS - T0)) s"
+            say "F $(ui_stall)"
+            V key ctrl+1; sleep 3
+            shot F-hung
+            say "F the hung tab on screen: $(tabs_line | cut -c1-300)"
+            V key ctrl+2
+            check "F3. switching away from the hung tab works at once (tab 2 is current)" waitfor 6 tab_selected tab-9
+            V key ctrl+1 , sleep 500
+            n=$(tabs_count)
+            V key ctrl+w
+            check "F4. the hung tab can be closed (it goes from the list within 10 s)" waitfor 10 tabs_lt $n
+            sleep 2; shot F-after-close
+            check "F5. the remaining tab still shows its page" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q 'tab-9'"
+            endj F
+          }
+
+          # ---- G. what survives a quit and a kill -9
+          j_G() {
+            say "== G. restart and persistence"
+            fresh "http://127.0.0.1:8099/index.html"
+            check "G0. page 1 loaded" waitfor 60 ev_since_start 'loaded=index'
+            V key ctrl+t , sleep 300
+            loadurl "http://127.0.0.1:8099/next.html"
+            check "G0b. page 2 loaded" waitfor 30 ev_since_start 'loaded=next'
+            V key ctrl+t , sleep 300
+            loadurl "http://127.0.0.1:8099/scroll.html"
+            check "G0c. page 3 loaded" waitfor 30 ev_since_start 'loaded=scroll'
+            sleep 3
+            before=$(tabs_line | sed 's/.*tabs: //')
+            say "G before the quit: $before"
+            stopiris
+            say "G files after the quit: $(ls $XDG_DATA_HOME/iris $XDG_CONFIG_HOME/iris 2>&1 | tr '\n' ' ')"
+            : > $EV
+            startiris
+            check "G1. Iris starts again" waitfor 120 iris_up
+            sleep 6
+            after=$(tabs_line | sed 's/.*tabs: //')
+            say "G after the restart: $after"
+            check "G2. the three tabs come back after a quit" bash -c "[ \$(echo '$after' | awk -F' [|] ' '{ print NF }') -eq 3 ] && echo '$after' | grep -q iris-next && echo '$after' | grep -q iris-scroll"
+            shot G-restored
+            # kill -9 Iris itself
+            kill -9 $IRIS; sleep 3
+            pkill -9 -f '^/opt/chrome/chrome'; sleep 1
+            : > $EV
+            startiris
+            waitfor 120 iris_up; sleep 6
+            after2=$(tabs_line | sed 's/.*tabs: //')
+            say "G after kill -9 of Iris: $after2"
+            check "G3. the three tabs come back after kill -9" bash -c "[ \$(echo '$after2' | awk -F' [|] ' '{ print NF }') -eq 3 ]"
+            check "G4. the same tab is current as before" bash -c "echo '$after2' | grep -q '[*]\[[0-9]*\] \"iris-scroll\"'"
+            shot G-after-kill
+            endj G
+          }
+
+          # ---- H. an address that does not answer
+          j_H() {
+            say "== H. addresses that fail"
+            fresh "http://127.0.0.1:8099/index.html"
+            check "H0. the start page loaded" waitfor 60 ev_since_start 'loaded=index'
+            sleep 1; rect
+            n=0
+            for u in "http://127.0.0.1:1/" "http://no-such-host.invalid/" "https://127.0.0.1:8099/" "127.0.0.1:8099/missing.html"; do
+              n=$((n + 1))
+              loadurl "$u"
+              sleep 5
+              shot H-$n
+              say "H $u -> tabs: $(tabs_line | grep -o '[*]\[[0-9]*\] "[^"]*" "[^"]*"')"
+            done
+            say "H toasts: $(toasts 5)"
+            endj H
+          }
+
+          # ---- I. a file field, a drop-down, a context menu
+          j_I() {
+            say "== I. files, drop-down, context menu"
+            fresh "http://127.0.0.1:8099/file.html"
+            check "I0. the page loaded" waitfor 60 ev_since_start 'loaded=file'
+            sleep 2; rect
+            mark
+            V click $(X 120) $(Y 70)
+            sleep 4
+            shot I-file
+            say "I after a click on the file field: toasts: $(toasts 3); log: $(grep -i -E 'chooser|portal' $GKLOG | tail -3 | cut -c1-200 | tr '\n' ' ')"
+            check "I1. the click on a file field is answered in words (a toast says what happened) or a chooser is on screen" bash -c "grep -q -i 'file chooser\|portal\|chooser' $GKLOG"
+            mark
+            V click $(X 100) $(Y 165)
+            sleep 2
+            shot I-select-open
+            V key down , key enter
+            sleep 1.5
+            check "I2. a drop-down: click, Down, Enter picks the next option (the page saw it)" waitfor 10 ev_since 'select=beta'
+            shot I-select-done
+            mark
+            V rclick $(X 200) $(Y 300)
+            sleep 1.5
+            shot I-context
+            check "I3. a right click reaches the page (contextmenu event)" waitfor 10 ev_since 'contextmenu=1'
+            V key escape
+            sleep 1
+            shot I-context-closed
+            check "I4. Escape closes the context menu (the page is drawn as before: grey box and nothing over it)" $BIN/geckocheck color $OUT/I-context-closed.ppm $(X 60) $(Y 260) 200 100 241 243 245 6 0.9
+            endj I
+          }
+
+          # ---- J. fullscreen from a page
+          j_J() {
+            say "== J. a page goes fullscreen"
+            fresh "http://127.0.0.1:8099/fs.html"
+            check "J0. the page loaded" waitfor 60 ev_since_start 'loaded=fs'
+            sleep 2; rect
+            mark
+            V click $(X 100) $(Y 290)
+            check "J1. the page went fullscreen (the page saw it)" waitfor 15 ev_since 'fs=entered'
+            sleep 3
+            shot J-fullscreen
+            say "J fullscreen: $(grep fsstate $EV | tail -1 | cut -d' ' -f2-)  (the page rect was $PW x $PH)"
+            V key escape
+            sleep 3
+            shot J-after-escape
+            check "J2. Escape leaves fullscreen (the page saw it)" waitfor 10 bash -c "grep fsstate $EV | tail -1 | grep -q 'off'"
+            check "J3. the page is back in its place (orange bar on screen)" $BIN/geckocheck color $OUT/J-after-escape.ppm 0 0 $(ppm_w J-after-escape) $(ppm_h J-after-escape) 232 89 12 14 0.002
+            endj J
+          }
+
+          HUNT_ONLY="${HUNT_ONLY_IN}"
+          for j in A B C D E F G H I J; do
+            if want $j; then say "---- journey $j starts at $(date +%T)"; j_$j; fi
+          done
+          stopiris
+          kill $OUTER 2>/dev/null
+          cp $RESULTS $OUT/summary.txt
+          echo "failures: $FAILS"
+          SCENARIO_DONE=1
+          [ "$FAILS" = 0 ]
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          { echo "#### Hunt results (Chrome for Testing $IRIS_CHROMIUM_VERSION)"; echo '```'; cat /tmp/gk/results.txt 2>/dev/null; echo '```'; } >> $GITHUB_STEP_SUMMARY
+      - name: Screenshots and logs to the ci-shots branch (hunt/sha7)
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          dest=hunt/${GITHUB_SHA:0:7}
+          w=$(mktemp -d); cd $w
+          git init -q
+          git config user.name "hunt CI"; git config user.email "ci@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
+          mkdir -p $dest
+          cp /tmp/gk/*.png /tmp/gk/results.txt /tmp/gk/events.log $dest/ 2>/dev/null
+          for f in /tmp/gk/iris-engine.*.log /tmp/gk/iris.log /tmp/gk/browser.log /tmp/gk/outer-sway.log; do
+            [ -f $f ] && grep -v 'stat 1s' $f | tail -n 500 > $dest/$(basename $f)
+          done
+          git add -A
+          git commit -q -m "hunt $GITHUB_SHA" || exit 0
+          for i in 1 2 3 4 5 6; do
+            git push -q origin HEAD:refs/heads/ci-shots && { echo "pushed to ci-shots: $dest"; break; }
+            git fetch -q origin ci-shots && git rebase -q FETCH_HEAD
+            sleep $((RANDOM % 5 + 1))
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hunt
+          path: |
+            /tmp/gk/*.png
+            /tmp/gk/*.log
+            /tmp/gk/results.txt
+          if-no-files-found: ignore

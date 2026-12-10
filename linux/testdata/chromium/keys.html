@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-keys</title>
+<style>
+html, body { margin: 0; background: #fff; font-family: sans-serif; }
+input, textarea { display: block; margin: 20px 40px; width: 700px; font-size: 20px; box-sizing: border-box; }
+textarea { height: 160px; }
+</style></head>
+<body>
+<input id="a" type="text" autocomplete="off">
+<textarea id="b"></textarea>
+<script>
+function ev(s) { return fetch('/ev?' + s).catch(function () {}); }
+var n = 0;
+a.addEventListener('input', function () { n++; ev('akeys=' + n + '&aval=' + encodeURIComponent(a.value)); });
+b.addEventListener('input', function () { ev('bval=' + encodeURIComponent(b.value.replace(/\n/g, '<NL>'))); });
+ev('loaded=keys');
+</script>
+</body></html>

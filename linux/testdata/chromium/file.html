@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>iris-file</title>
+<style>html, body { margin: 0; background: #fff; font-family: sans-serif; } #f { position: absolute; left: 40px; top: 40px; width: 400px; height: 60px; font-size: 20px; }
+#s { position: absolute; left: 40px; top: 140px; width: 300px; height: 50px; font-size: 24px; }
+#t { position: absolute; left: 40px; top: 240px; width: 500px; height: 200px; font-size: 20px; background: #f1f3f5; }</style></head>
+<body>
+<input id="f" type="file">
+<select id="s"><option>alpha</option><option>beta</option><option>gamma</option></select>
+<div id="t">right click here</div>
+<script>
+function ev(s) { return fetch('/ev?' + s).catch(function () {}); }
+f.addEventListener('change', function () { ev('filechange=' + f.files.length + ':' + (f.files[0] ? f.files[0].name : '')); });
+f.addEventListener('cancel', function () { ev('filecancel=1'); });
+s.addEventListener('change', function () { ev('select=' + s.value); });
+t.addEventListener('contextmenu', function () { ev('contextmenu=1'); });
+ev('loaded=file');
+</script>
+</body></html>
