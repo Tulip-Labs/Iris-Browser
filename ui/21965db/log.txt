@@ -1,0 +1,55 @@
+iris: Iris's own drawing runs on a SOFTWARE renderer (llvmpipe (LLVM 23.1.5, 256 bits)): the window will use a lot of CPU; the Flatpak needs --device=dri and the GL runtime for your GPU (flatpak info shows the runtime's GL extensions)
+render check: 1280×800 frame, 1358 colours, written to /tmp/ui/dawn-start.ppm
+render check: 1280×800 frame, 936 colours, written to /tmp/ui/dawn-page.ppm
+render check: 1280×800 frame, 3516 colours, written to /tmp/ui/dawn-go.ppm
+render check: 1280×800 frame, 7409 colours, written to /tmp/ui/dawn-settings.ppm
+render check: 1280×800 frame, 1241 colours, written to /tmp/ui/mist-start.ppm
+render check: 1280×800 frame, 889 colours, written to /tmp/ui/mist-page.ppm
+render check: 1280×800 frame, 3581 colours, written to /tmp/ui/mist-go.ppm
+render check: 1280×800 frame, 7660 colours, written to /tmp/ui/mist-settings.ppm
+render check: 1280×800 frame, 1320 colours, written to /tmp/ui/mint-start.ppm
+render check: 1280×800 frame, 920 colours, written to /tmp/ui/mint-page.ppm
+render check: 1280×800 frame, 3585 colours, written to /tmp/ui/mint-go.ppm
+render check: 1280×800 frame, 7475 colours, written to /tmp/ui/mint-settings.ppm
+render check: 1280×800 frame, 1828 colours, written to /tmp/ui/citrus-start.ppm
+render check: 1280×800 frame, 1201 colours, written to /tmp/ui/citrus-page.ppm
+render check: 1280×800 frame, 3852 colours, written to /tmp/ui/citrus-go.ppm
+render check: 1280×800 frame, 7647 colours, written to /tmp/ui/citrus-settings.ppm
+render check: 1280×800 frame, 1009 colours, written to /tmp/ui/lilac-start.ppm
+render check: 1280×800 frame, 698 colours, written to /tmp/ui/lilac-page.ppm
+render check: 1280×800 frame, 3376 colours, written to /tmp/ui/lilac-go.ppm
+render check: 1280×800 frame, 7501 colours, written to /tmp/ui/lilac-settings.ppm
+render check: 1280×800 frame, 1073 colours, written to /tmp/ui/sand-start.ppm
+render check: 1280×800 frame, 758 colours, written to /tmp/ui/sand-page.ppm
+render check: 1280×800 frame, 3302 colours, written to /tmp/ui/sand-go.ppm
+render check: 1280×800 frame, 6719 colours, written to /tmp/ui/sand-settings.ppm
+render check: 1280×800 frame, 1235 colours, written to /tmp/ui/sky-start.ppm
+render check: 1280×800 frame, 848 colours, written to /tmp/ui/sky-page.ppm
+render check: 1280×800 frame, 3578 colours, written to /tmp/ui/sky-go.ppm
+render check: 1280×800 frame, 7728 colours, written to /tmp/ui/sky-settings.ppm
+render check: 1280×800 frame, 1385 colours, written to /tmp/ui/peach-start.ppm
+render check: 1280×800 frame, 964 colours, written to /tmp/ui/peach-page.ppm
+render check: 1280×800 frame, 3591 colours, written to /tmp/ui/peach-go.ppm
+render check: 1280×800 frame, 7507 colours, written to /tmp/ui/peach-settings.ppm
+render check: 1280×800 frame, 7947 colours, written to /tmp/ui/dawn-about.ppm
+render check: 800×600 frame, 1061 colours, written to /tmp/ui/dawn-start-800x600.ppm
+render check: 800×600 frame, 731 colours, written to /tmp/ui/dawn-page-800x600.ppm
+render check: 800×600 frame, 2628 colours, written to /tmp/ui/dawn-go-800x600.ppm
+render check: 800×600 frame, 4197 colours, written to /tmp/ui/dawn-settings-800x600.ppm
+render check: 480×640 frame, 832 colours, written to /tmp/ui/dawn-start-480x640.ppm
+render check: 480×640 frame, 438 colours, written to /tmp/ui/dawn-page-480x640.ppm
+render check: 480×640 frame, 1761 colours, written to /tmp/ui/dawn-go-480x640.ppm
+render check: 480×640 frame, 2928 colours, written to /tmp/ui/dawn-settings-480x640.ppm
+ui shots: idle check: 44 blur(s) up to the first settled frame, none and no new paper in 30 frames without a page frame, exactly 1 blur for the next page frame
+render check: 1280×800 frame, 5591 colours, written to /tmp/ui/dawn-go-intent.ppm
+render check: 1280×800 frame, 3990 colours, written to /tmp/ui/dawn-go-busy-full.ppm
+render check: 1280×800 frame, 2350 colours, written to /tmp/ui/dawn-go-busy-off.ppm
+render check: 1280×800 frame, 3516 colours, written to /tmp/ui/dawn-go-busy-low.ppm
+ui shots: cost per mode, this machine's GL (CI: Mesa software rendering, so an UPPER BOUND, not a GPU's time)
+ui shots: glass off  whole frame (page + chrome with the Go box open, a new page frame each): median 13.21 ms, spread 13.16 to 13.29 (5 samples of 20 frames)
+ui shots: glass low  whole frame (page + chrome with the Go box open, a new page frame each): median 15.82 ms, spread 15.76 to 15.90 (5 samples of 20 frames)
+ui shots: glass low  the blur alone, 1280x800 scene: median 2.09 ms, spread 2.08 to 2.17
+ui shots: glass full whole frame (page + chrome with the Go box open, a new page frame each): median 18.93 ms, spread 18.78 to 19.09 (5 samples of 20 frames)
+ui shots: glass full the blur alone, 1280x800 scene: median 3.81 ms, spread 3.80 to 3.88
+ui shots: BUDGET glass low, whole frame: new look median 15.82 ms (spread 15.72 to 16.40), the first glass's look median 14.32 ms (spread 14.26 to 14.40); same run, same scene
+ui shots: ok
