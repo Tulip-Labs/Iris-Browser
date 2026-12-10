@@ -64,12 +64,12 @@
   },
   {
    "id": "art-poses-v2",
-   "title": "Poses second pass: one half-length portrait framing, contour line mode, 5 weak poses redone",
+   "title": "Poses second pass accepted at 72c9813: one head, half-length framing; still rails-for-arms, weak mint/mist, S is silhouette",
    "branch": "iris-art",
    "deps": [
     "art-poses"
    ],
-   "status": "running",
+   "status": "done",
    "owner": "agent a7cfd289cbe06b317 (resumed)",
    "accept": [
     "Iris art"
@@ -283,6 +283,21 @@
    "accept": [],
    "brief": "",
    "est": 10
+  },
+  {
+   "id": "art-poses-v3",
+   "title": "Poses third pass: anatomy (shoulders, arms with volume), eye and face detail at M, wings, hand-tuned per pose; after integration",
+   "branch": "iris-art",
+   "deps": [
+    "release-gate"
+   ],
+   "status": "backlog",
+   "owner": "",
+   "accept": [
+    "Iris art"
+   ],
+   "brief": "briefs/art.md",
+   "est": 3
   }
  ]
 }
