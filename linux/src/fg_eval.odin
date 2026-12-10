@@ -559,13 +559,14 @@ fg_gate_report :: proc(step: string, entries: [][dynamic]Fg_Entry, summary: ^str
 	rows := make([dynamic]Fg_Row, context.temp_allocator)
 	for r in fg_rows("test") {
 		w := fg_world(r.world)
-		if _, ok := fg_rules(&w, r.text); !ok do append(&rows, r)
+		if _, ok := fg_rules_ready(&w, r.text); !ok do append(&rows, r)
 	}
 	if len(rows) > 40 do resize(&rows, 40)
 	fmt.printfln("FGSPEED|%d test sentences the rules leave to the model (a sample of at most 40)", len(rows))
 	configs := [?]Fg_Config{
 		{name = "all tools, grammar (the whole table is the cached start of the prompt)", all_tools = true, grammar = .Literal},
-		{name = "5 retrieved tools, 4 examples, grammar (the default model path)", retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal},
+		{name = "default: 1 tool beside not-a-tool, 4 examples, grammar", retrieve = true, n_tools = 1, n_shots = 4, grammar = .Literal, restrict = true},
+		{name = "5 retrieved tools, 4 examples, grammar", retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal},
 		{name = "3 retrieved tools, 3 examples, grammar", retrieve = true, n_tools = 3, n_shots = 3, grammar = .Literal},
 	}
 	cfgs := make([dynamic]Fg_Config, context.temp_allocator)

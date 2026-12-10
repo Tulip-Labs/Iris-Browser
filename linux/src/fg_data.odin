@@ -58,7 +58,13 @@ fg_parse_rows :: proc(data: string, allocator := context.allocator) -> []Fg_Row 
 			return ""
 		}
 		r := Fg_Row{id = str(obj, "id", allocator), split = str(obj, "split", allocator), group = str(obj, "group", allocator), lang = str(obj, "lang", allocator), text = str(obj, "text", allocator)}
-		if x, ok := obj["world"]; ok do if n, is_n := x.(json.Float); is_n do r.world = int(n)
+		// a whole number comes back as an Integer, not a Float (it was read as a Float only, so every row was in world 0)
+		if x, ok := obj["world"]; ok {
+			#partial switch n in x {
+			case json.Integer: r.world = int(n)
+			case json.Float: r.world = int(n)
+			}
+		}
 		calls := make([dynamic]Call, allocator)
 		if x, ok := obj["want"]; ok do if arr, is_a := x.(json.Array); is_a do for item in arr {
 			co, is_c := item.(json.Object)
@@ -118,6 +124,13 @@ fg_world :: proc(kind: int) -> World {
 		if r.lang == "en" do en += 1
 		testing.expect(t, !strings.contains(r.text, "\u2014"), "no em-dash")
 	}
+	// the worlds are read (a row of world 2 was once asked in world 0)
+	w1, w2 := 0, 0
+	for r in train do if r.world == 2 do w2 += 1
+	for r in test_rows do if r.world == 2 do w2 += 1
+	for r in train do if r.world == 1 do w1 += 1
+	testing.expectf(t, w2 >= 50, "%d rows of world 2", w2)
+	_ = w1
 	testing.expect(t, es * 100 / len(test_rows) >= 40 && en * 100 / len(test_rows) >= 40, "about half Spanish, half English")
 	// no sentence is in both splits (the test is not an example)
 	seen := make(map[string]bool, allocator = context.temp_allocator)
