@@ -148,7 +148,9 @@ import gl "vendor:OpenGL"
 	case .Start:
 		b.current = start_tab
 		chrome_start_shown()
+		before := iris_art_drawn
 		frames(6, t)
+		expect(iris_art_drawn > before, fmt.tprintf("%s: the start page drew no goddess (chat has %d messages)", name, len(chat_cur().msgs)))
 	case .Page:
 		frames(6, t)
 	case .Go:
@@ -163,7 +165,9 @@ import gl "vendor:OpenGL"
 	case .About:
 		settings_open()
 		sx.group = .About
+		before := iris_art_drawn
 		frames(14, t, busy = true)
+		expect(iris_art_drawn > before, "About drew no goddess")
 	}
 	ok := shot(t, dir, name)
 	go_close()
@@ -186,9 +190,9 @@ import gl "vendor:OpenGL"
 
 @(private="file") SAMPLES :: 5
 
-@(private="file") frame_cost :: proc(t: Target, legacy: bool, runs: int) -> f64 {
-	glass.legacy = legacy
-	defer glass.legacy = false
+@(private="file") frame_cost :: proc(t: Target, old: bit_set[Look_Part], runs: int) -> f64 {
+	glass.old = old
+	defer glass.old = {}
 	lw, lh := f32(t.w) / t.scale, f32(t.h) / t.scale
 	gl.Finish()
 	t0 := now_ms()
@@ -251,6 +255,10 @@ ui_shots :: proc(dir: string) -> int {
 	mk("example.com", "http://example.com/")
 	start_tab = tab_new("")
 	append(&b.tabs, start_tab)
+	// a new profile: the chat is empty, so the start page shows the goddess
+	lib_reset_for_check()
+	chats = {}
+	chats_loaded = false
 	b.current = gh_tab
 	rnd.pointer = {-1, -1}
 	chrome_start()
@@ -359,7 +367,7 @@ ui_shots :: proc(dir: string) -> int {
 		glass_set_mode(m)
 		frames(4, big, busy = true)
 		per: [SAMPLES]f64
-		for i in 0 ..< SAMPLES do per[i] = frame_cost(big, false, RUNS)
+		for i in 0 ..< SAMPLES do per[i] = frame_cost(big, {}, RUNS)
 		med, lo, hi := stats(per[:])
 		fmt.printfln("ui shots: glass %-4v whole frame (page + chrome with the Go box open, a new page frame each): median %.2f ms, spread %.2f to %.2f (%d samples of %d frames)", GLASS_MODE_NAMES[m], med, lo, hi, SAMPLES, RUNS)
 		if m != .Off {
@@ -380,15 +388,21 @@ ui_shots :: proc(dir: string) -> int {
 	// turns so the machine's drift cancels, medians of five
 	glass_set_mode(.Low)
 	frames(4, big, busy = true)
-	newv, oldv: [SAMPLES]f64
+	// (one part at a time: the sheet, the caustic, the icons; and all three)
+	Variant :: struct { name: string, old: bit_set[Look_Part] }
+	variants := [?]Variant{{"new look", {}}, {"old sheet only", {.Paper}}, {"no caustic only", {.Caustic}}, {"no icons only", {.Icons}}, {"first glass's look (all three old)", {.Paper, .Caustic, .Icons}}}
+	samples: [len(variants)][SAMPLES]f64
 	for i in 0 ..< SAMPLES {
-		oldv[i] = frame_cost(big, true, RUNS)
-		newv[i] = frame_cost(big, false, RUNS)
+		for v, k in variants do samples[k][i] = frame_cost(big, v.old, RUNS)
 	}
-	nm, nlo, nhi := stats(newv[:])
-	om, olo, ohi := stats(oldv[:])
-	fmt.printfln("ui shots: BUDGET glass low, whole frame: new look median %.2f ms (spread %.2f to %.2f), the first glass's look median %.2f ms (spread %.2f to %.2f); same run, same scene", nm, nlo, nhi, om, olo, ohi)
-	expect(nm <= om * 1.25 + 0.75, fmt.tprintf("the new look costs %.2f ms against %.2f ms: over the budget", nm, om))
+	meds: [len(variants)]f64
+	for v, k in variants {
+		med, lo, hi := stats(samples[k][:])
+		meds[k] = med
+		fmt.printfln("ui shots: BUDGET glass low, whole frame, %-34s median %.2f ms (spread %.2f to %.2f)", v.name, med, lo, hi)
+	}
+	fmt.printfln("ui shots: BUDGET the new look costs %.2f ms more than the first glass's look (%.1f%%); same run, same scene, 5 interleaved samples of %d frames", meds[0] - meds[4], 100 * (meds[0] - meds[4]) / meds[4], RUNS)
+	expect(meds[0] <= meds[4] * 1.25 + 0.75, fmt.tprintf("the new look costs %.2f ms against %.2f ms: over the budget", meds[0], meds[4]))
 	go_close()
 
 	// ---- the settings, and the engine search

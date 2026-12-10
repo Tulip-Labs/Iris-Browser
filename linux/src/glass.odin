@@ -16,6 +16,9 @@ package iris
 
 import "core:math"
 
+/// the parts of the look that came after the first glass (a check turns them off, one at a time)
+Look_Part :: enum u8 { Paper, Caustic, Icons }
+
 Pane_Key :: struct {
 	rect:        [4]f32,
 	blur_serial: u64,
@@ -56,8 +59,8 @@ glass: struct {
 	anims:        map[u64]Anim_State,
 	/// reads of the backdrop made (a check: none while idle)
 	reads:        u64,
-	/// a check's switch: draw as the first glass did (a plain backdrop, no caustic), to compare costs
-	legacy:       bool,
+	/// a check's switch: leave parts of the look out, to measure what each costs
+	old:          bit_set[Look_Part],
 } = {mode = .Low}
 
 /// the ink of text on glass is this theme's
@@ -179,7 +182,7 @@ glass_cells :: proc(col, row, w, h: int, id: u64, a: f32 = 1) {
 
 /// a faint lower caustic: the theme's light gathered along the last cell row
 @(private="file") glass_caustic :: proc(r: [4]f32, a: f32) {
-	if glass.legacy do return
+	if .Caustic in glass.old do return
 	c := tk.a300
 	draw_fill(r.x, r.y + r.w - 2 * CH, r.z, 2 * CH, 0, {c.r, c.g, c.b, 0}, {c.r, c.g, c.b, 0.20 * a})
 }

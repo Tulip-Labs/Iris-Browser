@@ -170,6 +170,7 @@ Icon_Key :: struct {
 
 /// an icon in a size × size square at (x, y), logical pixels
 draw_icon :: proc(ic: Icon, x, y, size: f32, color: [4]f32) {
+	if .Icons in glass.old do return
 	sc := rnd.scale
 	px := math.round(size * sc)
 	slot, ok := icon_slot(ic, px)

@@ -23,8 +23,12 @@ iris_art_colours :: proc() -> Iris_Art_Colours {
 	return {ink = tk.ink, accent = tk.a500, wash = tk.wash[2]}
 }
 
+/// how many times she was drawn (a check: the start page and About must draw her)
+iris_art_drawn: u64
+
 /// the goddess in pose_id, filling as much of rect (x, y, w, h; logical pixels) as keeps her shape
 iris_art_draw :: proc(pose_id: string, rect: [4]f32, c: Iris_Art_Colours) {
+	iris_art_drawn += 1
 	s := min(rect.z / (HERO_COLS * CW), rect.w / (HERO_ROWS * CH))
 	if s <= 0.02 do return
 	// centred in the rectangle

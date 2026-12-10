@@ -574,7 +574,7 @@ paper_made :: proc() -> u64 { return paper.made }
 
 /// the backdrop behind everything: the sheet of grid paper with its wash
 draw_dawn :: proc() {
-	if glass.legacy {
+	if .Paper in glass.old {
 		draw_fill(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, 0, tk.wash[0], tk.wash[2])
 		return
 	}

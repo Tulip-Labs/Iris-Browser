@@ -572,6 +572,8 @@ settings_draw :: proc(W, H, dt: f32) {
 	y -= slide_cells(k, 2)
 	ck_hit(.Scrim, 89, ck_rect(0, 0, nc, nr), {op = .Set, n = int(Set_Op.Close)}, .Default)
 	glass_cells(x, y, w, h, SX_ID, k)
+	// a screen, not a hint: a white veil over the glass keeps the small ink easy to read over any page
+	ck_fill(x + 1, y + 1, w - 2, h - 2, {1, 1, 1, 0.5 * k})
 	hit(id(.Panel, 121), ck_rect(x, y, w, h))
 	title := " SETTINGS "
 	ck_fill(x + 1, y, ck_cells(title) + 2, 1, {tk.paper.r, tk.paper.g, tk.paper.b, 0.9})
