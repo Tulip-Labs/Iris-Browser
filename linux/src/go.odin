@@ -461,9 +461,9 @@ go_draw :: proc(W, H, dt: f32) {
 	w := min(78, nc - 4)
 	if w < 24 do return
 	x := (nc - w) / 2
-	maxn := clamp((nr - 11) / 3, 1, 8)
+	maxn := clamp((nr - 12) / 3, 1, 8)
 	n := min(len(go.items), maxn)
-	h := 5 + 3 * max(n, 1)
+	h := 6 + 3 * max(n, 1) // (a blank row between the last name and the hint)
 	k := glass_enter(GO_ID, true)
 	y := 3 - slide_cells(k, 3)
 	// a click away from the box closes it
