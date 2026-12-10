@@ -1,0 +1,163 @@
+[   0.000] engine: /opt/browser/firefox/firefox, compositor /usr/sbin/sway
+[   0.002] state: Compositor
+[   0.068] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.123] keymap from Iris's window: 35758 bytes
+[   0.318] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.318] compositor socket: /tmp/xdg/iris-gecko-2170/wayland-1
+[   0.324] bridge: /opt/gt/ipc_bridge (port 38341, 1 filter lists, ring true)
+[   0.326] state: Browser
+[   0.346] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.355] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.355] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.367] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.387] state: Session
+[   0.390] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.390] output: 995x576 scale 1
+[   0.878] marionette: greeting {"applicationType":"gecko","marionetteProtocol":3}
+[   2.151] state: Ready
+[   2.151] ready: /opt/browser/firefox/firefox
+[   2.157] private data left from before wiped (done)
+[   2.389] tabs: *[1] "127.0.0.1:8099/index.html" "http://127.0.0.1:8099/index.html"
+[   2.493] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+[   6.864] key to the nested keyboard: code=43 pressed=true (vkbd=true keymap_sent=true)
+[   6.893] key to the nested keyboard: code=43 pressed=false (vkbd=true keymap_sent=true)
+[   6.893] key to the nested keyboard: code=26 pressed=true (vkbd=true keymap_sent=true)
+[   6.903] key to the nested keyboard: code=26 pressed=false (vkbd=true keymap_sent=true)
+[   6.923] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[   6.930] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[   6.955] key to the nested keyboard: code=46 pressed=true (vkbd=true keymap_sent=true)
+[   6.955] key to the nested keyboard: code=46 pressed=false (vkbd=true keymap_sent=true)
+[   6.977] key to the nested keyboard: code=32 pressed=true (vkbd=true keymap_sent=true)
+[   6.992] key to the nested keyboard: code=32 pressed=false (vkbd=true keymap_sent=true)
+[   6.992] key to the nested keyboard: code=65 pressed=true (vkbd=true keymap_sent=true)
+[   7.003] key to the nested keyboard: code=65 pressed=false (vkbd=true keymap_sent=true)
+[   7.021] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[   7.039] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[   7.040] key to the nested keyboard: code=27 pressed=true (vkbd=true keymap_sent=true)
+[   7.057] key to the nested keyboard: code=27 pressed=false (vkbd=true keymap_sent=true)
+[   7.072] key to the nested keyboard: code=31 pressed=true (vkbd=true keymap_sent=true)
+[   7.077] key to the nested keyboard: code=31 pressed=false (vkbd=true keymap_sent=true)
+[   7.101] key to the nested keyboard: code=39 pressed=true (vkbd=true keymap_sent=true)
+[   7.103] key to the nested keyboard: code=39 pressed=false (vkbd=true keymap_sent=true)
+[   8.157] page script in the shown tab: http://127.0.0.1:8099/index.html
+[   8.157] marionette: WebDriver:ExecuteScript failed: javascript error: TypeError: can't access property "innerWidth", win is undefined
+[   8.157] probe script: TypeError: can't access property "innerWidth", win is undefined
+[   8.800] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
+[  11.819] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  11.819] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  11.826] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  11.840] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  11.903] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "127.0.0.1:8099/filter.html" "http://127.0.0.1:8099/filter.html" loading
+[  11.990] filter blocked: http://127.0.0.1:8099/adtest/ad_banner.js
+[  12.125] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+[  13.494] filter blocked: http://x.test/adtest/ad_x.js
+[  13.737] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[3] "" ""
+[  15.036] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  15.036] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  15.036] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  15.041] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  15.081] private ended: its data wiped, 0 addresses out of the history
+[  15.135] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" loading
+[  15.364] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  17.274] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  17.301] key to the nested keyboard: code=10 pressed=false (vkbd=true keymap_sent=true)
+[  17.395] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  20.402] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  20.427] key to the nested keyboard: code=12 pressed=false (vkbd=true keymap_sent=true)
+[  20.526] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  25.564] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.585] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.622] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | [4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  25.870] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.890] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  25.993] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  27.223] page rect: x=74.5 y=90.0 w=1182 h=576 scale=1.000
+[  27.234] sidebar: mode=Strip cols=6 first_row=7 new_row=36 close_col=3 fold_col=3 tabs=3
+[  27.305] capture: path=shm buffer 1182 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  27.305] output: 1182x576 scale 1
+[  29.408] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  29.415] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  29.442] page rect: x=260.6 y=90.0 w=679 h=468 scale=1.000
+[  29.449] sidebar: mode=Wide cols=26 first_row=7 new_row=30 close_col=23 fold_col=22 tabs=3
+[  29.505] capture: path=shm buffer 679 x 468, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  29.505] output: 679x468 scale 1
+[  35.513] page rect: x=74.5 y=90.0 w=660 h=378 scale=1.000
+[  35.517] sidebar: mode=Strip cols=6 first_row=7 new_row=25 close_col=3 fold_col=3 tabs=3
+[  35.575] capture: path=shm buffer 660 x 378, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  35.575] output: 660x378 scale 1
+[  41.570] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  41.578] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  41.641] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[  41.641] output: 995x576 scale 1
+[  44.889] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  44.897] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  44.934] private ended: its data wiped, 0 addresses out of the history
+[  45.012] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+[  47.433] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-filter" "http://127.0.0.1:8099/filter.html" | *[5] "" ""
+[  49.672] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  49.672] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  49.690] private ended: its data wiped, 0 addresses out of the history
+[  49.743] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-filter" "http://127.0.0.1:8099/filter.html"
+[  51.724] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  51.724] key to the nested keyboard: code=25 pressed=false (vkbd=true keymap_sent=true)
+[  51.732] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[  51.763] private ended: its data wiped, 0 addresses out of the history
+[  51.765] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
+[  55.012] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  55.012] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  55.016] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[  55.027] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  55.129] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[6] "127.0.0.1:8099/scroll.html" "http://127.0.0.1:8099/scroll.html" loading
+[  55.344] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[6] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+[  64.487] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  64.487] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  64.493] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  64.505] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  64.585] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | *[7] "127.0.0.1:8099/anim.html" "http://127.0.0.1:8099/anim.html" loading
+[  64.812] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | *[7] "iris-anim" "http://127.0.0.1:8099/anim.html"
+[  77.010] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  77.010] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  77.018] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[  77.037] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  77.106] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | *[8] "127.0.0.1:8099/video.html" "http://127.0.0.1:8099/video.html" loading
+[  77.323] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | *[8] "iris-video" "http://127.0.0.1:8099/video.html"
+[  96.582] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  96.582] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  96.582] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  96.592] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=5
+[  96.686] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | *[9] "127.0.0.1:8099/slow.html" "http://127.0.0.1:8099/slow.html" loading
+[  97.406] key to the nested keyboard: code=9 pressed=false (vkbd=true keymap_sent=true)
+[ 102.843] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | *[9] "iris-slow" "http://127.0.0.1:8099/slow.html"
+[ 104.139] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 104.139] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 104.145] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=6
+[ 104.155] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[ 104.236] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | *[10] "iris-index" "http://127.0.0.1:8099/index.html" loading
+[ 104.457] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | *[10] "iris-index" "http://127.0.0.1:8099/index.html"
+[ 108.470] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 108.482] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 108.896] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 108.908] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 109.322] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 109.335] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 109.752] key to the nested keyboard: code=53 pressed=true (vkbd=true keymap_sent=true)
+[ 109.764] key to the nested keyboard: code=53 pressed=false (vkbd=true keymap_sent=true)
+[ 116.809] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 116.809] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 116.815] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=7
+[ 116.875] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | *[11] "127.0.0.1:8099/next.html" "http://127.0.0.1:8099/next.html" loading
+[ 117.107] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | *[11] "iris-next" "http://127.0.0.1:8099/next.html"
+[ 141.067] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | *[12] "" ""
+[ 142.562] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 142.562] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[ 142.568] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[ 142.610] private tab: container 6, global history false
+[ 142.641] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | *[13] "New Tab" "http://127.0.0.1:8099/next.html?irisprivmark6969730" loading
+[ 142.694] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | *[13] "127.0.0.1:8099/next.html?irisprivmark6969730" "http://127.0.0.1:8099/next.html?irisprivmark6969730" loading
+[ 142.921] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | *[13] "iris-next" "http://127.0.0.1:8099/next.html?irisprivmark6969730"
+[ 145.809] Iris ends: Iris quits (the window was closed, or the quit command)
+[ 145.809] Iris ends: the main loop ended
+[ 145.810] engine: stopping
+[ 145.810] stat final: capture_frames=0 uploads=0 upload_px=0 marionette_cmds=3 full_uploads=21 polls=276 filter_blocked=2 busy_mn_n=2 busy_mn_ms_avg=0.1 busy_mn_ms_max=0.1 busy_mn_cpu_ms_max=0.1 busy_events_n=2 busy_events_ms_avg=0.0 busy_events_ms_max=0.0 busy_events_cpu_ms_max=0.0
+[ 145.833] private ended: its data wiped, 1 addresses out of the history
+[ 146.005] state: Stopped
