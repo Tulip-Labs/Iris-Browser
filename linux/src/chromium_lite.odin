@@ -225,6 +225,16 @@ lite_wake :: proc(g: ^Cr_Tab) {
 	g.life = .Live
 	if len(g.session) > 0 do cdp_fire(g.session, "Page.setWebLifecycleState", `{"state":"active"}`)
 	engine_log("tab %d woke", g.tab != nil ? g.tab.id : 0)
+	if ce.test_hooks && g.tab != nil {
+		// what the page says of itself a moment after (a test run only)
+		after(1500, proc(d: rawptr) {
+			t := tab_by_id(int(uintptr(d)))
+			if t == nil || t.cv == nil do return
+			tab_run_in(t.cv, "document.visibilityState + ' focus=' + document.hasFocus() + ' t=' + Math.round(performance.now())", false, proc(t: ^Tab, result: string) {
+				engine_log("test: tab %d after waking: %s", t.id, result)
+			}, t)
+		}, rawptr(uintptr(g.tab.id)))
+	}
 }
 
 @(private="file") lite_discard :: proc(g: ^Cr_Tab) {

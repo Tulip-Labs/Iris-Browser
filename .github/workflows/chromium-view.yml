@@ -169,6 +169,7 @@ jobs:
           # a server with a certificate Chromium does not trust, for the interstitial
           (cd /tmp/certsite && openssl s_server -accept 8443 -cert cert.pem -key key.pem -HTTP > $OUT/cert-server.log 2>&1 &)
           sleep 1
+          curl -sik --max-time 5 https://127.0.0.1:8443/index.html > $OUT/cert-curl.txt 2>&1
           # ---- helpers
           GKLOG=$OUT/iris-engine.log
           FAILS=0; RESULTS=$OUT/results.txt; : > $RESULTS
@@ -270,6 +271,7 @@ jobs:
             local ir=$(awk '/^VmRSS:/ { print $2 }' /proc/$IRIS/status 2>/dev/null) ip=$(awk '/^Pss:/ { print $2 }' /proc/$IRIS/smaps_rollup 2>/dev/null)
             local sw=0 q; for q in $(pgrep -f 'sway'); do s=$(awk '/^VmRSS:/ { print $2 }' /proc/$q/status 2>/dev/null); sw=$((sw + ${s:-0})); done
             say "MEM $1: chrome_processes=$cn chrome_rss_mb=$((cr / 1024)) chrome_pss_mb=$((cp / 1024)) chrome_largest_process_rss_mb=$((mx / 1024)) iris_rss_mb=$(( ${ir:-0} / 1024 )) iris_pss_mb=$(( ${ip:-0} / 1024 )) sways_rss_mb=$((sw / 1024))"
+            say "  Iris's biggest mappings (KB, name): $(awk '/^[0-9a-f]+-[0-9a-f]+ /{ name = $6 " " $1 } /^Rss:/{ print $2, name }' /proc/$IRIS/smaps 2>/dev/null | sort -rn | head -5 | tr '\n' ';')"
           }
           sampler() { # a line a second: the peak is read from these at the end
             while :; do
@@ -383,9 +385,9 @@ jobs:
           check "4d. both tabs are listed with their titles" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep 'iris-shield' | grep -q 'iris-scroll'"
           V key ctrl+1
           sleep 3
-          check "4e. switching to the first tab selects it (it is the current one in the list)" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q '[*]\[[0-9]*\] \"iris-shield\"'"
+          check "4e. switching to the first tab selects it (it is the current one in the list: the page the first tab has gone to, next.html)" bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q '[*]\[[0-9]*\] \"iris-next\"'"
           shot window-switched
-          check "4f. and the shield page is what the window shows (blue band)" $BIN/geckocheck color $OUT/window-switched.ppm $((PX + 8)) $((PY + 8)) $((PW - 16)) 60 28 113 214 14 0.5 >/dev/null
+          check "4f. and its page is what the window shows (the green band of next.html)" $BIN/geckocheck color $OUT/window-switched.ppm $((PX + 8)) $((PY + 8)) $((PW - 16)) 60 47 158 68 14 0.5 >/dev/null
           P2=$(tab_pos iris-scroll); say "  the scroll page is tab $P2 in the list"
           V key ctrl+${P2:-2}
           sleep 3
@@ -414,7 +416,7 @@ jobs:
           SBN=$(sbf tabs); SBF=$(sbf first_row); SBNEW=$(sbf new_row); SBCLOSE=$(sbf close_col); SBFOLD=$(sbf fold_col)
           say "  sidebar rows: tabs=$SBN first_row=$SBF new_row=$SBNEW close_col=$SBCLOSE fold_col=$SBFOLD"
           V click $(cellx 10) $(celly $SBF)
-          check "S3. a click on the first row in the sidebar switches to that tab" waitfor 8 tab_selected iris-shield
+          check "S3. a click on the first row in the sidebar switches to that tab" waitfor 8 tab_selected iris-next
           V click $(cellx 10) $(celly $((SBF + 2)))
           check "S4. a click on the third row switches to the scroll tab" waitfor 8 tab_selected iris-scroll
           sleep 1; shot sb-wide-select
@@ -610,6 +612,7 @@ jobs:
           check "I3. a private tab sees neither" waitfor 30 ev_since 'iso=private:cookie=,ls='
           check "I3b. the private tab has a throwaway browser context" grep -q 'browser context for private tabs' $GKLOG
           mark
+          V key ctrl+w , sleep 1500 # (the private tab closes: a line typed with a private tab in front opens a private tab)
           V key ctrl+t , sleep 800
           loadurl "http://127.0.0.1:8099/iso.html?tag=home2"
           check "I4. a new default tab still has the cookie and the storage (the others did not touch them)" waitfor 30 ev_since 'iso=home2:cookie=iris_iso=HOME,ls=HOME'
@@ -622,6 +625,7 @@ jobs:
           check "C2. once you chose to see it, it is let through for that host, in the sandboxed tab" waitfor 30 grep -q 'let through, by your choice in this sandboxed tab' $GKLOG
           check "C3. and the page shows (its title is in the tab list)" waitfor 30 bash -c "grep 'tabs:' $GKLOG | tail -1 | grep -q iris-cert"
           check "C4. the sandbox is a browser context of its own" grep -q 'browser context for space iris-sandbox' $GKLOG
+          say "  what the certificate server sends (curl -ik): $(head -c 300 $OUT/cert-curl.txt | tr '\r\n' '  ')"
           say "  $(grep -E 'certificate error' $GKLOG | cut -c1-200 | tr '\n' ' ')"
 
           # ---- the PDF hook (informational: Chromium may refuse printToPDF in a window that is not headless)
@@ -685,6 +689,8 @@ jobs:
           startiris http://127.0.0.1:8099/ticker.html
           check "F0. the engine is ready" waitfor 120 iris_up
           check "F0b. the ticker page loaded" waitfor 60 ev_since_start 'loaded=ticker'
+          TK=$(grep -m1 -oE 'attached: tab [0-9]+' $GKLOG | grep -oE '[0-9]+$')
+          check "F0c. the ticker ticks while it is shown" waitfor 10 ev_since_start 'tick='
           sleep 2; rect
           V move $((PX + PW / 2)) $((PY + PH / 2)) , scroll 20
           sleep 2
@@ -705,7 +711,7 @@ jobs:
           check "F3b. the log says it woke" grep -qE 'tab [0-9]+ woke' $GKLOG
           sleep 1
           V key ctrl+2
-          check "F4. out of sight long enough, it is discarded (its renderer is closed)" waitfor 60 grep -qE 'tab [0-9]+ discarded' $GKLOG
+          check "F4. out of sight long enough, the ticker tab is discarded (its renderer is closed)" waitfor 60 grep -qE "tab $TK discarded" $GKLOG
           sleep 3
           memsnap "discarded"
           mark
@@ -714,6 +720,8 @@ jobs:
           check "F6. at the scroll position it had (the page reports a position above 0)" waitfor 20 bash -c "tail -n +$((MARK + 1)) $EV | grep -qE 'pos=[1-9]'"
           say "  $(grep -E 'tab [0-9]+ (frozen|woke|discarded|restored)' $GKLOG | cut -c1-200 | tr '\n' ' ')"
           say "  $(grep -oE 'frozen=[0-9]+ discarded=[0-9]+ restored=[0-9]+ trims=[0-9]+' $GKLOG | tail -1)"
+          grep -E 'test: tab' $GKLOG | cut -c1-200 | tee -a $RESULTS
+          cp $EV $OUT/events.F.log
           kill -9 $IRIS 2>/dev/null
           sleep 3
           unset IRIS_ENGINE_FREEZE_S IRIS_ENGINE_DISCARD_S
@@ -781,7 +789,7 @@ jobs:
           if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
           mkdir -p $dest
           cp /tmp/gk/*.png /tmp/gk/results.txt /tmp/gk/events.log $dest/ 2>/dev/null
-          cp /tmp/gk/events.run1.log $dest/ 2>/dev/null
+          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
           [ -f /tmp/gk/iris-engine.run1.log ] && { grep -v 'stat 1s' /tmp/gk/iris-engine.run1.log | tail -n 700 > $dest/iris-engine.run1.log; grep 'stat 1s' /tmp/gk/iris-engine.run1.log > $dest/stats.run1.log; }
           for f in /tmp/gk/iris-engine.final.log /tmp/gk/nested-sway.log /tmp/gk/browser.log /tmp/gk/iris.log /tmp/gk/outer-sway.log /tmp/gk/cert-server.log; do
             [ -f $f ] && grep -v 'stat 1s' $f | tail -n 400 > $dest/$(basename $f)
