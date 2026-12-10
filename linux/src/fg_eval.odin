@@ -532,7 +532,7 @@ fg_gate_report :: proc(step: string, entries: [][dynamic]Fg_Entry, summary: ^str
 	for r, i in train {
 		if !fg_is_dev(i) do continue
 		w := fg_world(r.world)
-		calls, ok := fg_rules(&w, r.text)
+		calls, ok := fg_rules_ready(&w, r.text)
 		if !ok do continue
 		v, _ := check_plan(&w, calls, r.text)
 		if !v.ok do continue

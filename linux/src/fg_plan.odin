@@ -71,7 +71,7 @@ fg_default_config :: proc() -> Fg_Config {
 }
 
 // the confidence under which a model plan is asked about first (set on the development rows, see fg_eval.odin)
-FG_GATE :: 0.9999
+FG_GATE :: 0.99995
 
 /// the model in use was fine-tuned on the train rows (its file name says so: "iris-fg-")
 fg_tuned :: proc() -> bool {
@@ -296,7 +296,7 @@ fg_plan_with :: proc(cfg: Fg_Config, w: ^World, text: string, exclude_group := "
 	}
 	o.raw, o.source = out, .Model
 	calls, say, abstained := fg_read_v2(text, out, prefill)
-	calls = fg_snap_urls(text, calls)
+	calls = fg_snap_choices(text, fg_snap_urls(text, calls))
 	o.calls, o.say, o.abstained = calls, say, abstained
 	if len(calls) > 0 {
 		o.verdict, _ = check_plan(w, calls, text)

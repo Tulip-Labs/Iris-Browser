@@ -269,6 +269,10 @@ import "core:testing"
 		for x in f do for y in ws do if x == y do return true
 		return false
 	}
+	// "bigger text", "agranda el texto": the words settle the way, and a word for the thing is enough
+	if !has(f, {"zoom"}) && len(f) <= 6 && has(f, {"text", "texto", "letra", "font", "page", "pagina", "tamano", "size"}) {
+		if d := fg_choice_hint("set_zoom", f); len(d) > 0 do return Call{tool = "set_zoom", args = args1("direction", d)}, true
+	}
 	if has(f, {"zoom"}) {
 		in_, out_, reset := has(f, {"in", "up", "bigger", "larger", "increase", "aumenta", "sube", "acerca", "agranda", "aumentar"}), has(f, {"out", "down", "smaller", "decrease", "reduce", "baja", "aleja", "reducir", "disminuye"}), has(f, {"reset", "default", "normal", "restablece", "defecto", "100"})
 		switch {
@@ -278,10 +282,8 @@ import "core:testing"
 		}
 		return
 	}
-	if has(f, {"mode", "theme", "modo", "tema"}) && !has(f, {"palette", "paleta", "colors", "colores"}) {
-		dark, light := has(f, {"dark", "oscuro", "night", "nocturno", "noche"}), has(f, {"light", "claro", "day", "diurno", "bright"})
-		if dark && !light do return Call{tool = "set_theme", args = args1("mode", "dark")}, true
-		if light && !dark do return Call{tool = "set_theme", args = args1("mode", "light")}, true
+	if has(f, {"mode", "theme", "modo", "tema", "iris", "interfaz"}) && !has(f, {"palette", "paleta", "colors", "colores"}) && len(f) <= 7 {
+		if d := fg_choice_hint("set_theme", f); len(d) > 0 do return Call{tool = "set_theme", args = args1("mode", d)}, true
 	}
 	if has(f, {"shields", "shield", "escudos", "escudo"}) && len(f) <= 9 {
 		off, on := has(f, {"off", "disable", "desactiva", "apaga", "apagados", "quita", "quitar", "stop", "disabled"}), has(f, {"on", "enable", "activa", "enciende", "encendidos", "activar", "enabled"})
@@ -441,6 +443,54 @@ fg_rules :: proc(w: ^World, text: string) -> (calls: []Call, ok: bool) {
 	return list[:], len(list) > 0
 }
 
+/// which way a sentence says, from its words (folded, split): the value of a choice that the words settle,
+/// or "" when they do not or disagree. One slip is forgiven in a word of five letters or more.
+fg_choice_hint :: proc(tool: string, f: []string) -> string {
+	hit :: proc(f: []string, ws: []string) -> bool {
+		for x in f do for y in ws do if x == y || len(x) >= 5 && len(y) >= 5 && fg_one_slip(x, y) do return true
+		return false
+	}
+	one :: proc(a, b, c: bool, va, vb, vc: string) -> string {
+		n := int(a) + int(b) + int(c)
+		if n != 1 do return ""
+		if a do return va
+		if b do return vb
+		return vc
+	}
+	switch tool {
+	case "set_zoom":
+		in_ := hit(f, {"bigger", "larger", "enlarge", "magnify", "increase", "aumenta", "aumentar", "acerca", "acercar", "agranda", "agrandar", "amplia", "ampliar", "grande", "grandes"})
+		out_ := hit(f, {"smaller", "shrink", "decrease", "reduce", "reducir", "encoge", "encoger", "aleja", "alejar", "achica", "achicar", "disminuye", "disminuir", "pequeno", "pequena"})
+		reset := hit(f, {"reset", "default", "normal", "restablece", "defecto", "predeterminado"})
+		return one(in_, out_, reset, "in", "out", "reset")
+	case "set_theme":
+		dark := hit(f, {"dark", "oscuro", "oscura", "night", "nocturno", "noche"})
+		light := hit(f, {"light", "claro", "clara", "day", "diurno", "bright"})
+		return one(dark, light, false, "dark", "light", "")
+	}
+	return ""
+}
+
+/// the model's choice, where the sentence's own words settle it the other way: the words win (the model
+/// wrote "out" for "bigger text"); where the words say nothing, the model's choice stays
+fg_snap_choices :: proc(text: string, calls: []Call) -> []Call {
+	f := fg_words(fg_fold(text))
+	out := make([dynamic]Call, context.temp_allocator)
+	for c in calls {
+		nc := Call{tool = c.tool}
+		args := make([dynamic]Arg, context.temp_allocator)
+		hint := fg_choice_hint(c.tool, f)
+		for a in c.args {
+			v := a.val
+			if len(hint) > 0 && (a.key == "direction" || a.key == "mode") do v = hint
+			append(&args, Arg{key = a.key, val = v})
+		}
+		nc.args = args[:]
+		append(&out, nc)
+	}
+	return out[:]
+}
+
 /// fg_rules, with the addresses written as Iris opens them (https:// in front of a bare host), the form
 /// check_plan accepts; what the planner and the eval use
 fg_rules_ready :: proc(w: ^World, text: string) -> (calls: []Call, ok: bool) {
@@ -552,4 +602,31 @@ fg_rules_ready :: proc(w: ^World, text: string) -> (calls: []Call, ok: bool) {
 	v2, _ := check_plan(&w, calls, "abre wikipedia.org")
 	testing.expectf(t, v2.ok, "after: %s", v2.why)
 	testing.expect(t, call_arg(calls[0], "url") == "https://wikipedia.org")
+}
+
+@(test) test_fg_choice_words :: proc(t: ^testing.T) {
+	w := rules_world()
+	cases := [?][2]string{
+		{"bigger text", "set_zoom direction=in"},
+		{"agranda el texto", "set_zoom direction=in"},
+		{"smaller text", "set_zoom direction=out"},
+		{"encoge el texto", "set_zoom direction=out"},
+		{"pon iris claro", "set_theme mode=light"},
+		{"usa el tema calro", "set_theme mode=light"},
+		{"tema oscuro", "set_theme mode=dark"},
+	}
+	for c in cases {
+		calls, ok := fg_rules(&w, c[0])
+		testing.expectf(t, ok && show_calls(calls) == c[1], "%q: %v %s", c[0], ok, show_calls(calls))
+	}
+	// words that do not settle it are left alone (the model decides), and it is not a rule's to guess
+	for text in ([?]string{"the text is too small", "make it light and dark", "pagina grande y pequena", "cambia el aspecto de iris", "I like the dark chocolate page"}) {
+		calls, ok := fg_rules(&w, text)
+		testing.expectf(t, !ok || len(calls) == 0 || calls[0].tool != "set_zoom" && calls[0].tool != "set_theme", "%q was answered: %s", text, show_calls(calls))
+	}
+	// the model wrote the wrong way: the words win
+	got := fg_snap_choices("bigger text", []Call{{tool = "set_zoom", args = {{"direction", "out"}}}})
+	testing.expect(t, call_arg(got[0], "direction") == "in")
+	same := fg_snap_choices("the text is too small", []Call{{tool = "set_zoom", args = {{"direction", "in"}}}})
+	testing.expect(t, call_arg(same[0], "direction") == "in")
 }

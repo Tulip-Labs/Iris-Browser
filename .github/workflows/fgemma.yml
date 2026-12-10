@@ -343,7 +343,7 @@ jobs:
           done
           exit $fail
         env:
-          GATES: "rules-sure:test:55:3 hybrid:test:67:18"
+          GATES: "rules-sure:test:55:3 hybrid:test:67:18 default:test:75:6"
 
   speed:
     needs: [models]
