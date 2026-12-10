@@ -27,6 +27,7 @@ package iris
 
 import "core:encoding/json"
 import "core:fmt"
+import "core:hash"
 import "core:os"
 import "core:strings"
 import "core:testing"
@@ -204,7 +205,11 @@ ext_start :: proc() {
 	if d := env("IRIS_EXT_DIR"); ce.test_hooks && len(d) > 0 && ext_index("test") < 0 {
 		ext_add_folder(d, "test")
 	}
-	for i in 0 ..< len(exts) do if exts[i].enabled && (exts[i].key != UBOL_KEY || shield_engine() == .Ubol) do ext_load(i)
+	// a test run adds files (a zip, a CRX) the way the Extensions panel would
+	if paths := env("IRIS_EXT_ADD"); ce.test_hooks && len(paths) > 0 {
+		for p in strings.split(paths, ":", context.temp_allocator) do ext_add_path(p)
+	}
+	for i in 0 ..< len(exts) do if exts[i].enabled && !exts[i].loading && !exts[i].loaded && (exts[i].key != UBOL_KEY || shield_engine() == .Ubol) do ext_load(i)
 	// the first page loads before anything is fetched
 	after(6000, proc(_: rawptr) { ubol_ensure() }, nil)
 	ext_test_start()
@@ -322,8 +327,11 @@ ext_add_folder :: proc(path: string, key := "") -> bool {
 	return true
 }
 
+@(private="file") ext_key_n: int
+
 @(private="file") ext_new_key :: proc() -> string {
-	return fmt.tprintf("x%x", u64(now_s() * 1000) & 0xffffffffff)
+	ext_key_n += 1
+	return fmt.tprintf("x%x%x", u64(now_s() * 1000) & 0xffffffffff, ext_key_n)
 }
 
 /// a zip or a CRX (its signature is not checked: Iris loads it unpacked, as a developer would)
@@ -1073,5 +1081,49 @@ ext_probe :: proc() {
 	_, err = ext_manifest_read(transmute([]u8)string(`{"manifest_version": 2, "name": "X"}`))
 	testing.expect(t, len(err) > 0)
 	_, err = ext_manifest_read(transmute([]u8)string(`not json`))
+	testing.expect(t, len(err) > 0)
+}
+
+/// a stored (not compressed) zip with one file, made by hand, for the tests
+@(private="file") zip_of :: proc(name, body: string) -> []u8 {
+	b: [dynamic]u8
+	le :: proc(b: ^[dynamic]u8, v: int, n: int) { for i in 0 ..< n do append(b, u8(v >> uint(8 * i))) }
+	crc := int(hash.crc32(transmute([]u8)body))
+	le(&b, 0x04034b50, 4); le(&b, 20, 2); le(&b, 0, 2); le(&b, 0, 2); le(&b, 0, 4)
+	le(&b, crc, 4); le(&b, len(body), 4); le(&b, len(body), 4); le(&b, len(name), 2); le(&b, 0, 2)
+	append(&b, ..transmute([]u8)name); append(&b, ..transmute([]u8)body)
+	cd := len(b)
+	le(&b, 0x02014b50, 4); le(&b, 20, 2); le(&b, 20, 2); le(&b, 0, 2); le(&b, 0, 2); le(&b, 0, 4)
+	le(&b, crc, 4); le(&b, len(body), 4); le(&b, len(body), 4); le(&b, len(name), 2); le(&b, 0, 2); le(&b, 0, 2)
+	le(&b, 0, 2); le(&b, 0, 2); le(&b, 0, 4); le(&b, 0, 4)
+	append(&b, ..transmute([]u8)name)
+	end := len(b)
+	le(&b, 0x06054b50, 4); le(&b, 0, 2); le(&b, 0, 2); le(&b, 1, 2); le(&b, 1, 2); le(&b, end - cd, 4); le(&b, cd, 4); le(&b, 0, 2)
+	return b[:]
+}
+
+@(test) test_zip_unpack :: proc(t: ^testing.T) {
+	dir := fmt.tprintf("/tmp/iris-zip-test-%d", os.get_pid())
+	defer os.remove_all(dir)
+	z := zip_of("manifest.json", `{"manifest_version": 3, "name": "T", "version": "1"}`)
+	sub, err := zip_unpack(z, dir)
+	testing.expect_value(t, err, "")
+	testing.expect_value(t, sub, "")
+	_, ok := read_file(join({dir, "manifest.json"}, context.temp_allocator), context.temp_allocator)
+	testing.expect(t, ok)
+	// a name that leaves the folder is refused before anything is written
+	_, err = zip_unpack(zip_of("../evil.txt", "x"), dir)
+	testing.expect(t, len(err) > 0)
+	testing.expect(t, !os.exists(join({dir, "..", "evil.txt"}, context.temp_allocator)))
+	// not an extension: no manifest
+	_, err = zip_unpack(zip_of("a.txt", "x"), dir)
+	testing.expect(t, len(err) > 0)
+	// a file whose bytes do not match its checksum
+	bad := zip_of("manifest.json", "abc")
+	bad[30 + len("manifest.json")] ~= 0xff
+	_, err = zip_unpack(bad, dir)
+	testing.expect(t, len(err) > 0)
+	// not a zip at all
+	_, err = zip_unpack(transmute([]u8)string("this is not a zip file, just text that is long enough"), dir)
 	testing.expect(t, len(err) > 0)
 }

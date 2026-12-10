@@ -61,7 +61,7 @@ jobs:
       - name: Wayland, EGL, sway, Rust, and what Chromium links to
         run: |
           pacman -Syu --noconfirm --needed libsoup3 harfbuzz fontconfig wayland wayland-protocols libxkbcommon mesa libdrm \
-            pkgconf clang gcc nim python diffutils git rust sway grim procps-ng ffmpeg jq curl tar xz unzip util-linux openssl \
+            pkgconf clang gcc nim python diffutils git rust sway grim procps-ng ffmpeg jq curl tar xz unzip zip util-linux openssl \
             ttf-dejavu noto-fonts dbus pixman nss alsa-lib at-spi2-core cups gtk3 libxcomposite libxdamage libxrandr libxfixes \
             pango cairo libx11 libxext libxcb libxshmfence expat glib2 > /dev/null
           pkg-config --modversion wayland-client wayland-egl egl glesv2 wayland-protocols
@@ -838,6 +838,22 @@ jobs:
           sleep 3
           unset IRIS_ENGINE_TEST IRIS_UBOL IRIS_EXT_DIR IRIS_EXT_PROBE_MV2 IRIS_EXT_OPEN
 
+          # ---- X12. extensions added from a zip and from a CRX (the Extensions panel's "Add from a file", with the path given by the test hook)
+          (cd /tmp/ext/mv3 && rm -f ../test.zip && zip -qr ../test.zip .)
+          { printf 'Cr24\002\000\000\000\000\000\000\000\000\000\000\000'; cat /tmp/ext/test.zip; } > /tmp/ext/test.crx
+          export IRIS_ENGINE_TEST=1 IRIS_UBOL=off IRIS_EXT_ADD=/tmp/ext/test.zip:/tmp/ext/test.crx
+          rm -f $XDG_DATA_HOME/iris/settings.json $XDG_DATA_HOME/iris/extensions.json; rm -rf $XDG_DATA_HOME/iris/extensions
+          : > $EV
+          startiris http://127.0.0.1:8099/next.html
+          check "X12. a zip and a CRX are unpacked and both extensions load (Iris, not Chromium, reads them)" waitfor 60 bash -c "[ \$(grep -cE 'extension loaded: x[0-9a-f]+ id=' $GKLOG) -ge 2 ]"
+          loadurl http://127.0.0.1:8099/index.html
+          check "X12b. the content scripts of both ran (two events for one page)" waitfor 30 bash -c "[ \$(grep -c 'cs=iris-index' $EV) -ge 2 ]"
+          ls $XDG_DATA_HOME/iris/extensions | tee -a $RESULTS
+          cp $GKLOG $OUT/iris-engine.X3.log
+          kill -9 $IRIS 2>/dev/null
+          sleep 3
+          unset IRIS_ENGINE_TEST IRIS_UBOL IRIS_EXT_ADD
+
           # ---- U. uBlock Origin Lite: Iris fetches it from GitHub itself (first run, live network), loads it, and it blocks (Iris's Fetch interception is off)
           export IRIS_ENGINE_TEST=1
           rm -f $XDG_DATA_HOME/iris/settings.json $XDG_DATA_HOME/iris/extensions.json; rm -rf $XDG_DATA_HOME/iris/extensions
@@ -925,7 +941,7 @@ jobs:
           if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
           mkdir -p $dest
           cp /tmp/gk/*.png /tmp/gk/results.txt /tmp/gk/events.log $dest/ 2>/dev/null
-          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/events.X.log /tmp/gk/iris-engine.F.log /tmp/gk/iris-engine.X.log /tmp/gk/iris-engine.X2.log /tmp/gk/iris-engine.U.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
+          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/events.X.log /tmp/gk/iris-engine.F.log /tmp/gk/iris-engine.X.log /tmp/gk/iris-engine.X2.log /tmp/gk/iris-engine.X3.log /tmp/gk/iris-engine.U.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
           [ -f /tmp/gk/iris-engine.run1.log ] && { grep -v 'stat 1s' /tmp/gk/iris-engine.run1.log | tail -n 700 > $dest/iris-engine.run1.log; grep 'stat 1s' /tmp/gk/iris-engine.run1.log > $dest/stats.run1.log; }
           for f in /tmp/gk/iris-engine.final.log /tmp/gk/nested-sway.log /tmp/gk/browser.log /tmp/gk/iris.log /tmp/gk/outer-sway.log /tmp/gk/cert-server.log; do
             [ -f $f ] && grep -v 'stat 1s' $f | tail -n 400 > $dest/$(basename $f)
