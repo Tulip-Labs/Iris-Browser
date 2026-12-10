@@ -52,7 +52,7 @@ Renderer :: struct {
 	query_formats:   proc "c" (d: egl.Display, max: i32, formats: ^i32, n: ^i32) -> b32,
 	query_modifiers: proc "c" (d: egl.Display, format: i32, max: i32, mods: ^u64, external_only: ^b32, n: ^i32) -> b32,
 	vao, vbo:        u32,
-	fill, tex, glass, dawn, down, ring, dots, grain, up, pane: Program,
+	fill, tex, glass, paper, down, ring, dots, grain, up, pane: Program,
 	scene_fbo:       [3]u32, // full, half, quarter
 	scene_tex:       [3]u32,
 	sizes:           [3][2]i32,
@@ -169,22 +169,32 @@ void main() {
 	o = c * (u_alpha * a);
 }`
 
-DAWN_FRAG :: `#version 300 es
+// The sheet: a soft wash from white into the theme's hue (three stops along
+// a diagonal, a little bloom of the hue in the far corner) and, over it, the
+// grid of character cells as thin lines in the theme's tint. It is drawn once
+// into a texture (paper_ensure) and copied from there: never per frame.
+PAPER_FRAG :: `#version 300 es
 precision highp float;
 in vec2 v_px;
 out vec4 o;
 uniform vec2 u_screen;
-uniform float u_dark;
+uniform vec4 u_c0;      // the wash: white
+uniform vec4 u_c1;      // the middle
+uniform vec4 u_c2;      // the hue
+uniform vec4 u_grid;    // the grid's tint (alpha: its strength)
+uniform vec2 u_cell;    // a character cell, pixels
 void main() {
 	vec2 uv = v_px / u_screen;
-	// near colourless: warm white to cool white (or graphite), and one very
-	// faint, wide bloom of light
-	vec3 top = mix(vec3(0.961, 0.965, 0.973), vec3(0.043, 0.047, 0.055), u_dark);
-	vec3 bottom = mix(vec3(0.925, 0.933, 0.949), vec3(0.082, 0.090, 0.106), u_dark);
-	vec3 sky = mix(top, bottom, smoothstep(0.0, 1.0, uv.y));
-	float r = length((uv - vec2(0.5, 0.38)) * vec2(u_screen.x / u_screen.y, 1.0));
-	sky += vec3(1.0, 0.995, 0.985) * mix(0.035, 0.03, u_dark) * exp(-r * r * 2.2);
-	o = vec4(sky, 1.0);
+	// along the diagonal, corrected for the window's shape so it runs corner to corner
+	float t = clamp(dot(uv, vec2(0.55, 0.45)) / 1.0, 0.0, 1.0);
+	vec3 w = t < 0.5 ? mix(u_c0.rgb, u_c1.rgb, t * 2.0) : mix(u_c1.rgb, u_c2.rgb, (t - 0.5) * 2.0);
+	float r = length((uv - vec2(1.0, 1.0)) * vec2(u_screen.x / u_screen.y, 1.0));
+	w = mix(w, u_c2.rgb, 0.18 * exp(-r * r * 3.0));
+	// the lines of the cells: a pixel wide, the nearest cell edge in each direction
+	vec2 f = abs(fract(v_px / u_cell + 0.5) - 0.5) * u_cell;
+	float d = min(f.x, f.y);
+	float a = clamp(0.8 - d, 0.0, 1.0) * u_grid.a;
+	o = vec4(mix(w, u_grid.rgb, a), 1.0);
 }`
 
 DOWN_FRAG :: `#version 300 es
@@ -423,7 +433,7 @@ renderer_init :: proc(d: egl.Display) {
 	rnd.fill = compile(FILL_FRAG)
 	rnd.tex = compile(TEX_FRAG)
 	rnd.glass = compile(GLASS_FRAG)
-	rnd.dawn = compile(DAWN_FRAG)
+	rnd.paper = compile(PAPER_FRAG)
 	rnd.ring = compile(RING_FRAG)
 	rnd.dots = compile(DOTS_FRAG)
 	rnd.grain = compile(GRAIN_FRAG)
@@ -512,16 +522,66 @@ draw_grain :: proc(x, y, w, h: f32, alpha: f32) {
 	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
 }
 
-/// the backdrop behind everything: paper
-draw_dawn :: proc() {
-	draw_fill(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, 0, tk.paper_top, tk.paper_bot)
-	if true do return
-	p := &rnd.dawn
+/// the sheet behind everything (the wash and the grid), made once for this
+/// window size, scale and theme and copied here: one textured quad a frame,
+/// the same cost as a flat fill
+@(private="file") paper: struct {
+	tex, fbo: u32,
+	w, h:     i32,
+	scale:    f32,
+	pal:      Palette_Name,
+	made:     u64, // how many times it was made (a check)
+}
+
+paper_made :: proc() -> u64 { return paper.made }
+
+@(private="file") paper_ensure :: proc() {
+	if paper.tex != 0 && paper.w == rnd.sw && paper.h == rnd.sh && paper.scale == rnd.scale && paper.pal == palette_cur do return
+	if paper.tex == 0 {
+		gl.GenTextures(1, &paper.tex)
+		gl.GenFramebuffers(1, &paper.fbo)
+	}
+	if paper.w != rnd.sw || paper.h != rnd.sh {
+		gl.BindTexture(gl.TEXTURE_2D, paper.tex)
+		gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, rnd.sw, rnd.sh, 0, gl.RGBA, gl.UNSIGNED_BYTE, nil)
+		gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+		gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+		gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+		gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+		gl.BindFramebuffer(gl.FRAMEBUFFER, paper.fbo)
+		gl.FramebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, paper.tex, 0)
+	}
+	paper.w, paper.h, paper.scale, paper.pal = rnd.sw, rnd.sh, rnd.scale, palette_cur
+	paper.made += 1
+	gl.BindFramebuffer(gl.FRAMEBUFFER, paper.fbo)
+	gl.Viewport(0, 0, rnd.sw, rnd.sh)
+	gl.Disable(gl.BLEND)
+	p := &rnd.paper
 	gl.UseProgram(p.id)
 	gl.Uniform4f(loc(p, "u_rect"), 0, 0, f32(rnd.sw), f32(rnd.sh))
 	gl.Uniform2f(loc(p, "u_screen"), f32(rnd.sw), f32(rnd.sh))
-	gl.Uniform1f(loc(p, "u_dark"), theme.dark ? 1 : 0)
+	gl.Uniform4f(loc(p, "u_c0"), tk.wash[0].r, tk.wash[0].g, tk.wash[0].b, 1)
+	gl.Uniform4f(loc(p, "u_c1"), tk.wash[1].r, tk.wash[1].g, tk.wash[1].b, 1)
+	gl.Uniform4f(loc(p, "u_c2"), tk.wash[2].r, tk.wash[2].g, tk.wash[2].b, 1)
+	gl.Uniform4f(loc(p, "u_grid"), tk.grid.r, tk.grid.g, tk.grid.b, tk.grid.a)
+	gl.Uniform2f(loc(p, "u_cell"), CW * rnd.scale, CH * rnd.scale)
+	gl.BindVertexArray(rnd.vao)
 	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
+	gl.Enable(gl.BLEND)
+	// back into the scene
+	gl.BindFramebuffer(gl.FRAMEBUFFER, rnd.scene_fbo[0])
+}
+
+/// the backdrop behind everything: the sheet of grid paper with its wash
+draw_dawn :: proc() {
+	if glass.legacy {
+		draw_fill(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, 0, tk.wash[0], tk.wash[2])
+		return
+	}
+	paper_ensure()
+	gl.Disable(gl.BLEND)
+	draw_texture({id = paper.tex, w = rnd.sw, h = rnd.sh, premultiplied = true}, 0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, flip = true)
+	gl.Enable(gl.BLEND)
 }
 
 premul :: proc(c: [4]f32) -> [4]f32 { return {c.r * c.a, c.g * c.a, c.b * c.a, c.a} }

@@ -120,6 +120,13 @@ side_letter :: proc(t: ^Tab) -> string {
 	return "·"
 }
 
+/// the picture of a tab: its kind of site (the directory's category), else a tab
+tab_icon :: proc(t: ^Tab) -> Icon {
+	if t.sandboxed do return .Sh_Warn
+	if site, ok := site_lookup(t.url); ok do return category_icon(site.category)
+	return .Tab_Tab
+}
+
 /// the tabs the sidebar lists: this tab's space, not the start page's
 side_tabs :: proc(page: ^Tab) -> []^Tab {
 	out := make([dynamic]^Tab, context.temp_allocator)
@@ -235,13 +242,20 @@ draw_sidebar :: proc(nc, nr: int, page: ^Tab, live: bool) {
 		if first_tab_row < 0 do first_tab_row = y
 		active := t == b.current && !shell_chat_front()
 		hv := live && over(.Side_Tab, t.id)
-		if active || hv do sfill(2, y, inner, 1, tk.a50)
+		if active {
+			sfill(2, y, inner, 1, tk.a100)
+		} else if k := liquid(SIDE_ID + 100 + u64(t.id), hv); k > 0 {
+			c := tk.a100
+			sfill(2, y, inner, 1, {c.r, c.g, c.b, 0.7 * k})
+		}
 		if active do sput(2, y, "▌", tk.a500)
-		letter := side_letter(t)
+		icon := tab_icon(t)
+		ic_col := active ? tk.a700 : tk.ink2
+		ic_col.a *= side_k
 		if wide {
 			if t.loading do sput(3, y, side_spin[int(now * 8) % 4], tk.a700)
 			else do sput(3, y, "●", active ? tk.a500 : tk.ink3)
-			sputb(5, y, letter, active ? tk.a700 : tk.ink2)
+			draw_icon(icon, f32(5) * CW - 2, f32(y) * CH + 2, 14, ic_col)
 			show_ctl := active || hv || t.pinned
 			// the site's name, not the page's title: the domain is below
 			title := site_name_of(t.url, t.title)
@@ -266,7 +280,7 @@ draw_sidebar :: proc(nc, nr: int, page: ^Tab, live: bool) {
 				}
 			}
 		} else {
-			sputb(3, y, letter, active ? tk.a700 : tk.ink2)
+			draw_icon(icon, f32(3) * CW - 1, f32(y) * CH + 2, 14, ic_col)
 			if t.loading do sput(4, y, side_spin[int(now * 8) % 4], tk.a700)
 			else if t.pinned do sput(4, y, "^", tk.ink3)
 			if live do hit(id(.Side_Tab, t.id), scr(2, y, inner, 1), {op = .Chat, n = int(Chat_Op.Open_Tab), n2 = t.id}, .Pointer)

@@ -157,8 +157,8 @@ render_check :: proc(out: string) -> int {
 	st := browser_new_tab({select = true})
 	expect(tab_is_start(st) && !tab_has_view(st), "a new tab is not the start page", &problems)
 	expect(ui.focus == .Start, "the start page's search did not take the keys", &problems)
-	for dark in ([2]bool{false, true}) {
-		theme.dark = dark
+	for name in ([?]string{"dawn", "sky"}) {
+		settings().palette = name
 		palette_apply()
 		for _ in 0 ..< 30 {
 			frame_begin(W, H, f64(rnd.scale))
@@ -168,11 +168,11 @@ render_check :: proc(out: string) -> int {
 			free_all(context.temp_allocator)
 		}
 		expect(button_rect_for_check(.Start_Field).z > 0, "no search on the start page", &problems)
-		name := strings.concatenate({strings.trim_suffix(out, ".ppm"), dark ? "-start-dark.ppm" : "-start.ppm"}, context.temp_allocator)
+		name := strings.concatenate({strings.trim_suffix(out, ".ppm"), strings.concatenate({"-start-", name, ".ppm"}, context.temp_allocator)}, context.temp_allocator)
 		// a calm page by design: fewer colours than a page under glass
 		if !save_frame(fbo, W, H, name, 120) do return 1
 	}
-	theme.dark = false
+	settings().palette = ""
 	palette_apply()
 
 	// a pinned and a playing tab, then the privacy report and compact mode's bars
@@ -243,12 +243,6 @@ render_check :: proc(out: string) -> int {
 	voice_clear_note()
 	redraw(W, H, lw, lh)
 	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-empty.ppm"}, context.temp_allocator)) do return 1
-	theme.dark = true
-	palette_apply()
-	redraw(W, H, lw, lh)
-	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-empty-night.ppm"}, context.temp_allocator)) do return 1
-	theme.dark = false
-	palette_apply()
 	redraw(W, H, lw, lh)
 	// sentences, not commands: each is understood, checked and answered
 	chat_submit("watch RAG explained in 7 minutes on youtube")
@@ -301,18 +295,12 @@ render_check :: proc(out: string) -> int {
 	in_trip := 0
 	for sp in spaces do if sp.id == trip do in_trip = len(sp.chats)
 	expect(in_trip >= 1, "the space does not list its chats", &problems)
-	// Sanguine by night (the default palette, dark), then another palette
-	theme.dark = true
+	// another theme
+	settings().palette = "mint"
 	palette_apply()
 	redraw(W, H, lw, lh)
-	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-night.ppm"}, context.temp_allocator)) do return 1
-	settings().palette = "madder"
-	theme.dark = true
-	palette_apply()
-	redraw(W, H, lw, lh)
-	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-dark.ppm"}, context.temp_allocator)) do return 1
+	if !save_frame(fbo, W, H, strings.concatenate({strings.trim_suffix(out, ".ppm"), "-chat-mint.ppm"}, context.temp_allocator)) do return 1
 	settings().palette = ""
-	theme.dark = false
 	palette_apply()
 	// a narrow window: the conversation stays
 	lw2 := f32(700)
@@ -347,14 +335,8 @@ render_check :: proc(out: string) -> int {
 	if !still(fbo, W, H, out, "-medium-empty.ppm", 1100, 700, &none, dspaces) do return 1
 	if !still(fbo, W, H, out, "-phone.ppm", 420, 860, &demo, dspaces) do return 1
 	if !still(fbo, W, H, out, "-phone-empty.ppm", 420, 860, &none, dspaces) do return 1
-	// a big window (1600 by 1000 logical): her face at full size, by day and by night
+	// a big window (1600 by 1000 logical): her face at full size
 	if !still(fbo, W, H, out, "-wide-empty.ppm", 1600, 1000, &none, dspaces, 1.0) do return 1
-	theme.dark = true
-	palette_apply()
-	if !still(fbo, W, H, out, "-wide-empty-night.ppm", 1600, 1000, &none, dspaces, 1.0) do return 1
-	if !still(fbo, W, H, out, "-wide-chat-night.ppm", 1600, 1000, &demo, dspaces, 1.0) do return 1
-	theme.dark = false
-	palette_apply()
 	if problems > 0 do return 1
 	fmt.println("render check: the chrome answers clicks and keys")
 	return 0

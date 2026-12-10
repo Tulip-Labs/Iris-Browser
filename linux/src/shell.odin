@@ -122,7 +122,7 @@ HERO_ROWS :: 124
 	}
 }
 
-@(private="file") draw_hero :: proc(x, y, s: f32) {
+draw_hero :: proc(x, y, s: f32) {
 	which := theme.dark ? 1 : 0
 	size := SIZE * s
 	if hero_cache[which].size != size do hero_build(which, size)
@@ -450,7 +450,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	nc, nr := int(W / CW), int(H / CH)
 	front := page == nil
 	if live do chat_ui.card = front ? [4]f32{0, 0, W, H} : [4]f32{}
-	if front do fillc(0, 0, nc + 1, nr + 1, tk.paper) // under a page, the scene's own ground shows
+	// (the sheet of grid paper and its wash are the scene's own: nothing is painted over them)
 
 	// ---- the top: where you are, and the window's own buttons
 	m := nc >= 80 ? 4 : 2
@@ -484,7 +484,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	// ---- the bottom: a click away from an open list closes it; the strip and
 	// the input are drawn after, so they still answer
 	if live && chat_ui.open do chit(.Scrim, 77, cr(0, 0, nc, nr), act_of(.Space, 0, chat_ui.open_id))
-	if front do fillc(m - 1, nr - 5, nc - 2 * m + 2, 4, tk.paper) // the hero does not run under the input
+	if front do glass_cells(m - 1, nr - 5, nc - 2 * m + 2, 4, 0x5E_0000_0002) // the input stands on a pane of glass: the art does not run under it
 	draw_strip(nc, nr, spaces, live)
 	draw_voice_line(m, nc - 2 * m, nr - 6, front)
 	draw_composer(m, nr - 4, nc - 2 * m, front ? "Say where to go, or what you want to find" : "Say where to go next, or what to look up", live, dt)
@@ -671,7 +671,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	lines := wrap(text, w - cells(label) - 3)
 	if len(lines) > (front ? 2 : 1) do lines = lines[:front ? 2 : 1]
 	n := len(lines)
-	if front do fillc(col - 1, row - n + 1, w + 2, n, tk.paper) // over the end of the conversation
+	if front do fillc(col - 1, row - n + 1, w + 2, n, {1, 1, 1, 0.6}) // over the end of the conversation
 	putb(col, row - n + 1, label, label == "LISTENING" ? tk.a700 : tk.gold)
 	for ln, i in lines do put(col + cells(label) + 2, row - n + 1 + i, ln, tk.ink2)
 }
@@ -702,7 +702,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		hero_cols := int(hero_px / CW) + 1
 		x := nc >= 80 ? 4 : 2
 		tw := nc - x - hero_cols - 3
-		if show_hero do draw_hero(f32(nc) * CW - hero_px, (f32(nr) * CH - HERO_ROWS * CH * s) / 2, s)
+		if show_hero do iris_art_draw(iris_art_pose(), {f32(nc) * CW - hero_px, 0, hero_px, f32(nr) * CH}, iris_art_colours())
 		y := max(2, (nr - 34) / 3)
 		put(x, y, "ΙΡΙΣ  ΑΓΓΕΛΟΣ", tk.gold)
 		hline(x + 16, y, min(tw, 44) - 16, tk.line, "┄")

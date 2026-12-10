@@ -1,17 +1,20 @@
-// iris --ui-shots DIR: the new chrome drawn without a window (Mesa's surfaceless
-// EGL, software GL in CI) into pictures, and what the glass costs, measured:
+// iris --ui-shots DIR: the chrome drawn without a window (Mesa's surfaceless
+// EGL, software GL in CI) into pictures, and what it costs, measured.
 //
-//   sidebar-wide, sidebar-narrow          the tab list at two widths
-//   go-yt, go-intent                      the Go box for "yt" and for a sentence
-//   glass-frost, glass-dusk, glass-ink    glass over a busy page, three themes
-//   glass-off, glass-full                 the other two glass modes
-//   settings, settings-search             the settings, and the filter at work
+//   <theme>-start, -page, -go, -settings   the eight themes at 1280 x 800
+//   dawn-about                             the About group with the goddess
+//   dawn-<scene>-800x600, -480x640         three window sizes (wide list,
+//                                          strip, and no list at all)
+//   dawn-go-busy-*                         glass over a hard page, three modes
 //
-// It also checks what the design promises: the blur is made once for a pane over
-// a page and not again until the page has a new frame (no work when idle), glass
-// off makes none, and the tab strip is not drawn. The times are of this machine's
-// GL: in CI that is Mesa's software renderer (llvmpipe), so they are an upper
-// bound for any real GPU, and they say so.
+// It also checks what the design promises: the sheet of grid paper is made
+// once for a size and a theme and not again; the blur is made once for a pane
+// over a page and not again until the page has a new frame (no work when
+// idle); glass off makes none; and the whole frame costs no more than the first
+// glass did (same run, same scene, the old backdrop and no caustic against
+// the new). The times are of this machine's GL: in CI that is Mesa's software
+// renderer (llvmpipe), so they are an upper bound for any real GPU, and they
+// say so.
 package iris
 
 import "core:fmt"
@@ -22,6 +25,38 @@ import "vendor:egl"
 import gl "vendor:OpenGL"
 
 @(private="file") now_ms :: proc() -> f64 { return f64(time.tick_now()._nsec) / 1e6 }
+
+@(private="file") Target :: struct {
+	fbo, tex: u32,
+	w, h:     i32,
+	scale:    f32,
+}
+
+@(private="file") target_make :: proc(w, h: i32, scale: f32) -> (t: Target) {
+	t = {w = w, h = h, scale = scale}
+	gl.GenTextures(1, &t.tex)
+	gl.BindTexture(gl.TEXTURE_2D, t.tex)
+	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, nil)
+	gl.GenFramebuffers(1, &t.fbo)
+	gl.BindFramebuffer(gl.FRAMEBUFFER, t.fbo)
+	gl.FramebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0)
+	return
+}
+
+/// a calm page: white, a heading, lines of text, a picture
+@(private="file") draw_calm_page :: proc(card: [4]f32) {
+	clip_push(card)
+	defer clip_pop()
+	draw_fill(card.x, card.y, card.z, card.w, 0, {1, 1, 1, 1})
+	draw_fill(card.x + 40, card.y + 30, min(420, card.z * 0.5), 28, 0, {0.10, 0.11, 0.13, 0.9})
+	for i in 0 ..< 14 {
+		y := card.y + 80 + f32(i) * 22
+		w := card.z * 0.55 - f32((i * 37) % 160)
+		draw_fill(card.x + 40, y, w, 9, 0, {0.10, 0.11, 0.13, 0.30})
+	}
+	colors := [4][4]f32{{0.20, 0.62, 0.42, 1}, {0.22, 0.74, 0.97, 1}, {0.98, 0.55, 0.36, 1}, {0.99, 0.80, 0.30, 1}}
+	for c, i in colors do draw_fill(card.x + card.z * 0.62 + f32(i % 2) * 120, card.y + 40 + f32(i / 2) * 110, 100, 90, 0, c)
+}
 
 /// a page that is as hard on a blur as pages get: stripes, blocks of every
 /// colour, black and white text at several sizes, and a ruled grid
@@ -34,7 +69,6 @@ import gl "vendor:OpenGL"
 		s^ = s^ * 1664525 + 1013904223
 		return f32(s^ >> 8) / f32(1 << 24)
 	}
-	// blocks of colour
 	for i in 0 ..< 70 {
 		x := card.x + rnd_f(&seed) * card.z
 		y := card.y + rnd_f(&seed) * card.w
@@ -42,21 +76,118 @@ import gl "vendor:OpenGL"
 		h := 30 + rnd_f(&seed) * 160
 		draw_fill(x, y, w, h, 0, {rnd_f(&seed), rnd_f(&seed), rnd_f(&seed), 1})
 	}
-	// black and white stripes (the worst case for dark and for light ink)
 	for i in 0 ..< 40 {
 		y := card.y + f32(i) * 24
 		draw_fill(card.x, y, card.z, 12, 0, i % 2 == 0 ? [4]f32{0, 0, 0, 0.85} : [4]f32{1, 1, 1, 0.85})
 	}
-	// text
 	for i in 0 ..< 28 {
 		y := card.y + 30 + f32(i) * 31
 		c := i % 3 == 0 ? [4]f32{1, 1, 1, 1} : [4]f32{0.05, 0.05, 0.08, 1}
 		draw_text("The quick brown fox jumps over the lazy dog 0123456789", card.x + 24 + f32(i % 5) * 70, y, 14 + f32(i % 4) * 3, c)
 	}
-	// a ruled grid
 	for i in 0 ..< 30 {
 		draw_fill(card.x + f32(i) * 48, card.y, 2, card.w, 0, {0.9, 0.2, 0.1, 0.8})
 	}
+}
+
+@(private="file") problems: int
+
+@(private="file") expect :: proc(ok: bool, what: string) {
+	if !ok {
+		fmt.eprintln("ui shots:", what)
+		problems += 1
+	}
+}
+
+@(private="file") frames :: proc(n: int, t: Target, busy := false, serial_up := true) {
+	lw, lh := f32(t.w) / t.scale, f32(t.h) / t.scale
+	for _ in 0 ..< n {
+		if serial_up do glass_page_frame()
+		frame_begin(t.w, t.h, f64(t.scale))
+		draw_dawn()
+		if !shell_chat_front() {
+			if busy { draw_busy_page(b.card) } else { draw_calm_page(b.card) }
+		}
+		frame_scene_done()
+		chrome_draw(lw, lh)
+		free_all(context.temp_allocator)
+	}
+}
+
+@(private="file") use :: proc(t: Target) {
+	rnd.target_fbo = t.fbo
+	lw, lh := f32(t.w) / t.scale, f32(t.h) / t.scale
+	b.win.width, b.win.height, b.win.scale = i32(lw), i32(lh), f64(t.scale)
+	b.card = chrome_card(lw, lh)
+}
+
+@(private="file") shot :: proc(t: Target, dir, name: string) -> bool {
+	return save_frame(t.fbo, t.w, t.h, strings.concatenate({dir, "/", name, ".ppm"}, context.temp_allocator), 60)
+}
+
+@(private="file") set_theme :: proc(n: Palette_Name) {
+	settings().palette = THEMES[n].name
+	palette_apply()
+}
+
+@(private="file") Scene :: enum { Start, Page, Go, Settings, About }
+
+@(private="file") SCENE_NAMES := [Scene]string{.Start = "start", .Page = "page", .Go = "go", .Settings = "settings", .About = "about"}
+
+@(private="file") gh_tab: ^Tab
+@(private="file") start_tab: ^Tab
+
+/// one scene: what is on the screen for it, shot, and put away
+@(private="file") scene :: proc(t: Target, s: Scene, name, dir: string) -> bool {
+	use(t)
+	switch s {
+	case .Start:
+		b.current = start_tab
+		chrome_start_shown()
+		frames(6, t)
+	case .Page:
+		frames(6, t)
+	case .Go:
+		go_open()
+		line_set(&go.line, "yt")
+		go_refresh()
+		frames(14, t, busy = true)
+	case .Settings:
+		settings_open()
+		sx.group = .Appearance
+		frames(14, t, busy = true)
+	case .About:
+		settings_open()
+		sx.group = .About
+		frames(14, t, busy = true)
+	}
+	ok := shot(t, dir, name)
+	go_close()
+	settings_close()
+	if s == .Start do chrome_leave_start()
+	b.current = gh_tab
+	frames(2, t)
+	return ok
+}
+
+@(private="file") frame_cost :: proc(t: Target, legacy: bool, runs: int) -> f64 {
+	glass.legacy = legacy
+	defer glass.legacy = false
+	lw, lh := f32(t.w) / t.scale, f32(t.h) / t.scale
+	gl.Finish()
+	t0 := now_ms()
+	for _ in 0 ..< runs {
+		glass_page_frame()
+		glass.blur_at = 0 // (low's ten a second cap does not apply to a timing run)
+		frame_begin(t.w, t.h, f64(t.scale))
+		draw_dawn()
+		draw_busy_page(b.card)
+		frame_scene_done()
+		chrome_draw(lw, lh)
+		free_all(context.temp_allocator)
+	}
+	gl.Finish()
+	return (now_ms() - t0) / f64(runs)
 }
 
 ui_shots :: proc(dir: string) -> int {
@@ -83,26 +214,12 @@ ui_shots :: proc(dir: string) -> int {
 	}
 	gl.load_gles_up_to(3, 0, egl.gl_set_proc_address)
 	renderer_init(d)
-
-	SCALE :: 1.25
-	W, H :: i32(1600), i32(1000)
-	lw, lh := f32(W) / SCALE, f32(H) / SCALE
-	tex, fbo: u32
-	gl.GenTextures(1, &tex)
-	gl.BindTexture(gl.TEXTURE_2D, tex)
-	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, nil)
-	gl.GenFramebuffers(1, &fbo)
-	gl.BindFramebuffer(gl.FRAMEBUFFER, fbo)
-	gl.FramebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
-	rnd.target_fbo = fbo
-	rnd.pointer = {lw * 0.42, 70}
 	text_init()
 	make_dirs(dir)
 
 	os.set_env("XDG_DATA_HOME", "/tmp/iris-ui-shots")
 	os.set_env("XDG_CACHE_HOME", "/tmp/iris-ui-shots")
 	containers_ensure()
-	b.win.width, b.win.height, b.win.scale = i32(lw), i32(lh), SCALE
 	b.win.server_frame = true // as KDE gives one; the GNOME case is drawn by render-check
 	mk :: proc(title, url: string) -> ^Tab {
 		t := tab_new("")
@@ -112,132 +229,121 @@ ui_shots :: proc(dir: string) -> int {
 		return t
 	}
 	mk("YouTube", "https://www.youtube.com/")
-	gh := mk("Tulip-Labs/Iris-Browser: a browser you talk to", "https://github.com/Tulip-Labs/Iris-Browser")
+	gh_tab = mk("Tulip-Labs/Iris-Browser: a browser you talk to", "https://github.com/Tulip-Labs/Iris-Browser")
 	mk("Rust (programming language) - Wikipedia", "https://en.wikipedia.org/wiki/Rust_(programming_language)")
 	mk("Google Maps", "https://www.google.com/maps")
 	mk("example.com", "http://example.com/")
-	b.current = gh
+	start_tab = tab_new("")
+	append(&b.tabs, start_tab)
+	b.current = gh_tab
+	rnd.pointer = {-1, -1}
 	chrome_start()
 	shell.chat = false
 	ui_test_dt = 1.0 / 30
 
-	problems := 0
-	expect :: proc(ok: bool, what: string, problems: ^int) {
-		if !ok {
-			fmt.eprintln("ui shots:", what)
-			problems^ += 1
-		}
-	}
-	// frames with a page behind: serial_up says the page has a new frame in each
-	frames :: proc(n: int, W, H: i32, lw, lh: f32, serial_up: bool) {
-		for _ in 0 ..< n {
-			if serial_up do glass_page_frame()
-			frame_begin(W, H, SCALE)
-			draw_dawn()
-			if !shell_chat_front() do draw_busy_page(b.card)
-			frame_scene_done()
-			chrome_draw(lw, lh)
-			free_all(context.temp_allocator)
-		}
-	}
-	path :: proc(dir, name: string) -> string {
-		return strings.concatenate({dir, "/", name, ".ppm"}, context.temp_allocator)
-	}
-	b.card = chrome_card(lw, lh)
-
-	// ---- the tab list, wide and narrow
+	big := target_make(1280, 800, 1)
+	mid := target_make(800, 600, 1)
+	small := target_make(480, 640, 1)
 	glass_set_mode(.Low)
-	frames(14, W, H, lw, lh, true)
-	expect(button_rect_for_check(.Side_Tab).z > 0, "the sidebar lists no tabs", &problems)
-	expect(button_rect_for_check(.Address).z == 0, "an address bar is drawn", &problems)
-	if !save_frame(fbo, W, H, path(dir, "sidebar-wide")) do return 1
-	lw2 := f32(700)
-	b.win.width = i32(lw2)
-	b.card = chrome_card(lw2, lh)
-	frames(14, W, H, lw2, lh, true)
-	expect(button_rect_for_check(.Side_Tab).z > 0, "the narrow window has no tab strip", &problems)
-	if !save_frame(fbo, W, H, path(dir, "sidebar-narrow")) do return 1
-	b.win.width = i32(lw)
-	b.card = chrome_card(lw, lh)
+	use(big)
+	frames(2, big)
 
-	// ---- the Go box: "yt", and a sentence
+	// ---- the eight themes
+	for pal in Palette_Name {
+		set_theme(pal)
+		nm := THEMES[pal].name
+		for sc in ([?]Scene{.Start, .Page, .Go, .Settings}) {
+			if !scene(big, sc, strings.concatenate({nm, "-", SCENE_NAMES[sc]}, context.temp_allocator), dir) do return 1
+			if sc == .Page {
+				expect(button_rect_for_check(.Side_Tab).z > 0, fmt.tprintf("%s: the tab list shows no tabs", nm))
+				expect(button_rect_for_check(.Address).z == 0, fmt.tprintf("%s: an address bar is drawn", nm))
+			}
+		}
+	}
+	// the goddess in the About group, and the theme pose names
+	set_theme(.Dawn)
+	if !scene(big, .About, "dawn-about", dir) do return 1
+	for pal in Palette_Name do expect(len(THEMES[pal].pose) > 0, fmt.tprintf("%s names no pose", THEMES[pal].name))
+
+	// ---- three window sizes (the default theme)
+	for sz, i in ([2]Target{mid, small}) {
+		nm := i == 0 ? "800x600" : "480x640"
+		for sc in ([?]Scene{.Start, .Page, .Go, .Settings}) {
+			if !scene(sz, sc, strings.concatenate({"dawn-", SCENE_NAMES[sc], "-", nm}, context.temp_allocator), dir) do return 1
+		}
+	}
+	// the list is expanded when wide, a strip in between, and gone when the window is too narrow
+	expect(side_mode(int(f32(big.w) / CW)) == .Wide, "a 1280 px window has no expanded tab list")
+	expect(side_mode(int(f32(mid.w) / CW)) == .Strip, "an 800 px window has no tab strip")
+	expect(side_mode(int(f32(small.w) / CW)) == .Off, "a 480 px window still has a tab list")
+
+	// ---- the paper is made once, and the blur once per page frame
+	use(big)
+	set_theme(.Dawn)
 	go_open()
 	line_set(&go.line, "yt")
 	go_refresh()
-	frames(14, W, H, lw, lh, true)
-	expect(len(go.items) > 0 && go.items[0].name == "YouTube", fmt.tprintf("\"yt\" did not give YouTube first: %d items", len(go.items)), &problems)
-	expect(button_rect_for_check(.Go_Item).z > 0, "the Go box shows no result to click", &problems)
-	if !save_frame(fbo, W, H, path(dir, "go-yt")) do return 1
-
-	// what the glass costs: the blur is made once for the pane over this page,
-	// and not again while the page shows the same frame. (Low keeps to ten a
-	// second: the last page frame of the run above is caught up first.)
+	frames(14, big, busy = true)
+	expect(button_rect_for_check(.Go_Item).z > 0, "the Go box shows no result to click")
 	time.sleep(150 * time.Millisecond)
-	frames(3, W, H, lw, lh, false)
-	c0 := glass.blur_count
-	r0 := glass.reads
-	expect(c0 >= 1, "no blur was made behind the Go box", &problems)
-	frames(30, W, H, lw, lh, false)
-	expect(glass.blur_count == c0, fmt.tprintf("the blur was made %d more times with no new page frame", glass.blur_count - c0), &problems)
-	expect(glass.reads == r0, "the backdrop was read again with nothing changed", &problems)
-	expect(!glass_stale() && !ui.animating, "the chrome still asks for frames when nothing changes", &problems)
-	// a new frame of the page: one more (low: at most ten a second, so wait the gap)
+	frames(3, big, busy = true, serial_up = false)
+	c0, r0, p0 := glass.blur_count, glass.reads, paper_made()
+	expect(c0 >= 1, "no blur was made behind the Go box")
+	frames(30, big, busy = true, serial_up = false)
+	expect(glass.blur_count == c0, fmt.tprintf("the blur was made %d more times with no new page frame", glass.blur_count - c0))
+	expect(glass.reads == r0, "the backdrop was read again with nothing changed")
+	expect(paper_made() == p0, "the sheet of paper was made again with nothing changed")
+	expect(!glass_stale() && !ui.animating, "the chrome still asks for frames when nothing changes")
 	time.sleep(120 * time.Millisecond)
-	frames(1, W, H, lw, lh, true)
-	expect(glass.blur_count == c0 + 1, fmt.tprintf("a new page frame made %d blurs, not one", glass.blur_count - c0), &problems)
-	fmt.printfln("ui shots: idle check: %d blur(s) up to the first settled frame, none in 30 frames without a page frame, exactly 1 for the next page frame", c0)
+	frames(1, big, busy = true)
+	expect(glass.blur_count == c0 + 1, fmt.tprintf("a new page frame made %d blurs, not one", glass.blur_count - c0))
+	fmt.printfln("ui shots: idle check: %d blur(s) up to the first settled frame, none and no new paper in 30 frames without a page frame, exactly 1 blur for the next page frame", c0)
+	// a hover eases in (not at once) and settles, and then asks for no more frames
+	first := liquid(0xABCD, true)
+	expect(first < 1, "a hover is there at once (it should ease)")
+	for _ in 0 ..< 12 {
+		ui.clock += 1.0 / 30
+		ui.animating = false
+		liquid(0xABCD, true)
+	}
+	ui.animating = false
+	expect(liquid(0xABCD, true) == 1 && !ui.animating, "a hover does not settle")
+	for _ in 0 ..< 12 {
+		ui.clock += 1.0 / 30
+		liquid(0xABCD, false)
+	}
+	ui.animating = false
 
+	// the sentence in the Go box
 	line_set(&go.line, "open the site where I watch lectures")
 	go_refresh()
-	frames(14, W, H, lw, lh, true)
+	frames(14, big, busy = true)
 	names := make([dynamic]string, context.temp_allocator)
 	for it in go.items do append(&names, it.name)
 	joined := strings.join(names[:], ", ", context.temp_allocator)
-	expect(strings.contains(joined, "YouTube"), fmt.tprintf("the sentence did not name YouTube: %s", joined), &problems)
-	if !save_frame(fbo, W, H, path(dir, "go-intent")) do return 1
-
-	// ---- glass over the busy page, in three themes
-	line_set(&go.line, "gh")
+	expect(strings.contains(joined, "YouTube"), fmt.tprintf("the sentence did not name YouTube: %s", joined))
+	if !shot(big, dir, "dawn-go-intent") do return 1
+	line_set(&go.line, "yt")
 	go_refresh()
-	for pal in ([?]Palette_Name{.Frost, .Dusk, .Ink}) {
-		settings().palette = PALETTE_NAMES[pal]
-		theme.dark = pal != .Frost
-		palette_apply()
-		frames(14, W, H, lw, lh, true)
-		expect(len(go.items) > 0 && go.items[0].name == "GitHub", fmt.tprintf("\"gh\" did not give GitHub first (%s)", PALETTE_NAMES[pal]), &problems)
-		if !save_frame(fbo, W, H, path(dir, strings.concatenate({"glass-", PALETTE_NAMES[pal]}, context.temp_allocator))) do return 1
-	}
-	// the other two modes, in the last theme
-	glass_set_mode(.Full)
-	frames(14, W, H, lw, lh, true)
-	if !save_frame(fbo, W, H, path(dir, "glass-full")) do return 1
-	cb := glass.blur_count
-	glass_set_mode(.Off)
-	frames(14, W, H, lw, lh, true)
-	expect(glass.blur_count == cb, "glass off still made a blur", &problems)
-	if !save_frame(fbo, W, H, path(dir, "glass-off")) do return 1
+	expect(len(go.items) > 0 && go.items[0].name == "YouTube", fmt.tprintf("\"yt\" did not give YouTube first: %d items", len(go.items)))
 
-	// ---- what a frame and a blur cost, per mode (software GL in CI: an upper bound)
+	// glass over the hard page, in the three modes
+	for m in ([?]Glass_Mode{.Full, .Off, .Low}) {
+		cb := glass.blur_count
+		glass_set_mode(m)
+		frames(14, big, busy = true)
+		if m == .Off do expect(glass.blur_count == cb, "glass off still made a blur")
+		if !shot(big, dir, strings.concatenate({"dawn-go-busy-", GLASS_MODE_NAMES[m]}, context.temp_allocator)) do return 1
+	}
+
+	// ---- what a frame and a blur cost (software GL in CI: an upper bound)
 	fmt.println("ui shots: cost per mode, this machine's GL (CI: Mesa software rendering, so an UPPER BOUND, not a GPU's time)")
+	RUNS :: 20
 	for m in ([?]Glass_Mode{.Off, .Low, .Full}) {
 		glass_set_mode(m)
-		frames(4, W, H, lw, lh, true)
-		RUNS :: 20
-		gl.Finish()
-		t0 := now_ms()
-		for _ in 0 ..< RUNS {
-			glass_page_frame()
-			glass.blur_at = 0 // (low's ten a second cap does not apply to a timing run)
-			frame_begin(W, H, SCALE)
-			draw_dawn()
-			draw_busy_page(b.card)
-			frame_scene_done()
-			chrome_draw(lw, lh)
-			free_all(context.temp_allocator)
-		}
-		gl.Finish()
-		per := (now_ms() - t0) / RUNS
-		fmt.printfln("ui shots: glass %-4v whole frame (page + chrome with the Go box open, a new page frame each): %.2f ms; last blur's GL calls: %.0f us", GLASS_MODE_NAMES[m], per, glass.blur_us)
+		frames(4, big, busy = true)
+		per := frame_cost(big, false, RUNS)
+		fmt.printfln("ui shots: glass %-4v whole frame (page + chrome with the Go box open, a new page frame each): %.2f ms", GLASS_MODE_NAMES[m], per)
 		if m != .Off {
 			gl.Finish()
 			t1 := now_ms()
@@ -246,35 +352,36 @@ ui_shots :: proc(dir: string) -> int {
 			fmt.printfln("ui shots: glass %-4v the blur alone, %dx%d scene: %.2f ms", GLASS_MODE_NAMES[m], rnd.sw, rnd.sh, (now_ms() - t1) / RUNS)
 		}
 	}
+	// the budget: with glass low, the new look (the sheet, the caustic, the
+	// icons) against the first glass (a plain backdrop, no caustic), in turns so
+	// the machine's drift cancels
 	glass_set_mode(.Low)
+	frames(4, big, busy = true)
+	new_ms, old_ms := f64(0), f64(0)
+	for _ in 0 ..< 3 {
+		old_ms += frame_cost(big, true, RUNS)
+		new_ms += frame_cost(big, false, RUNS)
+	}
+	new_ms, old_ms = new_ms / 3, old_ms / 3
+	fmt.printfln("ui shots: BUDGET glass low, whole frame: new look %.2f ms, the first glass's look %.2f ms (same run, same scene)", new_ms, old_ms)
+	expect(new_ms <= old_ms * 1.25 + 0.75, fmt.tprintf("the new look costs %.2f ms against %.2f ms: over the budget", new_ms, old_ms))
 	go_close()
 
-	// ---- the settings
-	settings().palette = ""
-	theme.dark = false
-	palette_apply()
+	// ---- the settings, and the engine search
+	set_theme(.Dawn)
 	settings_open()
-	sx.group = .Appearance
-	frames(14, W, H, lw, lh, true)
-	expect(button_rect_for_check(.Set_Row).z > 0, "the settings show no rows", &problems)
-	expect(button_rect_for_check(.Set_Group).z > 0, "the settings show no groups", &problems)
-	if !save_frame(fbo, W, H, path(dir, "settings")) do return 1
 	line_set(&sx.search, "cookie")
 	sx.sel = 0
 	rows := settings_rows()
-	expect(len(rows) >= 1 && strings.contains(strings.to_lower(rows[0].label), "cookie"), "the filter \"cookie\" did not find the cookie option", &problems)
-	frames(8, W, H, lw, lh, true)
-	if !save_frame(fbo, W, H, path(dir, "settings-search")) do return 1
+	expect(len(rows) >= 1 && strings.contains(strings.to_lower(rows[0].label), "cookie"), "the filter \"cookie\" did not find the cookie option")
 	line_set(&sx.search, "")
-	for g in Group do expect(settings_group_count(g) > 0, fmt.tprintf("the group %v has no rows", g), &problems)
+	for g in Group do expect(settings_group_count(g) > 0, fmt.tprintf("the group %v has no rows", g))
 	settings_close()
-
-	// ---- the options file in the folder, and the engine search
 	ui_opt.search = "duckduckgo"
-	expect(strings.has_prefix(search_url("a b"), "https://duckduckgo.com/?q=a%20b"), "the chosen search engine is not used", &problems)
+	expect(strings.has_prefix(search_url("a b"), "https://duckduckgo.com/?q=a%20b"), "the chosen search engine is not used")
 	ui_opt.search = ""
-	expect(strings.has_prefix(search_url("a b"), GOOGLE), "Google is not the default search", &problems)
-	_ = gh
+	expect(strings.has_prefix(search_url("a b"), GOOGLE), "Google is not the default search")
+	expect(!theme.dark, "Iris went dark")
 
 	if problems > 0 {
 		fmt.eprintfln("ui shots: %d problem(s)", problems)

@@ -51,17 +51,14 @@ Glass_Look :: struct {
 }
 
 @(rodata) GLASS_LOOK := [Palette_Name]Glass_Look{
-	.Sanguine = {alpha = 0.62, accent_mix = 0.04, blur = 1.0, border = .Single, shine = 0.20},
-	.Mulberry = {alpha = 0.64, accent_mix = 0.10, blur = 1.1, border = .Single, shine = 0.16},
-	.Velvet = {alpha = 0.66, accent_mix = 0.08, blur = 1.0, border = .Double, shine = 0.14},
-	.Verdigris = {alpha = 0.60, accent_mix = 0.08, blur = 1.2, border = .Single, shine = 0.20},
-	.Cyanotype = {alpha = 0.58, accent_mix = 0.08, blur = 1.3, border = .Dash, shine = 0.22},
-	.Madder = {alpha = 0.62, accent_mix = 0.06, blur = 1.0, border = .Heavy, shine = 0.18},
-	.Ochre = {alpha = 0.62, accent_mix = 0.06, blur = 1.0, border = .Plus, shine = 0.18},
-	.Graphite = {alpha = 0.64, accent_mix = 0.02, blur = 0.9, border = .Single, shine = 0.16},
-	.Frost = {alpha = 0.50, accent_mix = 0.05, blur = 1.6, border = .Single, shine = 0.30},
-	.Dusk = {alpha = 0.56, accent_mix = 0.12, blur = 1.5, border = .Dots, shine = 0.22},
-	.Ink = {alpha = 0.70, accent_mix = 0.03, blur = 1.1, border = .Heavy, shine = 0.12},
+	.Dawn = {alpha = 0.55, accent_mix = 0.06, blur = 1.0, border = .Single, shine = 0.34},
+	.Mist = {alpha = 0.52, accent_mix = 0.08, blur = 1.2, border = .Dash, shine = 0.34},
+	.Mint = {alpha = 0.55, accent_mix = 0.08, blur = 1.1, border = .Plus, shine = 0.32},
+	.Citrus = {alpha = 0.58, accent_mix = 0.06, blur = 1.0, border = .Heavy, shine = 0.30},
+	.Lilac = {alpha = 0.54, accent_mix = 0.08, blur = 1.3, border = .Double, shine = 0.34},
+	.Sand = {alpha = 0.60, accent_mix = 0.05, blur = 0.9, border = .Dots, shine = 0.28},
+	.Sky = {alpha = 0.50, accent_mix = 0.08, blur = 1.4, border = .Single, shine = 0.36},
+	.Peach = {alpha = 0.56, accent_mix = 0.07, blur = 1.1, border = .Dash, shine = 0.32},
 }
 
 // ---------------------------------------------------------------- contrast (WCAG 2)
@@ -106,9 +103,9 @@ glass_alpha_for :: proc(ink, tint, dark_px, light_px: [3]f32, base: f32, target 
 	}
 }
 
-/// the tint of a theme's glass (no opacity yet): the paper pulled a little to the accent
+/// the tint of a theme's glass (no opacity yet): white, with a breath of the theme's hue
 glass_tint_rgb :: proc(look: Glass_Look) -> [3]f32 {
-	p := mix(tk.paper, tk.a500, look.accent_mix)
+	p := mix([4]f32{1, 1, 1, 1}, tk.wash[2], look.accent_mix * 2.2)
 	return {p.r, p.g, p.b}
 }
 
@@ -179,36 +176,42 @@ pixel_extremes :: proc(px: []u8) -> (dark, light: [3]f32, ok: bool) {
 
 @(test) test_every_theme_reads_on_glass :: proc(t: ^testing.T) {
 	saved_pal := palette_cur
-	saved_dark := tokens_dark
+	saved_acc := accent_rgb
 	defer {
 		palette_cur = saved_pal
-		tokens_init(saved_dark)
+		accent_rgb = saved_acc
+		tokens_init()
 	}
 	themes := 0
 	for n in Palette_Name {
-		for dark in ([2]bool{false, true}) {
-			palette_cur = n
-			accent_rgb = PALETTE_ACCENT[n]
-			tokens_init(dark)
-			themes += 1
-			ink := [3]f32{tk.ink.r, tk.ink.g, tk.ink.b}
-			ink2 := [3]f32{tk.ink2.r, tk.ink2.g, tk.ink2.b}
-			paper := [3]f32{tk.paper.r, tk.paper.g, tk.paper.b}
-			// the theme's own ink on its own paper
-			testing.expectf(t, contrast_rgb(ink, paper) >= 7, "%v (dark %v): ink on paper is %v:1", n, dark, contrast_rgb(ink, paper))
-			testing.expectf(t, contrast_rgb(ink2, paper) >= WCAG_AA, "%v (dark %v): quieter ink on paper is %v:1", n, dark, contrast_rgb(ink2, paper))
-			// glass with no blur, over anything from black to white
-			a, ok := glass_flat_alpha(n)
-			testing.expectf(t, ok && a <= 0.97, "%v (dark %v): flat glass cannot be made readable (alpha %v)", n, dark, a)
-			// glass over the lightest and the darkest of a busy page
-			look := GLASS_LOOK[n]
-			a2, ok2 := glass_alpha_for(ink, glass_tint_rgb(look), {0.02, 0.02, 0.03}, {0.98, 0.97, 0.9}, look.alpha)
-			testing.expectf(t, ok2, "%v (dark %v): blurred glass cannot be made readable (alpha %v)", n, dark, a2)
-			testing.expect(t, look.blur >= 0.5 && look.blur <= 2, "a blur reach in range")
-		}
+		palette_cur = n
+		accent_rgb = THEMES[n].accent
+		tokens_init()
+		themes += 1
+		ink := [3]f32{tk.ink.r, tk.ink.g, tk.ink.b}
+		ink2 := [3]f32{tk.ink2.r, tk.ink2.g, tk.ink2.b}
+		paper := [3]f32{tk.paper.r, tk.paper.g, tk.paper.b}
+		a700 := [3]f32{tk.a700.r, tk.a700.g, tk.a700.b}
+		a100 := [3]f32{tk.a100.r, tk.a100.g, tk.a100.b}
+		// the theme's own ink on its own paper, and on the wash's ends
+		testing.expectf(t, contrast_rgb(ink, paper) >= 7, "%v: ink on paper is %v:1", n, contrast_rgb(ink, paper))
+		for w in tk.wash do testing.expectf(t, contrast_rgb(ink, {w.r, w.g, w.b}) >= 7, "%v: ink on the wash is %v:1", n, contrast_rgb(ink, {w.r, w.g, w.b}))
+		testing.expectf(t, contrast_rgb(ink2, paper) >= WCAG_AA, "%v: quieter ink on paper is %v:1", n, contrast_rgb(ink2, paper))
+		// the lit text (a selected row's name, a button) on its tint
+		testing.expectf(t, contrast_rgb(a700, a100) >= WCAG_AA, "%v: the accent's text on its tint is %v:1", n, contrast_rgb(a700, a100))
+		// glass with no blur, over anything from black to white
+		a, ok := glass_flat_alpha(n)
+		testing.expectf(t, ok && a <= 0.97, "%v: flat glass cannot be made readable (alpha %v)", n, a)
+		// glass over the lightest and the darkest of a busy page
+		look := GLASS_LOOK[n]
+		a2, ok2 := glass_alpha_for(ink, glass_tint_rgb(look), {0.02, 0.02, 0.03}, {0.98, 0.97, 0.9}, look.alpha)
+		testing.expectf(t, ok2, "%v: blurred glass cannot be made readable (alpha %v)", n, a2)
+		testing.expect(t, look.blur >= 0.5 && look.blur <= 2, "a blur reach in range")
+		// the grid is a whisper: strong enough to see, too faint to compete with text
+		testing.expect(t, tk.grid.a >= 0.1 && tk.grid.a <= 0.3, "the grid's strength is a whisper")
 	}
-	testing.expect(t, len(Palette_Name) >= 8, "at least eight themes")
-	testing.expect(t, themes == 2 * len(Palette_Name), "every theme was looked at, light and dark")
+	testing.expect_value(t, len(Palette_Name), 8)
+	testing.expect_value(t, themes, 8)
 }
 
 @(test) test_borders_are_square :: proc(t: ^testing.T) {

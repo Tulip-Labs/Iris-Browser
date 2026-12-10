@@ -47,6 +47,18 @@ ck_putb :: proc(col, row: int, s: string, c: [4]f32, size_k: f32 = 1) {
 	ck_put(col, row, s, c, size_k)
 	draw_text(s, f32(col) * CW + 0.7, f32(row) * CH + BASE * size_k + (size_k > 1 ? 2 : 0), SIZE * size_k, c, .Regular, -1, .Mono)
 }
+/// the wash under a row: the selected one is lit, a hovered one fills in with the
+/// liquid ease (glass.odin) and a pressed one is a step deeper
+ck_wash :: proc(col, row, w, h: int, key: u64, selected, hovered: bool) {
+	k := liquid(key, hovered && !selected)
+	pressed := hovered && ui.pressed != 0
+	if selected {
+		ck_fill(col, row, w, h, tk.a100)
+	} else if k > 0 {
+		c := pressed ? tk.a200 : tk.a100
+		ck_fill(col, row, w, h, {c.r, c.g, c.b, 0.7 * k})
+	}
+}
 ck_rect :: proc(col, row, w, h: int) -> [4]f32 { return {f32(col) * CW, f32(row) * CH, f32(w) * CW, f32(h) * CH} }
 ck_fill :: proc(col, row, w, h: int, c: [4]f32) {
 	r := ck_rect(col, row, w, h)
@@ -399,12 +411,23 @@ go_comp_key :: proc(e: plat.Key_Event) -> bool {
 	return space_colors()[int(h % 8)]
 }
 
+/// the picture of a result's tile: its kind of site, or what it is
+@(private="file") go_icon :: proc(it: Go_Item) -> Icon {
+	#partial switch it.kind {
+	case .Search: return .Cat_Search
+	case .Url: return .Cat_General
+	case .Tab:
+		if len(it.category) == 0 do return .Tab_Tab
+	}
+	return category_icon(it.category)
+}
+
 /// one result, three rows: a tile with the letter, the name in large letters,
 /// the domain small beneath, and where it came from at the right edge. k is how
 /// far it has come in: the letters are typed out as it does.
 go_draw_item :: proc(it: Go_Item, col, row, w: int, selected, hovered: bool, k: f32, live: bool, index: int, wid: Wid) {
 	if k <= 0 do return
-	if selected || hovered do ck_fill(col + 1, row, w - 2, 3, selected ? tk.a50 : {tk.a50.r, tk.a50.g, tk.a50.b, 0.6})
+	ck_wash(col + 1, row, w - 2, 3, GO_ID + 500 + u64(index) + (wid == .Go_Item && !live ? 100 : 0), selected, hovered)
 	if selected do ck_put(col + 1, row + 1, "▌", tk.a500)
 	ink := tk.ink
 	ink.a = min(1, k * 1.5)
@@ -416,7 +439,7 @@ go_draw_item :: proc(it: Go_Item, col, row, w: int, selected, hovered: bool, k: 
 	if w >= 40 {
 		ck_put(x, row, "┌───┐", tc)
 		ck_put(x, row + 1, "│", tc)
-		ck_putb(x + 2, row + 1, site_mark(it.name), tc)
+		draw_icon(go_icon(it), f32(x + 2) * CW + CW / 2 - 7, f32(row + 1) * CH + CH / 2 - 7, 14, tc)
 		ck_put(x + 4, row + 1, "│", tc)
 		ck_put(x, row + 2, "└───┘", tc)
 		x += 7

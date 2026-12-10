@@ -21,7 +21,6 @@ Pane_Key :: struct {
 	blur_serial: u64,
 	mode:        Glass_Mode,
 	pal:         Palette_Name,
-	dark:        bool,
 	visible:     bool,
 }
 
@@ -57,6 +56,8 @@ glass: struct {
 	anims:        map[u64]Anim_State,
 	/// reads of the backdrop made (a check: none while idle)
 	reads:        u64,
+	/// a check's switch: draw as the first glass did (a plain backdrop, no caustic), to compare costs
+	legacy:       bool,
 } = {mode = .Low}
 
 /// the ink of text on glass is this theme's
@@ -123,15 +124,14 @@ glass_ensure_blur :: proc() -> bool {
 /// how much tint a pane needs for its ink to read, for what is behind it now
 @(private="file") pane_alpha :: proc(id: u64, r: [4]f32, blurred: bool) -> f32 {
 	look := GLASS_LOOK[palette_cur]
-	key := Pane_Key{r, blurred ? glass.blur_serial : 0, glass.mode, palette_cur, tokens_dark, glass.page_visible}
+	key := Pane_Key{r, blurred ? glass.blur_serial : 0, glass.mode, palette_cur, glass.page_visible}
 	if c, ok := glass.cache[id]; ok && c.key == key do return c.alpha
 	tint := glass_tint_rgb(look)
 	alpha: f32
 	switch {
 	case !glass.page_visible:
-		// nothing but paper behind
-		p := [3]f32{tk.paper.r, tk.paper.g, tk.paper.b}
-		alpha, _ = glass_alpha_for(ink3(), tint, p, p, look.alpha)
+		// nothing but the sheet behind: its wash, from white to the hue
+		alpha, _ = glass_alpha_for(ink3(), tint, {tk.wash[2].r, tk.wash[2].g, tk.wash[2].b}, {tk.wash[0].r, tk.wash[0].g, tk.wash[0].b}, look.alpha)
 	case blurred:
 		dark, light, ok := backdrop_extremes(r)
 		if !ok {
@@ -173,7 +173,15 @@ glass_cells :: proc(col, row, w, h: int, id: u64, a: f32 = 1) {
 	// the light on the top edge: one cell high, strongest at the very top
 	hi := [4]f32{1, 1, 1, look.shine * a}
 	draw_fill(r.x, r.y, r.z, CH, 0, hi, {1, 1, 1, 0})
+	glass_caustic(r, a)
 	glass_border(col, row, w, h, a)
+}
+
+/// a faint lower caustic: the theme's light gathered along the last cell row
+@(private="file") glass_caustic :: proc(r: [4]f32, a: f32) {
+	if glass.legacy do return
+	c := tk.a300
+	draw_fill(r.x, r.y + r.w - 2 * CH, r.z, 2 * CH, 0, {c.r, c.g, c.b, 0}, {c.r, c.g, c.b, 0.20 * a})
 }
 
 /// a pane that stands beside the page, not over it (the tab list): the same
@@ -183,11 +191,11 @@ glass_beside :: proc(col, row, w, h: int, a: f32 = 1) {
 	if w < 2 || h < 2 || a <= 0 do return
 	r := [4]f32{f32(col) * CW, f32(row) * CH, f32(w) * CW, f32(h) * CH}
 	look := GLASS_LOOK[palette_cur]
-	p := [3]f32{tk.paper.r, tk.paper.g, tk.paper.b}
-	alpha, _ := glass_alpha_for(ink3(), glass_tint_rgb(look), p, p, look.alpha)
+	alpha, _ := glass_alpha_for(ink3(), glass_tint_rgb(look), {tk.wash[2].r, tk.wash[2].g, tk.wash[2].b}, {tk.wash[0].r, tk.wash[0].g, tk.wash[0].b}, look.alpha)
 	t := glass_tint_rgb(look)
 	draw_fill(r.x, r.y, r.z, r.w, 0, {t.r, t.g, t.b, alpha * a})
 	draw_fill(r.x, r.y, r.z, CH, 0, {1, 1, 1, look.shine * a}, {1, 1, 1, 0})
+	glass_caustic(r, a)
 	glass_border(col, row, w, h, a)
 }
 
@@ -258,6 +266,51 @@ glass_enter :: proc(id: u64, open: bool, delay: f64 = 0) -> f32 {
 	if x <= 0 do return 0
 	k := 1 - x
 	return 1 - k * k * k
+}
+
+// ---------------------------------------------------------------- the liquid ease
+
+Liquid_State :: struct {
+	v: f32,
+	t: f64,
+}
+
+@(private="file") liquid_states: map[u64]Liquid_State
+
+/// 0..1: how far a hover (or a press) has come. It eases like a liquid finding
+/// its level: quick at first, settling in about 140 ms, no bounce; it asks for
+/// frames only while it moves, so a screen nobody touches costs nothing. With
+/// reduce motion it is there at once.
+liquid :: proc(key: u64, on: bool) -> f32 {
+	target: f32 = on ? 1 : 0
+	st, ok := liquid_states[key]
+	if !ok {
+		if !on do return 0
+		st = {v = 0, t = ui.clock}
+	}
+	if theme.reduce_motion {
+		if on {
+			liquid_states[key] = {1, ui.clock}
+		} else {
+			delete_key(&liquid_states, key)
+		}
+		return target
+	}
+	dt := f32(max(ui.clock - st.t, 0))
+	st.t = ui.clock
+	if st.v != target {
+		// critically damped approach: no overshoot
+		k := 1 - math.exp(-dt / 0.045)
+		st.v += (target - st.v) * k
+		if abs(target - st.v) < 0.01 do st.v = target
+		if st.v != target do ui.animating = true
+	}
+	if st.v == 0 && !on {
+		delete_key(&liquid_states, key)
+		return 0
+	}
+	liquid_states[key] = st
+	return st.v
 }
 
 /// the cells a pane that slides in is still short of its place (0 when it is there)

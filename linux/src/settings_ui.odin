@@ -110,6 +110,8 @@ Group :: enum u8 { General, Appearance, Privacy, Sites, Downloads, Languages, Pe
 
 @(rodata) GROUP_NAMES := [Group]string{.General = "GENERAL", .Appearance = "APPEARANCE", .Privacy = "PRIVACY", .Sites = "SITES", .Downloads = "DOWNLOADS", .Languages = "LANGUAGES", .Performance = "PERFORMANCE", .Accessibility = "ACCESSIBILITY", .Shortcuts = "SHORTCUTS", .Advanced = "ADVANCED", .About = "ABOUT"}
 
+@(rodata) GROUP_ICONS := [Group]Icon{.General = .Grp_General, .Appearance = .Grp_Appearance, .Privacy = .Grp_Privacy, .Sites = .Grp_Sites, .Downloads = .Grp_Downloads, .Languages = .Grp_Languages, .Performance = .Grp_Performance, .Accessibility = .Grp_Accessibility, .Shortcuts = .Grp_Shortcuts, .Advanced = .Grp_Advanced, .About = .Grp_About}
+
 Opt_Kind :: enum u8 { Toggle, Choice, Text, Action, Info }
 
 /// whether an option acts now
@@ -121,7 +123,7 @@ Support :: enum u8 {
 
 Opt :: enum u16 {
 	Startup, Homepage, Search_Engine, Search_Custom, Default_Browser,
-	Palette, Dark_Mode, Glass, Density, Font_Size, Reduce_Motion, Side_Side, Side_Width, Zoom_In, Zoom_Out, Zoom_Reset, Compact,
+	Palette, Glass, Density, Font_Size, Reduce_Motion, Side_Side, Side_Width, Zoom_In, Zoom_Out, Zoom_Reset, Compact,
 	Shields, Shield_Level, Third_Party_Cookies, Https_Only, Dnt, Gpc, Clear_On_Exit, Clear_Now, Safe_Browsing,
 	Site_Autoplay, Site_Notifications, Site_Camera, Site_Microphone, Site_Location, Site_Popups,
 	Dl_Folder, Dl_Open, Dl_Ask,
@@ -150,8 +152,7 @@ ENGINE_WAITS :: "The page engine has no switch for this in this build yet."
 	.Search_Engine = {.General, .Choice, "Search engine", "Where words that name no site are searched.", "default search google duckduckgo bing brave kagi", .Wired, ""},
 	.Search_Custom = {.General, .Text, "Custom search address", "An address with %s where the words go.", "search engine url", .Wired, ""},
 	.Default_Browser = {.General, .Action, "Default browser", "Make Iris the browser links open in.", "default web browser xdg", .Wired, ""},
-	.Palette = {.Appearance, .Choice, "Theme", "The palette of the whole window.", "color colour palette theme frost dusk ink", .Wired, ""},
-	.Dark_Mode = {.Appearance, .Choice, "Light or dark", "System follows the desktop.", "dark light night day mode", .Wired, ""},
+	.Palette = {.Appearance, .Choice, "Theme", "The colour of the sheet: eight themes, all light.", "color colour palette theme dawn mist mint citrus lilac sand sky peach", .Wired, ""},
 	.Glass = {.Appearance, .Choice, "Glass", "Panels over the page: off is a flat tint, low blurs a little, full blurs more.", "blur translucent transparency", .Wired, ""},
 	.Density = {.Appearance, .Choice, "Density", "How close the rows of the lists are.", "compact roomy spacing", .Later, "The grid's cells follow the window's size; rows have one height."},
 	.Font_Size = {.Appearance, .Choice, "Font size", "The size of Iris's own letters.", "text size", .Later, "Iris's letters are one cell each; the cell grows with the window."},
@@ -194,7 +195,7 @@ ENGINE_WAITS :: "The page engine has no switch for this in this build yet."
 	.Acc_Text_Zoom = {.Accessibility, .Info, "Text zoom", "Ctrl + and Ctrl - resize the page in front; Ctrl 0 resets it.", "zoom magnify", .Wired, ""},
 	.Adv_Devtools = {.Advanced, .Toggle, "Developer tools", "Inspect pages.", "inspector console devtools", .Engine, ENGINE_WAITS},
 	.Adv_User_Agent = {.Advanced, .Text, "User agent", "What the engine says it is.", "ua header", .Engine, ENGINE_WAITS},
-	.Adv_Flags = {.Advanced, .Info, "Flags", "Iris reads IRIS_THEME, IRIS_REDUCE_MOTION, IRIS_SOFT_FPS, IRIS_NO_UPDATE_CHECK, IRIS_MODEL.", "environment variables experiments", .Wired, ""},
+	.Adv_Flags = {.Advanced, .Info, "Flags", "Iris reads IRIS_REDUCE_MOTION, IRIS_SOFT_FPS, IRIS_NO_UPDATE_CHECK, IRIS_MODEL.", "environment variables experiments", .Wired, ""},
 	.Adv_Engine = {.Advanced, .Info, "Engine", "The page engine in use.", "version firefox chromium gecko", .Wired, ""},
 	.Adv_Update = {.Advanced, .Action, "Check for updates", "Ask GitHub for the newest release (the only thing Iris asks the network for by itself).", "upgrade release", .Wired, ""},
 	.Adv_Sandbox = {.Advanced, .Info, "Sandbox", "Pages run in the engine's content sandbox; sites you do not trust run in a throwaway world.", "security isolation", .Wired, ""},
@@ -282,7 +283,6 @@ side_wide_cols :: proc() -> int { return side_width_cols() }
 @(private="file") Choices :: struct { opt: Opt, list: []string }
 
 @(rodata) STARTUP_CHOICES := [?]string{"restore", "new_tab", "homepage"}
-@(rodata) DARK_CHOICES := [?]string{"system", "light", "dark"}
 @(rodata) GLASS_CHOICES := [?]string{"off", "low", "full"}
 @(rodata) MOTION_CHOICES := [?]string{"system", "on", "off"}
 @(rodata) WIDTH_CHOICES := [?]string{"narrow", "normal", "wide"}
@@ -296,9 +296,8 @@ side_wide_cols :: proc() -> int { return side_width_cols() }
 		return out[:]
 	case .Palette:
 		out := make([dynamic]string, context.temp_allocator)
-		for n in Palette_Name do append(&out, PALETTE_NAMES[n])
+		for n in Palette_Name do append(&out, THEMES[n].name)
 		return out[:]
-	case .Dark_Mode: return DARK_CHOICES[:]
 	case .Glass: return GLASS_CHOICES[:]
 	case .Reduce_Motion: return MOTION_CHOICES[:]
 	case .Side_Width: return WIDTH_CHOICES[:]
@@ -316,8 +315,7 @@ side_wide_cols :: proc() -> int { return side_width_cols() }
 	case .Search_Engine: return or_default(ui_opt.search, "google")
 	case .Palette:
 		n, _ := palette_by_name(settings().palette)
-		return PALETTE_NAMES[n]
-	case .Dark_Mode: return or_default(settings().theme, "light")
+		return THEMES[n].name
 	case .Glass: return GLASS_MODE_NAMES[glass.mode]
 	case .Reduce_Motion: return or_default(ui_opt.motion, "system")
 	case .Side_Width: return or_default(ui_opt.side_width, "normal")
@@ -432,20 +430,8 @@ settings_step :: proc(o: Opt, dir: int) {
 	case .Search_Engine: set_opt(&ui_opt.search, cycle(choice_list(o), choice_now(o), dir))
 	case .Palette:
 		n, _ := palette_by_name(cycle(choice_list(o), choice_now(o), dir))
-		s.palette = PALETTE_NAMES[n]
+		s.palette = THEMES[n].name
 		settings_save()
-		palette_apply()
-		engine_theme_changed()
-	case .Dark_Mode:
-		v := cycle(choice_list(o), choice_now(o), dir)
-		delete(s.theme)
-		s.theme = strings.clone(v)
-		settings_save()
-		switch v {
-		case "dark": theme.dark, theme.fixed_dark = true, true
-		case "light": theme.dark, theme.fixed_dark = false, true
-		case: theme.fixed_dark = false
-		}
 		palette_apply()
 		engine_theme_changed()
 	case .Glass:
@@ -611,17 +597,19 @@ settings_draw :: proc(W, H, dt: f32) {
 	total := 0
 	for g in Group {
 		pos[g] = total
-		total += ck_cells(GROUP_NAMES[g]) + 2
+		total += ck_cells(GROUP_NAMES[g]) + 4 // (a picture two cells wide before the name)
 	}
-	shift := max(0, pos[sx.group] + ck_cells(GROUP_NAMES[sx.group]) + 2 - (w - 4))
+	shift := max(0, pos[sx.group] + ck_cells(GROUP_NAMES[sx.group]) + 4 - (w - 4))
 	for g in Group {
 		gcol := gx + pos[g] - shift
-		gw := ck_cells(GROUP_NAMES[g])
+		gw := ck_cells(GROUP_NAMES[g]) + 2
 		if gcol < x + 2 || gcol + gw > x + w - 2 do continue
 		sel := g == sx.group && !searching
 		hv := ui.hot == id(.Set_Group, int(g))
-		if sel do ck_fill(gcol - 1, y + 2, gw + 2, 1, tk.a50)
-		if sel { ck_putb(gcol, y + 2, GROUP_NAMES[g], tk.a700) } else { ck_put(gcol, y + 2, GROUP_NAMES[g], hv ? tk.ink : tk.ink3) }
+		ck_wash(gcol - 1, y + 2, gw + 2, 1, SX_ID + 200 + u64(g), sel, hv)
+		ic := sel ? tk.a700 : (hv ? tk.ink : tk.ink3)
+		draw_icon(GROUP_ICONS[g], f32(gcol) * CW, f32(y + 2) * CH + 2, 14, ic)
+		if sel { ck_putb(gcol + 2, y + 2, GROUP_NAMES[g], tk.a700) } else { ck_put(gcol + 2, y + 2, GROUP_NAMES[g], hv ? tk.ink : tk.ink3) }
 		ck_hit(.Set_Group, int(g), ck_rect(gcol - 1, y + 2, gw + 2, 1), {op = .Set, n = int(Set_Op.Group), n2 = int(g)})
 	}
 	ck_put(x + 1, y + 3, ck_rep("─", w - 2), tk.line)
@@ -640,7 +628,7 @@ settings_draw :: proc(W, H, dt: f32) {
 		if ik <= 0 do continue
 		selected := i == sx.sel
 		hv := ui.hot == id(.Set_Row, i)
-		if selected || hv do ck_fill(x + 1, ry, w - 2, 2, selected ? tk.a50 : {tk.a50.r, tk.a50.g, tk.a50.b, 0.5})
+		ck_wash(x + 1, ry, w - 2, 2, SX_ID + 300 + u64(i), selected, hv)
 		if selected do ck_put(x + 1, ry, "▌", tk.a500)
 		ink, dim := tk.ink, tk.ink3
 		if !r.enabled {
@@ -682,6 +670,12 @@ settings_draw :: proc(W, H, dt: f32) {
 			ck_hit(.Set_Step_Down, i, ck_rect(x + w - 2 - vw, ry, 3, 1), {op = .Set, n = int(Set_Op.Step), n2 = i, s = "-"})
 			ck_hit(.Set_Step_Up, i, ck_rect(x + w - 2 - 3, ry, 3, 1), {op = .Set, n = int(Set_Op.Step), n2 = i, s = "+"})
 		}
+	}
+	// About: the goddess, in the pose of the theme, in the room under the rows
+	if !searching && sx.group == .About {
+		ay := top + len(rows) * 2 + 1
+		ah := y + h - 3 - ay
+		if ah >= 8 do iris_art_draw(iris_art_pose(), ck_rect(x + 2, ay, w - 4, ah), iris_art_colours())
 	}
 	ck_put(x + 2, y + h - 2, ck_fit("TYPE filter   TAB group   UP DOWN choose   ENTER change   LEFT RIGHT step   ESC close", w - 18), tk.ink3)
 	if len(rows) > cap do ck_put(x + w - 14, y + h - 2, fmt.tprintf("%d of %d", sx.sel + 1, len(rows)), tk.ink3)

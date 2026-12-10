@@ -463,18 +463,12 @@ chat_open :: proc(c: ^Chat, url: string) -> ^Tab {
 /// the keys and the pointer go to the chat, not to a page that was in front
 @(private="file") chat_leave_page_focus :: proc() { chrome_set_focus(false) }
 
-/// next palette: Sanguine by day, Sanguine by night, then the others
+/// the next theme of the eight
 palette_next :: proc() {
 	n, _ := palette_by_name(settings().palette)
-	if n == .Sanguine && !theme.dark {
-		settings().theme = "dark"
-	} else {
-		n = n == .Sanguine ? .Mulberry : Palette_Name((int(n) + 1) % len(Palette_Name))
-		settings().theme = "light"
-		settings().palette = PALETTE_NAMES[n]
-	}
+	n = Palette_Name((int(n) + 1) % len(Palette_Name))
+	settings().palette = THEMES[n].name
 	settings_save()
-	theme.dark = settings().theme == "dark"
 	palette_apply()
 	engine_theme_changed()
 }
