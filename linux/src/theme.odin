@@ -1,17 +1,17 @@
-// Light or dark, and whether the desktop wants less motion: what the
-// desktop says (the XDG settings portal: org.freedesktop.appearance and
-// GNOME's enable-animations), or IRIS_THEME=dark|light and
-// IRIS_REDUCE_MOTION=1. The palette is neutral: clear glass, graphite ink,
-// one blue; no purple anywhere.
+// Iris has one look: light. What the desktop says (the XDG settings portal)
+// is read only for the animation setting (GNOME's enable-animations, and
+// the color-scheme key is read and ignored: a dark desktop does not make Iris
+// dark), and IRIS_REDUCE_MOTION=1. The themes are in tokens.odin.
 package iris
 
 import "core:os"
 
 Theme :: struct {
+	/// always false: Iris is light only. (The engines read it for prefers-color-scheme.)
 	dark:          bool,
 	reduce_motion: bool,
 	/// the user chose by the environment: the portal does not overrule it
-	fixed_dark, fixed_motion: bool,
+	fixed_motion: bool,
 }
 
 theme: Theme
@@ -23,14 +23,13 @@ ACCENT: [4]f32
 WARN :: [4]f32{0.91, 0.35, 0.05, 1}
 WHITE :: [4]f32{1, 1, 1, 1}
 
-/// the ink and the one accent, for light or dark
+/// the ink and the one accent of the theme chosen (none chosen: Dawn)
 palette_apply :: proc() {
-	n, _ := palette_by_name(settings().palette) // none chosen: Iris's own
+	n, _ := palette_by_name(settings().palette)
 	palette_cur = n
-	accent_rgb = PALETTE_ACCENT[n]
-	// Mulberry and Velvet Night are night palettes: the chrome and the pages go dark with them
-	if n == .Velvet || n == .Mulberry do theme.dark = true
-	tokens_init(theme.dark)
+	accent_rgb = THEMES[n].accent
+	theme.dark = false
+	tokens_init()
 	INK = tk.ink
 	DIM = {tk.ink.r, tk.ink.g, tk.ink.b, 0.6}
 	FAINT = tk.line
@@ -38,22 +37,13 @@ palette_apply :: proc() {
 }
 
 theme_init :: proc() {
-	// light is the default; settings.theme = "dark" or "system" changes that, IRIS_THEME beats both
-	choice := os.get_env("IRIS_THEME", context.temp_allocator)
-	if len(choice) == 0 do choice = settings().theme
-	switch choice {
-	case "dark": theme.dark, theme.fixed_dark = true, true
-	case "system":
-	case: theme.dark, theme.fixed_dark = false, true
-	}
 	if m := os.get_env("IRIS_REDUCE_MOTION", context.temp_allocator); len(m) > 0 {
 		theme.reduce_motion, theme.fixed_motion = m != "0", true
 	}
 	palette_apply()
 	engine_theme_changed()
-	if theme.fixed_dark && theme.fixed_motion do return
-	if !theme.fixed_dark do portal_setting("org.freedesktop.appearance", "color-scheme")
-	if !theme.fixed_motion do portal_setting("org.gnome.desktop.interface", "enable-animations")
+	if theme.fixed_motion do return
+	portal_setting("org.gnome.desktop.interface", "enable-animations")
 	// and every change after, as the desktop makes it (no polling)
 	bus := g_bus_get_sync(G_BUS_TYPE_SESSION, nil, nil)
 	if bus == nil do return
@@ -84,14 +74,8 @@ theme_init :: proc() {
 	defer g_variant_unref(v)
 	ty := string(g_variant_get_type_string(v))
 	switch {
-	case ns == "org.freedesktop.appearance" && key == "color-scheme" && ty == "u":
-		if theme.fixed_dark do return
-		dark := g_variant_get_uint32(v) == 1 // 1 prefers dark
-		if dark == theme.dark do return
-		theme.dark = dark
-		palette_apply()
-		// the pages too: prefers-color-scheme follows Iris
-		engine_theme_changed()
+	case ns == "org.freedesktop.appearance" && key == "color-scheme":
+		return // read and ignored: Iris is light whatever the desktop prefers
 	case ns == "org.gnome.desktop.interface" && key == "enable-animations" && ty == "b":
 		if theme.fixed_motion do return
 		theme.reduce_motion = g_variant_get_boolean(v) == 0

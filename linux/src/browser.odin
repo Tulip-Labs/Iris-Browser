@@ -129,7 +129,7 @@ browser_draw_frame :: proc(w: ^plat.Window) {
 	}
 	// the chrome unchanged and over nothing that moved: its layer, copied
 	// (no blur, no glass, no text this frame)
-	again := ui.dirty || !ui.cacheable
+	again := ui.dirty || !ui.cacheable || glass_stale()
 	frame_scene_done(blur = again)
 	if !again && layer_copy() do return
 	layer_begin()
@@ -143,20 +143,10 @@ cert_on_screen :: proc() -> bool {
 	return false
 }
 
-/// Iris's glass for each kind the chrome asks for: clear and colourless,
-/// light or dark
+/// the kind of glass the chrome asks for (glass.odin draws it: flat, square, the
+/// theme's tint over the page's blur). tint.a says how far it is in: 1.
 glass_style :: proc(g: Glass_Rect) -> Glass {
-	dk := theme.dark
-	switch g.kind {
-	case 1: // panels, menus, notes: frosted, for reading
-		return {kind = 1, radius = g.r, tint = dk ? {0.11, 0.12, 0.14, 0.78} : {0.99, 0.99, 1, 0.8}, bend = 3.5, rim = 10, lens = 0.01, frost = 1, shadow = 1.2, rim_light = dk ? 0.5 : 1, dispersion = true}
-	case 2: // the selected tab's pill
-		return {kind = 2, radius = g.r, tint = dk ? {1, 1, 1, 0.12} : {1, 1, 1, 0.42}, bend = 6, rim = 12, lens = 0.02, shadow = 0.5, rim_light = dk ? 0.5 : 1}
-	case 3: // a hovered button
-		return {kind = 3, radius = g.r, tint = dk ? {1, 1, 1, 0.10} : {1, 1, 1, 0.3}, bend = 4, rim = 9, lens = 0.02, rim_light = dk ? 0.4 : 0.8}
-	}
-	// bars: clear glass that bends the page
-	return {radius = g.r, tint = dk ? {0.08, 0.09, 0.10, 0.30} : {1, 1, 1, 0.22}, bend = 8, rim = 16, lens = 0.03, shadow = 0.8, rim_light = dk ? 0.5 : 1, dispersion = true}
+	return {kind = u8(g.kind), radius = 0, tint = {0, 0, 0, 1}, shadow = g.kind == 1 ? 1 : 0}
 }
 
 browser_layout :: proc() {
@@ -200,6 +190,7 @@ soft_draw_fps :: proc() -> f64 {
 
 browser_page_frame :: proc(t: ^Tab) {
 	if tab_on_screen(t) {
+		glass_page_frame() // a pane of glass over the page has an older blur than this
 		if rnd_software {
 			wait := 1 / soft_draw_fps() - (now_s() - page_draw_at)
 			if wait > 0 {
@@ -753,7 +744,10 @@ key_answer :: proc(result: string, seq: int) -> Key_Answer {
 		case 'k':
 			if shift {
 				if t := b.current; t != nil && !tab_is_start(t) do browser_new_tab({url = t.url, container = t.container, after = t, select = true})
+			} else {
+				chrome_focus_address()
 			}
+		case ',': settings_open()
 		case 's': if !shift do return false; split_toggle()
 		case 'c': if !shift do return false; compact_toggle()
 		case 'm': tab_toggle_mute(b.current)
@@ -890,6 +884,17 @@ browser_save_session :: proc() {
 browser_restore :: proc() {
 	st := settings()
 	set_str(&b.space, space_for_saved(st.space))
+	// the settings' "on start": the last tabs (the default), a new tab, or the homepage
+	switch ui_opt.startup {
+	case "new_tab": return
+	case "homepage":
+		if len(ui_opt.homepage) > 0 {
+			if u, ok := address_of(ui_opt.homepage, context.temp_allocator); ok {
+				browser_new_tab({url = u, select = true})
+				return
+			}
+		}
+	}
 	for s in st.session {
 		k := s.container
 		if _, ok := container_get(k); !ok do k = ""

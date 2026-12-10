@@ -125,10 +125,10 @@ escape :: proc(s: string, allocator := context.allocator) -> string {
 	return strings.equal_fold(h, "www.google.com") || strings.equal_fold(h, "google.com")
 }
 
-/// a Google search, straight to the results: www (no redirect from the
+/// a search, Google by default (settings_ui.odin: the engine chosen), straight to the results: www (no redirect from the
 /// bare name), no client or source parameters
 search_url :: proc(q: string, allocator := context.allocator) -> string {
-	return strings.concatenate({GOOGLE, "&q=", escape(strings.trim_space(q), context.temp_allocator)}, allocator)
+	return engine_search_url(q, allocator) // Google unless the settings name another engine
 }
 
 /// the words of a Google search's address (not AI Mode's: ai_query)

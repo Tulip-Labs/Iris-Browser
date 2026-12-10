@@ -74,18 +74,23 @@ draw_start :: proc(W, H: f32, dt: f32) {
 
 /// a key for the start page's search
 start_key :: proc(e: plat.Key_Event) {
+	// a name the list above the input shows, chosen with the arrows (go.odin)
+	if go_comp_key(e) do return
 	switch line_key(&ui.start, e) {
 	case .Enter:
 		text := strings.trim_space(line_string(&ui.start))
 		if len(text) == 0 do return
+		go_comp_clear()
 		// the chat runs it: a command, an address, or words (a search)
 		t := strings.clone(text, context.temp_allocator)
 		line_set(&ui.start, "")
 		chat_submit(t)
 	case .Escape:
 		line_set(&ui.start, "")
+		go_comp_clear()
 	case .Changed:
 		warm_for_search()
+		go_comp_changed()
 	case .Moved, .Ignored:
 	}
 }

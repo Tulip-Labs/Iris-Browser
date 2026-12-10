@@ -19,6 +19,7 @@ import "core:fmt"
 import "core:slice"
 import "core:strings"
 import "core:unicode/utf8"
+import "core:testing"
 
 /// one cell: DejaVu Sans Mono at SIZE is 0.602 em wide and 1.164 em high, so
 /// the box-drawing characters of consecutive rows meet
@@ -122,7 +123,7 @@ HERO_ROWS :: 124
 	}
 }
 
-@(private="file") draw_hero :: proc(x, y, s: f32) {
+draw_hero :: proc(x, y, s: f32) {
 	which := theme.dark ? 1 : 0
 	size := SIZE * s
 	if hero_cache[which].size != size do hero_build(which, size)
@@ -154,6 +155,10 @@ HERO_ROWS :: 124
 
 @(private="file") put :: proc(col, row: int, s: string, c: [4]f32) {
 	draw_text(s, f32(col) * CW, f32(row) * CH + BASE, SIZE, c, .Regular, -1, .Mono)
+}
+/// a little lower than its row (the line under the large site name: the two must not touch)
+@(private="file") put_low :: proc(col, row: int, s: string, c: [4]f32) {
+	draw_text(s, f32(col) * CW, f32(row) * CH + BASE + 2, SIZE, c, .Regular, -1, .Mono)
 }
 /// bold: the same text struck twice, a little apart
 @(private="file") putb :: proc(col, row: int, s: string, c: [4]f32) {
@@ -203,13 +208,24 @@ HERO_ROWS :: 124
 	put(col, row + h - 1, strings.concatenate({bl, rep(hz, w - 2), br}, context.temp_allocator), c)
 }
 
-/// the Greek key: two rows of hooks, n cells wide
+/// the Greek key: two rows of hooks, n cells wide. The top line has to run on without a
+/// gap (a unit that ends in a corner next to one that starts with a corner leaves half
+/// a cell of nothing, and each hook then reads as a stray bracket), so a unit begins and
+/// ends in a tee that carries the line through
+MEANDER_TOP :: "┬──┬"
+MEANDER_LOW :: "│ ┌┘"
 @(private="file") meander :: proc(col, row, n: int, c: [4]f32) {
-	a := rep("┌──┐", n / 4)
-	d := rep("│ ┌┘", n / 4)
-	put(col, row, a, c)
-	put(col, row + 1, d, c)
+	put(col, row, rep(MEANDER_TOP, n / 4), c)
+	put(col, row + 1, rep(MEANDER_LOW, n / 4), c)
+	poster.key_col, poster.key_row, poster.key_cols = col, row, n / 4 * 4
 }
+
+/// where the poster put its parts in the last frame (the check reads it; 5 ints, no cost)
+Poster_Layout :: struct {
+	banner_big:                  bool,
+	banner_row, key_col, key_row, key_cols: int,
+}
+poster: Poster_Layout
 
 /// the banner, in █: returns its width in cells
 @(private="file") banner :: proc(col, row: int, text: string, c: [4]f32) -> int {
@@ -450,7 +466,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	nc, nr := int(W / CW), int(H / CH)
 	front := page == nil
 	if live do chat_ui.card = front ? [4]f32{0, 0, W, H} : [4]f32{}
-	if front do fillc(0, 0, nc + 1, nr + 1, tk.paper) // under a page, the scene's own ground shows
+	// (the sheet of grid paper and its wash are the scene's own: nothing is painted over them)
 
 	// ---- the top: where you are, and the window's own buttons
 	m := nc >= 80 ? 4 : 2
@@ -460,9 +476,14 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		for s in spaces do if s.active do sname = upper(s.name)
 		putb(m, 1, sname, tk.a700)
 		put(m + cells(sname) + 1, 1, "/", tk.ink3)
-		put(m + cells(sname) + 3, 1, fit(chat_title(c), nc - m - 18 - cells(sname)), tk.ink)
+		put(m + cells(sname) + 3, 1, fit(chat_title(c), nc - m - 30 - cells(sname)), tk.ink)
 		hline(0, 2, nc, tk.edge)
 		draw_conversation(nc, nr, c, t, dt, live)
+		// the window's own buttons stand on a chip of glass, drawn after the conversation: the art (or the words) never runs under them
+		fx := nc - m - 10 - (b.win.server_frame ? 0 : 13)
+		glass_cells(fx - 2, 0, 14, 3, 0x5E_0000_0003)
+		nav(.Set_Button, fx + 5, 1, "[SET]", {op = .Set, n = int(Set_Op.Open)}, true, sx.open ? tk.a700 : tk.ink)
+		nav(.Go_Button, fx, 1, "[GO]", {op = .Focus_Address}, true, go.open ? tk.a700 : tk.ink)
 	} else {
 		draw_page_frame(nc, nr, page, dt, live)
 	}
@@ -481,11 +502,16 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	// ---- the bottom: a click away from an open list closes it; the strip and
 	// the input are drawn after, so they still answer
 	if live && chat_ui.open do chit(.Scrim, 77, cr(0, 0, nc, nr), act_of(.Space, 0, chat_ui.open_id))
-	if front do fillc(m - 1, nr - 5, nc - 2 * m + 2, 4, tk.paper) // the hero does not run under the input
+	if front do glass_cells(m - 1, nr - 6, nc - 2 * m + 2, 5, 0x5E_0000_0002) // the strip and the input stand on a pane of glass (its border above the strip): the art does not run under them
 	draw_strip(nc, nr, spaces, live)
 	draw_voice_line(m, nc - 2 * m, nr - 6, front)
 	draw_composer(m, nr - 4, nc - 2 * m, front ? "Say where to go, or what you want to find" : "Say where to go next, or what to look up", live, dt)
-	if chat_ui.open do draw_list(nc, nr, spaces, live)
+	if chat_ui.open {
+		draw_list(nc, nr, spaces, live)
+	} else if live || len(go.comp) > 0 {
+		// the names the words in the input mean, above it (go.odin)
+		go_comp_draw(nc, nr, m, nc - 2 * m, nr - 5, live)
+	}
 }
 
 /// the spaces, above the input, one after the other; each opens its list
@@ -535,6 +561,10 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		sp, found = s, true
 	}
 	if !found do return
+	// the tabs are in the sidebar when there is one beside a page; this list shows
+	// them only where there is none (the chat in front, or a window too narrow)
+	tabs_shown := shell_chat_front() || side_mode(nc) == .Off
+	if !tabs_shown do sp.tabs = nil
 	w := min(64, nc - 4)
 	x := clamp(chat_ui.list_x - 1, 1, max(1, nc - w - 1))
 	now := now_seconds()
@@ -542,21 +572,22 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	// rows: a header, TABS and its rows, CHATS and its rows, and the new-chat row
 	nt := min(len(sp.tabs), max(1, (room - 6) / 2))
 	nch := min(len(sp.chats), max(1, room - 6 - nt))
-	h := 1 + 1 + (len(sp.tabs) == 0 ? 1 : nt + (len(sp.tabs) > nt ? 1 : 0)) + 1 + (len(sp.chats) == 0 ? 0 : nch + (len(sp.chats) > nch ? 1 : 0)) + 1 + 1
+	h := 1 + (tabs_shown ? 1 + (len(sp.tabs) == 0 ? 1 : nt + (len(sp.tabs) > nt ? 1 : 0)) : 0) + 1 + (len(sp.chats) == 0 ? 0 : nch + (len(sp.chats) > nch ? 1 : 0)) + 1 + 1
 	y := nr - 6 - h + 1
-	fillc(x, y, w, h, tk.paper)
-	box(x, y, w, h, tk.edge)
+	glass_cells(x, y, w, h, 0x5A_CE00_0001, glass_enter(0x5A_CE00_0001, true))
 	if live do chit(.Chat_Row, -1, cr(x, y, w, h)) // the list itself takes the click
 	title := strings.concatenate({" ", upper(sp.name), " "}, context.temp_allocator)
 	fillc(x + 1, y, cells(title) + 2, 1, tk.paper)
 	putb(x + 2, y, title, tk.ink)
 	yy := y + 1
-	putb(x + 2, yy, "Α", tk.gold)
-	put(x + 5, yy, "TABS", tk.ink3)
-	yy += 1
-	if len(sp.tabs) == 0 {
-		put(x + 5, yy, "None open. Say where to go.", tk.ink3)
+	if tabs_shown {
+		putb(x + 2, yy, "Α", tk.gold)
+		put(x + 5, yy, "TABS", tk.ink3)
 		yy += 1
+		if len(sp.tabs) == 0 {
+			put(x + 5, yy, "None open. Say where to go.", tk.ink3)
+			yy += 1
+		}
 	}
 	for tb, i in sp.tabs {
 		if i >= nt {
@@ -658,7 +689,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	lines := wrap(text, w - cells(label) - 3)
 	if len(lines) > (front ? 2 : 1) do lines = lines[:front ? 2 : 1]
 	n := len(lines)
-	if front do fillc(col - 1, row - n + 1, w + 2, n, tk.paper) // over the end of the conversation
+	if front do fillc(col - 1, row - n + 1, w + 2, n, {1, 1, 1, 0.6}) // over the end of the conversation
 	putb(col, row - n + 1, label, label == "LISTENING" ? tk.a700 : tk.gold)
 	for ln, i in lines do put(col + cells(label) + 2, row - n + 1 + i, ln, tk.ink2)
 }
@@ -689,12 +720,15 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		hero_cols := int(hero_px / CW) + 1
 		x := nc >= 80 ? 4 : 2
 		tw := nc - x - hero_cols - 3
-		if show_hero do draw_hero(f32(nc) * CW - hero_px, (f32(nr) * CH - HERO_ROWS * CH * s) / 2, s)
-		y := max(2, (nr - 34) / 3)
+		if show_hero do iris_art_draw(iris_art_pose(), {f32(nc) * CW - hero_px, 0, hero_px, f32(nr) * CH}, iris_art_colours())
+		poster = {}
+		y := max(3, (nr - 34) / 3)
 		put(x, y, "ΙΡΙΣ  ΑΓΓΕΛΟΣ", tk.gold)
 		hline(x + 16, y, min(tw, 44) - 16, tk.line, "┄")
 		if y + 8 < nr - 8 {
-			if tw >= 51 {
+			// the banner is 50 cells wide: it needs the room up to the art (the art's left edge is a faint ring)
+			poster.banner_big, poster.banner_row = tw >= 46, y + 2
+			if tw >= 46 {
 				banner(x, y + 2, "WHERE TO?", tk.ink)
 			} else {
 				putb(x, y + 3, "WHERE TO?", tk.ink)
@@ -741,13 +775,22 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	nav(.Back, x, 1, "[<]", {op = .Back}, page.can_back)
 	nav(.Forward, x + 4, 1, "[>]", {op = .Forward}, page.can_forward)
 	nav(.Reload, x + 8, 1, page.loading ? "[■]" : "[↻]", {op = page.loading ? .Stop : .Reload})
-	// on the right: shield, reader, chat, done
+	// on the right: go, settings, chat, shield, reader (and done, where no tab list is). The
+	// window's own buttons are at the end when the compositor draws no frame
 	s := settings()
 	host, _ := host_of(page.url, context.temp_allocator)
 	on_here := s.shields && shields_on_for(host)
 	rx := nc - 2
-	rx -= 6
-	nav(.Chat_Util, rx, 1, "[DONE]", act_of(.Finish_Page))
+	if !b.win.server_frame do rx -= 14
+	if side_mode(nc) == .Off {
+		rx -= 6
+		nav(.Chat_Util, rx, 1, "[DONE]", act_of(.Finish_Page))
+		rx -= 1
+	}
+	rx -= 5
+	nav(.Set_Button, rx, 1, "[SET]", {op = .Set, n = int(Set_Op.Open)}, true, sx.open ? tk.a700 : tk.ink)
+	rx -= 5
+	nav(.Go_Button, rx, 1, "[GO]", {op = .Focus_Address}, true, go.open ? tk.a700 : tk.ink)
 	rx -= 7
 	nav(.Chat_Util, rx, 1, "[CHAT]", act_of(.To_Chat))
 	rx -= 9
@@ -767,10 +810,22 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		put(tx, 1, "■", space_color(k.color))
 		tx += 2
 	}
+	// where this tab is: the site's name large, under it the domain small and
+	// the state of the connection, then the page's own title
 	tmax := rx - tx - 2
-	title := len(page.title) > 0 ? page.title : display_url(page.url, context.temp_allocator)
-	putb(tx, 1, fit(title, tmax), tk.ink)
-	put(tx, 2, fit(upper(host), tmax), tk.ink3)
+	sname := site_name_of(page.url, page.title)
+	if len(sname) == 0 do sname = display_url(page.url, context.temp_allocator)
+	ck_putb(tx, 1, fit(sname, int(f32(max(tmax, 1)) / 1.25)), tk.ink, 1.25)
+	domain := site_domain_of(page.url)
+	if len(domain) == 0 do domain = host
+	mark, mc := url_state_mark(page.url)
+	put_low(tx, 2, fit(domain, tmax), tk.ink3)
+	mx := tx + cells(domain) + 1
+	if len(mark) > 0 && mx + cells(mark) < tmax + tx {
+		put_low(mx, 2, mark, mc)
+		mx += cells(mark) + 2
+		if len(page.title) > 0 && page.title != sname && mx + 8 < tmax + tx do put_low(mx, 2, fit(page.title, tmax + tx - mx), tk.ink3)
+	}
 	// a rule; while the page loads, the accent runs along it
 	hline(1, 3, nc - 2, tk.edge)
 	if page.loading {
@@ -805,4 +860,46 @@ chat_demo :: proc() -> (ch: Chat, spaces: []Shell_Space) {
 	sp[2] = {id = "s", name = "Study", color = space_colors()[1]}
 	sp[3] = {id = PRIVATE_ID, name = "Private", private = true}
 	return ch, sp
+}
+
+// ---------------------------------------------------------------- the ornament's invariant
+
+Arm :: enum u8 { Left, Right, Up, Down }
+
+/// which sides of its cell a box-drawing character reaches (only the ones the ornaments use)
+box_arms :: proc(r: rune) -> bit_set[Arm] {
+	switch r {
+	case '─': return {.Left, .Right}
+	case '│': return {.Up, .Down}
+	case '┌': return {.Right, .Down}
+	case '┐': return {.Left, .Down}
+	case '└': return {.Right, .Up}
+	case '┘': return {.Left, .Up}
+	case '┬': return {.Left, .Right, .Down}
+	case '┴': return {.Left, .Right, .Up}
+	case '├': return {.Up, .Down, .Right}
+	case '┤': return {.Up, .Down, .Left}
+	case '┼': return {.Left, .Right, .Up, .Down}
+	}
+	return {}
+}
+
+/// the invariant: the Greek key's top line is one line, however many units are laid side
+/// by side. A unit that ends in a corner and a next one that starts with a corner leave
+/// a cell of nothing between them, and each hook then looks like a stray bracket (what
+/// the first version did). Repeating it must join: the last character of the top row
+/// reaches to the right, the first reaches to the left, and the row is only line characters.
+@(test) test_the_greek_key_runs_on :: proc(t: ^testing.T) {
+	first, last: rune
+	n := 0
+	for r in MEANDER_TOP {
+		if n == 0 do first = r
+		last = r
+		n += 1
+		testing.expectf(t, card(box_arms(r)) >= 2, "the key's top row has %v, which is no line character", r)
+	}
+	testing.expect(t, .Right in box_arms(last), "the key's top row does not reach to the right: the next unit starts a cell late")
+	testing.expect(t, .Left in box_arms(first), "the key's top row does not reach to the left: the last unit ends a cell early")
+	// and the two rows are as wide as each other (a unit is a whole number of cells, equal in both)
+	testing.expect_value(t, utf8.rune_count_in_string(MEANDER_TOP), utf8.rune_count_in_string(MEANDER_LOW))
 }

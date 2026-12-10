@@ -16,11 +16,11 @@ import plat "../plat"
 // ---------------------------------------------------------------- what can be clicked
 
 Wid :: enum u16 {
-	None, Tab, Tab_Close, Plus, Back, Forward, Reload, Address, Shield, Downloads, Containers,
+	None, Back, Forward, Reload, Address, Shield, Downloads, Containers,
 	Frame_Min, Frame_Max, Frame_Close, Drag, Row, Suggest, Find_Field, Find_Prev, Find_Next, Find_Close,
 	Toast, Toast_Action, Dialog, Dialog_Ok, Dialog_Cancel, Prompt, Name, Icon_Choice, Panel, Pill, Download_Act, Download_Row, Scrim, Start_Field,
 	// 2.3
-	Tab_Audio, Reader_Button, Split_Divider, Space_Chip,
+	Reader_Button, Split_Divider, Space_Chip,
 	// a certificate that fails (interstitial.odin)
 	Cert_Card, Cert_Proceed,
 	// the chat (chat.odin)
@@ -29,6 +29,8 @@ Wid :: enum u16 {
 	Side_Tab, Side_Close, Side_Pin, Side_New, Side_Toggle,
 	// voice (voice.odin): the mic is held while you speak, the speaker is a toggle
 	Chat_Mic, Chat_Speaker,
+	// the Go box, the settings, the header's buttons (go.odin, settings_ui.odin)
+	Go_Field, Go_Item, Set_Row, Set_Group, Set_Search, Set_Close, Go_Button, Set_Button, Set_Step_Down, Set_Step_Up,
 }
 
 Id :: distinct u64
@@ -49,6 +51,10 @@ Op :: enum u8 {
 	Command,
 	/// the chat's buttons (chat.odin): n is the Chat_Op
 	Chat,
+	/// the Go box: a name chosen, closed, a name of the chat's list chosen
+	Go_Pick, Go_Close, Go_Comp,
+	/// the settings screen: n is the Set_Op, n2 the option
+	Set,
 }
 
 Action :: struct {
@@ -88,7 +94,7 @@ Option_Item :: struct {
 	group, selected, enabled: bool,
 }
 
-Field :: enum u8 { None, Address, Find, Prompt, Name, Start }
+Field :: enum u8 { None, Address, Find, Prompt, Name, Start, Go, Settings }
 
 /// the kinds of dialog a page asks for (the engine's, chrome_dialog)
 DIALOG_ALERT :: 0
@@ -126,10 +132,6 @@ Ui :: struct {
 	dialog_id:      int,
 	dialog_kind:    i32,
 	dialog_title, dialog_message: string,
-	tab_x, tab_w:   map[int]f32, // the tabs' places, springing
-	drag_id:        int,
-	drag_x0, drag_dx: f32,
-	dragging:       bool,
 	last_frame:     time.Tick,
 	animating:      bool,
 	was_animating:  bool,
@@ -180,7 +182,7 @@ chrome_hit_at :: proc(p: [2]f32) -> (Hit, bool) {
 }
 
 /// anything open that takes every click (a menu, a dialog)
-chrome_modal :: proc() -> bool { return ui.dialog_open || ui.panel != .None }
+chrome_modal :: proc() -> bool { return ui.dialog_open || ui.panel != .None || go.open || sx.open }
 
 /// the keyboard goes to the chrome (a field, a menu, a dialog)
 chrome_wants_keys :: proc() -> bool { return ui.focus != .None || chrome_modal() }
@@ -188,6 +190,7 @@ chrome_wants_keys :: proc() -> bool { return ui.focus != .None || chrome_modal()
 // ---------------------------------------------------------------- start
 
 chrome_start :: proc() {
+	ui_options_load() // before the palette: the theme and the glass are among them
 	palette_apply()
 	ui.sel = -1
 	ui.suggest_sel = -1
@@ -239,10 +242,9 @@ chrome_card :: proc(w, h: f32) -> [4]f32 {
 
 // ---------------------------------------------------------------- what the browser asks for
 
+/// the address is a name: the Go box (go.odin) opens, where a site is typed by its name
 chrome_focus_address :: proc() {
-	close_panel()
-	line_set(&ui.start, "")
-	focus_field(.Start)
+	go_open()
 	warm_for_search()
 }
 
@@ -257,6 +259,14 @@ chrome_open_downloads :: proc() { open_panel(.Downloads, button_rect(.Downloads)
 chrome_close_all :: proc() {
 	if ui.dialog_open {
 		answer_dialog(false)
+		return
+	}
+	if go.open {
+		go_close()
+		return
+	}
+	if sx.open {
+		settings_close()
 		return
 	}
 	close_panel()
@@ -609,6 +619,17 @@ chrome_dismiss_dialog :: proc() {
 	case .Maximize: plat.toggle_maximized(&b.win)
 	case .Close_Window: browser_quit()
 	case .Command: run_command(Command(a.n), a)
+	case .Go_Pick: go_pick(a.n)
+	case .Go_Close: go_close()
+	case .Go_Comp:
+		if a.n >= 0 && a.n < len(go.comp) {
+			it := go.comp[a.n]
+			cp := Go_Item{kind = it.kind, url = strings.clone(it.url, context.temp_allocator), tab = it.tab}
+			line_set(&ui.start, "")
+			go_comp_clear()
+			go_run(cp)
+		}
+	case .Set: settings_act(a)
 	case .Cert_Back, .Cert_Details, .Cert_Proceed: cert_act(a.op, a.n)
 	}
 	chrome_push()
@@ -657,10 +678,6 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 			browser_layout()
 			return
 		}
-		if ui.drag_id != 0 && ui.pressed != 0 {
-			ui.drag_dx = p.x - ui.drag_x0
-			if abs(ui.drag_dx) > 6 do ui.dragging = true
-		}
 		if ui.pressed != 0 && (wid_of(ui.pressed) == .Address || wid_of(ui.pressed) == .Find_Field || wid_of(ui.pressed) == .Prompt || wid_of(ui.pressed) == .Name || wid_of(ui.pressed) == .Start_Field) {
 			// selecting by dragging in a field
 			if l, r := field_of(wid_of(ui.pressed)); l != nil do l.cursor = line_index_at(l, r, p.x, field_size(wid_of(ui.pressed)))
@@ -696,28 +713,24 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 	ui.pressed = h.id
 	ui.pressed_act = h.act
 	#partial switch k {
-	case .Tab:
+	case .Side_Tab:
+		// the sidebar's rows (sidebar.odin): the middle button closes, the right one opens the tab's menu
 		if e.button == 2 {
-			if x := tab_by_id(h.act.n); x != nil do browser_close(x)
+			if x := tab_by_id(h.act.n2); x != nil do browser_close(x)
 			ui.pressed = 0
 			return
 		}
 		if e.button == 3 {
-			ui.panel_tab = h.act.n
+			ui.panel_tab = h.act.n2
 			open_panel(.Tab_Menu, {p.x, p.y + 4, 0, 0}, false)
 			ui.pressed = 0
 			return
 		}
-		ui.drag_id = h.act.n
-		ui.drag_x0 = p.x
-		ui.drag_dx = 0
-		ui.dragging = false
-	case .Plus:
-		if e.button == 3 {
-			open_panel(.Containers, h.r, false)
-			ui.panel_tab = -1
-			ui.pressed = 0
-		}
+	case .Go_Field:
+		ui.pressed = 0
+	case .Set_Search:
+		ui.pressed = 0
+		focus_field(.Settings)
 	case .Split_Divider:
 		ui.pressed = 0
 		if e.clicks == 2 {
@@ -771,16 +784,6 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 		ui.split_drag = false
 		return
 	}
-	if ui.drag_id != 0 {
-		id := ui.drag_id
-		ui.drag_id = 0
-		if ui.dragging {
-			ui.dragging = false
-			move_tab(id, p.x)
-			chrome_push()
-			return
-		}
-	}
 	// the mic ends where the press does, over the button or not
 	if wid_of(pressed) == .Chat_Mic {
 		voice_mic_release()
@@ -789,36 +792,6 @@ chrome_pointer :: proc(e: plat.Pointer_Event) {
 	if pressed == 0 || !over || h.id != pressed do return
 	if e.button != 1 do return
 	act(pa)
-}
-
-/// a tab dropped at x: before the first tab of its workspace whose middle is
-/// right of it, and never across the line between pinned tabs and the rest
-@(private="file") move_tab :: proc(id: int, x: f32) {
-	t := tab_by_id(id)
-	if t == nil do return
-	// the tab it goes before, among those the strip shows
-	before: ^Tab
-	for o in visible_tabs() {
-		if o == t || o.pinned != t.pinned do continue
-		if x < ui.tab_x[o.id] + ui.tab_w[o.id] / 2 {
-			before = o
-			break
-		}
-	}
-	last_of_group: ^Tab
-	for o in visible_tabs() do if o != t && o.pinned == t.pinned do last_of_group = o
-	for o, i in b.tabs do if o == t {
-		ordered_remove(&b.tabs, i)
-		break
-	}
-	at := len(b.tabs)
-	if before != nil {
-		for o, i in b.tabs do if o == before do at = i
-	} else if last_of_group != nil {
-		for o, i in b.tabs do if o == last_of_group do at = i + 1
-	}
-	inject_at(&b.tabs, clamp_insert(at, t.pinned, pinned_count(), len(b.tabs)), t)
-	browser_session_changed()
 }
 
 @(private="file") field_of :: proc(k: Wid) -> (^Line, [4]f32) {
@@ -939,6 +912,10 @@ chrome_key :: proc(e: plat.Key_Event) -> bool {
 		}
 	case .Start:
 		start_key(e)
+	case .Go:
+		go_key(e)
+	case .Settings:
+		settings_key(e)
 	case .Prompt, .None:
 	}
 	ui.address.blink = 0
@@ -1017,6 +994,7 @@ chrome_draw :: proc(W, H: f32) {
 	ui.ticking = false
 	ui.dirty = false
 	full := b.page_fullscreen || b.fullscreen
+	glass_begin_frame(!full && !shell_chat_front())
 	if !full {
 		chat_load()
 		front := shell_chat_front()
@@ -1034,13 +1012,15 @@ chrome_draw :: proc(W, H: f32) {
 	draw_toasts(W, H, dt)
 	if ui.focus == .Address && len(ui.suggestions) > 0 do draw_suggestions(dt)
 	if ui.panel != .None do draw_panel(W, H, dt)
+	if go.open do go_draw(W, H, dt)
+	if sx.open do settings_draw(W, H, dt)
 	if ui.dialog_open do draw_dialog(W, H, dt)
 
 	ui.hits, ui.next_hits = ui.next_hits, ui.hits
 	ui.was_animating = ui.animating
 	// the layer can stand while only the page changes when nothing of the
 	// chrome lies over the page (its glass would bend a page gone by)
-	ui.cacheable = ui.panel == .None && len(ui.toasts) == 0 && !ui.find_open && len(ui.status) == 0 &&
+	ui.cacheable = ui.panel == .None && !go.open && !sx.open && len(ui.toasts) == 0 && !ui.find_open && len(ui.status) == 0 &&
 		!(ui.focus == .Address && len(ui.suggestions) > 0) && !ui.dialog_open && !compact_on() && !split_on() && !cert_on_screen()
 	if ui.animating {
 		after(16, proc(_: rawptr) { chrome_push() }, nil)
@@ -1068,26 +1048,16 @@ chrome_draw :: proc(W, H: f32) {
 /// hover and press, a drag, its menu), so nothing acts on another tab
 chrome_tab_closed :: proc(t: ^Tab) {
 	n := t.id
-	for k in ([?]Wid{.Tab, .Tab_Close, .Tab_Audio}) {
+	for k in ([?]Wid{.Side_Tab, .Side_Close, .Side_Pin}) {
 		if ui.hot == id(k, n) do ui.hot = 0
 		if ui.pressed == id(k, n) do ui.pressed = 0
 	}
-	if ui.drag_id == n {
-		ui.drag_id = 0
-		ui.dragging = false
-	}
 	if ui.panel == .Tab_Menu && ui.panel_tab == n do close_panel()
-	delete_key(&ui.tab_x, n)
-	delete_key(&ui.tab_w, n)
 	// the hit areas of the last frame still hold its place: drawn again now
 	chrome_push()
 }
 
-// ---------------------------------------------------------------- the tab strip
-
-
-/// a pinned tab's width: its icon alone
-PINNED_W :: f32(40)
+// ---------------------------------------------------------------- (no tab strip: tabs live in the sidebar, sidebar.odin)
 
 
 @(private) draw_spinner :: proc(cx, cy, rad: f32) {
@@ -1593,7 +1563,9 @@ Pill :: struct {
 		close_panel()
 		return
 	}
-	pad: f32 = 6
+	// the glass has a one cell border of characters: the rows stand inside it
+	width += 16
+	pad: f32 = 14
 	content: f32 = pad * 2
 	for it in items do content += item_height(it, width - 2 * pad)
 	h := min(content, H - 120)

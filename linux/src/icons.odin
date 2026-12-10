@@ -14,6 +14,9 @@ Icon :: enum u8 {
 	Pin, Speaker, Speaker_Off, Reader, Split, Compact, Expand, Command, Eye, Grid, Lock,
 	Play, Mic, Send, Chat, Playlist, Bookmark, Settings, Bolt,
 	Dot, // a container: a dot in its colour
+	// the sets (assets/ui-icons): a mark for each kind of site (Go tiles, the tab list), each
+	// group of the settings, spaces, tabs, the toolbar, downloads, and Shields
+	Cat_Ai, Cat_Chat, Cat_Cloud, Cat_Design, Cat_Dev, Cat_Docs, Cat_Finance, Cat_Food, Cat_Forum, Cat_Games, Cat_General, Cat_Gov, Cat_Health, Cat_Learn, Cat_Mail, Cat_Maps, Cat_Music, Cat_News, Cat_Reference, Cat_Search, Cat_Shop, Cat_Social, Cat_Sports, Cat_Tools, Cat_Travel, Cat_Video, Cat_Work, Dl_Active, Dl_Done, Dl_Folder, Grp_About, Grp_Accessibility, Grp_Advanced, Grp_Appearance, Grp_Downloads, Grp_General, Grp_Languages, Grp_Performance, Grp_Privacy, Grp_Shortcuts, Grp_Sites, Sh_Block, Sh_Ok, Sh_Warn, Sp_Add, Sp_Private, Sp_Space, Tab_Loading, Tab_Pinned, Tab_Sound, Tab_Tab, Bar_Go, Bar_Home, Bar_Menu, Bar_Star,
 }
 
 @(rodata) ICON_SVG := [Icon]string{
@@ -70,6 +73,61 @@ Icon :: enum u8 {
 	.Settings = #load("../resources/ui-icons/settings.svg", string),
 	.Bolt = #load("../resources/ui-icons/bolt.svg", string),
 	.Dot = #load("../resources/ui-icons/dot.svg", string),
+	.Cat_Ai = #load("../resources/ui-icons/c_ai.svg", string),
+	.Cat_Chat = #load("../resources/ui-icons/c_chat.svg", string),
+	.Cat_Cloud = #load("../resources/ui-icons/c_cloud.svg", string),
+	.Cat_Design = #load("../resources/ui-icons/c_design.svg", string),
+	.Cat_Dev = #load("../resources/ui-icons/c_dev.svg", string),
+	.Cat_Docs = #load("../resources/ui-icons/c_docs.svg", string),
+	.Cat_Finance = #load("../resources/ui-icons/c_finance.svg", string),
+	.Cat_Food = #load("../resources/ui-icons/c_food.svg", string),
+	.Cat_Forum = #load("../resources/ui-icons/c_forum.svg", string),
+	.Cat_Games = #load("../resources/ui-icons/c_games.svg", string),
+	.Cat_General = #load("../resources/ui-icons/c_general.svg", string),
+	.Cat_Gov = #load("../resources/ui-icons/c_gov.svg", string),
+	.Cat_Health = #load("../resources/ui-icons/c_health.svg", string),
+	.Cat_Learn = #load("../resources/ui-icons/c_learn.svg", string),
+	.Cat_Mail = #load("../resources/ui-icons/c_mail.svg", string),
+	.Cat_Maps = #load("../resources/ui-icons/c_maps.svg", string),
+	.Cat_Music = #load("../resources/ui-icons/c_music.svg", string),
+	.Cat_News = #load("../resources/ui-icons/c_news.svg", string),
+	.Cat_Reference = #load("../resources/ui-icons/c_reference.svg", string),
+	.Cat_Search = #load("../resources/ui-icons/c_search.svg", string),
+	.Cat_Shop = #load("../resources/ui-icons/c_shop.svg", string),
+	.Cat_Social = #load("../resources/ui-icons/c_social.svg", string),
+	.Cat_Sports = #load("../resources/ui-icons/c_sports.svg", string),
+	.Cat_Tools = #load("../resources/ui-icons/c_tools.svg", string),
+	.Cat_Travel = #load("../resources/ui-icons/c_travel.svg", string),
+	.Cat_Video = #load("../resources/ui-icons/c_video.svg", string),
+	.Cat_Work = #load("../resources/ui-icons/c_work.svg", string),
+	.Dl_Active = #load("../resources/ui-icons/d_active.svg", string),
+	.Dl_Done = #load("../resources/ui-icons/d_done.svg", string),
+	.Dl_Folder = #load("../resources/ui-icons/d_folder.svg", string),
+	.Grp_About = #load("../resources/ui-icons/g_about.svg", string),
+	.Grp_Accessibility = #load("../resources/ui-icons/g_accessibility.svg", string),
+	.Grp_Advanced = #load("../resources/ui-icons/g_advanced.svg", string),
+	.Grp_Appearance = #load("../resources/ui-icons/g_appearance.svg", string),
+	.Grp_Downloads = #load("../resources/ui-icons/g_downloads.svg", string),
+	.Grp_General = #load("../resources/ui-icons/g_general.svg", string),
+	.Grp_Languages = #load("../resources/ui-icons/g_languages.svg", string),
+	.Grp_Performance = #load("../resources/ui-icons/g_performance.svg", string),
+	.Grp_Privacy = #load("../resources/ui-icons/g_privacy.svg", string),
+	.Grp_Shortcuts = #load("../resources/ui-icons/g_shortcuts.svg", string),
+	.Grp_Sites = #load("../resources/ui-icons/g_sites.svg", string),
+	.Sh_Block = #load("../resources/ui-icons/h_block.svg", string),
+	.Sh_Ok = #load("../resources/ui-icons/h_ok.svg", string),
+	.Sh_Warn = #load("../resources/ui-icons/h_warn.svg", string),
+	.Sp_Add = #load("../resources/ui-icons/s_add.svg", string),
+	.Sp_Private = #load("../resources/ui-icons/s_private.svg", string),
+	.Sp_Space = #load("../resources/ui-icons/s_space.svg", string),
+	.Tab_Loading = #load("../resources/ui-icons/t_loading.svg", string),
+	.Tab_Pinned = #load("../resources/ui-icons/t_pinned.svg", string),
+	.Tab_Sound = #load("../resources/ui-icons/t_sound.svg", string),
+	.Tab_Tab = #load("../resources/ui-icons/t_tab.svg", string),
+	.Bar_Go = #load("../resources/ui-icons/tb_go.svg", string),
+	.Bar_Home = #load("../resources/ui-icons/tb_home.svg", string),
+	.Bar_Menu = #load("../resources/ui-icons/tb_menu.svg", string),
+	.Bar_Star = #load("../resources/ui-icons/tb_star.svg", string),
 }
 
 /// a container's icon: a dot in its colour (Mask for private tabs)
@@ -112,6 +170,7 @@ Icon_Key :: struct {
 
 /// an icon in a size × size square at (x, y), logical pixels
 draw_icon :: proc(ic: Icon, x, y, size: f32, color: [4]f32) {
+	if .Icons in glass.old do return
 	sc := rnd.scale
 	px := math.round(size * sc)
 	slot, ok := icon_slot(ic, px)
@@ -137,4 +196,37 @@ draw_icon :: proc(ic: Icon, x, y, size: f32, color: [4]f32) {
 	gl.Uniform4f(loc(p, "u_color"), c.r, c.g, c.b, c.a)
 	gl.DrawArrays(gl.TRIANGLES, 0, 6)
 	gl.BindVertexArray(rnd.vao)
+}
+
+/// the mark of a site's category (sites.txt): the tile's picture in the Go box and the tab list
+category_icon :: proc(category: string) -> Icon {
+	switch category {
+	case "dev": return .Cat_Dev
+	case "tools": return .Cat_Tools
+	case "learn": return .Cat_Learn
+	case "news": return .Cat_News
+	case "work": return .Cat_Work
+	case "finance": return .Cat_Finance
+	case "shop": return .Cat_Shop
+	case "cloud": return .Cat_Cloud
+	case "video": return .Cat_Video
+	case "reference": return .Cat_Reference
+	case "social": return .Cat_Social
+	case "design": return .Cat_Design
+	case "travel": return .Cat_Travel
+	case "sports": return .Cat_Sports
+	case "ai": return .Cat_Ai
+	case "music": return .Cat_Music
+	case "games": return .Cat_Games
+	case "food": return .Cat_Food
+	case "search": return .Cat_Search
+	case "maps": return .Cat_Maps
+	case "mail": return .Cat_Mail
+	case "chat": return .Cat_Chat
+	case "health": return .Cat_Health
+	case "gov": return .Cat_Gov
+	case "docs": return .Cat_Docs
+	case "forum": return .Cat_Forum
+	}
+	return .Cat_General
 }
