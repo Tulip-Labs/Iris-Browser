@@ -167,7 +167,7 @@ jobs:
           EV=$OUT/events.log; : > $EV
           $BIN/geckoserve $OUT/site 8099 $EV > $OUT/server.log 2>&1 &
           # a server with a certificate Chromium does not trust, for the interstitial
-          (cd /tmp/certsite && openssl s_server -accept 8443 -cert cert.pem -key key.pem -HTTP > $OUT/cert-server.log 2>&1 &)
+          (cd /tmp/certsite && openssl s_server -accept 8443 -cert cert.pem -key key.pem -WWW > $OUT/cert-server.log 2>&1 &)
           sleep 1
           curl -vsik --http1.1 --max-time 5 https://127.0.0.1:8443/index.html > $OUT/cert-curl.txt 2>&1; openssl version >> $OUT/cert-curl.txt
           # ---- helpers

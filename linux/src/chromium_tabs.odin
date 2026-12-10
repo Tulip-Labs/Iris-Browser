@@ -394,12 +394,28 @@ cr_attached :: proc(g: ^Cr_Tab, sid: string, waiting: bool) {
 	if waiting do cdp_fire(sid, "Runtime.runIfWaitingForDebugger", "")
 	t := g.tab
 	if t == nil do return
+	// The invariant: a page is sent to its address only once the renderer has acknowledged the commands
+	// that set it up (the shim, the domains). Sent together with them, the navigation could commit in
+	// another renderer process before that one had the setup (DevTools carries over only what the old
+	// renderer had answered): then the page ran with no shim, said no frameNavigated, and was not heard
+	// (seen on the CI runner in about half the runs). The answers come in order, so the answer to the
+	// last setup command is the barrier. Cost: one round trip (a millisecond) before a new tab loads.
 	if len(g.pending_url) > 0 {
-		u := strings.clone(g.pending_url, context.temp_allocator)
-		delete(g.pending_url)
-		g.pending_url = ""
-		cr_navigate(g, u)
-		heard_arm(g)
+		BarrierTab :: struct { tab_id: int, session: string }
+		bt := new(BarrierTab)
+		bt^ = {t.id, strings.clone(sid)}
+		cdp_send(sid, "Page.getFrameTree", "", proc(r: ^Cdp_Reply, d: rawptr) {
+			bt := cast(^BarrierTab)d
+			defer { delete(bt.session); free(bt) }
+			for t in b.tabs do if t.id == bt.tab_id && t.cv != nil && t.cv.session == bt.session && len(t.cv.pending_url) > 0 {
+				g := t.cv
+				u := strings.clone(g.pending_url, context.temp_allocator)
+				delete(g.pending_url)
+				g.pending_url = ""
+				cr_navigate(g, u)
+				heard_arm(g)
+			}
+		}, bt)
 	}
 	if t == ce.shown {
 		page_activate(t)

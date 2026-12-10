@@ -47,9 +47,22 @@ page_activate :: proc(t: ^Tab) {
 		return
 	}
 	if !g.attached || len(g.target_id) == 0 do return
-	if g.life == .Frozen do lite_wake(g)
+	// wake first or show first (IRIS_ENGINE_WAKE=show: the order a test run can try, see chromium_lite.odin)
+	show_first := ce.test_hooks && env("IRIS_ENGINE_WAKE") == "show"
+	if !show_first && g.life == .Frozen do lite_wake(g)
 	cdp_fire("", "Target.activateTarget", fmt.tprintf(`{{"targetId":"%s"}}`, g.target_id))
+	if show_first && g.life == .Frozen do lite_wake(g)
 	engine_activity()
+	if ce.test_hooks {
+		// the invariant: the page in front is visible to Chromium (a test run says so for every switch)
+		after(700, proc(d: rawptr) {
+			t := tab_by_id(int(uintptr(d)))
+			if t == nil || t.cv == nil || t != ce.shown do return
+			tab_run_in(t.cv, "document.visibilityState", false, proc(t: ^Tab, result: string) {
+				engine_log("test: tab %d in front is %s", t.id, result)
+			}, t)
+		}, rawptr(uintptr(t.id)))
+	}
 }
 
 set_keymap :: proc(format: u32, fd: i32, size: u32) {
