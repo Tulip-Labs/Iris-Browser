@@ -79,7 +79,7 @@ fg_world_of :: proc(c: ^Fg_Context) -> World {
 /// the plan the rules are sure of, at once, on the caller's thread; false if the model is needed
 fg_plan_now :: proc(w: ^World, text: string) -> (o: Fg_Outcome, ok: bool) {
 	t := strings.trim_space(text)
-	calls, got := fg_rules(w, t)
+	calls, got := fg_rules_ready(w, t)
 	if !got do return
 	v, _ := check_plan(w, calls, t)
 	if !v.ok do return

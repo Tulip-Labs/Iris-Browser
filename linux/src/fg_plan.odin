@@ -65,8 +65,13 @@ Fg_Outcome :: struct {
 /// (fg_tuned) it is rules first, then the sentence alone to the tuned model, held to the whole table's grammar.
 fg_default_config :: proc() -> Fg_Config {
 	if fg_tuned() do return {name = "hybrid-tuned", rules_first = true, compact = true, grammar = .Literal}
-	return {name = "hybrid", rules_first = true, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal}
+	// the choice among the tools is the neighbours' (one tool declared, beside "not for a tool"); the model
+	// writes the arguments and says when it is not for a tool; a plan it is not sure of is asked about first
+	return {name = "default", rules_first = true, retrieve = true, n_tools = 1, n_shots = 4, grammar = .Literal, restrict = true, gate = FG_GATE}
 }
+
+// the confidence under which a model plan is asked about first (set on the development rows, see fg_eval.odin)
+FG_GATE :: 0.9999
 
 /// the model in use was fine-tuned on the train rows (its file name says so: "iris-fg-")
 fg_tuned :: proc() -> bool {
@@ -156,6 +161,34 @@ fg_read_v2 :: proc(text, out: string, prefill: bool) -> (calls: []Call, say: str
 	return kept[:], said, abstained && len(kept) == 0
 }
 
+/// the person typed an address: it is the address, whatever the model wrote (a 270M model spells hosts
+/// by guess, and the checks forgive one slip). Applies when the sentence holds exactly one address.
+fg_snap_urls :: proc(text: string, calls: []Call) -> []Call {
+	found := ""
+	n := 0
+	for word in strings.fields(text, context.temp_allocator) {
+		w := strings.trim(word, ".,!?;:\"'()")
+		if looks_like_url(w) && w != found {
+			found = w
+			n += 1
+		}
+	}
+	if n != 1 do return calls
+	out := make([dynamic]Call, context.temp_allocator)
+	for c in calls {
+		nc := Call{tool = c.tool}
+		args := make([dynamic]Arg, context.temp_allocator)
+		for a in c.args {
+			v := a.val
+			if c.tool == "open_url" && a.key == "url" do v = normalize_url(found, context.temp_allocator)
+			append(&args, Arg{key = a.key, val = v})
+		}
+		nc.args = args[:]
+		append(&out, nc)
+	}
+	return out[:]
+}
+
 /// an upper bound on the things a sentence asks for
 fg_parts :: proc(text: string) -> int {
 	t := fg_fold(text)
@@ -226,7 +259,7 @@ fg_plan_with :: proc(cfg: Fg_Config, w: ^World, text: string, exclude_group := "
 	text := strings.trim_space(text)
 	if len(text) == 0 || len(text) > FG_MAX_SAY do return
 	if cfg.rules_first {
-		if calls, ok := fg_rules(w, text); ok {
+		if calls, ok := fg_rules_ready(w, text); ok {
 			if v, _ := check_plan(w, calls, text); v.ok {
 				o.calls, o.source, o.verdict = calls, .Rules, v
 				for c in calls do if tool_confirms(c.tool) do o.confirm = true
@@ -241,7 +274,10 @@ fg_plan_with :: proc(cfg: Fg_Config, w: ^World, text: string, exclude_group := "
 		prompt = fg_prompt_compact(text)
 		append(&decl, ..TOOLS[:])
 	} else {
-		tools, shots, _ := fg_setup(cfg, text, exclude_group)
+		c2 := cfg
+		// a sentence of several parts needs several tools declared
+		if fg_parts(text) > 1 do c2.n_tools = max(cfg.n_tools, 3)
+		tools, shots, _ := fg_setup(c2, text, exclude_group)
 		prompt = fg_prompt_v2(text, tools, shots, prefill)
 		append(&decl, ..tools)
 		names := make([dynamic]string, context.temp_allocator)
@@ -260,16 +296,15 @@ fg_plan_with :: proc(cfg: Fg_Config, w: ^World, text: string, exclude_group := "
 	}
 	o.raw, o.source = out, .Model
 	calls, say, abstained := fg_read_v2(text, out, prefill)
+	calls = fg_snap_urls(text, calls)
 	o.calls, o.say, o.abstained = calls, say, abstained
-	if len(calls) > 0 && cfg.gate > 0 && o.conf_tool >= 0 && o.conf_tool < cfg.gate {
-		// the model was not sure of the tool: nothing is planned, the person is asked
-		o.calls, o.gated, o.abstained = nil, true, true
-		o.verdict = pass
-		return
-	}
 	if len(calls) > 0 {
 		o.verdict, _ = check_plan(w, calls, text)
 		for c in calls do if tool_confirms(c.tool) do o.confirm = true
+		// the model was not sure of the tool: the plan is kept, and the person is asked before it runs
+		if cfg.gate > 0 && o.conf_tool >= 0 && o.conf_tool < cfg.gate {
+			o.gated, o.confirm = true, true
+		}
 	} else {
 		o.verdict = pass
 	}
@@ -321,6 +356,22 @@ fg_no_action_reply :: proc(text: string) -> string {
 	_ = w
 }
 
+@(test) test_fg_snap_urls :: proc(t: ^testing.T) {
+	// the model spelled the host wrong; the person typed it: it is the person's
+	bad := []Call{{tool = "open_url", args = {{"url", "https://gimchen.ycombinator.com"}}}}
+	got := fg_snap_urls("gimme news.ycombinator.com", bad)
+	testing.expect(t, len(got) == 1 && call_arg(got[0], "url") == "https://news.ycombinator.com", call_arg(got[0], "url"))
+	// a path the model made up is gone too
+	got = fg_snap_urls("abre wikipedia.org", []Call{{tool = "open_url", args = {{"url", "https://wikipedia.org/wiki/Bogota"}}}})
+	testing.expect(t, call_arg(got[0], "url") == "https://wikipedia.org")
+	// no address in the sentence: nothing is changed (a name is the model's to resolve)
+	same := fg_snap_urls("open the odin docs", bad)
+	testing.expect(t, call_arg(same[0], "url") == "https://gimchen.ycombinator.com")
+	// two addresses: nothing is changed
+	two := fg_snap_urls("compare a.com and b.org", bad)
+	testing.expect(t, call_arg(two[0], "url") == "https://gimchen.ycombinator.com")
+}
+
 @(test) test_fg_read_v2 :: proc(t: ^testing.T) {
 	calls, _, ab := fg_read_v2("zoom in", "<start_function_call>call:set_zoom{direction:<escape>In<escape>}<end_function_call>", false)
 	testing.expect(t, len(calls) == 1 && call_arg(calls[0], "direction") == "in" && !ab, "the choice is lower case")
@@ -365,6 +416,19 @@ fg_no_action_reply :: proc(text: string) -> string {
 	}
 	o = fg_plan_with(cfg, &w, "forget everything", "", wipe)
 	testing.expect(t, o.confirm && o.verdict.ok && len(o.calls) == 1, "clear_data asks first")
+	// a model that is not sure of the tool: the plan is kept, and held for a yes
+	unsure :: proc(prompt, grammar: string, n: int) -> (string, Fg_Timing, string) {
+		return "<start_function_call>call:go_back{}<end_function_call>", {conf_tool = 0.6, conf_min = 0.6}, ""
+	}
+	sure :: proc(prompt, grammar: string, n: int) -> (string, Fg_Timing, string) {
+		return "<start_function_call>call:go_back{}<end_function_call>", {conf_tool = 0.99999, conf_min = 0.99999}, ""
+	}
+	gated := cfg
+	gated.gate = 0.9999
+	o = fg_plan_with(gated, &w, "take me to the other page before this one", "", unsure)
+	testing.expect(t, o.gated && o.confirm && len(o.calls) == 1 && o.verdict.ok, "unsure: held for a yes")
+	o = fg_plan_with(gated, &w, "take me to the other page before this one", "", sure)
+	testing.expect(t, !o.gated && !o.confirm && len(o.calls) == 1, "sure: runs")
 	// rules first: no model asked at all
 	cfg.rules_first = true
 	spy :: proc(prompt, grammar: string, n: int) -> (string, Fg_Timing, string) { return "", {}, "should not be asked" }

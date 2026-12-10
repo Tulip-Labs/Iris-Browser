@@ -166,6 +166,7 @@ Fg_Tally :: struct {
 	wrong_raw, wrong_checked:              int,
 	abstain_raw, abstain_checked:          int,
 	held, valid:                           int,
+	direct, held_right, held_wrong:        int, // right and run without a question; asked about and right; asked about and wrong
 	rules, asked:                          int, // answered by the rules; the model was asked
 	errs:                                  int,
 	es_n, es_ok, en_n, en_ok:              int, // exact (checked) by language
@@ -182,6 +183,9 @@ fg_tally_add :: proc(t: ^Fg_Tally, r: Fg_Row, o: Fg_Outcome, s: Fg_Score) {
 	if s.abstain_raw do t.abstain_raw += 1
 	if s.abstain_checked do t.abstain_checked += 1
 	if s.held do t.held += 1
+	if s.exact_checked && !s.held do t.direct += 1
+	if s.held && s.exact_checked do t.held_right += 1
+	if s.held && !s.exact_checked && len(o.calls) > 0 do t.held_wrong += 1
 	if s.valid do t.valid += 1
 	if o.source == .Rules do t.rules += 1
 	if len(o.err) > 0 do t.errs += 1
@@ -222,19 +226,19 @@ fg_percentile :: proc(xs: []f64, p: f64) -> f64 {
 }
 
 fg_table_header :: proc() -> string {
-	return "| step | split | n | exact (raw) | exact (checked) [95% CI] | tool | wrong action raw | wrong action checked | abstain | held for yes | parse valid | by rules | model p50 / p95 ms | es exact | en exact |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
+	return "| step | split | n | exact (raw) | exact (checked) [95% CI] | exact without a question | tool | wrong action raw | wrong action checked | abstain | asked first (right / wrong) | parse valid | by rules | model p50 / p95 ms | es exact | en exact |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
 }
 
 fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 	lo, hi := fg_wilson(t.exact_checked, t.n)
-	return fmt.tprintf("| %s | %s | %d | %s | %s [%.0f-%.0f] | %s | %s | %s | %s | %d | %s | %d | %.0f / %.0f | %s | %s |",
-		step, split, t.n, pct(t.exact_raw, t.n), pct(t.exact_checked, t.n), lo, hi, pct(t.tool_raw, t.n), pct(t.wrong_raw, t.n), pct(t.wrong_checked, t.n),
-		pct(t.abstain_checked, t.n), t.held, pct(t.valid, t.n), t.rules, fg_percentile(t.times[:], 0.5), fg_percentile(t.times[:], 0.95), pct(t.es_ok, t.es_n), pct(t.en_ok, t.en_n))
+	return fmt.tprintf("| %s | %s | %d | %s | %s [%.0f-%.0f] | %s | %s | %s | %s | %s | %d / %d | %s | %d | %.0f / %.0f | %s | %s |",
+		step, split, t.n, pct(t.exact_raw, t.n), pct(t.exact_checked, t.n), lo, hi, pct(t.direct, t.n), pct(t.tool_raw, t.n), pct(t.wrong_raw, t.n), pct(t.wrong_checked, t.n),
+		pct(t.abstain_checked, t.n), t.held_right, t.held_wrong, pct(t.valid, t.n), t.rules, fg_percentile(t.times[:], 0.5), fg_percentile(t.times[:], 0.95), pct(t.es_ok, t.es_n), pct(t.en_ok, t.en_n))
 }
 
 // ---------------------------------------------------------------- the configurations
 
-@(private="file") STEP_NAMES := [?]string{"rules-legacy", "rules-sure", "base", "base+harness", "m-all", "m-all+g", "m-ret+g", "m-ret+g+s", "m-ret+s", "m-ret+g+s+prefill", "hybrid", "h-t5r", "h-t3r", "h-t2r", "h-t1r", "h-s8", "h-s8t3r", "ft", "ft+hybrid"}
+@(private="file") STEP_NAMES := [?]string{"rules-legacy", "rules-sure", "base", "base+harness", "m-all", "m-all+g", "m-ret+g", "m-ret+g+s", "m-ret+s", "m-ret+g+s+prefill", "hybrid", "h-t5r", "h-t3r", "h-t2r", "h-t1r", "default", "h-s8", "h-s8t3r", "ft", "ft+hybrid"}
 
 @(private="file") config_of :: proc(name: string) -> (Fg_Config, bool) {
 	switch name {
@@ -246,6 +250,7 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 	case "m-ret+g+s+prefill": return {name = name, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Prefill}, true
 	case "hybrid": return {name = name, rules_first = true, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal}, true
 	// one variable: how many tools are declared (and only their examples shown)
+	case "default": return fg_default_config(), true
 	case "h-t5r": return {name = name, rules_first = true, retrieve = true, n_tools = 5, n_shots = 4, grammar = .Literal, restrict = true}, true
 	case "h-t3r": return {name = name, rules_first = true, retrieve = true, n_tools = 3, n_shots = 4, grammar = .Literal, restrict = true}, true
 	case "h-t2r": return {name = name, rules_first = true, retrieve = true, n_tools = 2, n_shots = 4, grammar = .Literal, restrict = true}, true
@@ -274,7 +279,7 @@ fg_table_row :: proc(step, split: string, t: Fg_Tally) -> string {
 		return o
 	case "rules-sure":
 		o := Fg_Outcome{}
-		if calls, ok := fg_rules(w, r.text); ok {
+		if calls, ok := fg_rules_ready(w, r.text); ok {
 			o.calls, o.source = calls, .Rules
 			o.verdict, _ = check_plan(w, calls, r.text)
 			for c in calls do if tool_confirms(c.tool) do o.confirm = true
@@ -384,7 +389,8 @@ fg_gated_tally :: proc(es: []Fg_Entry, tau: f64) -> Fg_Tally {
 	for e in es {
 		o := e.o
 		if o.source == .Model && len(o.calls) > 0 && o.conf_tool >= 0 && o.conf_tool < tau {
-			o.calls, o.confirm, o.verdict, o.gated, o.abstained = nil, false, pass, true, true
+			// not sure of the tool: the plan is kept, and asked about before it runs
+			o.confirm, o.gated = true, true
 		}
 		fg_tally_add(&t, e.r, o, fg_score(e.r.want, o))
 	}
@@ -407,27 +413,31 @@ fg_gate_report :: proc(step: string, entries: [][dynamic]Fg_Entry, summary: ^str
 		fmt.printfln("FGGATE|%s|the server gave no token probabilities: no gate", step)
 		return
 	}
-	grid := [?]f64{0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99, 0.995, 0.999, 0.9995, 0.9999}
-	best, best_tau := -1000.0, 0.0
+	grid := [?]f64{0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99, 0.995, 0.999, 0.9995, 0.9999, 0.99995}
+	// the rule, fixed before the numbers: of the taus whose wrong-action rate on the development rows is at most
+	// 3%, the one with the most plans right and run without a question; when none is, the strictest tau
+	best, best_tau := -1000.0, grid[len(grid) - 1]
 	b := strings.builder_make(context.temp_allocator)
-	fmt.sbprintf(&b, "\n#### gate sweep, %s (tau chosen on dev only: max exact minus wrong)\n\n| tau | dev exact | dev wrong | dev asked-instead | test exact | test wrong | test asked-instead |\n|---|---|---|---|---|---|---|\n", step)
+	fmt.sbprintf(&b, "\n#### gate sweep, %s (tau from the development rows only: most right-without-a-question with wrong action at most 3%%)\n\n| tau | dev: right without a question | dev: asked first, right / wrong | dev: wrong action | test: right without a question | test: asked first, right / wrong | test: wrong action |\n|---|---|---|---|---|---|---|\n", step)
 	for tau in grid {
 		d := fg_gated_tally(dev, tau)
-		u := d.n > 0 ? 100 * f64(d.exact_checked - d.wrong_checked) / f64(d.n) : 0
-		if u > best {
-			best, best_tau = u, tau
+		if 100 * f64(d.wrong_checked) / f64(max(d.n, 1)) <= 3.0 {
+			u := 100 * f64(d.direct) / f64(max(d.n, 1)) - tau * 0.001 // ties go to the lower tau
+			if u > best {
+				best, best_tau = u, tau
+			}
 		}
 		if len(test) > 0 {
 			x := fg_gated_tally(test, tau)
-			fmt.sbprintf(&b, "| %.2f | %s | %s | %s | %s | %s | %s |\n", tau, pct(d.exact_checked, d.n), pct(d.wrong_checked, d.n), pct(d.abstain_checked, d.n), pct(x.exact_checked, x.n), pct(x.wrong_checked, x.n), pct(x.abstain_checked, x.n))
+			fmt.sbprintf(&b, "| %.5f | %s | %d / %d | %s | %s | %d / %d | %s |\n", tau, pct(d.direct, d.n), d.held_right, d.held_wrong, pct(d.wrong_checked, d.n), pct(x.direct, x.n), x.held_right, x.held_wrong, pct(x.wrong_checked, x.n))
 		} else {
-			fmt.sbprintf(&b, "| %.2f | %s | %s | %s | - | - | - |\n", tau, pct(d.exact_checked, d.n), pct(d.wrong_checked, d.n), pct(d.abstain_checked, d.n))
+			fmt.sbprintf(&b, "| %.5f | %s | %d / %d | %s | - | - | - |\n", tau, pct(d.direct, d.n), d.held_right, d.held_wrong, pct(d.wrong_checked, d.n))
 		}
 	}
-	fmt.sbprintf(&b, "\nchosen tau = %.2f\n", best_tau)
+	fmt.sbprintf(&b, "\nchosen tau = %.5f\n", best_tau)
 	fmt.println(strings.to_string(b))
 	strings.write_string(summary, strings.to_string(b))
-	name := fmt.tprintf("%s+gate%.2f", step, best_tau)
+	name := fmt.tprintf("%s+gate%.5f", step, best_tau)
 	strings.write_string(summary, "\n")
 	strings.write_string(summary, fg_table_row(name, "dev", fg_gated_tally(dev, best_tau)))
 	strings.write_string(summary, "\n")

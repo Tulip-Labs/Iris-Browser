@@ -246,12 +246,8 @@ jobs:
             steps: "m-all,m-all+g,m-ret+g,m-ret+g+s"
           - name: hybrid
             steps: "m-ret+s,m-ret+g+s+prefill,hybrid"
-          - name: tools
-            steps: "h-t5r,h-t3r"
-          - name: tools2
-            steps: "h-t2r,h-t1r"
-          - name: shots
-            steps: "h-s8,h-s8t3r"
+          - name: default
+            steps: "default,h-t1r"
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -340,7 +336,7 @@ jobs:
             row=$(grep -F "| $step | $split |" $f | head -1)
             [ -z "$row" ] && continue
             ex=$(echo "$row" | awk -F'|' '{print $6}' | sed 's/%.*//' | tr -d ' ')
-            wr=$(echo "$row" | awk -F'|' '{print $9}' | sed 's/%.*//' | tr -d ' ')
+            wr=$(echo "$row" | awk -F'|' '{print $10}' | sed 's/%.*//' | tr -d ' ')
             echo "gate $step $split: exact $ex (min $min_exact), wrong action $wr (max $max_wrong)"
             awk -v a="$ex" -v b="$min_exact" 'BEGIN{exit !(a+0 >= b+0)}' || { echo "FAIL exact"; fail=1; }
             awk -v a="$wr" -v b="$max_wrong" 'BEGIN{exit !(a+0 <= b+0)}' || { echo "FAIL wrong action"; fail=1; }

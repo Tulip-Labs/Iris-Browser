@@ -393,6 +393,35 @@ chat_submit :: proc(text0: string) {
 	return fmt.tprintf("That will %s. Say yes to do it, or anything else to leave it.", what)
 }
 
+/// the calls in words, for a question
+@(private="file") describe_calls :: proc(calls: []Call) -> string {
+	parts := make([dynamic]string, context.temp_allocator)
+	for c in calls {
+		title := c.tool
+		if d, ok := tool_by_name(c.tool); ok do title = d.title
+		if len(c.args) == 0 {
+			append(&parts, title)
+		} else {
+			vals := make([dynamic]string, context.temp_allocator)
+			for a in c.args do append(&vals, a.val)
+			append(&parts, fmt.tprintf("%s (%s)", title, strings.join(vals[:], ", ", context.temp_allocator)))
+		}
+	}
+	return strings.join(parts[:], " + ", context.temp_allocator)
+}
+
+/// the model made a plan it is not sure of: it is said, and nothing runs until the person says yes
+@(private="file") chat_ask_unsure :: proc(c: ^Chat, text: string, calls: []Call) {
+	confirm_wait = {calls = calls_clone(calls), text = strings.clone(text), until = now_seconds() + 120, tick = chat_tick(c)}
+	if fg_lang(text) == "es" {
+		say(c, fmt.tprintf("No estoy seguro de haber entendido. Haria esto: %s. Di si para hacerlo, o cualquier otra cosa para dejarlo.", describe_calls(calls)))
+	} else {
+		say(c, fmt.tprintf("I am not sure I understood. I would do this: %s. Say yes to do it, or anything else to leave it.", describe_calls(calls)))
+	}
+	chat_save()
+	chrome_push()
+}
+
 /// a line that answers a question waiting for a yes: true if it was (the plan runs, or is dropped)
 @(private="file") chat_confirm_step :: proc(c: ^Chat, text: string, asked: int) -> bool {
 	if len(confirm_wait.calls) == 0 do return false
@@ -518,6 +547,10 @@ chat_submit :: proc(text0: string) {
 		// the model could not be asked (not started, gone): the rules that guess, as before it was there
 		out := harness_think(&w, job.text, []Planner{{"rules", rules_plan}})
 		chat_run_outcome(c, job.text, out, job.asked)
+		return
+	}
+	if o.gated && o.verdict.ok && len(o.calls) > 0 {
+		chat_ask_unsure(c, job.text, o.calls)
 		return
 	}
 	chat_run_outcome(c, job.text, fg_as_outcome(o^, "FunctionGemma"), job.asked)

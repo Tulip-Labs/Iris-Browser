@@ -441,6 +441,26 @@ fg_rules :: proc(w: ^World, text: string) -> (calls: []Call, ok: bool) {
 	return list[:], len(list) > 0
 }
 
+/// fg_rules, with the addresses written as Iris opens them (https:// in front of a bare host), the form
+/// check_plan accepts; what the planner and the eval use
+fg_rules_ready :: proc(w: ^World, text: string) -> (calls: []Call, ok: bool) {
+	got, found := fg_rules(w, text)
+	if !found do return nil, false
+	out := make([dynamic]Call, context.temp_allocator)
+	for c in got {
+		nc := Call{tool = c.tool}
+		args := make([dynamic]Arg, context.temp_allocator)
+		for a in c.args {
+			v := a.val
+			if c.tool == "open_url" && a.key == "url" do v = normalize_url(v, context.temp_allocator)
+			append(&args, Arg{key = a.key, val = v})
+		}
+		nc.args = args[:]
+		append(&out, nc)
+	}
+	return out[:], true
+}
+
 // ---------------------------------------------------------------- tests
 
 @(private="file") rules_world :: proc() -> World {
@@ -517,4 +537,19 @@ fg_rules :: proc(w: ^World, text: string) -> (calls: []Call, ok: bool) {
 		calls, ok := fg_rules(&w, say)
 		testing.expectf(t, !ok, "%q should be left to the model, got %s", say, show_calls(calls))
 	}
+}
+
+/// the rules' open_url used to fail the checks (a bare host is not "an address Iris can open"), so every
+/// "open github.com" fell through to the model; fg_rules_ready writes the address as it is opened
+@(test) test_fg_rules_ready_passes_checks :: proc(t: ^testing.T) {
+	w := rules_world()
+	raw, ok := fg_rules(&w, "abre wikipedia.org")
+	testing.expect(t, ok)
+	v, _ := check_plan(&w, raw, "abre wikipedia.org")
+	testing.expect(t, !v.ok, "the bare host fails the checks (the old behaviour)")
+	calls, ok2 := fg_rules_ready(&w, "abre wikipedia.org")
+	testing.expect(t, ok2 && len(calls) == 1)
+	v2, _ := check_plan(&w, calls, "abre wikipedia.org")
+	testing.expectf(t, v2.ok, "after: %s", v2.why)
+	testing.expect(t, call_arg(calls[0], "url") == "https://wikipedia.org")
 }
