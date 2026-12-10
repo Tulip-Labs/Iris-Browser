@@ -1,0 +1,79 @@
+iris: Iris's own drawing runs on a SOFTWARE renderer (llvmpipe (LLVM 23.1.5, 256 bits)): the window will use a lot of CPU; the Flatpak needs --device=dri and the GL runtime for your GPU (flatpak info shows the runtime's GL extensions)
+ui shots: dawn-start: the Greek key's top line covers 0.966 of its width
+ui shots: dawn-start: the Greek key has gaps (its top line covers 0.966 of its width, 0.97 needed)
+render check: 1280×800 frame, 3681 colours, written to /tmp/ui/dawn-start.ppm
+render check: 1280×800 frame, 941 colours, written to /tmp/ui/dawn-page.ppm
+render check: 1280×800 frame, 3528 colours, written to /tmp/ui/dawn-go.ppm
+render check: 1280×800 frame, 6106 colours, written to /tmp/ui/dawn-settings.ppm
+ui shots: mist-start: the Greek key's top line covers 0.966 of its width
+ui shots: mist-start: the Greek key has gaps (its top line covers 0.966 of its width, 0.97 needed)
+render check: 1280×800 frame, 3760 colours, written to /tmp/ui/mist-start.ppm
+render check: 1280×800 frame, 886 colours, written to /tmp/ui/mist-page.ppm
+render check: 1280×800 frame, 3582 colours, written to /tmp/ui/mist-go.ppm
+render check: 1280×800 frame, 6435 colours, written to /tmp/ui/mist-settings.ppm
+ui shots: mint-start: the Greek key's top line covers 0.966 of its width
+ui shots: mint-start: the Greek key has gaps (its top line covers 0.966 of its width, 0.97 needed)
+render check: 1280×800 frame, 4082 colours, written to /tmp/ui/mint-start.ppm
+render check: 1280×800 frame, 923 colours, written to /tmp/ui/mint-page.ppm
+render check: 1280×800 frame, 3594 colours, written to /tmp/ui/mint-go.ppm
+render check: 1280×800 frame, 6185 colours, written to /tmp/ui/mint-settings.ppm
+ui shots: citrus-start: the Greek key's top line covers 0.966 of its width
+ui shots: citrus-start: the Greek key has gaps (its top line covers 0.966 of its width, 0.97 needed)
+render check: 1280×800 frame, 4818 colours, written to /tmp/ui/citrus-start.ppm
+render check: 1280×800 frame, 1209 colours, written to /tmp/ui/citrus-page.ppm
+render check: 1280×800 frame, 3858 colours, written to /tmp/ui/citrus-go.ppm
+render check: 1280×800 frame, 6227 colours, written to /tmp/ui/citrus-settings.ppm
+ui shots: lilac-start: the Greek key's top line covers 0.966 of its width
+ui shots: lilac-start: the Greek key has gaps (its top line covers 0.966 of its width, 0.97 needed)
+render check: 1280×800 frame, 3365 colours, written to /tmp/ui/lilac-start.ppm
+render check: 1280×800 frame, 704 colours, written to /tmp/ui/lilac-page.ppm
+render check: 1280×800 frame, 3390 colours, written to /tmp/ui/lilac-go.ppm
+render check: 1280×800 frame, 6214 colours, written to /tmp/ui/lilac-settings.ppm
+ui shots: sand-start: the Greek key's top line covers 0.966 of its width
+ui shots: sand-start: the Greek key has gaps (its top line covers 0.966 of its width, 0.97 needed)
+render check: 1280×800 frame, 3249 colours, written to /tmp/ui/sand-start.ppm
+render check: 1280×800 frame, 773 colours, written to /tmp/ui/sand-page.ppm
+render check: 1280×800 frame, 3319 colours, written to /tmp/ui/sand-go.ppm
+render check: 1280×800 frame, 5438 colours, written to /tmp/ui/sand-settings.ppm
+ui shots: sky-start: the Greek key's top line covers 0.966 of its width
+ui shots: sky-start: the Greek key has gaps (its top line covers 0.966 of its width, 0.97 needed)
+render check: 1280×800 frame, 3718 colours, written to /tmp/ui/sky-start.ppm
+render check: 1280×800 frame, 855 colours, written to /tmp/ui/sky-page.ppm
+render check: 1280×800 frame, 3588 colours, written to /tmp/ui/sky-go.ppm
+render check: 1280×800 frame, 6482 colours, written to /tmp/ui/sky-settings.ppm
+ui shots: peach-start: the Greek key's top line covers 0.966 of its width
+ui shots: peach-start: the Greek key has gaps (its top line covers 0.966 of its width, 0.97 needed)
+render check: 1280×800 frame, 3795 colours, written to /tmp/ui/peach-start.ppm
+render check: 1280×800 frame, 957 colours, written to /tmp/ui/peach-page.ppm
+render check: 1280×800 frame, 3591 colours, written to /tmp/ui/peach-go.ppm
+render check: 1280×800 frame, 6144 colours, written to /tmp/ui/peach-settings.ppm
+render check: 1280×800 frame, 6882 colours, written to /tmp/ui/dawn-about.ppm
+ui shots: dawn-start-800x600: the Greek key's top line covers 0.967 of its width
+ui shots: dawn-start-800x600: the Greek key has gaps (its top line covers 0.967 of its width, 0.97 needed)
+render check: 800×600 frame, 1049 colours, written to /tmp/ui/dawn-start-800x600.ppm
+render check: 800×600 frame, 721 colours, written to /tmp/ui/dawn-page-800x600.ppm
+render check: 800×600 frame, 2626 colours, written to /tmp/ui/dawn-go-800x600.ppm
+render check: 800×600 frame, 3740 colours, written to /tmp/ui/dawn-settings-800x600.ppm
+ui shots: dawn-start-480x640: the Greek key's top line covers 0.973 of its width
+render check: 480×640 frame, 730 colours, written to /tmp/ui/dawn-start-480x640.ppm
+render check: 480×640 frame, 437 colours, written to /tmp/ui/dawn-page-480x640.ppm
+render check: 480×640 frame, 1760 colours, written to /tmp/ui/dawn-go-480x640.ppm
+render check: 480×640 frame, 2652 colours, written to /tmp/ui/dawn-settings-480x640.ppm
+ui shots: idle check: 44 blur(s) up to the first settled frame, none and no new paper in 30 frames without a page frame, exactly 1 blur for the next page frame
+render check: 1280×800 frame, 5609 colours, written to /tmp/ui/dawn-go-intent.ppm
+render check: 1280×800 frame, 4004 colours, written to /tmp/ui/dawn-go-busy-full.ppm
+render check: 1280×800 frame, 2359 colours, written to /tmp/ui/dawn-go-busy-off.ppm
+render check: 1280×800 frame, 3528 colours, written to /tmp/ui/dawn-go-busy-low.ppm
+ui shots: cost per mode, this machine's GL (CI: Mesa software rendering, so an UPPER BOUND, not a GPU's time)
+ui shots: glass off  whole frame (page + chrome with the Go box open, a new page frame each): median 11.42 ms, spread 11.38 to 11.54 (5 samples of 20 frames)
+ui shots: glass low  whole frame (page + chrome with the Go box open, a new page frame each): median 14.31 ms, spread 14.02 to 14.35 (5 samples of 20 frames)
+ui shots: glass low  the blur alone, 1280x800 scene: median 2.11 ms, spread 2.09 to 2.22
+ui shots: glass full whole frame (page + chrome with the Go box open, a new page frame each): median 17.24 ms, spread 17.07 to 17.47 (5 samples of 20 frames)
+ui shots: glass full the blur alone, 1280x800 scene: median 3.83 ms, spread 3.81 to 3.90
+ui shots: BUDGET glass low, whole frame, new look                           median 14.72 ms (spread 14.34 to 14.78)
+ui shots: BUDGET glass low, whole frame, old sheet only                     median 15.13 ms (spread 15.06 to 15.87)
+ui shots: BUDGET glass low, whole frame, no caustic only                    median 14.70 ms (spread 14.51 to 15.09)
+ui shots: BUDGET glass low, whole frame, no icons only                      median 14.68 ms (spread 14.54 to 14.83)
+ui shots: BUDGET glass low, whole frame, first glass's look (all three old) median 14.99 ms (spread 14.89 to 15.09)
+ui shots: BUDGET the new look costs -0.27 ms more than the first glass's look (-1.8%); same run, same scene, 5 interleaved samples of 20 frames
+ui shots: 9 problem(s)
