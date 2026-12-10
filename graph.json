@@ -79,10 +79,10 @@
   },
   {
    "id": "fgemma-real",
-   "title": "FunctionGemma works: held-out eval >= 85%, grammar, retrieval, warm model, wired",
+   "title": "FunctionGemma accepted at fgemma-real2 3d650ca: held-out 88.4% exact (77.4% with no question asked), wrong action run 1.9%, 363 ms warm median; Go box must call fg_plan_async with the real world; fine-tune blocked (GeGLU backward)",
    "branch": "fgemma-real2",
    "deps": [],
-   "status": "running",
+   "status": "done",
    "owner": "agent a24af9ea3981cb4a2",
    "accept": [
     "FunctionGemma"
