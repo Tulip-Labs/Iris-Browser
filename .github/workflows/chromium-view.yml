@@ -608,12 +608,6 @@ jobs:
           check "I2b. the container has a browser context of its own" grep -q 'browser context for space' $GKLOG
           sleep 1
           mark
-          V key ctrl+shift+n , sleep 800
-          loadurl "http://127.0.0.1:8099/iso.html?tag=private"
-          check "I3. a private tab sees neither" waitfor 30 ev_since 'iso=private:cookie=,ls='
-          check "I3b. the private tab has a throwaway browser context" grep -q 'browser context for private tabs' $GKLOG
-          mark
-          V key ctrl+w , sleep 1500 # (the private tab closes: a line typed with a private tab in front opens a private tab)
           V key ctrl+t , sleep 800
           loadurl "http://127.0.0.1:8099/iso.html?tag=home2"
           check "I4. a new default tab still has the cookie and the storage (the others did not touch them)" waitfor 30 ev_since 'iso=home2:cookie=iris_iso=HOME,ls=HOME'
@@ -628,6 +622,13 @@ jobs:
           check "C4. the sandbox is a browser context of its own" grep -q 'browser context for space iris-sandbox' $GKLOG
           say "  what the certificate server sends (curl -ik): $(head -c 300 $OUT/cert-curl.txt | tr '\r\n' '  ')"
           say "  $(grep -E 'certificate error' $GKLOG | cut -c1-200 | tr '\n' ' ')"
+
+          # (the private block comes last: once a private tab has been in front, what is typed opens a private tab until a space is chosen)
+          mark
+          V key ctrl+shift+n , sleep 800
+          loadurl "http://127.0.0.1:8099/iso.html?tag=private"
+          check "I3. a private tab sees neither" waitfor 30 ev_since 'iso=private:cookie=,ls='
+          check "I3b. the private tab has a throwaway browser context" grep -q 'browser context for private tabs' $GKLOG
 
           # ---- the PDF hook (informational: Chromium may refuse printToPDF in a window that is not headless)
           say "INFO  print to PDF: $(grep -m1 'print to PDF' $GKLOG | cut -c1-200); file: $(ls -l $OUT/test.pdf 2>&1 | awk '{ print $5 " bytes" }')"
@@ -685,7 +686,7 @@ jobs:
 
           # ---- F. a tab out of sight: frozen, then discarded, then restored where it was (the times are shortened by the environment: 4 s and 14 s)
           rm -f $XDG_DATA_HOME/iris/settings.json # (the tabs of the runs before would come back)
-          export IRIS_ENGINE_FREEZE_S=4 IRIS_ENGINE_DISCARD_S=14
+          export IRIS_ENGINE_FREEZE_S=4 IRIS_ENGINE_DISCARD_S=14 IRIS_ENGINE_TEST=1
           : > $EV
           startiris http://127.0.0.1:8099/ticker.html
           check "F0. the engine is ready" waitfor 120 iris_up
@@ -722,10 +723,10 @@ jobs:
           say "  $(grep -E 'tab [0-9]+ (frozen|woke|discarded|restored)' $GKLOG | cut -c1-200 | tr '\n' ' ')"
           say "  $(grep -oE 'frozen=[0-9]+ discarded=[0-9]+ restored=[0-9]+ trims=[0-9]+' $GKLOG | tail -1)"
           grep -E 'test: tab' $GKLOG | cut -c1-200 | tee -a $RESULTS
-          cp $EV $OUT/events.F.log
+          cp $EV $OUT/events.F.log; grep -v 'stat 1s' $GKLOG | tail -n 150 > $OUT/iris-engine.F.log
           kill -9 $IRIS 2>/dev/null
           sleep 3
-          unset IRIS_ENGINE_FREEZE_S IRIS_ENGINE_DISCARD_S
+          unset IRIS_ENGINE_FREEZE_S IRIS_ENGINE_DISCARD_S IRIS_ENGINE_TEST
 
           # ---- B. what the flags cost: the same three pages, with and without Chromium's low-end mode (informational: the default stays what it is unless this shows a clear gain)
           for mode in 0 1; do
@@ -790,7 +791,7 @@ jobs:
           if git fetch -q --depth 1 origin ci-shots; then git checkout -q -b ci-shots FETCH_HEAD; else git checkout -q --orphan ci-shots; fi
           mkdir -p $dest
           cp /tmp/gk/*.png /tmp/gk/results.txt /tmp/gk/events.log $dest/ 2>/dev/null
-          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
+          cp /tmp/gk/events.run1.log /tmp/gk/events.F.log /tmp/gk/iris-engine.F.log /tmp/gk/cert-curl.txt $dest/ 2>/dev/null
           [ -f /tmp/gk/iris-engine.run1.log ] && { grep -v 'stat 1s' /tmp/gk/iris-engine.run1.log | tail -n 700 > $dest/iris-engine.run1.log; grep 'stat 1s' /tmp/gk/iris-engine.run1.log > $dest/stats.run1.log; }
           for f in /tmp/gk/iris-engine.final.log /tmp/gk/nested-sway.log /tmp/gk/browser.log /tmp/gk/iris.log /tmp/gk/outer-sway.log /tmp/gk/cert-server.log; do
             [ -f $f ] && grep -v 'stat 1s' $f | tail -n 400 > $dest/$(basename $f)

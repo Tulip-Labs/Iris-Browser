@@ -27,6 +27,32 @@ import "core:strconv"
 import "core:strings"
 import "core:testing"
 
+foreign import libc_heap "system:c"
+@(default_calling_convention = "c")
+foreign libc_heap {
+	malloc_trim :: proc(pad: uint) -> i32 ---
+	mallopt :: proc(param: i32, value: i32) -> i32 ---
+}
+
+/// Iris's own heap stays small: at most two malloc arenas (a worker thread that builds the Shields
+/// engine otherwise keeps an arena of its own, tens of MB, for the rest of the run), and what the
+/// allocator holds free goes back to the system when a big piece of work is done and when idle.
+/// Measured on the CI runner (software GL, first run, Shields lists compiled): Iris 330 MB at start
+/// against 230 MB with the lists cached, the difference being freed heap that was never returned.
+lite_heap_init :: proc() {
+	M_ARENA_MAX :: i32(-8)
+	mallopt(M_ARENA_MAX, 2)
+}
+
+lite_heap_trim :: proc() {
+	malloc_trim(0)
+}
+
+/// a moment after a big allocation burst (the Shields engine was made): the free heap goes back
+lite_heap_trim_soon :: proc() {
+	after(3000, proc(_: rawptr) { lite_heap_trim() }, nil)
+}
+
 /// seconds without anything happening before Chromium is asked to give memory back
 IDLE_S :: 20.0
 
@@ -130,7 +156,8 @@ engine_activity :: proc() {
 	lite.trimmed = true
 	lite.trims_n += 1
 	cdp_fire("", "Memory.simulatePressureNotification", `{"level":"moderate"}`)
-	engine_log("idle: Chromium was asked to give memory back")
+	lite_heap_trim()
+	engine_log("idle: Chromium was asked to give memory back, and Iris's own free heap was returned")
 }
 
 // ---------------------------------------------------------------- freezing and discarding
@@ -227,10 +254,10 @@ lite_wake :: proc(g: ^Cr_Tab) {
 	engine_log("tab %d woke", g.tab != nil ? g.tab.id : 0)
 	if ce.test_hooks && g.tab != nil {
 		// what the page says of itself a moment after (a test run only)
-		after(1500, proc(d: rawptr) {
+		for ms in ([2]u32{1500, 4000}) do after(ms, proc(d: rawptr) {
 			t := tab_by_id(int(uintptr(d)))
 			if t == nil || t.cv == nil do return
-			tab_run_in(t.cv, "document.visibilityState + ' focus=' + document.hasFocus() + ' t=' + Math.round(performance.now())", false, proc(t: ^Tab, result: string) {
+			tab_run_in(t.cv, "document.visibilityState + ' focus=' + document.hasFocus() + ' t=' + Math.round(performance.now()) + ' n=' + (typeof n === 'number' ? n : '-')", false, proc(t: ^Tab, result: string) {
 				engine_log("test: tab %d after waking: %s", t.id, result)
 			}, t)
 		}, rawptr(uintptr(g.tab.id)))

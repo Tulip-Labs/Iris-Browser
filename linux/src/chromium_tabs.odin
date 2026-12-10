@@ -645,9 +645,18 @@ cr_live :: proc(t: ^Tab) -> ^Cr_Tab {
 	if !g.finished && len(g.cr_url) > 0 && g.cr_url != "about:blank" && !strings.has_prefix(g.cr_url, "chrome-error:") {
 		g.finished = true
 		browser_page_finished(t)
+		if ce.test_hooks {
+			// a test run says whether the page got the shim (its two answer functions are on window) and its title
+			tab_run_in(g, "Object.getOwnPropertyNames(window).filter(n => n.indexOf('__iris') === 0).length + ' answer functions, title ' + JSON.stringify(document.title)", false, proc(t: ^Tab, result: string) {
+				engine_log("test: tab %d page has %s (the title Iris has: %q)", t.id, result, t.title)
+			}, t)
+		}
 		if t.held do popup_reveal(t)
 		if g.restore_scroll > 0 {
-			tab_run_in(g, fmt.tprintf("window.scrollTo(0, %v)", g.restore_scroll), false, nil, nil)
+			want := g.restore_scroll
+			tab_run_in(g, fmt.tprintf("(() => {{ window.scrollTo(0, %v); return window.scrollY; }})()", want), false, proc(t: ^Tab, result: string) {
+				engine_log("tab %d scrolled back to where it was: %s", t.id, result)
+			}, t)
 			g.restore_scroll = 0
 		}
 	}

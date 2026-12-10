@@ -29,6 +29,7 @@ engine_adblock :: proc "contextless" () -> ^Adblock {
 engine_adblock_install :: proc(e: ^Adblock) {
 	if e == nil do return
 	old := intrinsics.atomic_exchange(&the_engine, e)
+	lite_heap_trim_soon()
 	if old != nil do after(60_000, proc(d: rawptr) { iris_adblock_destroy(cast(^Adblock)d) }, old)
 }
 

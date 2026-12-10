@@ -466,6 +466,7 @@ chromium_flags :: proc(sandbox: Sandbox_Status) -> []string {
 // ---------------------------------------------------------------- start
 
 engine_start :: proc() -> bool {
+	lite_heap_init()
 	ce.t0 = mono_s()
 	ce.debug = env("IRIS_ENGINE_DEBUG") == "1"
 	ce.test_hooks = env("IRIS_ENGINE_TEST") == "1"
