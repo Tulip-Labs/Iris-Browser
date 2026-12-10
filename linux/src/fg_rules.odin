@@ -446,27 +446,41 @@ fg_rules :: proc(w: ^World, text: string) -> (calls: []Call, ok: bool) {
 /// which way a sentence says, from its words (folded, split): the value of a choice that the words settle,
 /// or "" when they do not or disagree. One slip is forgiven in a word of five letters or more.
 fg_choice_hint :: proc(tool: string, f: []string) -> string {
-	hit :: proc(f: []string, ws: []string) -> bool {
-		for x in f do for y in ws do if x == y || len(x) >= 5 && len(y) >= 5 && fg_one_slip(x, y) do return true
+	// exact words first: "light" is one slip from "night", and it is "light"
+	hit :: proc(f: []string, ws: []string, slip: bool) -> bool {
+		for x in f do for y in ws do if x == y || slip && len(x) >= 5 && len(y) >= 5 && fg_one_slip(x, y) do return true
 		return false
 	}
-	one :: proc(a, b, c: bool, va, vb, vc: string) -> string {
+	one :: proc(a, b, c: bool) -> int {
 		n := int(a) + int(b) + int(c)
-		if n != 1 do return ""
-		if a do return va
-		if b do return vb
-		return vc
+		if n != 1 do return -1
+		if a do return 0
+		if b do return 1
+		return 2
+	}
+	pick :: proc(f: []string, groups: [3][]string, vals: [3]string) -> string {
+		exact := one(hit(f, groups[0], false), hit(f, groups[1], false), hit(f, groups[2], false))
+		if exact >= 0 do return vals[exact]
+		// no word of the lists as written: a word one slip off one of them (a typo)
+		any_exact := hit(f, groups[0], false) || hit(f, groups[1], false) || hit(f, groups[2], false)
+		if any_exact do return "" // two groups disagree
+		slipped := one(hit(f, groups[0], true), hit(f, groups[1], true), hit(f, groups[2], true))
+		if slipped >= 0 do return vals[slipped]
+		return ""
 	}
 	switch tool {
 	case "set_zoom":
-		in_ := hit(f, {"bigger", "larger", "enlarge", "magnify", "increase", "aumenta", "aumentar", "acerca", "acercar", "agranda", "agrandar", "amplia", "ampliar", "grande", "grandes"})
-		out_ := hit(f, {"smaller", "shrink", "decrease", "reduce", "reducir", "encoge", "encoger", "aleja", "alejar", "achica", "achicar", "disminuye", "disminuir", "pequeno", "pequena"})
-		reset := hit(f, {"reset", "default", "normal", "restablece", "defecto", "predeterminado"})
-		return one(in_, out_, reset, "in", "out", "reset")
+		return pick(f, {
+			{"bigger", "larger", "enlarge", "magnify", "increase", "aumenta", "aumentar", "acerca", "acercar", "agranda", "agrandar", "amplia", "ampliar", "grande", "grandes"},
+			{"smaller", "shrink", "decrease", "reduce", "reducir", "encoge", "encoger", "aleja", "alejar", "achica", "achicar", "disminuye", "disminuir", "pequeno", "pequena"},
+			{"reset", "default", "normal", "restablece", "defecto", "predeterminado"},
+		}, {"in", "out", "reset"})
 	case "set_theme":
-		dark := hit(f, {"dark", "oscuro", "oscura", "night", "nocturno", "noche"})
-		light := hit(f, {"light", "claro", "clara", "day", "diurno", "bright"})
-		return one(dark, light, false, "dark", "light", "")
+		return pick(f, {
+			{"dark", "oscuro", "oscura", "night", "nocturno", "noche"},
+			{"light", "claro", "clara", "day", "diurno", "bright"},
+			{},
+		}, {"dark", "light", ""})
 	}
 	return ""
 }
