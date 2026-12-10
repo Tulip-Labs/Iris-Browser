@@ -484,7 +484,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 	// ---- the bottom: a click away from an open list closes it; the strip and
 	// the input are drawn after, so they still answer
 	if live && chat_ui.open do chit(.Scrim, 77, cr(0, 0, nc, nr), act_of(.Space, 0, chat_ui.open_id))
-	if front do glass_cells(m - 1, nr - 5, nc - 2 * m + 2, 4, 0x5E_0000_0002) // the input stands on a pane of glass: the art does not run under it
+	if front do glass_cells(m - 1, nr - 6, nc - 2 * m + 2, 5, 0x5E_0000_0002) // the strip and the input stand on a pane of glass (its border above the strip): the art does not run under them
 	draw_strip(nc, nr, spaces, live)
 	draw_voice_line(m, nc - 2 * m, nr - 6, front)
 	draw_composer(m, nr - 4, nc - 2 * m, front ? "Say where to go, or what you want to find" : "Say where to go next, or what to look up", live, dt)
@@ -703,7 +703,7 @@ draw_shell :: proc(W, H: f32, c: ^Chat, spaces: []Shell_Space, t: f32, dt: f32, 
 		x := nc >= 80 ? 4 : 2
 		tw := nc - x - hero_cols - 3
 		if show_hero do iris_art_draw(iris_art_pose(), {f32(nc) * CW - hero_px, 0, hero_px, f32(nr) * CH}, iris_art_colours())
-		y := max(2, (nr - 34) / 3)
+		y := max(3, (nr - 34) / 3)
 		put(x, y, "ΙΡΙΣ  ΑΓΓΕΛΟΣ", tk.gold)
 		hline(x + 16, y, min(tw, 44) - 16, tk.line, "┄")
 		if y + 8 < nr - 8 {
