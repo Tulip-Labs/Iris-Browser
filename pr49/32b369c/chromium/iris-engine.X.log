@@ -1,0 +1,101 @@
+[   0.002] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.002] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.099] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.131] keymap from Iris's window: 35758 bytes
+[   0.179] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.179] compositor socket: /tmp/xdg/iris-engine-16572/wayland-1
+[   0.183] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.189] state: Session
+[   0.213] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=1
+[   0.223] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.249] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[   0.267] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.268] tabs: *[1] "" "http://127.0.0.1:8099/index.html"
+[   0.307] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.307] output: 995x576 scale 1
+[   0.543] parking page: 76F749E8267C0964EA7DA9806238DE0E
+[   0.544] state: Ready
+[   0.544] ready: Chromium 160.0.8195.19 (pid 16593)
+[   0.544] target for tab 1 is being made
+[   0.549] ext probe: browser 160.0.8195.19
+[   0.559] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.565] attached: tab 1 session 294DF575047E127B2B3DED6D36EEA173
+[   0.659] extension loaded: test id=hcaapgoemmmefkajgfbkcmbebfgibdkf
+[   0.659] shield engine: Fetch
+[   0.659] cdp: Extensions.loadUnpacked failed: -32600 Cannot install extension because it uses an unsupported manifest version.
+[   0.659] ext probe: Extensions.loadUnpacked (a manifest version 2 extension): ok=false id= Cannot install extension because it uses an unsupported manifest version.
+[   0.902] test: tab 1 page has 2 answer functions, title "iris-index" (the title Iris has: "iris-index")
+[   0.924] tabs: *[1] "iris-index" "http://127.0.0.1:8099/index.html"
+[   1.004] stat 1s: capture_frames=5 uploads=5 upload_px=3316480 cdp_total=41 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=13 busy_draw_ms_avg=38.3 busy_draw_ms_max=69.8 busy_draw_cpu_ms_max=20.4 busy_capture_n=8 busy_capture_ms_avg=16.6 busy_capture_ms_max=60.7 busy_capture_cpu_ms_max=7.2 busy_cdp_n=25 busy_cdp_ms_avg=5.1 busy_cdp_ms_max=70.6 busy_cdp_cpu_ms_max=3.8 busy_tick_n=10 busy_tick_ms_avg=1.0 busy_tick_ms_max=9.9 busy_tick_cpu_ms_max=7.0 cap_wait_ms_avg=99.3 cap_wait_ms_max=239.2 cap_up_ms_avg=0.66 cap_up_ms_max=2.32 cap_present_wait_ms_avg=26.0 cap_rects_per_frame=1.0 cap_px_per_frame=663296 cdp_cmds=41 cdp_events_in=75 cdp_writes=8 cdp_reads=25 cdp_kb_out=12 cdp_kb_in=14 cdp_rtt_ms_avg=74.76 cdp_rtt_ms_max=359.6
+[   1.266] test: tab 1 in front is visible
+[   1.574] extension badge: test text=7 title=Iris test
+[   2.005] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-36 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=14.1 busy_draw_ms_max=14.1 busy_draw_cpu_ms_max=1.5 busy_cdp_n=9 busy_cdp_ms_avg=1.7 busy_cdp_ms_max=14.8 busy_cdp_cpu_ms_max=2.2 cdp_cmds=5 cdp_events_in=11 cdp_writes=5 cdp_reads=9 cdp_kb_out=0 cdp_kb_in=2 cdp_rtt_ms_avg=3.55 cdp_rtt_ms_max=15.1
+[   3.006] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-5 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   4.007] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=4 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=14.1 busy_draw_ms_max=14.1 busy_draw_cpu_ms_max=1.7 busy_cdp_n=8 busy_cdp_ms_avg=1.9 busy_cdp_ms_max=14.8 busy_cdp_cpu_ms_max=2.4 cdp_cmds=4 cdp_events_in=9 cdp_writes=4 cdp_reads=8 cdp_kb_out=0 cdp_kb_in=2 cdp_rtt_ms_avg=4.12 cdp_rtt_ms_max=15.1
+[   5.008] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-4 full_uploads=2 shield_seen=3 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   5.550] ext probe: target service_worker chrome-extension://hcaapgoemmmefkajgfbkcmbebfgibdkf/background.js
+[   5.550] ext probe: target page about:blank
+[   5.550] ext probe: target page http://127.0.0.1:8099/index.html
+[   5.550] ext probe: Extensions.getExtensions: ok=true {"extensions":[{"id":"hcaapgoemmmefkajgfbkcmbebfgibdkf","name":"iris-test-ext","version":"1.0","path":"/tmp/ext/mv3","enabled":true}]}
+[   6.010] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=2 full_uploads=2 shield_seen=3 shield_blocked=0 busy_cdp_n=2 busy_cdp_ms_avg=0.0 busy_cdp_ms_max=0.1 busy_cdp_cpu_ms_max=0.1 cdp_cmds=2 cdp_events_in=2 cdp_writes=1 cdp_reads=2 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.27 cdp_rtt_ms_max=0.3
+[   7.010] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-2 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=15.1 busy_draw_ms_max=15.1 busy_draw_cpu_ms_max=2.0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   8.007] target for tab 2 is being made
+[   8.014] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=2
+[   8.021] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   8.021] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   8.022] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=1 full_uploads=2 shield_seen=3 shield_blocked=0 busy_draw_n=34 busy_draw_ms_avg=14.1 busy_draw_ms_max=14.8 busy_draw_cpu_ms_max=1.6 cdp_cmds=1 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   8.022] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[   8.035] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[2] "" "http://127.0.0.1:8099/next.html"
+[   8.067] attached: tab 2 session 85D67490643179D3E54201C2F183A723
+[   8.209] test: tab 2 page has 2 answer functions, title "iris-next" (the title Iris has: "iris-next")
+[   8.223] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | *[2] "iris-next" "http://127.0.0.1:8099/next.html"
+[   8.768] test: tab 2 in front is visible
+[   9.027] stat 1s: capture_frames=2 uploads=2 upload_px=1146240 cdp_total=29 full_uploads=3 shield_seen=6 shield_blocked=0 busy_draw_n=27 busy_draw_ms_avg=16.3 busy_draw_ms_max=33.4 busy_draw_cpu_ms_max=2.1 busy_capture_n=2 busy_capture_ms_avg=0.7 busy_capture_ms_max=1.2 busy_capture_cpu_ms_max=1.2 busy_cdp_n=23 busy_cdp_ms_avg=4.0 busy_cdp_ms_max=34.3 busy_cdp_cpu_ms_max=2.4 cap_wait_ms_avg=3653.0 cap_wait_ms_max=7203.9 cap_up_ms_avg=0.70 cap_up_ms_max=1.18 cap_present_wait_ms_avg=0.1 cap_rects_per_frame=1.0 cap_px_per_frame=573120 cdp_cmds=30 cdp_events_in=60 cdp_writes=11 cdp_reads=23 cdp_kb_out=11 cdp_kb_in=13 cdp_rtt_ms_avg=15.33 cdp_rtt_ms_max=60.3
+[  10.035] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-30 full_uploads=3 shield_seen=6 shield_blocked=0 busy_draw_n=36 busy_draw_ms_avg=14.3 busy_draw_ms_max=15.2 busy_draw_cpu_ms_max=1.6 busy_cdp_n=1 busy_cdp_ms_avg=0.0 busy_cdp_ms_max=0.0 busy_cdp_cpu_ms_max=0.0 cdp_cmds=0 cdp_events_in=1 cdp_writes=0 cdp_reads=1 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  11.035] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=3 shield_seen=6 shield_blocked=0 busy_draw_n=37 busy_draw_ms_avg=14.3 busy_draw_ms_max=16.4 busy_draw_cpu_ms_max=1.6 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  11.242] target for tab 3 is being made
+[  11.250] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+[  11.257] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  11.257] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  11.258] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  11.272] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "iris-next" "http://127.0.0.1:8099/next.html" | *[3] "" "http://127.0.0.1:8099/hook.html?container=ExtBox&to=http://127.0.0.1:8099/next.html?tag=ext"
+[  11.279] attached: tab 3 session A8E8BF2F5DE568E0C5B2F3EF1ACE0111
+[  11.359] test hook: container "ExtBox" (8e173bcec03ef07c9ec50215a69110b8) opens http://127.0.0.1:8099/next.html?tag=ext
+[  11.359] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  11.365] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=1
+[  11.405] browser context for space 8e173bcec03ef07c9ec50215a69110b8: E7FCD3561FC2D2A3D94DB9D0FC2E725C
+[  11.405] target for tab 4 is being made in its context
+[  11.405] test: tab 3 page has 2 answer functions, title "iris-hook" (the title Iris has: "iris-hook")
+[  11.481] attached: tab 4 session BBA873C5E6174F3B6FD2405A02D50468
+[  11.516] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "iris-next" "http://127.0.0.1:8099/next.html" | [3] "iris-hook" "http://127.0.0.1:8099/hook.html?container=ExtBox&to=http://127.0.0.1:8099/next.html?tag=ext" | *[4] "" "http://127.0.0.1:8099/next.html?tag=ext"
+[  11.696] test: tab 4 page has 2 answer functions, title "iris-next" (the title Iris has: "iris-next")
+[  11.723] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "iris-next" "http://127.0.0.1:8099/next.html" | [3] "iris-hook" "http://127.0.0.1:8099/hook.html?container=ExtBox&to=http://127.0.0.1:8099/next.html?tag=ext" | *[4] "iris-next" "http://127.0.0.1:8099/next.html?tag=ext"
+[  12.035] stat 1s: capture_frames=11 uploads=11 upload_px=2305880 cdp_total=57 full_uploads=4 shield_seen=10 shield_blocked=0 busy_draw_n=31 busy_draw_ms_avg=20.5 busy_draw_ms_max=50.7 busy_draw_cpu_ms_max=2.4 busy_capture_n=11 busy_capture_ms_avg=5.3 busy_capture_ms_max=21.3 busy_capture_cpu_ms_max=1.6 busy_cdp_n=52 busy_cdp_ms_avg=2.6 busy_cdp_ms_max=51.8 busy_cdp_cpu_ms_max=3.5 cap_wait_ms_avg=325.6 cap_wait_ms_max=3194.4 cap_up_ms_avg=0.22 cap_up_ms_max=1.61 cap_present_wait_ms_avg=5.4 cap_rects_per_frame=1.0 cap_px_per_frame=209625 cdp_cmds=57 cdp_events_in=107 cdp_writes=11 cdp_reads=52 cdp_kb_out=22 cdp_kb_in=20 cdp_rtt_ms_avg=33.97 cdp_rtt_ms_max=75.8
+[  12.182] test: tab 4 in front is visible
+[  13.036] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-52 full_uploads=4 shield_seen=10 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=13.8 busy_draw_ms_max=13.8 busy_draw_cpu_ms_max=1.6 busy_cdp_n=10 busy_cdp_ms_avg=1.4 busy_cdp_ms_max=14.3 busy_cdp_cpu_ms_max=2.2 cdp_cmds=5 cdp_events_in=12 cdp_writes=5 cdp_reads=10 cdp_kb_out=0 cdp_kb_in=4 cdp_rtt_ms_avg=3.29 cdp_rtt_ms_max=14.6
+[  14.037] stat 1s: capture_frames=1 uploads=1 upload_px=1290 cdp_total=-5 full_uploads=4 shield_seen=10 shield_blocked=0 busy_draw_n=2 busy_draw_ms_avg=16.5 busy_draw_ms_max=18.5 busy_draw_cpu_ms_max=1.4 busy_capture_n=1 busy_capture_ms_avg=19.3 busy_capture_ms_max=19.3 busy_capture_cpu_ms_max=1.1 cap_wait_ms_avg=1735.8 cap_wait_ms_max=1735.8 cap_up_ms_avg=0.02 cap_up_ms_max=0.02 cap_present_wait_ms_avg=19.2 cap_rects_per_frame=1.0 cap_px_per_frame=1290 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  14.549] test: opening the popup of the test extension
+[  14.549] extension pane: test chrome-extension://hcaapgoemmmefkajgfbkcmbebfgibdkf/popup.html (360x540 at 623,8)
+[  14.961] target for tab 5 is being made
+[  14.961] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.961] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[  14.970] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=4
+[  14.978] key to the nested keyboard: code=36 pressed=false (vkbd=true keymap_sent=true)
+[  14.978] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "iris-next" "http://127.0.0.1:8099/next.html" | [3] "iris-hook" "http://127.0.0.1:8099/hook.html?container=ExtBox&to=http://127.0.0.1:8099/next.html?tag=ext" | [4] "iris-next" "http://127.0.0.1:8099/next.html?tag=ext" | *[5] "" "http://127.0.0.1:8099/index.html"
+[  14.986] attached: tab 5 session EC5476A0DA0F8CD27CE24AF112404A37
+[  15.022] extension pane placed: true
+[  15.058] stat 1s: capture_frames=14 uploads=14 upload_px=4482570 cdp_total=20 full_uploads=5 shield_seen=10 shield_blocked=0 busy_draw_n=41 busy_draw_ms_avg=17.6 busy_draw_ms_max=44.3 busy_draw_cpu_ms_max=2.1 busy_capture_n=14 busy_capture_ms_avg=2.1 busy_capture_ms_max=27.3 busy_capture_cpu_ms_max=1.5 busy_cdp_n=33 busy_cdp_ms_avg=0.9 busy_cdp_ms_max=29.7 busy_cdp_cpu_ms_max=2.7 cap_wait_ms_avg=99.2 cap_wait_ms_max=1083.5 cap_up_ms_avg=0.18 cap_up_ms_max=1.14 cap_present_wait_ms_avg=3.6 cap_rects_per_frame=1.0 cap_px_per_frame=296928 cdp_cmds=20 cdp_events_in=35 cdp_writes=5 cdp_reads=33 cdp_kb_out=8 cdp_kb_in=5 cdp_rtt_ms_avg=41.69 cdp_rtt_ms_max=92.3
+[  15.160] test: tab 5 page has 2 answer functions, title "iris-index" (the title Iris has: "iris-index")
+[  15.175] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "iris-next" "http://127.0.0.1:8099/next.html" | [3] "iris-hook" "http://127.0.0.1:8099/hook.html?container=ExtBox&to=http://127.0.0.1:8099/next.html?tag=ext" | [4] "iris-next" "http://127.0.0.1:8099/next.html?tag=ext" | *[5] "iris-index" "http://127.0.0.1:8099/index.html"
+[  15.542] sway: [title="iris-ext-pane"] fullscreen disable, floating enable, resize set 360 540, move position 623 8, focus -> [ { "success": false, "parse_error": false, "error": "No matching node." }, { "success": false, "parse_error": false, "error": "No matching node." }, { "success": false, "parse_error": false, "error": "No matching node." }, { "success": false, "parse_error": false, "error": "No matching node." }, { "success": false, "parse_error": false, "error": "No matching node." } ]
+[  15.542] extension pane placed: false
+[  15.687] test: tab 5 in front is visible
+[  16.058] stat 1s: capture_frames=6 uploads=6 upload_px=1327143 cdp_total=-6 full_uploads=5 shield_seen=12 shield_blocked=0 busy_draw_n=13 busy_draw_ms_avg=17.3 busy_draw_ms_max=28.1 busy_draw_cpu_ms_max=2.4 busy_capture_n=6 busy_capture_ms_avg=8.9 busy_capture_ms_max=22.9 busy_capture_cpu_ms_max=1.3 busy_cdp_n=18 busy_cdp_ms_avg=3.1 busy_cdp_ms_max=25.5 busy_cdp_cpu_ms_max=3.1 cap_wait_ms_avg=39.1 cap_wait_ms_max=174.3 cap_up_ms_avg=0.10 cap_up_ms_max=0.23 cap_present_wait_ms_avg=16.8 cap_rects_per_frame=2.2 cap_px_per_frame=221190 cdp_cmds=14 cdp_events_in=36 cdp_writes=8 cdp_reads=18 cdp_kb_out=3 cdp_kb_in=10 cdp_rtt_ms_avg=17.94 cdp_rtt_ms_max=55.9
+[  16.442] sway: [title="iris-ext-pane"] fullscreen disable, floating enable, resize set 360 540, move position 623 8, focus -> [ { "success": false, "parse_error": false, "error": "No matching node." }, { "success": false, "parse_error": false, "error": "No matching node." }, { "success": false, "parse_error": false, "error": "No matching node." }, { "success": false, "parse_error": false, "error": "No matching node." }, { "success": false, "parse_error": false, "error": "No matching node." } ]
+[  16.442] extension pane placed: false
+[  17.059] stat 1s: capture_frames=2 uploads=2 upload_px=2250 cdp_total=-14 full_uploads=5 shield_seen=12 shield_blocked=0 busy_draw_n=2 busy_draw_ms_avg=15.6 busy_draw_ms_max=16.8 busy_draw_cpu_ms_max=0.4 busy_capture_n=2 busy_capture_ms_avg=16.4 busy_capture_ms_max=17.6 busy_capture_cpu_ms_max=1.1 busy_cdp_n=1 busy_cdp_ms_avg=0.0 busy_cdp_ms_max=0.0 busy_cdp_cpu_ms_max=0.0 cap_wait_ms_avg=704.2 cap_wait_ms_max=1393.8 cap_up_ms_avg=0.03 cap_up_ms_max=0.03 cap_present_wait_ms_avg=16.4 cap_rects_per_frame=2.5 cap_px_per_frame=1125 cdp_cmds=0 cdp_events_in=1 cdp_writes=0 cdp_reads=1 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  18.060] stat 1s: capture_frames=1 uploads=1 upload_px=3496 cdp_total=0 full_uploads=5 shield_seen=12 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=12.7 busy_draw_ms_max=12.7 busy_draw_cpu_ms_max=0.3 busy_capture_n=1 busy_capture_ms_avg=13.3 busy_capture_ms_max=13.3 busy_capture_cpu_ms_max=0.9 cap_wait_ms_avg=843.4 cap_wait_ms_max=843.4 cap_up_ms_avg=0.03 cap_up_ms_max=0.03 cap_present_wait_ms_avg=13.4 cap_rects_per_frame=1.0 cap_px_per_frame=3496 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  19.061] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=5 shield_seen=12 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  19.147] extension pane closed
+[  19.298] page window back to full size: true

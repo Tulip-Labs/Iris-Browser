@@ -1,0 +1,62 @@
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.003] state: Compositor
+[   0.095] GL renderer: llvmpipe (LLVM 23.1.5, 256 bits) (software)
+[   0.129] keymap from Iris's window: 35758 bytes
+[   0.178] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.178] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.179] page rect: x=260.6 y=90.0 w=995 h=594 scale=1.000
+[   0.179] compositor socket: /tmp/xdg/iris-engine-17007/wayland-1
+[   0.183] flags: --remote-debugging-pipe --enable-unsafe-extension-debugging --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+[   0.188] state: Session
+[   0.212] sidebar: mode=Wide cols=26 first_row=7 new_row=37 close_col=23 fold_col=22 tabs=5
+[   0.223] page rect: x=260.6 y=90.0 w=995 h=576 scale=1.000
+[   0.255] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=5
+[   0.266] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.301] capture: path=shm buffer 995 x 576, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+[   0.301] output: 995x576 scale 1
+[   0.301] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "iris-next" "http://127.0.0.1:8099/next.html" | [3] "iris-hook" "http://127.0.0.1:8099/hook.html?container=ExtBox&to=http://127.0.0.1:8099/next.html?tag=ext" | [4] "iris-next" "http://127.0.0.1:8099/next.html?tag=ext" | [5] "iris-index" "http://127.0.0.1:8099/index.html" | *[6] "" "http://127.0.0.1:8099/index.html"
+[   0.588] parking page: 6E9A07F43CF2D62D5BF85BD4CFF99278
+[   0.588] state: Ready
+[   0.588] ready: Chromium 160.0.8195.19 (pid 17028)
+[   0.588] target for tab 1 is being made
+[   0.588] target for tab 6 is being made
+[   0.589] ext probe: browser 160.0.8195.19
+[   0.606] browser: Chrome/160.0.8195.19, protocol 1.3
+[   0.618] attached: tab 1 session 5F3EA68D6DFF3631E4EF345272215EF9
+[   0.631] attached: tab 6 session 85052F90435722470F37329ADFF4C8D9
+[   0.746] extension loaded: test id=hcaapgoemmmefkajgfbkcmbebfgibdkf
+[   0.746] shield engine: Fetch
+[   0.746] cdp: Extensions.loadUnpacked failed: -32600 Cannot install extension because it uses an unsupported manifest version.
+[   0.746] ext probe: Extensions.loadUnpacked (a manifest version 2 extension): ok=false id= Cannot install extension because it uses an unsupported manifest version.
+[   1.010] stat 1s: capture_frames=6 uploads=6 upload_px=3889600 cdp_total=62 full_uploads=2 shield_seen=6 shield_blocked=0 busy_draw_n=14 busy_draw_ms_avg=33.5 busy_draw_ms_max=51.5 busy_draw_cpu_ms_max=20.8 busy_capture_n=9 busy_capture_ms_avg=19.7 busy_capture_ms_max=50.9 busy_capture_cpu_ms_max=7.2 busy_cdp_n=57 busy_cdp_ms_avg=0.7 busy_cdp_ms_max=33.6 busy_cdp_cpu_ms_max=3.3 busy_tick_n=11 busy_tick_ms_avg=0.9 busy_tick_ms_max=9.7 busy_tick_cpu_ms_max=6.8 cap_wait_ms_avg=93.3 cap_wait_ms_max=329.3 cap_up_ms_avg=0.55 cap_up_ms_max=1.82 cap_present_wait_ms_avg=34.2 cap_rects_per_frame=1.0 cap_px_per_frame=648266 cdp_cmds=62 cdp_events_in=111 cdp_writes=10 cdp_reads=57 cdp_kb_out=18 cdp_kb_in=23 cdp_rtt_ms_avg=78.56 cdp_rtt_ms_max=399.9
+[   1.035] test: tab 1 page has 2 answer functions, title "iris-index" (the title Iris has: "iris-index")
+[   1.035] test: tab 6 page has 2 answer functions, title "iris-index" (the title Iris has: "iris-index")
+[   1.035] tabs: [1] "iris-index" "http://127.0.0.1:8099/index.html" | [2] "iris-next" "http://127.0.0.1:8099/next.html" | [3] "iris-hook" "http://127.0.0.1:8099/hook.html?container=ExtBox&to=http://127.0.0.1:8099/next.html?tag=ext" | [4] "iris-next" "http://127.0.0.1:8099/next.html?tag=ext" | [5] "iris-index" "http://127.0.0.1:8099/index.html" | *[6] "iris-index" "http://127.0.0.1:8099/index.html"
+[   1.334] test: tab 6 in front is visible
+[   1.690] extension badge: test text=7 title=Iris test
+[   2.011] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-53 full_uploads=2 shield_seen=6 shield_blocked=0 busy_draw_n=4 busy_draw_ms_avg=21.6 busy_draw_ms_max=24.5 busy_draw_cpu_ms_max=1.9 busy_cdp_n=14 busy_cdp_ms_avg=4.7 busy_cdp_ms_max=25.5 busy_cdp_cpu_ms_max=2.8 cdp_cmds=9 cdp_events_in=27 cdp_writes=6 cdp_reads=14 cdp_kb_out=4 cdp_kb_in=5 cdp_rtt_ms_avg=27.60 cdp_rtt_ms_max=47.5
+[   3.012] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-9 full_uploads=2 shield_seen=6 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   4.013] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=4 full_uploads=2 shield_seen=6 shield_blocked=0 busy_draw_n=1 busy_draw_ms_avg=14.8 busy_draw_ms_max=14.8 busy_draw_cpu_ms_max=1.8 busy_cdp_n=7 busy_cdp_ms_avg=2.2 busy_cdp_ms_max=15.5 busy_cdp_cpu_ms_max=2.5 cdp_cmds=4 cdp_events_in=9 cdp_writes=4 cdp_reads=7 cdp_kb_out=0 cdp_kb_in=2 cdp_rtt_ms_avg=4.37 cdp_rtt_ms_max=15.8
+[   5.014] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-4 full_uploads=2 shield_seen=6 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   5.590] ext probe: target service_worker chrome-extension://hcaapgoemmmefkajgfbkcmbebfgibdkf/background.js
+[   5.590] ext probe: target page about:blank
+[   5.590] ext probe: target page http://127.0.0.1:8099/index.html
+[   5.590] ext probe: target page http://127.0.0.1:8099/index.html
+[   5.590] ext probe: Extensions.getExtensions: ok=true {"extensions":[{"id":"hcaapgoemmmefkajgfbkcmbebfgibdkf","name":"iris-test-ext","version":"1.0","path":"/tmp/ext/mv3","enabled":true}]}
+[   6.015] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=2 full_uploads=2 shield_seen=6 shield_blocked=0 busy_cdp_n=2 busy_cdp_ms_avg=0.0 busy_cdp_ms_max=0.1 busy_cdp_cpu_ms_max=0.1 cdp_cmds=2 cdp_events_in=2 cdp_writes=1 cdp_reads=2 cdp_kb_out=0 cdp_kb_in=1 cdp_rtt_ms_avg=0.30 cdp_rtt_ms_max=0.3
+[   7.016] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=-2 full_uploads=2 shield_seen=6 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   8.017] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=6 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[   9.017] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=6 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  10.019] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=6 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  11.020] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=6 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  12.020] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=6 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  13.021] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=6 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  14.022] stat 1s: capture_frames=0 uploads=0 upload_px=0 cdp_total=0 full_uploads=2 shield_seen=6 shield_blocked=0 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  14.590] test: opening the options of the test extension
+[  14.590] extension pane: test chrome-extension://hcaapgoemmmefkajgfbkcmbebfgibdkf/options.html (720x560 at 263,8)
+[  14.986] extension pane placed: true
+[  15.027] stat 1s: capture_frames=18 uploads=18 upload_px=2309268 cdp_total=4 full_uploads=2 shield_seen=6 shield_blocked=0 busy_draw_n=20 busy_draw_ms_avg=15.4 busy_draw_ms_max=25.9 busy_draw_cpu_ms_max=2.1 busy_capture_n=18 busy_capture_ms_avg=3.3 busy_capture_ms_max=27.3 busy_capture_cpu_ms_max=1.6 busy_cdp_n=6 busy_cdp_ms_avg=4.3 busy_cdp_ms_max=25.5 busy_cdp_cpu_ms_max=2.9 cap_wait_ms_avg=774.5 cap_wait_ms_max=13672.3 cap_up_ms_avg=0.06 cap_up_ms_max=0.31 cap_present_wait_ms_avg=13.1 cap_rects_per_frame=1.0 cap_px_per_frame=128292 cdp_cmds=4 cdp_events_in=9 cdp_writes=2 cdp_reads=6 cdp_kb_out=1 cdp_kb_in=1 cdp_rtt_ms_avg=36.46 cdp_rtt_ms_max=36.8
+[  15.541] extension pane placed: true
+[  16.028] stat 1s: capture_frames=4 uploads=4 upload_px=709056 cdp_total=-4 full_uploads=2 shield_seen=6 shield_blocked=0 busy_draw_n=4 busy_draw_ms_avg=12.8 busy_draw_ms_max=13.4 busy_draw_cpu_ms_max=0.3 busy_capture_n=4 busy_capture_ms_avg=3.5 busy_capture_ms_max=14.0 busy_capture_cpu_ms_max=1.1 cap_wait_ms_avg=129.0 cap_wait_ms_max=468.2 cap_up_ms_avg=0.08 cap_up_ms_max=0.21 cap_present_wait_ms_avg=3.8 cap_rects_per_frame=4.0 cap_px_per_frame=177264 cdp_cmds=0 cdp_events_in=0 cdp_writes=0 cdp_reads=0 cdp_kb_out=0 cdp_kb_in=0 cdp_rtt_ms_avg=0.00 cdp_rtt_ms_max=0.0
+[  16.440] extension pane placed: true
