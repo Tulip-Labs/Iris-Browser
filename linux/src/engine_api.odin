@@ -40,9 +40,9 @@
 // Iris 2.3's features
 //   tab_set_muted(t, on), tab_run_isolated(t, js, done) (a world of Iris's
 //   own where the engine has one), tab_show_html(t, html, base) and
-//   tab_reader_exit(t) (the reader), engine_theme_changed() (Iris went
-//   light or dark, theme.dark: pages follow where the engine can; call
-//   it wherever theme.dark changes), tab_view_free(t); and they call
+//   tab_reader_exit(t) (the reader), engine_theme_changed() (Iris has one
+//   light look: pages are always told prefers-color-scheme light, so it
+//   does nothing; kept for the callers that still say it), tab_view_free(t); and they call
 //   browser_page_audio, browser_page_committed, browser_page_finished,
 //   browser_load_failed (page_events.odin), https_first/https_wanted/
 //   https_is_upgrade (features.odin) where they load and decide

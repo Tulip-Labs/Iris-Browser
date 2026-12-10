@@ -680,7 +680,10 @@ converter_rules :: proc(c: ^Converter) -> Rules {
 		switch c {
 		case '"': strings.write_string(b, "\\\"")
 		case '\\': strings.write_string(b, "\\\\")
-		case '\n', '\r', '\t': strings.write_byte(b, ' ')
+		// line breaks and tabs are kept: text pasted into a page keeps its lines
+		case '\n': strings.write_string(b, "\\n")
+		case '\r': strings.write_string(b, "\\r")
+		case '\t': strings.write_string(b, "\\t")
 		case:
 			if c >= 0x20 {
 				strings.write_byte(b, c)
@@ -713,6 +716,11 @@ json_str :: proc(s: string, allocator := context.allocator) -> string {
 }
 
 // ---------------------------------------------------------------- tests
+
+@(test) test_json_str :: proc(t: ^testing.T) {
+	testing.expect_value(t, json_str("a\nb\tc\r\"d\\", context.temp_allocator), `"a\nb\tc\r\"d\\"`)
+	testing.expect_value(t, json_str("\x01", context.temp_allocator), `"\u0001"`)
+}
 
 @(test) test_domain_rules :: proc(t: ^testing.T) {
 	testing.expect(t, usable("ads.example.com"))

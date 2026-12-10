@@ -165,8 +165,14 @@ tab_view_free :: proc(t: ^Tab) {}
 		delete_key(&ce.making_context, key^)
 		id := cdp_r_str(r, "browserContextId")
 		if !r.ok || len(id) == 0 {
-			engine_log("no browser context for %q: %s (its tabs open in the default one's place: refused)", key^, r.message)
-			browser_toast("Chromium could not make a space of its own for this tab")
+			engine_log("no browser context for %q: %s (its tabs are not opened in the default one's place: refused)", key^, r.message)
+			// fail closed: a tab that could not be kept apart is not opened
+			browser_toast(key^ == PRIVATE_ID ? "A private tab could not be kept apart from your other tabs, so it was not opened." : "Chromium could not make a space of its own for this tab, so it was not opened.")
+			if w, found := ctx_waiters[key^]; found {
+				for tid in w do for t in b.tabs do if t.id == tid do browser_close_later(t)
+				delete(w)
+				delete_key(&ctx_waiters, key^)
+			}
 			return
 		}
 		ce.contexts[strings.clone(key^)] = strings.clone(id)
@@ -362,7 +368,8 @@ cr_attached :: proc(g: ^Cr_Tab, sid: string, waiting: bool) {
 /// the colour scheme, the languages, the user agent: what a page is told about its surroundings
 tab_emulation_apply :: proc(g: ^Cr_Tab) {
 	if len(g.session) == 0 do return
-	cdp_fire(g.session, "Emulation.setEmulatedMedia", fmt.tprintf(`{{"features":[{{"name":"prefers-color-scheme","value":"%s"}}]}}`, theme.dark || engine_opts.force_dark ? "dark" : "light"))
+	// Iris has one look, a light one: a page is always told so (never dark, whatever the desktop says)
+	cdp_fire(g.session, "Emulation.setEmulatedMedia", `{"features":[{"name":"prefers-color-scheme","value":"light"}]}`)
 	o := engine_opts
 	if len(o.user_agent) > 0 || len(o.languages) > 0 {
 		sb := strings.builder_make(context.temp_allocator)
@@ -391,10 +398,8 @@ tab_emulation_apply :: proc(g: ^Cr_Tab) {
 	}
 }
 
-engine_theme_changed :: proc() {
-	if ce.state != .Ready do return
-	for t in b.tabs do if t.cv != nil do tab_emulation_apply(t.cv)
-}
+/// Iris has one (light) look: there is nothing for the pages to follow
+engine_theme_changed :: proc() {}
 
 /// a child session of a page (a frame of another site, in its own process): Shields look at its requests too
 @(private="file") child_attached :: proc(g: ^Cr_Tab, parent, params: string) {

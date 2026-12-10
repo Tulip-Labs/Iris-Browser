@@ -325,7 +325,7 @@ browser_select :: proc(t: ^Tab) {
 	}
 	// a tab of another workspace: to it
 	if t.space != b.space {
-		if old != nil do b.space_last[b.space] = old.id
+		if old != nil do space_last_set(b.space, old.id)
 		set_str(&b.space, t.space)
 		set_str(&settings().space, t.space)
 	}

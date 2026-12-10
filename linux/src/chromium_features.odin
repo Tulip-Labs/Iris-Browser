@@ -531,7 +531,7 @@ download_will_begin :: proc(params: string) {
 	guid := strings.clone(jget_string(params, "guid"), context.temp_allocator)
 	name := strings.clone(jget_string(params, "suggestedFilename"), context.temp_allocator)
 	frame := jget_string(params, "frameId")
-	if len(guid) == 0 || download_of(guid) != nil do return
+	if _, known := ce.dl_known[guid]; len(guid) == 0 || known do return
 	// a download of a sandboxed tab is not kept
 	for t in b.tabs do if t.sandboxed && t.cv != nil && t.cv.target_id == frame {
 		browser_toast("Downloads are off for sites in the sandbox")
@@ -561,7 +561,25 @@ download_will_begin :: proc(params: string) {
 download_progress :: proc(params: string) {
 	guid := strings.clone(jget_string(params, "guid"), context.temp_allocator)
 	d := download_of(guid)
-	if d == nil do return
+	if d == nil {
+		// cleared from the list while it ran: no record to write into, but the file it goes on to
+		// make is still named as it would have been (and a cancelled one leaves nothing)
+		if path, orphan := ce.dl_orphan[guid]; orphan {
+			switch jget_string(params, "state") {
+			case "completed":
+				os.rename(join({downloads_dir(), guid}, context.temp_allocator), path)
+				delete_key(&ce.dl_orphan, guid)
+				delete(path)
+				delete_key(&ce.dl_known, guid)
+			case "canceled":
+				os.remove(join({downloads_dir(), guid}, context.temp_allocator))
+				delete_key(&ce.dl_orphan, guid)
+				delete(path)
+				delete_key(&ce.dl_known, guid)
+			}
+		}
+		return
+	}
 	state := jget_string(params, "state")
 	total := jget_f64(params, "totalBytes")
 	got := jget_f64(params, "receivedBytes")
@@ -598,7 +616,14 @@ download_cancel :: proc(d: ^Download) {
 /// a download needs no handle once it ends
 download_release :: proc(d: ^Download) {
 	if len(d.guid) > 0 {
-		delete_key(&ce.dl_known, d.guid)
+		if !d.done && !d.failed && !d.cancelled {
+			// the record goes while the download runs (cleared from the list): its guid stays
+			// known with no record, so a later event neither brings it back nor writes into it
+			ce.dl_known[d.guid] = nil
+			ce.dl_orphan[strings.clone(d.guid)] = strings.clone(d.path)
+		} else {
+			delete_key(&ce.dl_known, d.guid)
+		}
 		delete(d.guid)
 		d.guid = ""
 	}
@@ -614,7 +639,7 @@ download_release :: proc(d: ^Download) {
 tab_download :: proc(t: ^Tab, url: string) {
 	g := cr_live(t)
 	if g == nil do return
-	js := fmt.tprintf(`(() => {{ const a = document.createElement('a'); a.href = %s; a.download = ''; a.style.display = 'none'; (document.body || document.documentElement).appendChild(a); a.click(); a.remove(); }})()`, json_str(url, context.temp_allocator))
+	js := fmt.tprintf(`(() => {{ const a = document.createElement('a'); a.href = %s; a.download = %s; a.style.display = 'none'; (document.body || document.documentElement).appendChild(a); a.click(); a.remove(); }})()`, json_str(url, context.temp_allocator), json_str(link_file_name(url), context.temp_allocator))
 	tab_run_in(g, js, true, nil, nil)
 }
 

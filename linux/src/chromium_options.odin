@@ -93,6 +93,9 @@ chromium_write_preferences :: proc() {
 	pref_set(root_p, "autofill.profile_enabled", json.Boolean(false))
 	pref_set(root_p, "autofill.credit_card_enabled", json.Boolean(false))
 	pref_set(root_p, "session.restore_on_startup", json.Integer(5)) // the new tab page: Iris restores its own tabs
+	// one light look: Chromium's own pages (errors, the PDF viewer) are light whatever the desktop says
+	pref_set(root_p, "browser.theme.color_scheme2", json.Integer(1))
+	pref_set(root_p, "browser.theme.color_scheme", json.Integer(1))
 	pref_set(root_p, "profile.exit_type", json.String("Normal"))
 	pref_set(root_p, "profile.exited_cleanly", json.Boolean(true))
 

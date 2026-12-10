@@ -66,10 +66,6 @@ Engine_Options :: struct {
 	text_scale:        f64,
 	/// open pages in caret browsing (F7 in Chromium; restart: Preferences)
 	caret_browsing:    bool,
-	/// ask pages to draw dark (live: Emulation.setEmulatedMedia; "auto" follows Iris's theme)
-	force_dark:        bool,
-	/// pages are painted dark even when they do not ask (--enable-features=WebContentsForceDark, restart)
-	force_dark_pages:  bool,
 
 	// ---- language
 	/// the languages pages are asked for, "en-US,en" (live: Network.setUserAgentOverride acceptLanguage; --lang for the UI)
@@ -190,7 +186,7 @@ options_languages_ok :: proc(s: string) -> bool {
 /// whether going from a to b needs the engine to be started again (the fields marked restart above)
 engine_options_restart :: proc(a, b: Engine_Options) -> bool {
 	return a.font_size != b.font_size || a.fixed_font_size != b.fixed_font_size ||
-		a.min_font_size != b.min_font_size || a.caret_browsing != b.caret_browsing || a.force_dark_pages != b.force_dark_pages ||
+		a.min_font_size != b.min_font_size || a.caret_browsing != b.caret_browsing ||
 		a.spellcheck != b.spellcheck || a.translate != b.translate || a.cookies != b.cookies || a.do_not_track != b.do_not_track ||
 		a.perm_geolocation != b.perm_geolocation || a.perm_notifications != b.perm_notifications ||
 		a.perm_camera != b.perm_camera || a.perm_microphone != b.perm_microphone || a.perm_clipboard != b.perm_clipboard ||
@@ -218,7 +214,7 @@ engine_options_restart :: proc(a, b: Engine_Options) -> bool {
 	changed.hardware_acceleration = false
 	testing.expect(t, engine_options_restart(d, changed))
 	live := d
-	live.force_dark = true
+	live.default_zoom = 1.25
 	live.user_agent = "x"
 	testing.expect(t, !engine_options_restart(d, live))
 }

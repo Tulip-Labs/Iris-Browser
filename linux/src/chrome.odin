@@ -194,7 +194,12 @@ chrome_start :: proc() {
 	ui.find_count = -1
 	ui.new_color = PALETTE[0]
 	downloads_changed = proc(d: ^Download) {
-		if d != nil && d.done && !d.failed do b.unseen_downloads += 1
+		// a download that ended is new to the person once, however often the
+		// engine says how it is
+		if d != nil && d.done && !d.failed && !d.announced {
+			d.announced = true
+			b.unseen_downloads += 1
+		}
 		chrome_push()
 	}
 }

@@ -211,7 +211,8 @@ Chromium :: struct {
 	contexts:    map[string]string,
 	making_context: map[string]bool,
 
-	dl_known:    map[string]^Download,
+	dl_known:    map[string]^Download, // by guid; a record cleared from the list while it ran stays as nil (a tombstone)
+	dl_orphan:   map[string]string,    // the file a cleared, still running download goes on to make: guid -> its final path
 	private_seen: [dynamic]string,
 
 	// hover (cursor shape and link under the pointer)
@@ -442,7 +443,6 @@ chromium_flags :: proc(sandbox: Sandbox_Status) -> []string {
 	case .No_User_Gesture_Required: add(&f, "--autoplay-policy=no-user-gesture-required")
 	case .Document_User_Activation_Required: add(&f, "--autoplay-policy=document-user-activation-required")
 	}
-	if o.force_dark_pages do add(&f, "--enable-features=WebContentsForceDark")
 	if !o.spellcheck do add(&f, "--disable-spell-checking")
 	if o.caret_browsing do add(&f, "--enable-caret-browsing")
 

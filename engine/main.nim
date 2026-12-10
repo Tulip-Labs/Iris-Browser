@@ -236,10 +236,15 @@ proc cmdScrubtest(o: Opts): int =
   let l1 = pool[].acquire(domain)
   m.switchTo(l1.handle)
   m.navigate(base & "/cookie", 10000)
-  sleep(300)
-  let before = probe(m)
+  # the page's database is made after it loads: it is waited for (3 s at most),
+  # else a scrub that runs first would leave one made a moment later
+  var before = probe(m)
+  for _ in 0 ..< 30:
+    if before{"idb"}.getInt > 0: break
+    sleep(100)
+    before = probe(m)
   res["before"] = before
-  if before{"cookie"}.getStr.len == 0 or before{"local"}.getInt == 0 or before{"session"}.getInt == 0:
+  if before{"cookie"}.getStr.len == 0 or before{"local"}.getInt == 0 or before{"session"}.getInt == 0 or before{"idb"}.getInt == 0:
     pass = false
     res["error"] = %"the test page did not set what it should"
   pool[].release(l1)          # the isolation callback runs here
@@ -247,7 +252,13 @@ proc cmdScrubtest(o: Opts): int =
   res["same_tab_reused"] = %(l2.reused and l2.handle == l1.handle)
   m.switchTo(l2.handle)
   m.navigate(base & "/whoami", 10000)
-  let after = probe(m)
+  # a deletion the old page's connection held back ends once that page is gone:
+  # given 3 s, what is still there then was left behind
+  var after = probe(m)
+  for _ in 0 ..< 30:
+    if after{"idb"}.getInt == 0: break
+    sleep(100)
+    after = probe(m)
   res["after"] = after
   let seenByServer = m.execute("return document.getElementById('c').textContent").getStr
   res["server_saw"] = %seenByServer

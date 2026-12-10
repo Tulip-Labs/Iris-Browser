@@ -353,6 +353,7 @@ jobs:
           mark; T0=$(date +%s.%N)
           V click $(X 150) $(Y 268)
           check "3d. a click on the link navigates (the next page loaded)" waitfor 30 ev_since 'loaded=next'
+          check "3d2. a page is told prefers-color-scheme: light (Iris has one light look)" waitfor 10 ev_since 'scheme=light'
           t=$(ev_time 'loaded=next'); [ -n "$t" ] && metric "click_to_next_page_loaded_s=$(awk -v a=$t -v b=$T0 'BEGIN { printf "%.3f", a - b }')"
           sleep 2
           shot window-next

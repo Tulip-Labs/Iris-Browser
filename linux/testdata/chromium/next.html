@@ -2,4 +2,5 @@
 <html><head><meta charset="utf-8"><title>iris-next</title>
 <style>html, body { margin: 0; height: 100%; background: #2f9e44; color: #fff; font: 64px sans-serif; }</style></head>
 <body><p style="margin:40px">ARRIVED</p>
-<script>fetch('/ev?loaded=next').catch(function () {});</script></body></html>
+<script>fetch('/ev?loaded=next').catch(function () {});
+fetch('/ev?scheme=' + (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')).catch(function () {});</script></body></html>

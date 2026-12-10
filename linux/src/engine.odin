@@ -174,6 +174,8 @@ Download :: struct {
 	done:      bool,
 	failed:    bool,
 	cancelled: bool,
+	/// its end was counted among the downloads not yet looked at (once only)
+	announced: bool,
 }
 
 downloads: [dynamic]^Download
@@ -241,6 +243,24 @@ download_name :: proc(name: string, allocator := context.temp_allocator) -> stri
 		clean = strings.concatenate({clean[:keep], ext}, context.temp_allocator)
 	}
 	return strings.clone(clean, allocator)
+}
+
+/// the name a saved link gets: the last part of its address's path, decoded,
+/// then made safe by download_name (a link to ".../invoice%E2%80%AEfdp.exe"
+/// is not saved under a name that reads "invoiceexe.pdf")
+link_file_name :: proc(url: string, allocator := context.temp_allocator) -> string {
+	u := url
+	if i := strings.index_any(u, "?#"); i >= 0 do u = u[:i]
+	if i := strings.index(u, "://"); i >= 0 {
+		// the host is not a name: only the path is
+		u = u[i + 3:]
+		j := strings.index_byte(u, '/')
+		u = j >= 0 ? u[j:] : ""
+	}
+	if i := strings.last_index_byte(u, '/'); i >= 0 do u = u[i + 1:]
+	name := decode(u, context.temp_allocator)
+	if !utf8.valid_string(name) do name = u
+	return download_name(name, allocator)
 }
 
 /// the invisible marks that change the direction text is shown in (the
@@ -320,7 +340,7 @@ spawn :: proc(argv: []string) {
 	a := make([]cstring, len(argv) + 1, context.temp_allocator)
 	for s, i in argv do a[i] = cstr(s)
 	err: ^GError
-	g_spawn_async(nil, &a[0], nil, 1 << 2, nil, nil, nil, &err) // SEARCH_PATH
+	g_spawn_async(nil, &a[0], nil, 1 << 2, rawptr(default_sigpipe), nil, nil, &err) // SEARCH_PATH
 	if err != nil do g_error_free(err)
 }
 
@@ -350,6 +370,28 @@ spawn :: proc(argv: []string) {
 	n := download_name(strings.concatenate({long, ".tar.gz"}, context.temp_allocator))
 	testing.expect(t, len(n) <= 200)
 	testing.expect(t, strings.has_suffix(n, ".gz"))
+	testing.expect(t, utf8.valid_string(n))
+}
+
+@(test) test_link_file_names :: proc(t: ^testing.T) {
+	testing.expect_value(t, link_file_name("https://example.com/files/report.pdf?x=1#top"), "report.pdf")
+	testing.expect_value(t, link_file_name("https://example.com/a%20b.txt"), "a b.txt")
+	testing.expect_value(t, link_file_name("https://example.com/"), "download")
+	testing.expect_value(t, link_file_name("https://example.com"), "download")
+	testing.expect_value(t, link_file_name("https://example.com?q=a/b.exe"), "download")
+	// what the address decodes to is a name, never a folder or a hidden file
+	testing.expect_value(t, link_file_name("https://example.com/x/%2e%2e"), "download")
+	testing.expect_value(t, link_file_name("https://example.com/x/..%2f..%2f.bashrc"), "_.._.bashrc")
+	testing.expect_value(t, link_file_name("https://example.com/.profile"), "profile")
+	// a direction mark spelled out in the address does not turn the name around
+	testing.expect_value(t, link_file_name("https://example.com/invoice%E2%80%AEfdp.exe"), "invoice_fdp.exe")
+	// a name that is not UTF-8 once decoded keeps its escapes
+	testing.expect_value(t, link_file_name("https://example.com/a%FFb.bin"), "a%FFb.bin")
+	// a long name in a script of several bytes a letter fits the file system
+	long := strings.repeat("%E6%97%A5", 200, context.temp_allocator) // 600 bytes once decoded
+	n := link_file_name(strings.concatenate({"https://example.com/", long, ".pdf"}, context.temp_allocator))
+	testing.expect(t, len(n) <= 200)
+	testing.expect(t, strings.has_suffix(n, ".pdf"))
 	testing.expect(t, utf8.valid_string(n))
 }
 

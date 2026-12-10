@@ -153,7 +153,8 @@ parse_when :: proc(q: string, now: i64) -> (w: When, rest: string) {
 			n := 0
 			digits := len(fields[i]) > 0
 			for c in fields[i] {
-				if c < '0' || c > '9' {
+				// past a hundred thousand years is no date (and never wraps round)
+				if c < '0' || c > '9' || n > 5_000_000 {
 					digits = false
 					break
 				}
@@ -441,6 +442,9 @@ rag_retrieve :: proc(w: ^World, question: string, k := 4) -> (hits: []Recall_Hit
 	testing.expect(t, wh.ok && wh.from == civil_of(w.now).ordinal - 1)
 	wh, _ = parse_when("last week", w.now)
 	testing.expect(t, wh.ok && wh.to - wh.from == 6)
+	// a number too long for a date is none, and never wraps round to one
+	wh, _ = parse_when("99999999999999999999 days ago", w.now)
+	testing.expect(t, !wh.ok)
 }
 
 @(test) test_rag_class_expansion :: proc(t: ^testing.T) {

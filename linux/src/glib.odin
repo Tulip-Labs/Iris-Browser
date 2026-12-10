@@ -163,6 +163,7 @@ foreign gio {
 	g_dbus_connection_call_finish :: proc(c: ^GDBusConnection, res: ^GAsyncResult, err: ^^GError) -> ^GVariant ---
 	g_dbus_connection_signal_subscribe :: proc(c: ^GDBusConnection, sender, interface_name, member, object_path, arg0: cstring, flags: u32, callback: rawptr, data: rawptr, free: GDestroyNotify) -> u32 ---
 	g_dbus_connection_signal_unsubscribe :: proc(c: ^GDBusConnection, id: u32) ---
+	g_dbus_connection_get_unique_name :: proc(c: ^GDBusConnection) -> cstring ---
 }
 
 G_BUS_TYPE_SESSION :: i32(2)
