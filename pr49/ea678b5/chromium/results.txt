@@ -1,0 +1,237 @@
+hooks used: IRIS_TEST_DIALOG=accept IRIS_TEST_PERM=allow IRIS_TEST_CERT=proceed (answer Iris's dialog, permission question and Show anyway button), /hook.html (opens a tab in a container), IRIS_TEST_PDF
+sandbox note: native: Chromium's own sandbox, as a non-root user
+browser: Chrome for Testing 160.0.8195.19 (/opt/chrome/chrome)
+PASS  engine ready (compositor, browser, DevTools pipe)
+[   0.001] sandbox: ON (native: Chromium's own sandbox)
+[   0.001] engine: Chromium 160.0.8195.19 at /opt/chrome/chrome, compositor /usr/bin/sway
+start: 0.576 s from Iris's start to a browser that answers
+chromium command line: /opt/chrome/chrome --remote-debugging-pipe --ozone-platform=wayland --kiosk --test-type=gpu --user-data-dir=/tmp/home/.local/share/iris/chromium/profile --disk-cache-dir=/tmp/home/.cache/iris/chromium --no-first-run --no-default-browser-check --noerrdialogs --disable-session-crashed-bubble --hide-crash-restore-bubble --disable-search-engine-choice-screen --disable-default-apps --disable-prompt-on-repost --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --disable-client-side-phishing-detection --disable-breakpad --disable-component-extensions-with-background-pages --metrics-recording-only --no-pings --disable-features=Translate,TranslateUI,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,AutofillServerCommunication,CalculateNativeWinOcclusion,GlobalMediaControls --password-store=basic --force-color-profile=srgb --lang=en-US --disable-gpu --disable-gpu-compositing --autoplay-policy=user-gesture-required about:blank
+PASS  the sandbox line says what is in use (never silent)
+PASS  Chromium's own sandbox is on (the runner allowed user namespaces)
+PASS  the page loaded in Chromium (the server saw it)
+page rect: x=261 y=90 w=995 h=576 scale=1.000
+PASS  page rect has a size
+  orange bar in the page rect: fraction=1.0000
+PASS  1. the page shows in the page rect (the orange bar of the test page)
+  1px stripes in Iris's window: hard=6096 soft=0 hard_share=1.0000
+METRIC stripes_hard_share=1.0000
+PASS  2a. 1px black/white stripes stay hard (hard_share >= 0.95)
+  square edges: hard=120 soft=0 hard_share=1.0000
+PASS  2b. a black square on white has no grey edge pixels (soft <= 4)
+  Iris window against the nested compositor's own screenshot: mean_abs_diff=0.000 exactly_equal=1.0000 strongly_different=0.0000
+METRIC iris_vs_nested_mean_abs_diff=0.000 exactly_equal=1.0000
+PASS  2c. Iris's page rect equals the browser's own pixels (mean diff <= 1.5, 97% identical)
+MEM one tab, just started: chrome_processes=14 chrome_rss_mb=1385 chrome_pss_mb=420 chrome_largest_process_rss_mb=267 iris_rss_mb=330 iris_pss_mb=307 sways_rss_mb=60
+  Iris's biggest mappings (KB, name): 167600 [heap] 564421055000-56442c7e1000;40096 /usr/lib/libLLVM.so.23.1 7ff57a004000-7ff57fbb1000;8912  7ff5600b3000-7ff560968000;7668 /usr/lib/libgallium-26.3.1-arch1.3.so 7ff588ab5000-7ff58ac02000;7600  7ff548343000-7ff548bb0000;
+PASS  3a. a click into the field reaches the page (focus event)
+METRIC click_to_page_event_s=0.046
+PASS  3b. typing reaches the field (the page saw: hello iris)
+  the field's pixels in Iris's window before and after typing: changed=0.1350
+PASS  3c. the typed text is drawn in Iris's window (the field's pixels changed)
+PASS  3d. a click on the link navigates (the next page loaded)
+PASS  3d2. a page is told prefers-color-scheme: light (Iris has one light look)
+METRIC click_to_next_page_loaded_s=0.127
+PASS  3e. the new page is drawn (green)
+PASS  3f. the shield test page loaded and reported
+  the page saw: 1796875539.231 shield=adscript=0,clean=1
+PASS  3g. the ad script never ran, the clean script ran
+PASS  3h. the blocked request never reached the server
+PASS  3i. Iris counted the blocks (shield_blocked in its stats)
+  shield_seen=21 shield_blocked=2 (requests Iris looked at, requests it stopped)
+  [  10.253] shield blocked: http://ads.pubmatic.com:8099/ad.js (Script) [  10.253] shield blocked: http://ads.pubmatic.com:8099/pixel.png (Image) 
+MEM after the click and typing: chrome_processes=15 chrome_rss_mb=1599 chrome_pss_mb=459 chrome_largest_process_rss_mb=278 iris_rss_mb=465 iris_pss_mb=442 sways_rss_mb=60
+  Iris's biggest mappings (KB, name): 168148 [heap] 564421055000-56442c86a000;61152  7ff550000000-7ff554000000;47428  7ff544000000-7ff546e51000;40096 /usr/lib/libLLVM.so.23.1 7ff57a004000-7ff57fbb1000;8912  7ff5600b3000-7ff560968000;
+tabs now: [  10.281] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | *[2] "iris-shield" "http://127.0.0.1:8099/shield.html"
+PASS  4a. the tab list has the open tab (title and url)
+PASS  4b. a new tab is listed
+PASS  4c. the new tab navigated (scroll.html loaded)
+tabs now: [  13.693] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [2] "iris-shield" "http://127.0.0.1:8099/shield.html" | *[4] "iris-scroll" "http://127.0.0.1:8099/scroll.html"
+PASS  4d. both tabs are listed with their titles
+PASS  4e. switching to the first tab selects it (it is the current one in the list: the page the first tab has gone to, next.html)
+PASS  4f. and its page is what the window shows (the green band of next.html)
+  the scroll page is tab 3 in the list
+PASS  4g. switching back shows the second tab's page (red band of scroll.html)
+PASS  5a. the wheel scrolls the page (the page reports scrollY > 0)
+  page pixels before and after the wheel: changed=0.9930
+PASS  5b. and the new position is drawn (the page's pixels changed)
+scrollY events: 1796875550.344 scrollY=576
+MEM after tabs and the wheel: chrome_processes=16 chrome_rss_mb=1787 chrome_pss_mb=481 chrome_largest_process_rss_mb=279 iris_rss_mb=465 iris_pss_mb=440 sways_rss_mb=64
+  Iris's biggest mappings (KB, name): 168148 [heap] 564421055000-56442c86a000;61152  7ff550000000-7ff554000000;47428  7ff544000000-7ff546e51000;40096 /usr/lib/libLLVM.so.23.1 7ff57a004000-7ff57fbb1000;8912  7ff5600b3000-7ff560968000;
+sidebar: [  13.605] sidebar: mode=Wide cols=26 first_row=7 new_row=36 close_col=23 fold_col=22 tabs=3
+page rect with the sidebar: x=261 y=90 w=995 h=576
+PASS  S1. a wide window (1280 px) shows the expanded sidebar
+PASS  S2. the page starts right of the sidebar (x >= 200)
+  sidebar rows: tabs=3 first_row=7 new_row=36 close_col=23 fold_col=22
+PASS  S3. a click on the first row in the sidebar switches to that tab
+PASS  S4. a click on the third row switches to the scroll tab
+PASS  S5. the fold button collapses the list to a strip
+page rect with the strip: x=75 w=1182
+PASS  S6. the page grows into the room (x < 100)
+  sidebar area, wide against strip: changed=0.7149
+PASS  S7. the sidebar area looks different folded (the list is drawn)
+PASS  S8. the strip's button expands it again
+PASS  S9. at 960x700 the sidebar is Wide (by width)
+  960x700: [  27.741] sidebar: mode=Wide cols=26 first_row=7 new_row=30 close_col=23 fold_col=22 tabs=3  page rect x=261 w=679
+PASS  S9. at 760x600 the sidebar is Strip (by width)
+  760x600: [  33.791] sidebar: mode=Strip cols=6 first_row=7 new_row=25 close_col=3 fold_col=3 tabs=3  page rect x=75 w=660
+PASS  S10. back at 1280x800 the sidebar is expanded again
+PASS  S11. the close mark on a row closes that tab
+PASS  S12. the new tab row opens a tab
+MEM after the sidebar and three window sizes: chrome_processes=16 chrome_rss_mb=1781 chrome_pss_mb=461 chrome_largest_process_rss_mb=282 iris_rss_mb=469 iris_pss_mb=448 sways_rss_mb=56
+  Iris's biggest mappings (KB, name): 168148 [heap] 564421055000-56442c86a000;61152  7ff550000000-7ff554000000;47428  7ff544000000-7ff546e51000;40096 /usr/lib/libLLVM.so.23.1 7ff57a004000-7ff57fbb1000;8912  7ff5600b3000-7ff560968000;
+tabs now: [  49.663] tabs: *[1] "iris-next" "http://127.0.0.1:8099/next.html"
+PASS  4h. closing a tab removes it from the list
+scrolling test lasted 5 s
+  CPU during the first 4 s of the scroll, per process (one core is 100%), on 4 cores:
+      180.2% iris(1784)
+      7.5% chrome(1853)
+      5.2% chrome(3194)
+      3.0% chrome(1808)
+      2.2% sway(1791)
+      1.0% chrome(1855)
+      0.8% sway(1738)
+      0.0% chrome(1821)
+    total_cpu_percent=200.00 over 4.0s, 19 processes
+6a. scrolling page (150 wheel steps): seconds=5 uploads_per_s=52.6 capture_frames_per_s=52.6 upload_mpx_per_s=30.15 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC scroll seconds=5 uploads_per_s=52.6 capture_frames_per_s=52.6 upload_mpx_per_s=30.15 latency_ms_avg=0.0 latency_ms_max=0.0
+PASS  6a. frames reached Iris while scrolling (uploads_per_s >= 3)
+  steady scrolling (without the first and last second of the window): 53.3 peak=62 lines=3 uploads/s into Iris (target 55)
+METRIC scroll_steady_uploads_per_s=53.3 peak=62 lines=3
+PASS  6a2. steady scrolling reaches Iris at 40 uploads/s or more (the target is 55, reported above)
+  while scrolling, the page's own requestAnimationFrame ticked 54.6 times/s (the page's refresh rate under load; Iris got 52.6 uploads/s)
+METRIC scroll_page_raf_fps=54.6
+  where the time goes: cap_wait_ms_avg=25.5 cap_upload_ms_avg=0.22 cap_upload_ms_max=0.3 present_wait_ms_avg=8.9 px_per_frame=573120 iris_draws_per_s=51.8 draw_ms_avg=10.1 draw_ms_max=14.2 draw_cpu_ms_max=0.3 capture_work_ms_max=13.4 cdp_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC scroll_timings cap_wait_ms_avg=25.5 cap_upload_ms_avg=0.22 cap_upload_ms_max=0.3 present_wait_ms_avg=8.9 px_per_frame=573120 iris_draws_per_s=51.8 draw_ms_avg=10.1 draw_ms_max=14.2 draw_cpu_ms_max=0.3 capture_work_ms_max=13.4 cdp_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+6b. canvas animation (requestAnimationFrame): seconds=8 uploads_per_s=57.5 capture_frames_per_s=57.5 upload_mpx_per_s=13.25 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC anim seconds=8 uploads_per_s=57.5 capture_frames_per_s=57.5 upload_mpx_per_s=13.25 latency_ms_avg=0.0 latency_ms_max=0.0
+  the page itself drew 58.9 frames/s (software rendering in the nested compositor)
+METRIC anim_page_raf_fps=58.9
+PASS  6b. the animation reaches Iris (uploads_per_s >= 3)
+  where the time goes: cap_wait_ms_avg=11.5 cap_upload_ms_avg=0.10 cap_upload_ms_max=0.1 present_wait_ms_avg=8.3 px_per_frame=230400 iris_draws_per_s=56.9 draw_ms_avg=9.9 draw_ms_max=14.3 draw_cpu_ms_max=0.3 capture_work_ms_max=15.1 cdp_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC anim_timings cap_wait_ms_avg=11.5 cap_upload_ms_avg=0.10 cap_upload_ms_max=0.1 present_wait_ms_avg=8.3 px_per_frame=230400 iris_draws_per_s=56.9 draw_ms_avg=9.9 draw_ms_max=14.3 draw_cpu_ms_max=0.3 capture_work_ms_max=15.1 cdp_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+INFO  animation: 57.5 uploads/s into Iris, the page drew 58.9 frames/s (target 55)
+6c. video (VP9 webm, 30 fps, 640x360): seconds=8 uploads_per_s=28.4 capture_frames_per_s=28.4 upload_mpx_per_s=6.54 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC video seconds=8 uploads_per_s=28.4 capture_frames_per_s=28.4 upload_mpx_per_s=6.54 latency_ms_avg=0.0 latency_ms_max=0.0
+  video events: 1796875614.101 videoframes=334&dropped=20&t=4.95
+PASS  6c. the video plays and reaches Iris (uploads_per_s >= 3)
+  where the time goes: cap_wait_ms_avg=25.0 cap_upload_ms_avg=0.10 cap_upload_ms_max=0.1 present_wait_ms_avg=10.3 px_per_frame=230400 iris_draws_per_s=28.4 draw_ms_avg=9.6 draw_ms_max=13.0 draw_cpu_ms_max=0.4 capture_work_ms_max=13.8 cdp_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC video_timings cap_wait_ms_avg=25.0 cap_upload_ms_avg=0.10 cap_upload_ms_max=0.1 present_wait_ms_avg=10.3 px_per_frame=230400 iris_draws_per_s=28.4 draw_ms_avg=9.6 draw_ms_max=13.0 draw_cpu_ms_max=0.4 capture_work_ms_max=13.8 cdp_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+6d. UI loop stalls, a still window for 4 s: ui_stall_ms_max=11.8 stalls_over_16ms=0 ticks=765
+  what the thread was doing: cap_wait_ms_avg=24.9 cap_upload_ms_avg=0.11 cap_upload_ms_max=0.1 present_wait_ms_avg=10.5 px_per_frame=230400 iris_draws_per_s=28.5 draw_ms_avg=9.7 draw_ms_max=12.8 draw_cpu_ms_max=0.3 capture_work_ms_max=13.5 cdp_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+6d. UI loop stalls, during the 6 s navigation and typing in the address field: ui_stall_ms_max=34.9 stalls_over_16ms=3 ticks=1224
+  what the thread was doing: cap_wait_ms_avg=36.1 cap_upload_ms_avg=0.14 cap_upload_ms_max=0.4 present_wait_ms_avg=5.6 px_per_frame=254880 iris_draws_per_s=17.2 draw_ms_avg=11.9 draw_ms_max=25.2 draw_cpu_ms_max=1.7 capture_work_ms_max=11.1 cdp_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC ui_stall_navigating_work cap_wait_ms_avg=36.1 cap_upload_ms_avg=0.14 cap_upload_ms_max=0.4 present_wait_ms_avg=5.6 px_per_frame=254880 iris_draws_per_s=17.2 draw_ms_avg=11.9 draw_ms_max=25.2 draw_cpu_ms_max=1.7 capture_work_ms_max=11.1 cdp_work_ms_max=0.1 events_work_ms_max=0.0 tick_work_ms_max=0.0 nondraw_cpu_ms_max=0.1
+METRIC ui_stall_still ui_stall_ms_max=11.8 stalls_over_16ms=0 ticks=765
+METRIC ui_stall_navigating ui_stall_ms_max=34.9 stalls_over_16ms=3 ticks=1224
+PASS  6d. the slow page loaded in the end
+PASS  6e. the window thread was never held up for 100 ms or more by the navigation (max stall of a 4 ms timer)
+  longest single piece of non-drawing work on the window thread (DevTools answers, events, tick): 0.1 ms of CPU (0.1 ms of wall time, which includes the thread waiting for a core on a busy runner)
+METRIC ui_nondraw_cpu_ms_max=0.1
+METRIC ui_nondraw_wall_ms_max=0.1
+PASS  6e2. the DevTools answers, the events and the tick never take 5 ms of CPU on the window thread
+PASS  6e3. the window thread's timer is never late by more than three frames (50 ms) during the navigation (a draw on llvmpipe takes 11-20 ms and the stats run waits for it with glFinish)
+capture: [   0.349] capture: path=shm buffer 1280 x 800, format XRGB8888; the compositor offers dmabuf: device=false formats=0 (not used)
+PASS  6f. no glReadPixels call in the Chromium engine's sources
+PASS  6g. the frames came by shared memory with damage (not the whole screen each time)
+MEM after the frame rate runs: chrome_processes=18 chrome_rss_mb=2200 chrome_pss_mb=507 chrome_largest_process_rss_mb=281 iris_rss_mb=432 iris_pss_mb=406 sways_rss_mb=64
+  Iris's biggest mappings (KB, name): 168188 [heap] 564421055000-56442c86a000;61152  7ff550000000-7ff554000000;47428  7ff544000000-7ff546e51000;40096 /usr/lib/libLLVM.so.23.1 7ff57a004000-7ff57fbb1000;8912  7ff54b166000-7ff54ba1b000;
+7. typing 12 characters, input to frame: seconds=7 uploads_per_s=2.3 capture_frames_per_s=2.3 upload_mpx_per_s=0.01 latency_ms_avg=3.1 latency_ms_max=3.6
+METRIC typing seconds=7 uploads_per_s=2.3 capture_frames_per_s=2.3 upload_mpx_per_s=0.01 latency_ms_avg=3.1 latency_ms_max=3.6
+  0.2% chrome(1808)
+  0.2% chrome(6987)
+  0.1% chrome(1855)
+  0.1% chrome(9241)
+  0.1% chrome(7860)
+  0.1% chrome(6250)
+  0.1% chrome(1853)
+  0.0% iris(1784)
+total_cpu_percent=0.90 over 10.0s, 22 processes
+8. a static page for 10 s: seconds=10 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC idle seconds=10 uploads_per_s=0.0 capture_frames_per_s=0.0 upload_mpx_per_s=0.00 latency_ms_avg=0.0 latency_ms_max=0.0
+METRIC idle_total_cpu_percent=0.90 (Iris, the outer sway, the nested sway, the browser's processes)
+METRIC idle_iris_process_cpu_percent=0.0
+PASS  8a. no frames are captured while the page is still (uploads_per_s <= 0.5)
+PASS  8b. Iris itself uses almost no CPU while the page is still (< 3%)
+PASS  8c. the whole stack (Iris, both swaybs, the browser) under 15% of one core while still
+MEM three tabs open, still: chrome_processes=20 chrome_rss_mb=2569 chrome_pss_mb=526 chrome_largest_process_rss_mb=284 iris_rss_mb=432 iris_pss_mb=406 sways_rss_mb=64
+  Iris's biggest mappings (KB, name): 168188 [heap] 564421055000-56442c86a000;61152  7ff550000000-7ff554000000;47428  7ff544000000-7ff546e51000;40096 /usr/lib/libLLVM.so.23.1 7ff57a004000-7ff57fbb1000;8912  7ff54b166000-7ff54ba1b000;
+PASS  D1. Iris was asked for a confirm, a prompt and an alert (its own dialog, not Chromium's)
+PASS  D2. the confirm was answered yes and the page saw true
+PASS  D3. the prompt came back with its default text
+PASS  D4. the alert closed and the page went on
+  [ 140.071] dialog asked: confirm "Keep going?" [ 140.268] dialog asked: prompt "Your name?" [ 140.445] dialog asked: alert "All done" 
+FAIL  R1. Iris was asked about geolocation (its toast, not Chromium's bubble)
+FAIL  R2. the answer reached Chromium: its permission state for the page is granted (Browser.setPermission)
+FAIL  R3. Notification.requestPermission resolved granted
+FAIL  R4. and the page's notification came out as Iris's toast
+  
+PASS  L0. the page with the download link loaded
+PASS  L1. the click was the page's
+PASS  L2. Iris saw the download begin
+PASS  L3. it finished under its own name, whole (65536 bytes)
+PASS  L4. no file under Chromium's temporary name is left
+  [ 244.603] download 1 begins: iris-test.bin [ 244.616] download 1 done: iris-test.bin, 65536 bytes 
+PASS  I1. the default tab set its cookie and its storage
+FAIL  I2. a tab in a container sees neither (hook: /hook.html opened it)
+FAIL  I2b. the container has a browser context of its own
+PASS  I3. a private tab sees neither
+PASS  I3b. the private tab has a throwaway browser context
+FAIL  I4. a new default tab still has the cookie and the storage (the others did not touch them)
+tabs now: [ 286.383] browser context for private tabs: 4B1D7CFBF0439F5CCFA8C1FE4133C481
+PASS  C1. the failing certificate is held behind Iris's page, not shown
+PASS  C2. once you chose to see it, it is let through for that host, in the sandboxed tab
+FAIL  C3. and the page shows (its title is in the tab list)
+PASS  C4. the sandbox is a browser context of its own
+  what the certificate server sends (curl -ik): 
+  [ 317.218] certificate error for https://127.0.0.1:8443/index.html (ERR_CERT_AUTHORITY_INVALID): blocked, Iris's page [ 318.029] certificate error for https://127.0.0.1:8443/index.html (ERR_CERT_AUTHORITY_INVALID): let through, by your choice in this sandboxed tab 
+INFO  print to PDF: [   9.616] print to PDF: /tmp/gk/test.pdf, 6869 bytes (true); file: 6869 bytes
+MEM after the scenario: chrome_processes=26 chrome_rss_mb=3712 chrome_pss_mb=636 chrome_largest_process_rss_mb=316 iris_rss_mb=432 iris_pss_mb=406 sways_rss_mb=68
+  Iris's biggest mappings (KB, name): 168188 [heap] 564421055000-56442c86a000;61152  7ff550000000-7ff554000000;47428  7ff544000000-7ff546e51000;40096 /usr/lib/libLLVM.so.23.1 7ff57a004000-7ff57fbb1000;8912  7ff54b166000-7ff54ba1b000;
+the CDP traffic of the whole run (summed over the one-second stat lines): seconds=347 cdp_cmds=698 cdp_events_in=1382 cdp_writes=359 cdp_reads=935 cdp_kb_out=183 cdp_kb_in=231 cdp_rtt_ms_max=6060.0
+PASS  P1. a private tab loaded its page
+tabs now: [ 350.623] tabs: [1] "iris-next" "http://127.0.0.1:8099/next.html" | [6] "iris-scroll" "http://127.0.0.1:8099/scroll.html" | [7] "iris-anim" "http://127.0.0.1:8099/anim.html" | [8] "iris-video" "http://127.0.0.1:8099/video.html" | [9] "iris-slow" "http://127.0.0.1:8099/slow.html" | [10] "iris-index" "http://127.0.0.1:8099/index.html" | [11] "iris-next" "http://127.0.0.1:8099/next.html" | [12] "iris-dialog" "http://127.0.0.1:8099/dialog.html" | [13] "" "http://127.0.0.1:8099/perm.html" | [14] "" "http://127.0.0.1:8099/getfile.html" | [15] "" "http://127.0.0.1:8099/iso.html?set=HOME&tag=home" | [16] "" "http://127.0.0.1:8099/hook.html?container=Work&to=http://127.0.0.1:8099/iso.html?tag=work" | [20] "" "http://127.0.0.1:8099/iso.html?tag=home2" | [21] "" "https://127.0.0.1:8443/index.html" | *[23] "" "http://127.0.0.1:8099/next.html?irisprivmark1551625896"
+PEAK (sampled each second over the whole scenario, software GL, a shared runner): chrome_rss_peak_mb=3873 chrome_pss_peak_mb=649 iris_rss_peak_mb=469 samples=322 (RSS counts shared pages in every process; PSS shares them out)
+METRIC peaks chrome_rss_peak_mb=3873 chrome_pss_peak_mb=649 iris_rss_peak_mb=469 samples=322
+PASS  9a. Iris exits on ctrl+q
+private at the quit: [ 353.859] private ended: 0 addresses forgotten
+  files of the browser's profile and cache that name the private page: none
+  Iris's own files that name it (chats, session, settings): none
+  (informational) other files under HOME that name it: none
+PASS  P2. the private page is nowhere in the browser's profile or cache after the quit
+PASS  P4. nor in Iris's own files (the chat it was typed into, the saved session)
+PASS  P3. the private browser context was ended at the quit
+after a quit:
+PASS  9b. nothing of Iris's stack is left after the quit (no browser, no nested sway, no guardian, no zombie)
+PASS  9c. the private folder is gone
+before kill -9: 17 processes of the stack
+after kill -9:
+PASS  9d. nothing of Iris's stack is left after kill -9 (no browser, no nested sway, no guardian, no zombie)
+PASS  9e. the private folder is gone after kill -9
+PASS  F0. the engine is ready
+PASS  F0b. the ticker page loaded
+PASS  F0c. the ticker ticks while it is shown
+MEM one tab, scrolled (before it goes out of sight): chrome_processes=14 chrome_rss_mb=1380 chrome_pss_mb=427 chrome_largest_process_rss_mb=268 iris_rss_mb=230 iris_pss_mb=214 sways_rss_mb=56
+  Iris's biggest mappings (KB, name): 42492 [heap] 563513328000-5635178cc000;40320 /usr/lib/libLLVM.so.23.1 7f04928cf000-7f049847c000;28852  7f049fe33000-7f04a1c1c000;11284  7f04a8f8e000-7f04a9afb000;8912  7f04a85d8000-7f04a8e8d000;
+PASS  F1. the tab out of sight is frozen (after 4 s)
+PASS  F2. a frozen page runs no timers: no tick reached the server for 3 s
+MEM frozen: chrome_processes=15 chrome_rss_mb=1566 chrome_pss_mb=449 chrome_largest_process_rss_mb=274 iris_rss_mb=234 iris_pss_mb=217 sways_rss_mb=56
+  Iris's biggest mappings (KB, name): 45852 [heap] 563513328000-563517c0f000;40320 /usr/lib/libLLVM.so.23.1 7f04928cf000-7f049847c000;28852  7f049fe33000-7f04a1c1c000;11284  7f04a8f8e000-7f04a9afb000;8912  7f04a85d8000-7f04a8e8d000;
+FAIL  F3. shown again it runs again (its timer ticks) and Iris said it woke
+PASS  F3b. the log says it woke
+PASS  F4. out of sight long enough, the ticker tab is discarded (its renderer is closed)
+MEM discarded: chrome_processes=16 chrome_rss_mb=1730 chrome_pss_mb=444 chrome_largest_process_rss_mb=275 iris_rss_mb=234 iris_pss_mb=217 sways_rss_mb=56
+  Iris's biggest mappings (KB, name): 45852 [heap] 563513328000-563517c0f000;40320 /usr/lib/libLLVM.so.23.1 7f04928cf000-7f049847c000;28852  7f049fe33000-7f04a1c1c000;11284  7f04a8f8e000-7f04a9afb000;8912  7f04a85d8000-7f04a8e8d000;
+PASS  F5. shown again it loads again
+FAIL  F6. at the scroll position it had (the page reports a position above 0)
+  [   9.010] tab 1 frozen (out of sight) [  14.176] tab 1 woke [  18.197] tab 3 frozen (out of sight) [  28.196] tab 3 discarded (out of sight): http://127.0.0.1:8099/next.html at 0 [  30.194] tab 3 restored: http://127.0.0.1:8099/next.html [  34.214] tab 1 frozen (out of sight) [  44.214] tab 1 discarded (out of sight): http://127.0.0.1:8099/ticker.html at 576 [  47.506] tab 1 restored: http://127.0.0.1:8099/ticker.html [  51.526] tab 3 frozen (out of sight) [  61.526] tab 3 discarded (out of sight): http://127.0.0.1:8099/next.html at 0 
+  
+MEM bench, low-end mode 0, three tabs: chrome_processes=15 chrome_rss_mb=1738 chrome_pss_mb=467 chrome_largest_process_rss_mb=274 iris_rss_mb=231 iris_pss_mb=214 sways_rss_mb=56
+  Iris's biggest mappings (KB, name): 48288 [heap] 55ddf8d4f000-55ddfd775000;36540 /usr/lib/libLLVM.so.23.1 7fb1f68cf000-7fb1fc47c000;28848  7fb203e33000-7fb205c1b000;11284  7fb20b6f1000-7fb20c25e000;8912  7fb20ad3b000-7fb20b5f0000;
+BENCH low_end_mode=0, the animation tab in front (a canvas drawing every frame, software GL): total_cpu_percent=194.00
+BENCH low_end_mode=0, a still page in front, the animation tab behind it: total_cpu_percent=1.25 chrome_rss_peak_mb=1746 chrome_pss_peak_mb=472 iris_rss_peak_mb=231 samples=33
+MEM bench, low-end mode 1, three tabs: chrome_processes=14 chrome_rss_mb=1642 chrome_pss_mb=461 chrome_largest_process_rss_mb=275 iris_rss_mb=233 iris_pss_mb=216 sways_rss_mb=56
+  Iris's biggest mappings (KB, name): 49436 [heap] 55c9b6dba000-55c9bb9cd000;36540 /usr/lib/libLLVM.so.23.1 7f14468cf000-7f144c47c000;28848  7f1453e33000-7f1455c1b000;11284  7f145c266000-7f145cdd3000;8912  7f145b8b0000-7f145c165000;
+BENCH low_end_mode=1, the animation tab in front (a canvas drawing every frame, software GL): total_cpu_percent=218.00
+BENCH low_end_mode=1, a still page in front, the animation tab behind it: total_cpu_percent=1.25 chrome_rss_peak_mb=1647 chrome_pss_peak_mb=466 iris_rss_peak_mb=233 samples=33
+COMPARE Gecko engine (firefox, same scenario, same kind of runner): firefox-bin peak RSS 419 MB, Iris 196 MB, idle CPU about 0%, 60 frames/s reached Iris while scrolling
+COMPARE Chromium engine: see MEM, PEAK, BENCH, the scroll steady uploads/s and the idle lines above
