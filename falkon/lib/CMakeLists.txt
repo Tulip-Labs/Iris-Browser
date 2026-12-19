@@ -615,7 +615,7 @@ target_link_libraries(FalkonPrivate
     ${OPENSSL_CRYPTO_LIBRARY}
 )
 
-if (BUILD_TESTING)
+if (BUILD_TESTING AND TARGET Qt6::Test)
     target_link_libraries(FalkonPrivate Qt6::Test)
 endif()
 
