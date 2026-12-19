@@ -178,7 +178,13 @@ proc render(outDir, shots: string) =
       if proc0.waitForExit(10000) < 0: proc0.kill()
     except OSError: discard
     proc0.close()
-    removeDir profile
+    # Chrome's helper processes can still be writing to the profile for a
+    # moment after it exits: retry, and never fail the check over a temp folder
+    for _ in 0 ..< 10:
+      try:
+        removeDir profile
+        break
+      except OSError: sleep 300
   var wsUrl = ""
   for _ in 0 ..< 150:
     try:

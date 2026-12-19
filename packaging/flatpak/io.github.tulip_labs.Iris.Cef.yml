@@ -77,6 +77,17 @@ modules:
         url: https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2
         sha256: a107adad2101fecac54ac7f9f0e0a0dd155d954193da55c2340c97f2ff1d814e
 
+  - name: libevdev
+    buildsystem: meson
+    config-opts:
+      - -Dlibdir=lib
+      - -Dtests=disabled
+      - -Ddocumentation=disabled
+    sources:
+      - type: archive
+        url: https://www.freedesktop.org/software/libevdev/libevdev-1.13.3.tar.xz
+        sha256: abf1aace86208eebdd5d3550ffded4c8d73bb405b796d51c389c9d0604cbcfbf
+
   - name: libinput
     buildsystem: meson
     config-opts:
