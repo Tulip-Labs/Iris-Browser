@@ -132,6 +132,9 @@ jobs:
           printf '<!doctype html><meta charset="utf-8"><title>iris-ci-page</title><h1>Iris</h1><p>A page in Falkon'"'"'s engine.</p><img src="ads/x.png"><div class="ad">ad</div>\n' > /tmp/site/index.html
           printf 'x' > /tmp/site/ads/x.png
           nim c -d:release --hints:off -o:/tmp/serve tools/serve.nim && /tmp/serve /tmp/site 8765 > /tmp/http.log 2>&1 &
+          # the server is compiled first: start Iris only once it answers
+          for i in $(seq 1 120); do curl -sf http://127.0.0.1:8765/index.html > /dev/null && break; sleep 0.5; done
+          curl -sf http://127.0.0.1:8765/index.html | grep -q iris-ci-page || { echo "the test server did not answer"; cat /tmp/http.log; exit 1; }
           # Shields' Brave engine from a local list (the CI does not fetch the real lists)
           L=$HOME/.cache/iris-engine/shields/lists && mkdir -p $L
           for f in filters privacy badware quick-fixes unbreak; do echo '! ci' > "$L/filters_$f.txt"; done

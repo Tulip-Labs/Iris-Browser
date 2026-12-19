@@ -27,9 +27,6 @@ sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
 command: iris
 separate-locales: false
-rename-desktop-file: io.github.tulip_labs.Iris.desktop
-rename-icon: io.github.tulip_labs.Iris
-rename-appdata-file: io.github.tulip_labs.Iris.metainfo.xml
 
 finish-args:
   - --share=ipc
