@@ -1,6 +1,6 @@
 ## Small checks the CI runs on the repository.
 ##
-##   repocheck versions-linux [TAG]   Iris's version, its notes and a cef-v tag agree (the tag keeps its first name)
+##   repocheck versions-linux [TAG]   Iris's version, its notes and a v tag agree
 ##   repocheck versions-shell [TAG]   Iris Shell's version, its notes and a shell-v tag agree
 ##   repocheck versions-terminal [TAG] Iris Terminal's version, its notes, the version the emulator
 ##                                    reports (XTVERSION, TERM_PROGRAM_VERSION) and a terminal-v tag agree
@@ -18,7 +18,7 @@ proc versions*(root, what, tag: string): (bool, string) =
   var (file, constPat, notesFile, notesPat, label, prefix) = ("", "", "", "", "", "")
   if what == "linux":
     (file, constPat) = ("linux/src/version.odin", r"^BUILD_VERSION :: ""(.*)""$")
-    (notesFile, notesPat, label, prefix) = ("packaging/release-notes-linux.md", r"^Iris ([0-9][0-9.]*):.*", "Iris", "cef-v")
+    (notesFile, notesPat, label, prefix) = ("packaging/release-notes-linux.md", r"^Iris ([0-9][0-9.]*):.*", "Iris", "v")
   elif what == "terminal":
     (file, constPat) = ("terminal/src/version.odin", r"^VERSION :: ""(.*)""$")
     (notesFile, notesPat, label, prefix) = ("packaging/release-notes-terminal.md", r"^Iris Terminal ([0-9][0-9.]*):.*", "Iris Terminal", "terminal-v")

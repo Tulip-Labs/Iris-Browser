@@ -1,7 +1,4 @@
-# Iris for Linux, as a Flatpak. The app id keeps its first name,
-# io.github.tulip_labs.Iris.Cef, and so do the release tags (cef-v*) and the
-# bundle's file name: copies already installed look for updates by them, and
-# renaming would leave those copies behind. A decision for the owner.
+# Iris for Linux, as a Flatpak (app id io.github.tulip_labs.Iris).
 #
 # What is in it: the Odin interface (linux/), Iris's Rust core (core/),
 # iris-engine, Falkon's engine (falkon/: Falkon's library with Iris's patches,
@@ -20,7 +17,7 @@
 #   codecs, through the runtime's ffmpeg). Widevine (DRM) is not shipped.
 # - Without a GPU (a render node) the compositor and the engine draw on the
 #   CPU (IRIS_SOFTWARE); CI checks that path.
-app-id: io.github.tulip_labs.Iris.Cef
+app-id: io.github.tulip_labs.Iris
 runtime: org.kde.Platform
 runtime-version: "6.10"
 sdk: org.kde.Sdk
@@ -217,7 +214,6 @@ modules:
       - install -Dm755 iris.sh /app/bin/iris
       - install -Dm644 linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg /app/share/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg
       - for s in 48 64 128 256 512; do install -Dm644 linux/resources/icons/hicolor/${s}x${s}/apps/io.github.tulip_labs.Iris.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.tulip_labs.Iris.png; done
-      - sed -e 's/^StartupWMClass=.*/StartupWMClass=io.github.tulip_labs.Iris.Cef/' desktop/io.github.tulip_labs.Iris.desktop > iris.desktop
+      - sed -e 's/^StartupWMClass=.*/StartupWMClass=io.github.tulip_labs.Iris/' desktop/io.github.tulip_labs.Iris.desktop > iris.desktop
       - install -Dm644 iris.desktop /app/share/applications/io.github.tulip_labs.Iris.desktop
-      - sed -e 's|<id>io.github.tulip_labs.Iris</id>|<id>io.github.tulip_labs.Iris.Cef</id>|' -e 's|io.github.tulip_labs.Iris.desktop|io.github.tulip_labs.Iris.Cef.desktop|' desktop/io.github.tulip_labs.Iris.metainfo.xml > iris.metainfo.xml
-      - install -Dm644 iris.metainfo.xml /app/share/metainfo/io.github.tulip_labs.Iris.metainfo.xml
+      - install -Dm644 desktop/io.github.tulip_labs.Iris.metainfo.xml /app/share/metainfo/io.github.tulip_labs.Iris.metainfo.xml

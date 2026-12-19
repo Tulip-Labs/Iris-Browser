@@ -669,8 +669,7 @@ void Host::checkUpdate(const QString &repo)
 {
     if (repo.isEmpty())
         return;
-    // Iris's releases are never marked latest (the old Android app reads
-    // releases/latest): the newest cef-v* release in the list is Iris's
+    // the newest v* release in the list is Iris's
     QNetworkRequest req(QUrl(S("https://api.github.com/repos/") + repo + S("/releases?per_page=30")));
     req.setRawHeader("Accept", "application/vnd.github+json");
     QNetworkReply *r = mApp->networkManager()->get(req);
@@ -680,7 +679,7 @@ void Host::checkUpdate(const QString &repo)
         for (const QJsonValue &v : list) {
             const QJsonObject o = v.toObject();
             const QString tag = o.value(S("tag_name")).toString();
-            if (!tag.startsWith(S("cef-v")) || o.value(S("draft")).toBool() || o.value(S("prerelease")).toBool())
+            if (!tag.startsWith(S("v")) || o.value(S("draft")).toBool() || o.value(S("prerelease")).toBool())
                 continue;
             send({{S("ev"), S("update")}, {S("tag"), tag}, {S("url"), o.value(S("html_url")).toString()}});
             return;

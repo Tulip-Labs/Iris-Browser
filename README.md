@@ -55,14 +55,13 @@ No account, no telemetry. Iris asks GitHub for its newest release once after it 
 
 ## Install
 
-Download `Iris-Cef-x86_64.flatpak` from the newest release on the [releases](https://github.com/Tulip-Labs/Iris-Browser/releases) page:
+Download `Iris-x86_64.flatpak` from the newest release on the [releases](https://github.com/Tulip-Labs/Iris-Browser/releases) page:
 
-    flatpak install --user Iris-Cef-x86_64.flatpak
-    flatpak run io.github.tulip_labs.Iris.Cef
+    flatpak install --user Iris-x86_64.flatpak
+    flatpak run io.github.tulip_labs.Iris
 
 It needs a Wayland session and the KDE 6.10 runtime with the Qt WebEngine BaseApp (Flathub installs them). Chromium's sandbox stays on inside the Flatpak: the BaseApp starts its render processes as sandboxed Flatpak subprocesses, so no zypak is needed. On niri and other compositors with background blur, the window is translucent.
 
-The file name, the app id and the `cef-v` release tags keep their first names so that copies already installed find their updates.
 
 ## Keys
 
@@ -89,7 +88,7 @@ You need Odin (dev-2026-11 or newer), Nim 2, Rust, CMake and Ninja, extra-cmake-
 
 Or the Flatpak, as CI builds it:
 
-    flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml
+    flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.yml
 
 ## How it is made
 

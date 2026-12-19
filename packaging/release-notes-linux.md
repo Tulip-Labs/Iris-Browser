@@ -9,6 +9,7 @@ Iris 5.0.0: a new browser underneath and a new face on top. Iris now runs on Fal
 - **Tabs on top or at the side**, and an accent of your choice: purple, or blue, teal, green, amber, rose, graphite.
 - **A new look.** Monochrome and light, frosted menus, mica where the desktop blurs behind windows, small animations in the accent. Space Grotesk, close to the Anthropic site's type.
 - **Gone:** the chat, the local models and voice, and every ASCII drawing.
+- **New names.** The Flatpak's app id is now `io.github.tulip_labs.Iris`, the bundle is `Iris-x86_64.flatpak` and release tags are `vX.Y.Z`. This is a fresh install beside any older copy: install it with `flatpak install --user Iris-x86_64.flatpak`.
 
 **Install**
 - `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`

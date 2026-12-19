@@ -110,10 +110,10 @@ proc home(): string =
 
 <section id="install"><div class="wrap">
 <h2>Install</h2>
-<p class="sub">Linux, on Wayland. Download <code>Iris-Cef-x86_64.flatpak</code> from the newest release, then:</p>
+<p class="sub">Linux, on Wayland. Download <code>Iris-x86_64.flatpak</code> from the newest release, then:</p>
 <div class="install">
-<pre><code>flatpak install --user Iris-Cef-x86_64.flatpak
-flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
+<pre><code>flatpak install --user Iris-x86_64.flatpak
+flatpak run io.github.tulip_labs.Iris</code></pre>
 <pre><code># or build it yourself
 git clone """ & Repo & """.git
 cd Iris-Browser
@@ -175,7 +175,7 @@ proc docs(): string =
 <pre><code>nim r linux/build.nim          # the core, the engine and the interface
 nim r linux/build.nim test     # the tests
 nim r linux/build.nim tokens   # design/tokens.edn into Odin and CSS (Babashka)
-flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml</code></pre>
+flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.yml</code></pre>
 </main>
 """
   b.add footer("../")

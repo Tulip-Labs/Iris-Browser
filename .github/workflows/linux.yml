@@ -2,8 +2,8 @@
 # interface (types, tests, every C binding against the real headers, the core's
 # ABI against both its users), Falkon's engine built and Iris run for real on
 # a headless compositor (a page loads, Shields block, a screenshot is kept),
-# and the Flatpak bundle, installed and started. release-cef.yml (tags cef-v*:
-# the tag keeps its first name) calls this and publishes the bundle.
+# and the Flatpak bundle, installed and started. release-linux.yml (tags v*)
+# calls this and publishes the bundle.
 name: Linux
 
 on:
@@ -167,17 +167,17 @@ jobs:
       - name: Build the bundle
         run: |
           flatpak-builder --user --install-deps-from=flathub --force-clean --repo=repo --default-branch=stable \
-            build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml
+            build packaging/flatpak/io.github.tulip_labs.Iris.yml
           flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-            repo Iris-Cef-x86_64.flatpak io.github.tulip_labs.Iris.Cef stable
-          mkdir -p art && cp Iris-Cef-x86_64.flatpak art/ && ls -l art
+            repo Iris-x86_64.flatpak io.github.tulip_labs.Iris stable
+          mkdir -p art && cp Iris-x86_64.flatpak art/ && ls -l art
       - uses: actions/upload-artifact@v4
         with:
           name: linux-flatpak
-          path: art/Iris-Cef-x86_64.flatpak
+          path: art/Iris-x86_64.flatpak
       - name: Install the bundle and start Iris on Wayland (the engine comes up inside it, sandboxed)
         run: |
-          flatpak install --user -y --noninteractive ./Iris-Cef-x86_64.flatpak
+          flatpak install --user -y --noninteractive ./Iris-x86_64.flatpak
           export XDG_RUNTIME_DIR=$(mktemp -d) && chmod 700 $XDG_RUNTIME_DIR
           weston --backend=headless --socket=wayland-1 --width=1280 --height=800 > /tmp/weston.txt 2>&1 &
           for i in $(seq 1 50); do [ -S $XDG_RUNTIME_DIR/wayland-1 ] && break; sleep 0.2; done
@@ -186,11 +186,11 @@ jobs:
           printf '<!doctype html><title>iris-flatpak-page</title><p>Iris in its Flatpak.</p>\n' > /tmp/fpk-site/index.html
           python3 -m http.server 8765 --bind 127.0.0.1 -d /tmp/fpk-site > /tmp/fpk-server.txt 2>&1 &
           dbus-run-session -- flatpak run --user --filesystem=/tmp/fpk --env=IRIS_SOFTWARE=1 --env=IRIS_ENGINE_LOG=/tmp/fpk/engine.log \
-            io.github.tulip_labs.Iris.Cef http://127.0.0.1:8765/index.html > /tmp/log.txt 2>&1 &
+            io.github.tulip_labs.Iris http://127.0.0.1:8765/index.html > /tmp/log.txt 2>&1 &
           for i in $(seq 1 120); do grep -q 'engine ready' /tmp/fpk/engine.log 2>/dev/null && break; sleep 1; done
           for i in $(seq 1 60); do grep -q 'committed.*iris-flatpak-page' /tmp/fpk/engine.log 2>/dev/null && break; sleep 1; done
           tail -40 /tmp/log.txt; echo "--- engine"; tail -40 /tmp/fpk/engine.log 2>/dev/null || true
-          flatpak kill io.github.tulip_labs.Iris.Cef 2>/dev/null || true
+          flatpak kill io.github.tulip_labs.Iris 2>/dev/null || true
           grep -q 'engine ready' /tmp/fpk/engine.log || { echo "iris-engine did not come up inside the Flatpak"; exit 1; }
           grep -q 'committed.*iris-flatpak-page' /tmp/fpk/engine.log || { echo "the page did not load inside the Flatpak (Qt WebEngine's sandbox is on)"; exit 1; }
           echo "Iris from the Flatpak: the private compositor and Falkon's engine came up on Wayland, and a page loaded with Chromium's sandbox on."

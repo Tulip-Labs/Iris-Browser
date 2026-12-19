@@ -500,7 +500,7 @@ engine_send :: proc(line: string) {
 		}
 	case "update":
 		tag := js(o, "tag")
-		if len(tag) > 0 && version_newer(strings.trim_prefix(tag, "cef-v"), BUILD_VERSION) {
+		if len(tag) > 0 && version_newer(strings.trim_prefix(tag, "v"), BUILD_VERSION) {
 			set_str(&app.update_tag, tag)
 			set_str(&app.update_url, js(o, "url"))
 			ui_dirty()
