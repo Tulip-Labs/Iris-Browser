@@ -197,3 +197,12 @@ jobs:
           grep -q 'engine ready' /tmp/fpk/engine.log || { echo "iris-engine did not come up inside the Flatpak"; exit 1; }
           grep -q 'committed.*iris-flatpak-page' /tmp/fpk/engine.log || { echo "the page did not load inside the Flatpak (Qt WebEngine's sandbox is on)"; exit 1; }
           echo "Iris from the Flatpak: the private compositor and Falkon's engine came up on Wayland, and a page loaded with Chromium's sandbox on."
+      - name: Why the engine did not start (runs only when the step above failed)
+        if: failure()
+        run: |
+          export XDG_RUNTIME_DIR=$(mktemp -d) && chmod 700 $XDG_RUNTIME_DIR
+          flatpak run --command=sh io.github.tulip_labs.Iris -c '
+            echo "--- missing libraries"; ldd /app/libexec/iris/iris-engine | grep -i "not found"; echo "--- ldd done"
+            echo "--- the engine alone"; QT_QPA_PLATFORM=offscreen IRIS_DATA_DIR=/tmp/d QTWEBENGINE_DISABLE_SANDBOX=1 timeout 20 /app/libexec/iris/iris-engine; echo "exit=$?"
+            echo "--- the engine alone, sandbox on"; QT_QPA_PLATFORM=offscreen IRIS_DATA_DIR=/tmp/d timeout 20 /app/libexec/iris/iris-engine; echo "exit=$?"
+          ' 2>&1 | tail -80 || true
