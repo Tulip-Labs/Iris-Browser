@@ -52,24 +52,6 @@ proc versions*(root, what, tag: string): (bool, string) =
       ok = false
   (ok, o)
 
-proc lockValue(lock, key: string): string =
-  for l in readFile(lock).splitLines:
-    if l.startsWith(key & "="): return l[key.len + 1 .. ^1]
-
-proc firefoxPin*(root: string): (bool, string) =
-  ## packaging/firefox.lock (firefox_version=, sha256=) and the manifest's Firefox source say the same
-  let lock = root / "packaging/firefox.lock"
-  let (ver, sha) = (lockValue(lock, "firefox_version"), lockValue(lock, "sha256"))
-  if not re(r"^[0-9]+\.[0-9]+(\.[0-9]+)?$").matchFull(ver): return (false, "firefox.lock: bad firefox_version '" & ver & "'\n")
-  let m = readFile(root / "packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml")
-  let url = "https://ftp.mozilla.org/pub/firefox/releases/" & ver & "/linux-x86_64/en-US/firefox-" & ver & ".tar.xz"
-  if url notin m: return (false, "the manifest does not use " & url & "\n")
-  if sha.len > 0:
-    if not re(r"^[0-9a-f]{64}$").matchFull(sha): return (false, "firefox.lock: bad sha256\n")
-    if sha notin m: return (false, "the manifest does not pin firefox.lock's sha256\n")
-    return (true, "Firefox " & ver & ", pinned by " & sha & "\n")
-  (true, "Firefox " & ver & " (no checksum in firefox.lock yet)\n")
-
 proc screenshot*(file: string): (bool, string) =
   let d = readFile(file)
   var seen: set[char]
@@ -79,12 +61,11 @@ proc screenshot*(file: string): (bool, string) =
 
 when isMainModule:
   let a = commandLineParams()
-  if a.len == 0: quit("usage: repocheck versions-linux|versions-shell|versions-terminal|firefox-pin|screenshot", 2)
+  if a.len == 0: quit("usage: repocheck versions-linux|versions-shell|versions-terminal|screenshot", 2)
   let (ok, o) = case a[0]
     of "versions-linux": versions(".", "linux", if a.len > 1: a[1] else: "")
     of "versions-shell": versions(".", "shell", if a.len > 1: a[1] else: "")
     of "versions-terminal": versions(".", "terminal", if a.len > 1: a[1] else: "")
-    of "firefox-pin": firefoxPin(".")
     of "screenshot": screenshot(a[1])
     else: quit("unknown check " & a[0], 2)
   stdout.write o

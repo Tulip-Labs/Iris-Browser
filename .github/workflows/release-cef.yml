@@ -6,7 +6,7 @@
 #
 # The release is never marked latest, so the update check of the old
 # Android app (releases/latest, last built in v3.6.1) never reads it; Iris finds it
-# itself (linux/src/updates.odin: the newest cef-v* release in the list).
+# itself (falkon/iris/host.cpp: the newest cef-v* release in the list).
 # Its version is BUILD_VERSION in linux/src/version.odin, its notes
 # packaging/release-notes-linux.md ("Iris X.Y.Z: ..." on top).
 name: Release (Linux)

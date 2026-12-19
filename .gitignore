@@ -7,6 +7,8 @@ linux/.zig-cache/
 linux/zig-out/
 linux/iris
 linux/*.ppm
+linux/vinput
+falkon/build/
 shell/iris-shell
 shell/logic.test
 shell/dist/

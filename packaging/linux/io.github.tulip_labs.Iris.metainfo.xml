@@ -2,22 +2,22 @@
 <component type="desktop-application">
   <id>io.github.tulip_labs.Iris</id>
   <name>Iris</name>
-  <summary>A browser you talk to, drawn in characters, with shields built in</summary>
+  <summary>A quiet browser on Falkon's engine, with containers and Shields</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <developer id="io.github.tulip_labs">
     <name>Tulip Labs</name>
   </developer>
   <description>
-    <p>Iris is a browser you talk to. Say what you want, and Iris carries it to the web. It is written in Odin for Wayland, its pages are drawn by Firefox, and its whole interface is a grid of characters on a Swiss layout.</p>
+    <p>Iris is a light, monochrome browser for Linux. Its pages run in Falkon's engine (Qt WebEngine, Chromium), and its interface is its own, drawn in Odin for Wayland. It is used like Falkon: tabs, an address bar, back and forward.</p>
     <ul>
-      <li>A chat is the window: no tab strip, no address bar; spaces drop down their tabs and chats, and the open page has a list of its tabs at its left</li>
-      <li>A tab stays until you finish it</li>
-      <li>Models do the work: a small local planner turns a sentence into checked steps, with dates and recall of your chats</li>
-      <li>A library on your computer: your chats in one file, searched on the device</li>
-      <li>Spaces: as many as you like, each with its own cookies, storage and sign-ins, and a private one</li>
-      <li>Iris Shields: ads and trackers blocked, cookie banners hidden, https first</li>
-      <li>Light by default in cream and crimson, and a night palette in black, crimson and gold</li>
+      <li>Containers: Personal, Work, Social and School to start with, each with its own cookies, storage and sign-ins, and your own</li>
+      <li>Temporary containers that go, with everything they kept, when their last tab closes</li>
+      <li>Private tabs as a container, among the others: no private windows</li>
+      <li>Shields with two engines, Falkon's AdBlock and Brave's adblock-rust, switched off for the sites you choose</li>
+      <li>Split view, from different containers too</li>
+      <li>Tabs on top or at the side, and an accent colour of your choice (purple by default)</li>
+      <li>Searches go to Google's AI Mode by default</li>
     </ul>
   </description>
   <launchable type="desktop-id">io.github.tulip_labs.Iris.desktop</launchable>
@@ -29,6 +29,7 @@
     <category>WebBrowser</category>
   </categories>
   <releases>
+    <release version="5.0.0" date="2026-12-19"/>
     <release version="4.0.1" date="2026-12-05"/>
     <release version="4.0.0" date="2026-12-04"/>
     <release version="3.8.1" date="2026-12-04"/>

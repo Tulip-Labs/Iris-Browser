@@ -1,29 +1,29 @@
-## The website: Nim writes every page and the stylesheet, and compiles the theme script
-## and the portrait (nim js). Nothing it makes is committed; CI builds it and publishes it.
+## The website: Nim writes every page and the stylesheet. The colours come from
+## design/tokens.edn (site/tokens.css, made by design/tokens.clj). Nothing it
+## makes is committed; CI builds it and publishes it.
 ##   nim r site/build.nim [OUT]        (default: site/_site)
-import std/[os, osproc, strutils]
+import std/[os, strutils]
 import style
 
 const Repo = "https://github.com/Tulip-Labs/Iris-Browser"
-const Base = "/Iris-Browser/"
+const Releases = Repo & "/releases"
 
 const Head = """<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-accent="purple">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@TITLE@</title>
 <meta name="description" content="@DESC@">
-<meta name="theme-color" content="#F8F3E8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#110607" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f5">
 <link rel="canonical" href="https://tulip-labs.github.io/Iris-Browser/@PATH@">
 <link rel="icon" type="image/svg+xml" href="@UP@assets/iris.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="@TITLE@">
 <meta property="og:description" content="@DESC@">
-<meta property="og:url" content="https://tulip-labs.github.io/Iris-Browser/@PATH@">
+<meta property="og:image" content="https://tulip-labs.github.io/Iris-Browser/assets/screens/split.png">
 <link rel="stylesheet" href="@UP@style.css">
-<script src="@UP@assets/site.js"></script>
+<script src="@UP@assets/site.js" defer></script>
 </head>
 <body>
 """
@@ -31,299 +31,178 @@ const Head = """<!DOCTYPE html>
 proc header(up, current: string): string =
   proc item(href, name, key: string): string =
     "<li><a href=\"" & href & "\"" & (if key == current: " aria-current=\"page\"" else: "") & ">" & name & "</a></li>\n"
-  "<header class=\"top\">\n<div class=\"wrap\">\n" &
-  "<a class=\"brand\" href=\"" & up & "index.html\" aria-label=\"Iris, home\"><img src=\"" & up & "assets/iris.svg\" alt=\"\">IRIS <small>ΑΓΓΕΛΟΣ</small></a>\n<ul class=\"nav\">\n" &
-  (if current == "home": item("#window", "Window", "") & item("#say", "Say it", "") & item("#rest", "Tabs", "") & item("#install", "Install", "") else: "") &
+  "<header class=\"top\"><div class=\"wrap\">\n" &
+  "<a class=\"brand\" href=\"" & up & "index.html\" aria-label=\"Iris, home\"><img src=\"" & up & "assets/iris.svg\" alt=\"\">Iris</a>\n<ul class=\"nav\">\n" &
+  (if current == "home": item("#features", "Features", "") & item("#look", "Look", "") & item("#made", "How it is made", "") else: "") &
   item(up & "docs/index.html", "Docs", "docs") & item(Repo, "GitHub", "") &
-  "</ul>\n<button class=\"theme\" type=\"button\" aria-label=\"Switch between day and night\">[ Night ]</button>\n</div>\n</header>\n"
+  "<li><a class=\"cta\" href=\"" & up & "index.html#install\">Get Iris</a></li>\n</ul>\n</div></header>\n"
 
-proc footer(up: string, extra = ""): string =
-  "<footer class=\"foot\">\n<span>Iris, by Tulip Labs. GPL-3.0.</span>\n<span><a href=\"" & up & "index.html\">Home</a> · <a href=\"" & up & "docs/index.html\">Docs</a> · <a href=\"" & Repo & "/issues\">Issues</a> · <a href=\"" & Repo & "/blob/main/PRIVACY.md\">Privacy</a> · <a href=\"" & Repo & "/blob/main/THIRD_PARTY_NOTICES.md\">Credits</a></span>\n" & extra & "</footer>\n"
+proc footer(up: string): string =
+  "<footer class=\"foot\"><div class=\"wrap\">\n<span>Iris, by Tulip Labs. GPL-3.0. Built on Falkon, by KDE.</span>\n<span><a href=\"" & up &
+  "docs/index.html\">Docs</a> · <a href=\"" & Repo & "/issues\">Issues</a> · <a href=\"" & Repo & "/blob/main/PRIVACY.md\">Privacy</a> · <a href=\"" &
+  Repo & "/blob/main/THIRD_PARTY_NOTICES.md\">Credits</a></span>\n</div></footer>\n"
 
 proc page(title, desc, path, up, body: string): string =
   Head.replace("@TITLE@", title).replace("@DESC@", desc).replace("@PATH@", path).replace("@UP@", up) & body & "</body>\n</html>\n"
 
-const Sample = """<pre class="sample" aria-label="A conversation: the question, Iris's steps, what it found, then the spaces and the input">
-<b>HOME</b> <i>/</i> what did I watch yesterday
-<i>─────────────────────────────────────────────────────</i>
-<i>YOU    </i> what did I watch yesterday
-<i>STEPS  </i> <u>Α</u> RECALL   yesterday
-<i>       </i> <u>Β</u> PLAN     rules: recall
-<i>       </i> <u>Γ</u> CHECK    1 step agrees with what is open
-<i>IRIS   </i> 2 things, from yesterday.
-<i>FOUND  </i> YOUTUBE.COM
-<i>       </i> <b>▌</b>lofi beats - YouTube
-<i>       </i> An open tab, last seen YESTERDAY 21:10.   <b>[ RESUME ]</b>
-<i>─────────────────────────────────────────────────────</i>
-<b>■ HOME 5 ▴</b>  ■ WORK 1 ▴  ◆ PRIVATE ▴  + SPACE
-<i>&gt;</i> Say where to go, or what you want to find   <b>[ SEND ↵ ]</b> [■] [↓]</pre>
-"""
+proc card(title, text: string, extra = ""): string =
+  "<div class=\"card rise\"><div class=\"dot\"><i></i></div><h3>" & title & "</h3><p>" & text & "</p>" & extra & "</div>\n"
 
-## p5.js from a CDN, pinned by its hash (a changed file does not run), then the portrait
-const P5Scripts = """<script src="https://cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js" integrity="sha384-fN6ZTti0XTr3VpiB6wpl+XOK8SAd8oa3WaMuDrOIQh7x1KuAXYjsp8nQag3IQ5xR" crossorigin="anonymous"></script>
-<script src="assets/portrait.js"></script>
-"""
+proc figure(img, title, text: string): string =
+  "<figure class=\"rise\"><img src=\"assets/screens/" & img & "\" alt=\"" & title & "\" loading=\"lazy\" width=\"1440\" height=\"900\"><figcaption><b>" &
+  title & ".</b> " & text & "</figcaption></figure>\n"
 
 proc home(): string =
+  let chips = "<div class=\"chips\"><span class=\"chip\" style=\"--c:#3b82f6\">Personal</span><span class=\"chip\" style=\"--c:#f59e0b\">Work</span>" &
+    "<span class=\"chip\" style=\"--c:#ec4899\">Social</span><span class=\"chip\" style=\"--c:#10b981\">School</span></div>"
   var b = header("", "home")
-  b.add """
-<main id="main" class="wrap">
-<section class="hero">
-<div>
-<div class="eyebrow">ΙΡΙΣ ΑΓΓΕΛΟΣ</div>
-<h1 class="banner">WHERE<br>TO<span>?</span></h1>
-<p class="lede">Iris is a browser you talk to. Say where to go, or what you want to find, and Iris carries it to the web. No address bar, no tab strip: one window, one conversation.</p>
-<div class="cta">
-<a class="btn solid" href="#install">Install</a>
-<a class="btn" href="""" & Repo & """">Source</a>
+  b.add """<main>
+<div class="hero wrap">
+<img class="mark" src="assets/iris.svg" alt="">
+<h1>A quiet browser.<br><em>Falkon</em> underneath.</h1>
+<p class="lede">Iris is a light, monochrome browser for Linux. Falkon's engine renders the web; an interface of its own, drawn in Odin, stays out of the way. Containers, two ad blockers, split view.</p>
+<div class="buttons"><a class="btn primary" href="#install">Get the Flatpak</a><a class="btn quiet" href="""" & Repo & """">Source on GitHub</a></div>
+<div class="shot rise"><img src="assets/screens/split.png" alt="Iris with two pages side by side, one of them in the Work container" width="1440" height="900"></div>
 </div>
-</div>
-<div class="art">
-<figure class="portrait">
-<div id="portrait" role="img" aria-label="Iris, the messenger of the gods, drawn in characters"></div>
-<p class="cap"><span>move the pointer, click</span><span>Iris, in characters</span></p>
-</figure>
-<figure class="window">
-""" & Sample & """
-<p class="cap"><span>what the window looks like</span><span>drawn in characters</span></p>
-</figure>
-</div>
-</section>
 
-<section class="s" id="window">
-<h2><b>Α</b>The window</h2>
-<div>
-<h3>Everything happens in the chat.</h3>
-<p>What you type goes on the right. What Iris does comes back as a few short steps, then as a card you can open. A page opens over the chat; [CHAT] on the page brings the conversation back.</p>
-<div class="cols">
-<div><h3>Spaces</h3><p>A strip above the input, as many as you want. Each space is a dropdown of its tabs and chats. Each keeps its own cookies, storage and sign-ins, and Private keeps nothing.</p></div>
-<div><h3>Nothing else on screen</h3><p>No bar on the left. The palette and the downloads are two buttons beside the input.</p></div>
-<div><h3>In characters</h3><p>The whole interface is a grid of characters on a Swiss layout, drawn by Iris's own renderer: cream and crimson by day, black, crimson and gold by night.</p></div>
-</div>
-</div>
-</section>
+<section id="features"><div class="wrap">
+<h2>Used like Falkon. With more.</h2>
+<p class="sub">Tabs, an address bar, back and forward: nothing to learn. What Iris adds is about keeping parts of your life apart and the web quiet.</p>
+<div class="grid">
+""" & card("Containers", "Each has its own cookies, storage and sign-ins, and its colour on the tab. Two accounts on one site, side by side.", chips) &
+    card("Temporary containers", "A fresh container in one click (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd>). It goes with its last tab, and so does everything it kept.") &
+    card("Private, as a container", "No private windows. A private tab sits among the others and keeps nothing after its last tab closes, history included.") &
+    card("Shields, two engines", "Falkon's AdBlock (EasyList, EasyPrivacy) and Brave's adblock-rust (uBlock Origin's lists) block together. Turn them off for the sites you choose.") &
+    card("Split view", "Two tabs side by side, from different containers too. Drag the line between them (<kbd>Ctrl</kbd> <kbd>\\</kbd>).") &
+    card("Tabs on top, or at the side", "A strip above the page, or a list beside it. One click in the menu.") &
+    card("Searches in AI Mode", "What you type goes to Google's AI Mode by default, answers with their sources. Google, DuckDuckGo, Brave Search or Startpage instead, if you like.") &
+    card("Falkon's engine", "Qt WebEngine (Chromium), with Falkon's passwords, form filling and downloads. Chromium's sandbox stays on, in the Flatpak too.") &
+    """</div>
+</div></section>
 
-<section class="s" id="say">
-<h2><b>Β</b>Say it</h2>
-<div>
-<h3>Sentences, not commands.</h3>
-<p>There are no slash commands. Iris reads what you wrote, plans the steps, checks the plan against what is open, and only then acts.</p>
-<table>
-<thead><tr><th>You say</th><th>Iris does</th></tr></thead>
-<tbody>
-<tr><td>open odin-lang.org</td><td>Opens the site in the current space.</td></tr>
-<tr><td>search rust borrow checker</td><td>Searches the web.</td></tr>
-<tr><td>youtube lofi beats</td><td>Searches YouTube.</td></tr>
-<tr><td>what did I watch yesterday</td><td>Looks through your chats and open tabs, by date, and shows what it found.</td></tr>
-<tr><td>go back to the video I had open</td><td>Finds the tab and resumes it where you left it.</td></tr>
-<tr><td>new space called Study</td><td>Makes a space and moves the conversation into it.</td></tr>
-<tr><td>I am done with the news tab</td><td>Finishes that tab (the only way a tab ends).</td></tr>
-<tr><td>night palette, show my downloads</td><td>Changes the palette; opens the downloads.</td></tr>
-</tbody>
-</table>
-<p class="fine">When a sentence is unclear, Iris asks one question instead of guessing. Iris keeps no page history: what it can recall is your own chats and the tabs that are open.</p>
+<section id="look"><div class="wrap">
+<h2>Monochrome. Light. One colour.</h2>
+<p class="sub">Greys carry the interface. One accent marks what is active and what is moving: purple, unless you pick another. Menus are frosted; where your desktop blurs behind windows, so does Iris.</p>
+<div class="buttons" style="justify-content:flex-start;margin:-14px 0 30px">
+<button class="btn quiet" data-pick="purple" style="color:#7c3aed">Purple</button><button class="btn quiet" data-pick="blue" style="color:#2563eb">Blue</button><button class="btn quiet" data-pick="teal" style="color:#0d9488">Teal</button><button class="btn quiet" data-pick="rose" style="color:#e11d48">Rose</button><button class="btn quiet" data-pick="graphite" style="color:#3f3f46">Graphite</button>
 </div>
-</section>
+<div class="gallery">
+""" & figure("start.png", "New tab", "Search, or one of the sites you open most.") &
+    figure("containers.png", "Containers", "Brave's four to start with, temporary ones, a private tab, your own.") &
+    figure("shields.png", "Shields", "What was blocked on this page, by which engine, and a switch for the site.") &
+    figure("side.png", "Tabs at the side", "The same tabs, as a list beside the page.") &
+    figure("settings.png", "Your accent", "Seven solid colours; the details and the motion follow.") &
+    figure("private.png", "Private", "A tab like the others that forgets everything.") &
+    """</div>
+</div></section>
 
-<section class="s" id="think">
-<h2><b>Γ</b>How it thinks</h2>
-<div>
-<h3>Four stages, and the last one can say no.</h3>
-<div class="cols">
-<div><h3>Recall</h3><p>Your chats and tabs are searched with BM25, with their dates: "last week" and "3 days ago" mean what they say.</p></div>
-<div><h3>Plan</h3><p>A small local model (FunctionGemma) turns the sentence into tool calls. Without the model file, plain rules do it.</p></div>
-<div><h3>Check and repair</h3><p>Each call must fit its schema and what is true: the tab exists, the name is unique, the address opens. If not, the plan is repaired, up to three times, with the reason.</p></div>
+<section id="made"><div class="wrap">
+<h2>How it is made</h2>
+<p class="sub">Iris shows the engine's pages inside its own window: the engine draws into a private compositor, Iris shows what it draws, and everything else goes over one socket.</p>
+<div class="stack">
+<div class="lang rise"><b>Odin</b><span>The interface: tabs, toolbar, menus, the new-tab page. Its own Wayland client and OpenGL renderer; no GTK, no X11.</span></div>
+<div class="lang rise"><b>C++ (Falkon)</b><span>iris-engine: Falkon's library, kept as an engine, on Qt WebEngine.</span></div>
+<div class="lang rise"><b>Rust</b><span>The core: Brave's adblock-rust, and the store of containers, Shields and history.</span></div>
+<div class="lang rise"><b>Nim</b><span>The build, the checks between the languages, and this website.</span></div>
+<div class="lang rise"><b>Clojure</b><span>The design tokens: one file of colours and sizes, made into the app's and the site's.</span></div>
 </div>
-<p class="fine">The model is optional and runs on your computer. Voice is optional too (see below); embeddings are not built yet.</p>
-</div>
-</section>
+</div></section>
 
-<section class="s" id="rest">
-<h2><b>Δ</b>Tabs</h2>
-<div>
-<h3>Leaving a page does not close it.</h3>
-<p>A tab stays until you finish it, and every tab stays awake. Your tabs are a list at the left of the page (pinned first), which folds to a strip in a narrow window. Tabs do not sleep yet.</p>
-</div>
-</section>
-
-<section class="s" id="privacy">
-<h2><b>Ε</b>Privacy</h2>
-<div>
-<ul class="plain">
-<li><strong>Ads and trackers are blocked</strong> in Firefox, through a small add-on Iris installs, with Brave's adblock-rust and uBlock Origin's lists, before a request leaves.</li>
-<li><strong>No history, no bookmarks, no add-ons of yours.</strong> The one thing Iris keeps is your chats, in one file on your computer.</li>
-<li><strong>No account, no telemetry.</strong> The only thing Iris asks GitHub for is the newest release, once a day. <a href="""" & Repo & """/blob/main/PRIVACY.md">The privacy page</a> says the rest.</li>
-</ul>
-</div>
-</section>
-
-<section class="s" id="install">
-<h2><b>Ϛ</b>Install</h2>
-<div>
-<h3>Linux, as a Flatpak.</h3>
-<p>Download <code>Iris-Cef-x86_64.flatpak</code> from the newest release on the <a href="""" & Repo & """/releases">releases page</a>, then:</p>
+<section id="install"><div class="wrap">
+<h2>Install</h2>
+<p class="sub">Linux, on Wayland. Download <code>Iris-Cef-x86_64.flatpak</code> from the newest release, then:</p>
+<div class="install">
 <pre><code>flatpak install --user Iris-Cef-x86_64.flatpak
 flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
-<p class="fine">It needs the GNOME 50 runtime and a Wayland session. There is no X11 and no GTK. <a href="docs/index.html#build">Build it from source</a>, or read <a href="docs/index.html">the docs</a>.</p>
+<pre><code># or build it yourself
+git clone """ & Repo & """.git
+cd Iris-Browser
+nim r linux/build.nim release</code></pre>
 </div>
-</section>
-
-""" & footer("", "<span>Portrait animation: p5.js, LGPL-2.1.</span>\n") & "</main>\n" & P5Scripts
-  page("Iris: a browser you talk to",
-       "Iris is a chat-style browser for Linux. Say where to go or what to find; Iris plans it, checks it, and does it. Odin, Wayland and Firefox, drawn in characters.",
-       "", "", b)
+<div class="buttons" style="justify-content:flex-start;margin-top:18px"><a class="btn primary" href="""" & Releases & """">Releases</a><a class="btn quiet" href="docs/index.html">Read the docs</a></div>
+</div></section>
+</main>
+"""
+  b.add footer("")
+  page("Iris: a quiet browser, with Falkon underneath", "A light, monochrome browser for Linux on Falkon's engine: containers, temporary and private containers, two ad blockers, split view.", "", "", b)
 
 proc docs(): string =
   var b = header("../", "docs")
-  b.add """
-<div class="wrap docs">
-<nav aria-label="On this page">
-<p>On this page</p>
-<a href="#install">Install</a>
-<a href="#chat">The chat</a>
-<a href="#say">Say it</a>
-<a href="#think">How it thinks</a>
-<a href="#model">The model</a>
-<a href="#spaces">Spaces</a>
-<a href="#rest">Tabs</a>
-<a href="#dates">Dates</a>
-<a href="#shields">Shields</a>
-<a href="#look">The look</a>
-<a href="#build">Build</a>
-<a href="#trouble">When something is wrong</a>
-</nav>
-
-<main id="main" class="prose">
+  b.add """<main class="doc">
 <h1>Docs</h1>
-<p>Iris is a browser for Linux made of characters: Odin, Wayland and Firefox, with no GTK and no X11. Its core is Rust, its tools are Mojo and Nim. These pages say how to install it, how its chat works, and how to build it.</p>
+<p>Everything Iris does, briefly.</p>
 
-<h2 id="install"><span class="l">Α</span>Install</h2>
-<p>Download <code>Iris-Cef-x86_64.flatpak</code> from the newest release on the <a href=""" & "\"" & Repo & """/releases">releases page</a>:</p>
-<pre><code>flatpak install --user Iris-Cef-x86_64.flatpak
-flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
-<p>The file name and the app id keep the first engine's name so that installed copies find their updates. It carries Firefox and a private copy of sway, which Iris runs and ends with itself. It needs the GNOME 50 runtime and a Wayland session. Once a day Iris asks GitHub for the newest release and tells you when there is one; it never installs anything by itself. On niri 26.04 and newer the blur behind the window comes on by itself.</p>
+<h2>Tabs and the address bar</h2>
+<p>Type an address or a search; Enter opens what you typed, and the arrow keys pick a page from your history instead. Searches go to Google's AI Mode unless you choose another engine in the menu. Right-click a tab for its menu (reload, duplicate, mute, split, move to a container, close); middle-click closes it. Right-click <b>+</b> for a new tab in a container.</p>
 
-<h2 id="chat"><span class="l">Β</span>The chat</h2>
-<p>A new tab opens a conversation. What you type goes on the right. What Iris does comes back as a few steps, and what it found as a card with one button: <strong>Open</strong>, or <strong>Resume</strong> for a tab that was resting. A page has its own header with <code>[&lt;] [&gt;] [↻]</code>, <code>[DONE]</code> (finish this tab) and <code>[CHAT]</code> (back to the conversation).</p>
-<p>Messages carry the time they were sent, and a line marks each new day. The input is at the foot of the window, with <code>SEND</code>, the palette button and the downloads button beside it. Above it is the strip of spaces.</p>
-
-<h2 id="say"><span class="l">Γ</span>Say it</h2>
-<p>There are no slash commands. Write what you want. These are the things Iris can do, and a few ways to ask for each:</p>
-<table>
-<thead><tr><th>Tool</th><th>You might say</th></tr></thead>
-<tbody>
-<tr><td>open a page</td><td><code>open odin-lang.org</code>, <code>go to github.com</code>, or just the address.</td></tr>
-<tr><td>search the web</td><td><code>search rust borrow checker</code>, <code>look up wayland protocols</code>.</td></tr>
-<tr><td>search YouTube</td><td><code>youtube lofi beats</code>, <code>find odin talks on youtube</code>.</td></tr>
-<tr><td>recall</td><td><code>what did I watch yesterday</code>, <code>that article about rust from last week</code>.</td></tr>
-<tr><td>open a tab again</td><td><code>go back to the rust tab</code>, <code>resume the video</code>.</td></tr>
-<tr><td>finish a tab</td><td><code>I am done with the news tab</code>.</td></tr>
-<tr><td>new space</td><td><code>new space called Study</code>.</td></tr>
-<tr><td>switch space</td><td><code>switch to Work</code>.</td></tr>
-<tr><td>downloads</td><td><code>show my downloads</code>.</td></tr>
-<tr><td>palette</td><td><code>night palette</code>, <code>next palette</code>.</td></tr>
-</tbody>
-</table>
-<p>A sentence with several parts becomes several steps: <code>find odin on youtube and then search odin-lang docs</code>.</p>
-
-<h2 id="think"><span class="l">Δ</span>How it thinks</h2>
-<p>Every sentence goes through the same four stages. Each is shown as a step in the chat when something interesting happened in it.</p>
-<ol>
-<li><strong>Recall.</strong> Your chats and your tabs are indexed in memory and searched with BM25 (k1 1.2, b 0.75). Words like <em>video</em> or <em>music</em> widen the query to the kinds of site they mean, and the dates in the sentence narrow it. A private space is searched only from inside it.</li>
-<li><strong>Plan.</strong> The planner turns the sentence and what recall found into a list of tool calls. With a FunctionGemma model installed it plans; otherwise a rules planner does.</li>
-<li><strong>Check.</strong> Each call must match its schema (required arguments, types), and the plan is run on a copy of the world: a tab to finish must exist, a name must point at one thing, an address must be one Iris will open.</li>
-<li><strong>Repair.</strong> A plan that fails the check is repaired with the reason, up to three tries, and the next planner is given the failure. If it still fails, Iris says what it could not do and asks one question.</li>
-</ol>
-<p>The ontology behind the check is small and explicit: a site is a video, music, call, chat, search or reference site; a tab is start, live or resting; video, music and calls play media. The rules that follow from it (a media tab ends when you leave it; a private space is not indexed from outside) are code you can read in <code>linux/src/world.odin</code>.</p>
-
-<h2 id="model"><span class="l">Ε</span>The model</h2>
-<p>The planner can use FunctionGemma 270M through llama.cpp. Iris does not ship the weights.</p>
+<h2>Containers</h2>
+<p>A container keeps its own cookies, storage, cache and sign-ins. Iris starts with Personal, Work, Social and School, as Brave does; add your own from the menu (<b>New container</b>), and each gets the next colour of the palette. A tab shows its container as a line of its colour, and as a chip at the start of the address bar.</p>
 <ul>
-<li>Put <code>functiongemma-270m-it-Q8_0.gguf</code> in the <code>models</code> folder of Iris's data folder, or set <code>IRIS_MODEL</code> to its path.</li>
-<li>Iris runs llama.cpp's <code>llama-completion</code> (an older build has only <code>llama-cli</code>, which Iris tries next) from your path, or the program in <code>IRIS_LLAMA</code>, with the temperature at 0. It keeps what the model worked out for the tool list in a cache file of about 12 MB in its cache folder, so a plan takes about a second.</li>
-<li>Without the file, the rules planner runs and the chat says so in the PLAN step.</li>
+<li><b>Temporary containers</b> are made on the spot and go, with everything they kept, when their last tab closes.</li>
+<li><b>Private</b> is a container too: it keeps nothing on disk and records no history. There are no private windows.</li>
+<li>A link can be opened in any container from the page's right-click menu.</li>
 </ul>
-<p>Whatever the model plans is checked like any other plan. Embeddings for recall (potion-base) are not built yet.</p>
 
-<h3 id="voice">Voice</h3>
-<p>Optional, local, off until you use it. Beside the input are a mic and a speaker.</p>
-<ul>
-<li>Hold the mic and speak; let go, and what Moonshine (tiny, streaming) heard goes into the input. You read it and send it: it never runs by itself. A tap keeps it listening until the next tap.</li>
-<li>The speaker reads each reply of Iris aloud, with Kokoro (82M). Esc stops it.</li>
-<li>Without the models the buttons say how to install them: <code>nim r tools/voice_models.nim</code> fetches about 180 MB into <code>models/voice</code> in the data folder. Iris itself downloads nothing.</li>
-<li>Both models run on your computer. Nothing is sent anywhere.</li>
+<h2>Shields</h2>
+<p>Two engines block together: Falkon's AdBlock with EasyList and EasyPrivacy, and Brave's adblock-rust with uBlock Origin's lists (filters, privacy, badware, quick fixes, unbreak; at <b>Aggressive</b> the cookie-notice and annoyance lists too). The shield in the address bar shows how many requests were blocked on the page and by which engine, and turns Shields off for that site (the page reloads). The level for every other site is in the same panel.</p>
+
+<h2>Split view</h2>
+<p><kbd>Ctrl</kbd> <kbd>\</kbd>, or the split button, shows another tab beside the current one; they may be in different containers. Click a page to give it the keyboard; drag the line between them to share the width.</p>
+
+<h2>Keys</h2>
+<ul class="keys">
+<li><span>New tab</span><span><kbd>Ctrl</kbd> <kbd>T</kbd></span></li>
+<li><span>Reopen closed tab</span><span><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>T</kbd></span></li>
+<li><span>New private tab</span><span><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd></span></li>
+<li><span>New temporary container</span><span><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd></span></li>
+<li><span>Close tab</span><span><kbd>Ctrl</kbd> <kbd>W</kbd></span></li>
+<li><span>Address bar</span><span><kbd>Ctrl</kbd> <kbd>L</kbd> or <kbd>F6</kbd></span></li>
+<li><span>Find in page</span><span><kbd>Ctrl</kbd> <kbd>F</kbd></span></li>
+<li><span>Reload (bypass cache)</span><span><kbd>Ctrl</kbd> <kbd>R</kbd> (<kbd>Shift</kbd>)</span></li>
+<li><span>Back, forward</span><span><kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd></span></li>
+<li><span>Next, previous tab</span><span><kbd>Ctrl</kbd> <kbd>Tab</kbd></span></li>
+<li><span>Tab 1 to 8, last</span><span><kbd>Ctrl</kbd> <kbd>1</kbd> to <kbd>9</kbd></span></li>
+<li><span>Zoom</span><span><kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></span></li>
+<li><span>Split view</span><span><kbd>Ctrl</kbd> <kbd>\</kbd></span></li>
+<li><span>Save page, view source</span><span><kbd>Ctrl</kbd> <kbd>S</kbd>, <kbd>Ctrl</kbd> <kbd>U</kbd></span></li>
+<li><span>Full screen</span><span><kbd>F11</kbd></span></li>
 </ul>
-<p>CI checks it with the real models: a recorded voice is heard, Kokoro's speech is sound and the right length, and it works with the network cut off. Nobody has yet tried it with a real microphone and speakers. English only.</p>
 
-<h2 id="spaces"><span class="l">Ζ</span>Spaces</h2>
-<p>A space is a world apart: its tabs, cookies, storage, cache and sign-ins are its own. The strip above the input lists them; <code>+ SPACE</code> makes one, and there is no limit. Opening a space's dropdown shows its tabs (A) and its chats (B). The space of the conversation decides where a page opens. <strong>Private</strong> keeps nothing once its last tab is finished. There is no close button on a tab or a chat: a tab ends when you say so, and a chat stays.</p>
+<h2>What is kept, and where</h2>
+<p>Iris keeps its containers, the sites where Shields are off, your history and the open tabs in one SQLite file in its data folder, readable by you alone. The engine keeps each container's cookies and storage in its own folder. Private and temporary containers keep nothing on disk. Iris asks GitHub once after it starts whether there is a newer release; that is all it sends anywhere on its own. See <a href="""" & Repo & """/blob/main/PRIVACY.md">PRIVACY.md</a>.</p>
 
-<h2 id="rest"><span class="l">Η</span>Tabs</h2>
-<p>Leaving a page does not close it: a tab stays in its space until you finish it, and it keeps running. When a page is in front, the tabs of its space are a list at its left: pinned ones first, one row each with the site's letter, a close button and a pin; <strong>New tab</strong> is the last row. At 100 characters of width or more the list is open, in a narrower window it is a strip, and the button at its top flips that for the window. Tabs do not rest yet: each one keeps the memory of its page.</p>
-
-<h2 id="dates"><span class="l">Θ</span>Dates</h2>
-<p>Every message, tab and chat has a time. The chat shows a separator for each day (TODAY, YESTERDAY, WED 25 NOV, 25 NOV 2025) and the time of each message. Sentences can use them: <code>yesterday</code>, <code>last week</code>, <code>3 days ago</code>, a weekday. Dates are read in your time zone.</p>
-
-<h2 id="shields"><span class="l">Ι</span>Shields</h2>
-<p>Ads and trackers are blocked inside the engine, with Brave's adblock-rust and uBlock Origin's lists. Cookie banners are hidden, tracking parameters are stripped from links, and http addresses are tried over https first. <code>[SHIELD]</code> on a page turns the shield off for that site, or back on. Iris keeps no page history and no bookmarks, and has no add-ons.</p>
-
-<h2 id="look"><span class="l">Κ</span>The look</h2>
-<p>The window is a grid of characters on a Swiss layout: a label column beside a content column, hairline rules, lettered steps. It is light by default (Sanguine: cream, crimson and gold). The palette button goes to Sanguine night and on through the other palettes.</p>
-
-<h2 id="build"><span class="l">Λ</span>Build</h2>
-<p>You need Odin (dev-2026-11 or newer), a C compiler to link with, Rust (cargo, for the core in <code>core/</code>), Nim (for the build programs), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, and a Firefox (or Zen) and sway to run against.</p>
-<pre><code>nim r linux/build.nim check-types   # type-check, no libraries needed
-nim r linux/build.nim test          # the tests
-nim r linux/build.nim               # a quick build to work on
-nim r linux/build.nim release       # the optimised build
-linux/iris</code></pre>
-<p>Or the Flatpak, as CI builds it:</p>
-<pre><code>flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml</code></pre>
-<p><code>iris --render-check frame.ppm</code> draws the interface off screen into image files, with no window, and checks that it answers clicks and keys.</p>
-<p>The repository holds four languages. <strong>Odin</strong>: the browser, the shell and the terminal. <strong>Rust</strong>: the core (ad blocking and the chat store). <strong>Nim</strong>: the build and release programs, the binding generators, the ABI checks, the Firefox updater and this website. <strong>Mojo</strong>: the format-string check.</p>
-
-<h2 id="trouble"><span class="l">Μ</span>When something is wrong</h2>
-<ul>
-<li><strong>Iris closed on its own.</strong> <code>crash.log</code> in the data folder says how every run ended, and why.</li>
-<li><strong>It uses a lot of processor.</strong> Run <code>iris --perf</code> (or set <code>IRIS_PERF=1</code>): every five seconds it prints the frames per second, whether the GPU or the CPU draws, and the processor use.</li>
-<li><strong>Protected video does not play.</strong> Iris no longer borrows another browser's Widevine module. Firefox's own switch for it is on only on a machine with a GPU, and is not tested; without it, DRM video stays off.</li>
-<li><strong>Anything else:</strong> <a href="""" & Repo & """/issues">open an issue</a>.</li>
-</ul>
-</main>
-</div>
-<div class="wrap">""" & footer("../") & "</div>\n"
-  page("Docs · Iris", "How to install Iris, how its chat plans and checks what you say, and how to build it.", "docs/index.html", "../", b)
-
-proc notFound(): string =
-  var b = header(Base, "")
-  b.add """
-<main class="wrap" style="padding:96px 0">
-<div class="eyebrow">ΙΡΙΣ ΑΓΓΕΛΟΣ</div>
-<h1 class="banner">404</h1>
-<p class="lede">There is no page here. Iris carries messages between worlds, but not to this address.</p>
-<div class="cta"><a class="btn solid" href="""" & Base & """">Home</a><a class="btn" href="""" & Base & """docs/">Docs</a></div>
+<h2>Building</h2>
+<pre><code>nim r linux/build.nim          # the core, the engine and the interface
+nim r linux/build.nim test     # the tests
+nim r linux/build.nim tokens   # design/tokens.edn into Odin and CSS (Babashka)
+flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml</code></pre>
 </main>
 """
-  page("Not found · Iris", "This page does not exist.", "404.html", Base, b)
+  b.add footer("../")
+  page("Iris: docs", "How Iris works: containers, Shields, split view, keys, what is kept.", "docs/", "../", b)
+
+proc notFound(): string =
+  var b = header("/Iris-Browser/", "")
+  b.add "<main class=\"doc\" style=\"text-align:center\"><h1>Not here</h1><p>That page does not exist. <a href=\"/Iris-Browser/index.html\">Home</a>.</p></main>\n"
+  b.add footer("/Iris-Browser/")
+  page("Iris: not found", "Not found.", "404.html", "/Iris-Browser/", b)
 
 proc main() =
   let here = currentSourcePath().parentDir
+  let root = here.parentDir
   let outDir = if paramCount() > 0: paramStr(1) else: here / "_site"
-  removeDir outDir
-  createDir outDir / "assets"
   createDir outDir / "docs"
+  createDir outDir / "assets/screens"
   writeFile(outDir / "index.html", home())
   writeFile(outDir / "docs/index.html", docs())
   writeFile(outDir / "404.html", notFound())
-  writeFile(outDir / "style.css", Css)
-  # the one icon: the vector eye in characters that the Flatpak installs
-  copyFile(here.parentDir / "linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg", outDir / "assets/iris.svg")
-  for (src, dst) in [("theme.nim", "site.js"), ("portrait.nim", "portrait.js")]:
-    let code = execCmd("nim js --hints:off --warnings:off -d:release --nimcache:" & quoteShell(getTempDir() / ("iris-site-" & dst)) &
-                       " -o:" & quoteShell(outDir / "assets" / dst) & " " & quoteShell(here / src))
-    if code != 0: quit(src & " did not compile", code)
-    if not fileExists(outDir / "assets" / dst) or getFileSize(outDir / "assets" / dst) == 0:
-      quit(dst & " is missing or empty")
-  echo "site written to ", outDir
+  # the tokens first (made from design/tokens.edn), then the site's own rules
+  writeFile(outDir / "style.css", readFile(here / "tokens.css") & "\n" & Css)
+  writeFile(outDir / "assets/site.js", Js)
+  copyFile(root / "linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg", outDir / "assets/iris.svg")
+  copyFile(root / "linux/resources/fonts/SpaceGrotesk.ttf", outDir / "assets/SpaceGrotesk.ttf")
+  for f in walkFiles(here / "assets/screens/*.png"):
+    copyFile(f, outDir / "assets/screens" / extractFilename(f))
+  echo "site: ", outDir
 
 main()

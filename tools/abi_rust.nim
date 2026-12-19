@@ -1,6 +1,9 @@
 ## The Rust core's exported functions against the Odin bindings of them.
 ##
-##   abi_rust CORE_SRC_DIR BINDINGS.odin
+##   abi_rust CORE_SRC_DIR BINDINGS.odin [ENGINE_HEADER.h]
+##
+## With the engine's header (falkon/iris/iris_core.h), a function the engine
+## calls and Odin does not is checked against that header instead.
 ##
 ## Every `extern "C" fn iris_*` of the Rust sources must be bound in the Odin
 ## file, and every binding must have its function: the same name, the same
@@ -81,9 +84,45 @@ proc rustFns(dir: string): seq[RustFn] =
         if c >= 0: fn.params.add rustKind(p[c + 1 .. ^1])
       result.add fn
 
+proc cKind(t0: string): string =
+  let t = t0.replace("const", "").strip
+  if '*' in t: return "ptr"
+  case t
+  of "bool", "char", "uint8_t", "int8_t": "i1"
+  of "uint16_t", "int16_t": "i2"
+  of "uint32_t", "int32_t", "int", "unsigned": "i4"
+  of "uint64_t", "int64_t", "size_t", "long": "i8"
+  of "float": "f4"
+  of "double": "f8"
+  of "void": "void"
+  else: "?" & t
+
+proc headerFns(path: string): Table[string, RustFn] =
+  ## one-line prototypes: TYPE iris_NAME(PARAMS);
+  for line0 in readFile(path).splitLines:
+    let line = line0.strip
+    let i = line.find("iris_")
+    let open = line.find('(')
+    if i < 0 or open < i or not line.endsWith(");") or line.startsWith("//"): continue
+    var name = line[i ..< open].strip
+    var ret = line[0 ..< i].strip
+    if name.startsWith("*"): name = name[1 .. ^1]
+    if line[i - 1] == '*': ret.add "*"
+    var fn = RustFn(name: name, ret: cKind(ret), file: extractFilename(path))
+    let params = line[open + 1 ..< line.len - 2].strip
+    if params != "void" and params.len > 0:
+      for p in params.split(','):
+        let q = p.strip
+        # the type is everything before the last word (the name)
+        var cut = q.len - 1
+        while cut >= 0 and (q[cut].isAlphaNumeric or q[cut] == '_'): dec cut
+        fn.params.add cKind(q[0 .. cut])
+    result[name] = fn
+
 proc main() =
   let a = commandLineParams()
-  if a.len != 2: quit("usage: abi_rust CORE_SRC_DIR BINDINGS.odin", 2)
+  if a.len notin [2, 3]: quit("usage: abi_rust CORE_SRC_DIR BINDINGS.odin [ENGINE_HEADER.h]", 2)
+  let header = if a.len == 3: headerFns(a[2]) else: initTable[string, RustFn]()
   var o = Odin()
   o.readFile a[1]
   let rs = rustFns(a[0])
@@ -93,8 +132,13 @@ proc main() =
   var exported: Table[string, RustFn]
   for f in rs: exported[f.name] = f
   for f in rs:
+    if f.name in header:
+      let h = header[f.name]
+      if h.params != f.params or h.ret != f.ret:
+        problems.add f.name & ": Rust (" & f.params.join(", ") & ") -> " & f.ret & ", header (" & h.params.join(", ") & ") -> " & h.ret
     if f.name notin bound:
-      problems.add f.file & ": " & f.name & " is exported but not bound in " & extractFilename(a[1])
+      if f.name notin header:
+        problems.add f.file & ": " & f.name & " is exported but bound neither in " & extractFilename(a[1]) & (if a.len == 3: " nor in " & extractFilename(a[2]) else: "")
       continue
     let p = bound[f.name]
     if p.params.len != f.params.len:
@@ -108,6 +152,8 @@ proc main() =
   for p in o.procs:
     if p.cname.startsWith("iris_") and p.cname notin exported:
       problems.add p.cname & " is bound in Odin but Rust does not export it"
+  for name in header.keys:
+    if name notin exported: problems.add name & " is in the engine's header but Rust does not export it"
   if problems.len > 0:
     echo "Rust/Odin ABI: ", problems.len, " problem(s):"
     for p in problems: echo "  ", p

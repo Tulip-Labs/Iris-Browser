@@ -1,81 +1,57 @@
 <p align="center">
-  <img src="linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg" width="128" alt="Iris: her eye, in characters">
+  <img src="linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg" width="112" alt="Iris">
 </p>
 
 <h1 align="center">Iris</h1>
 
-<p align="center"><i>ΙΡΙΣ ΑΓΓΕΛΟΣ: Iris, the messenger of the gods, who carries words between worlds.</i></p>
-
 <p align="center">
-  <b>A browser you talk to.</b><br>
-  Say what you want, and Iris carries it to the web.<br>
-  Linux. Odin, Wayland and Firefox. No GTK, no X11. Drawn in characters.
+  <b>A quiet browser. Falkon underneath.</b><br>
+  Light and monochrome, with containers, two ad blockers and split view.<br>
+  Linux and Wayland. Odin, Rust, Nim and Falkon's engine.
 </p>
 
 <p align="center">
-  <img alt="Odin" src="https://img.shields.io/badge/Odin-dev--2026--11-3882D2?style=flat-square">
-  <img alt="Firefox" src="https://img.shields.io/badge/Firefox-161-FF7139?style=flat-square">
-  <img alt="Wayland" src="https://img.shields.io/badge/Wayland-native-FFBC00?style=flat-square&logo=wayland&logoColor=black">
-  <img alt="License: GPL 3.0" src="https://img.shields.io/badge/license-GPL%203.0-6B7280?style=flat-square">
+  <img alt="Falkon engine" src="https://img.shields.io/badge/engine-Falkon%20%2F%20Qt%20WebEngine-7c3aed?style=flat-square">
+  <img alt="Odin" src="https://img.shields.io/badge/Odin-dev--2026--11-3f3f46?style=flat-square">
+  <img alt="Wayland" src="https://img.shields.io/badge/Wayland-native-3f3f46?style=flat-square">
+  <img alt="License: GPL 3.0" src="https://img.shields.io/badge/license-GPL%203.0-3f3f46?style=flat-square">
 </p>
 
 <p align="center">
   <a href="https://tulip-labs.github.io/Iris-Browser/">Website</a> ·
   <a href="#what-it-is">What it is</a> ·
-  <a href="#how-a-sentence-becomes-things-done">The harness</a> ·
   <a href="#install">Install</a> ·
   <a href="#build">Build</a> ·
   <a href="#how-it-is-made">How it is made</a>
 </p>
 
-```
-┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐
-│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘│ ┌┘
-```
+<p align="center">
+  <img src="site/assets/screens/split.png" width="880" alt="Iris with two pages side by side, one in the Work container">
+</p>
 
 ## What it is
 
-Iris is one window and one conversation. Your spaces sit in a strip above the input; open one and its tabs and chats drop down as a list. Type below what you want, and Iris answers with a short chain of steps. There is no tab strip and no address bar. When a page is in front, your tabs are a list at its left (a Zen-style sidebar: pinned first, one row per tab); it folds to a strip in a narrow window. Beside the input are four buttons: the mic and the speaker (voice, off until you use it), the palette and the downloads.
+Iris is used like Falkon: tabs, an address bar, back and forward. Its pages run in **iris-engine**, a fork of KDE's Falkon kept as an engine only (Qt WebEngine, Chromium); its interface is its own, drawn in Odin.
 
-- **Spaces are dropdowns.** Each space holds its tabs and its chats, with no limit on how many spaces you make. Each has its own cookies, storage, cache and sign-ins. Private keeps nothing.
-- **Tabs stay until you finish them.** A tab you leave is not closed, and every tab stays awake (resting tabs is not done yet).
-- **Models do the work, not slash commands.** What you type is turned into calls of a small tool table (open a page, search, resume or finish a tab, make or switch a space, recall, show downloads, change the palette). See [How a sentence becomes things done](#how-a-sentence-becomes-things-done).
-- **A library on your computer.** Chats are kept in one local SQLite file and searched with FTS5. Nothing leaves your machine.
-- **Shields built in.** Ads and trackers are blocked (Brave's adblock-rust and uBlock Origin's lists, applied to Firefox through a small add-on and Iris's Rust bridge), cookie banners are hidden, tracking parameters are stripped and http is tried over https first.
-- **In characters.** The whole interface is a grid of characters on a Swiss layout, in cream, crimson and gold by day and black, crimson and gold by night. Her eye, in few characters, is the icon. It scales from a wide screen to a phone-sized window.
-- **No account, no telemetry.** Once a day Iris asks GitHub for the newest release; that is all. See [PRIVACY.md](PRIVACY.md).
+- **Containers.** Personal, Work, Social and School to start with, as in Brave. Each keeps its own cookies, storage and sign-ins, and shows its colour on the tab and in the address bar. Make your own, move a tab to another, open a link in one.
+- **Temporary containers.** A fresh container in one click (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd>). It goes, with everything it kept, when its last tab closes.
+- **Private is a container.** There are no private windows: a private tab (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd>) sits among the others and keeps nothing on disk, not even history.
+- **Shields, two engines.** Falkon's AdBlock (EasyList, EasyPrivacy) and Brave's adblock-rust (uBlock Origin's lists) block together. The shield in the address bar counts what each blocked and turns them off for the sites you choose; Standard, Aggressive or Off for the rest.
+- **Split view.** Two tabs side by side, from different containers too (<kbd>Ctrl</kbd> <kbd>\\</kbd>). Drag the line between them.
+- **Tabs on top or at the side.**
+- **Searches in Google's AI Mode** by default; Google, DuckDuckGo, Brave Search or Startpage in the menu.
+- **The look.** Monochrome and light, frosted menus, mica where the desktop blurs behind windows, small animations in one accent: purple, or blue, teal, green, amber, rose or graphite. Space Grotesk.
 
-Also: Reader for articles and downloads.
+<p align="center">
+  <img src="site/assets/screens/containers.png" width="430" alt="The new-tab menu: containers, a temporary container, a private tab">
+  <img src="site/assets/screens/shields.png" width="430" alt="Shields: what was blocked on this page, by which engine">
+</p>
+<p align="center">
+  <img src="site/assets/screens/side.png" width="430" alt="Tabs at the side">
+  <img src="site/assets/screens/settings.png" width="430" alt="The menu: accent, tabs, search engine, containers">
+</p>
 
-## How a sentence becomes things done
-
-```
- sentence
-    |
- RECALL   chats and open tabs that bear on it, by topic and by date (BM25; embeddings when installed)
-    |
- PLAN     FunctionGemma, a 270M model run through llama.cpp, if its file is installed;
-    |     otherwise plain rules
- CHECK    the plan runs on a copy of the world: calls must be well formed, name things that
-    |     exist, and agree with the calls before them (the ontology and its rules)
- REPAIR   a plan that fails is not run; the planner is told which rule said no, and tries again
-    |
-  run     what reaches the browser has passed the same rules, whoever wrote it
-```
-
-Dates are first class: "yesterday", "last week" and "in March" become a span that RECALL filters on. The whole path is plain data and runs, and is tested, with no window.
-
-What is not done yet: the FunctionGemma weights are not shipped (put the `.gguf` in `models/` in the data folder, or set `IRIS_MODEL`), so without them the rules plan. Measured on 36 sentences (`.github/workflows/fgemma.yml`), the untuned 270M model gets the first call right 21 times and the rules 27; the check and the rules behind it catch most of the rest, not all. Embeddings (potion-base-8M, put its folder in `models/` in the data folder) are written and tested against the reference library, but not shipped; without the files recall is BM25 only. Voice (Moonshine in, Kokoro out) is written and tested, off until you use it, and its models are not shipped (see Voice).
-
-## Voice
-
-Optional, local, and off until you use it. Hold the mic beside the input and speak; let go, and what Moonshine (tiny, streaming, English) heard goes into the input, for you to read and send (it never runs by itself). A quick tap keeps it listening until the next tap; Esc drops it. The speaker button reads Iris's reply aloud with Kokoro (82M, the voice af_heart) while it is on; Esc stops a reply.
-
-Nothing is shipped or fetched by Iris. Without the models, the buttons only say how to install them; with them, the mic and speakers are opened through the sound server's `libpulse-simple` (PulseAudio or PipeWire; the Flatpak's `--socket=pulseaudio` is all it needs), and both models run on your computer through Moonshine Voice's library, loaded with `dlopen` the first time you press a button. Nothing about it touches the network.
-
-    nim r tools/voice_models.nim      # about 180 MB, into models/voice in the data folder (needs curl and tar)
-
-What is true: CI (`.github/workflows/voice.yml`) downloads the models, hears a real recording and a sentence Kokoro says, checks the speech is sound and of a sensible length, plays it through a PulseAudio null sink and hears it come back through the sink's monitor, and does the same with the network cut off. What is not: nobody has yet spoken into a real microphone or heard the speakers answer; accents, noise and latency on real hardware are untested. Voice is English only.
+No account, no telemetry. Iris asks GitHub for its newest release once after it starts; that is all it sends on its own. See [PRIVACY.md](PRIVACY.md).
 
 ## Install
 
@@ -84,69 +60,61 @@ Download `Iris-Cef-x86_64.flatpak` from the newest release on the [releases](htt
     flatpak install --user Iris-Cef-x86_64.flatpak
     flatpak run io.github.tulip_labs.Iris.Cef
 
-The file name, the app id and the `cef-v` release tags keep the name of the first engine so that copies already installed find their updates; they will change only when the owner decides. The Flatpak carries Firefox, a private copy of sway and Iris. It needs the GNOME 50 runtime and a Wayland session. On niri 26.04 and newer the blur behind the window comes on by itself.
+It needs a Wayland session and the KDE 6.10 runtime with the Qt WebEngine BaseApp (Flathub installs them). Chromium's sandbox stays on inside the Flatpak: the BaseApp starts its render processes as sandboxed Flatpak subprocesses, so no zypak is needed. On niri and other compositors with background blur, the window is translucent.
 
-Iris runs the browser as a hidden client of a private compositor (a headless sway that Iris starts and ends with itself), shows what that draws inside its own window, sends it your keys and mouse, and controls it over Marionette. Zen works the same way: set `IRIS_GECKO_BIN` to its binary. Without the Flatpak, Iris looks for `firefox` or `zen` and `sway` on the path.
+The file name, the app id and the `cef-v` release tags keep their first names so that copies already installed find their updates.
+
+## Keys
+
+| | |
+|---|---|
+| New tab, reopen closed | <kbd>Ctrl</kbd> <kbd>T</kbd>, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>T</kbd> |
+| Private tab, temporary container | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd>, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd> |
+| Close tab | <kbd>Ctrl</kbd> <kbd>W</kbd> |
+| Address bar, find | <kbd>Ctrl</kbd> <kbd>L</kbd>, <kbd>Ctrl</kbd> <kbd>F</kbd> |
+| Split view | <kbd>Ctrl</kbd> <kbd>\\</kbd> |
+| Back, forward | <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> |
+| Next tab, tab 1 to 8 | <kbd>Ctrl</kbd> <kbd>Tab</kbd>, <kbd>Ctrl</kbd> <kbd>1</kbd>..<kbd>8</kbd> |
+| Zoom | <kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> |
 
 ## Build
 
-You need Odin (dev-2026-11 or newer), a C compiler to link with (clang, or gcc through `ODIN_CLANG_PATH`), Rust (cargo, for Iris's core in `core/`), the development files of libsoup 3, HarfBuzz, fontconfig, Wayland, xkbcommon, EGL and GLES, a Firefox (or Zen) and sway to run it against.
+You need Odin (dev-2026-11 or newer), Nim 2, Rust, CMake and Ninja, extra-cmake-modules 6, Qt 6.4 or newer with WebEngine and Wayland, and the development files of Wayland, xkbcommon, EGL, GLES, HarfBuzz and fontconfig. At run time, sway.
 
-You also need Nim 2 (every script in the repository is Nim; Mojo checks the brace style). Odin, Rust, Nim and Mojo are the only languages here.
-
-    nim r linux/build.nim check-types   # type-check, no libraries needed
-    nim r linux/build.nim test          # the tests
-    nim r linux/build.nim check         # every C binding and the Rust/Odin ABI against the real headers
-    nim r linux/build.nim               # a quick build to work on
-    nim r linux/build.nim release       # the optimised build, as the Flatpak ships it
-    linux/iris
+    nim r linux/build.nim              # the core, the engine and the interface
+    nim r linux/build.nim test         # the Odin and Rust tests
+    nim r linux/build.nim check        # every C binding, and the core's ABI, against the real headers
+    nim r linux/build.nim tokens       # design/tokens.edn into Odin and CSS (Babashka)
+    IRIS_ENGINE_BIN=falkon/build/bin/iris-engine linux/iris
 
 Or the Flatpak, as CI builds it:
 
     flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml
 
-`iris --render-check frame.ppm` draws the interface off screen into image files, with no window, and checks that it answers clicks and keys. `iris --perf` prints frames per second and processor use every five seconds; `crash.log` in the data folder says how every run ended.
-
 ## How it is made
 
 ```
-linux/                      Iris for Linux (Odin; no GTK, no X11)
-  build.nim                 builds, tests and checks (also: tools, gen, bind, shield, install)
-  voice/                    voice, with no window in it: the ring, WAV, the mic's state,
-                            Moonshine Voice and the sound server through dlopen; voice/check
-                            is what CI runs
-  plat/, wl/                the window: its own Wayland client (xdg-shell, fractional scale,
-                            cursor shapes, background blur), keys, EGL; the protocols as tables
-  src/
-    shell.odin, chat.odin   the interface as a grid of characters; the conversation
-    harness.odin            RECALL, PLAN, CHECK, REPAIR
-    world.odin, tools.odin  the ontology and rules; the tool table and symbolic execution
-    rag.odin, dates.odin    recall by topic and by date
-    fgemma.odin             the local planner (llama.cpp), with the rules as fallback
-    voice.odin              the mic and speaker buttons, the line above the input
-    spaces.odin, tab.odin   spaces and their tabs
-    library.odin            chats and search, through the Rust core
-    tokens.odin, theme.odin the palettes, light and night
-    text.odin, raster.odin  fontconfig, HarfBuzz, DejaVu Sans Mono, one glyph atlas
-    render.odin             the OpenGL ES renderer
-    chrome.odin             menus, dialogs; clicks and keys
-    gecko_*.odin, sidebar.odin
-                            Firefox: the private sway, Marionette, the capture of its
-                            output into the page, input; the tab sidebar
-    shields.odin, rules.odin, shield_match.odin   the lists, turned into rules
-    core_ffi.odin           bindings to the Rust core
-  gecko/                    the browser's preferences, the shared-memory ring, its tests
-  resources/                fonts, the icon, the portrait as data
-core/                       the Rust core behind a flat C interface:
-                            adblock-rust, the chat store (SQLite + FTS5), and ipc_bridge,
-                            which carries Firefox's add-on events and filters to Iris
-tools/                      Nim: bindings generators, ABI checks (Rust to Odin, C headers, Wayland)
-packaging/                  the Flatpak manifest, desktop file, metainfo, release notes
-site/                       the website, written in Nim and built in CI
-shell/                      Iris Shell, a Wayland shell, built apart from Iris for Linux
-terminal/                   Iris Terminal, a clear-glass terminal for niri, built apart from Iris
+ Iris (Odin)                                     iris-engine (C++, Falkon)
+ ┌──────────────────────────────┐   one socket   ┌──────────────────────────────┐
+ │ tabs, toolbar, menus, start  │ ◀── JSON ────▶ │ Falkon's library, no window  │
+ │ page, dialogs; its own       │                │ of its own: profiles per     │
+ │ Wayland client and renderer  │                │ container, AdBlock, Brave's  │
+ │                              │   pixels       │ engine, downloads, passwords │
+ │ shows the page area  ◀───────┼── private ─────┤ draws its pages into a       │
+ │ sends keys and pointer ──────┼── sway ───────▶│ full-screen stage            │
+ └──────────────┬───────────────┘                └──────────────┬───────────────┘
+                └──────────── Rust core (adblock-rust, the store) ┘
 ```
+
+| Folder | Language | What |
+|---|---|---|
+| `linux/` | Odin | the interface: `src/ui*.odin` (drawing and input), `app.odin` (tabs, containers, split view), `engine.odin` (the engine, the private sway, the socket), `nested.odin` (the page's pixels and input), `render.odin` and `text.odin` (OpenGL ES, HarfBuzz) |
+| `falkon/` | C++ | Falkon's library with Iris's changes (`lib/app/enginehooks.h`), and the host process in `falkon/iris/` ([its protocol](falkon/iris/protocol.md)) |
+| `core/` | Rust | adblock-rust behind a flat C interface, and the store (containers, Shields, history in SQLite with FTS5) |
+| `tools/`, `linux/build.nim`, `site/` | Nim | the build, the checks between the languages, the website |
+| `design/` | Clojure | `tokens.edn`, every colour and size; `tokens.clj` writes `linux/src/tokens_gen.odin` and `site/tokens.css` |
+| `packaging/` | | the Flatpak manifest, desktop file, metainfo, release notes |
 
 ## License
 
-GPL 3.0. See [LICENSE](LICENSE), [NOTICE](NOTICE), [PRIVACY.md](PRIVACY.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Inter is OFL 1.1; DejaVu Sans Mono and SQLite are free to embed.
+GPL 3.0. See [LICENSE](LICENSE), [NOTICE](NOTICE), [PRIVACY.md](PRIVACY.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Falkon is GPL-3.0-or-later; Space Grotesk and Inter are OFL 1.1.

@@ -1,3 +1,20 @@
+Iris 5.0.0: a new browser underneath and a new face on top. Iris now runs on Falkon's engine (Qt WebEngine, Chromium) and is used like Falkon: tabs, an address bar, back and forward. Monochrome, light, with purple details.
+
+- **Falkon's engine.** Pages run in iris-engine, a fork of KDE's Falkon kept as an engine only: Qt WebEngine, Falkon's AdBlock, passwords and form filling, downloads. Firefox is gone from Iris.
+- **Containers, built in.** Personal, Work, Social and School to start with, as in Brave, each with its own cookies, storage and sign-ins and its colour on the tab. Make your own, move a tab to another, open a link in one.
+- **Temporary containers.** A fresh container in one click (Ctrl+Shift+E); it and everything it kept go when its last tab closes.
+- **Private is a container now.** No private windows: a private tab (Ctrl+Shift+P) sits among the others and keeps nothing after its last tab closes, not even history.
+- **Shields with two engines.** Falkon's AdBlock (EasyList, EasyPrivacy) and Brave's adblock-rust (uBlock Origin's lists) block together. Turn them off for the sites you choose, from the shield in the address bar; Standard, Aggressive or Off for the rest.
+- **Split view.** Two tabs side by side, from different containers too (Ctrl+\); drag the line between them.
+- **Tabs on top or at the side**, and an accent of your choice: purple, or blue, teal, green, amber, rose, graphite.
+- **A new look.** Monochrome and light, frosted menus, mica where the desktop blurs behind windows, small animations in the accent. Space Grotesk, close to the Anthropic site's type.
+- **Gone:** the chat, the local models and voice, and every ASCII drawing.
+
+**Install**
+- `flatpak install --user --reinstall Iris-Cef-x86_64.flatpak`
+
+---
+
 Iris 4.0.5: a steadier chat when it moves you between spaces, and guardrails on what one sentence can do.
 
 - **Replies stay in the right chat.** Asking Iris to make a new space, or to go to another one, could put its answer into a different chat, and with exactly 8 or 24 chats kept it could crash Iris. The answer is now written in the chat you typed into before Iris takes you to the space, and a page you asked for in the same sentence opens in that space.

@@ -13,3 +13,9 @@ FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 Copies and modified versions must keep this notice and the copyright line
 above (sections 4 and 5 of the License), and modified versions must say
 that they were changed.
+
+falkon/ is Falkon (https://invent.kde.org/network/falkon), copyright David Rosca and the
+KDE community, GPL-3.0-or-later, changed for Iris: Falkon's library runs there as a page
+engine with no window of its own (MainApplication::setEngineMode, app/enginehooks.h), its
+pages may belong to Iris's containers (WebPage(QWebEngineProfile*), attachProfile), and
+its AdBlock asks Iris whether Shields are on for a site. falkon/iris/ is Iris's own.

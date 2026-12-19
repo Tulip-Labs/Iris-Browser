@@ -1,5 +1,5 @@
 # Builds the website on every change to it and looks at it: the compiled scripts are there, the
-# page uses them, and a headless Chrome draws the page at 390, 1024 and 1920 pixels wide. The
+# page uses them, and a headless Chrome draws the pages at 390, 1024 and 1920 pixels wide. The
 # screenshots are kept as a workflow artifact. Nothing is published here (pages.yml does that
 # from main).
 name: Site
@@ -9,7 +9,8 @@ on:
     paths:
       - "site/**"
       - "linux/resources/icons/**"
-      - "linux/resources/ascii-hero-*"
+      - "linux/resources/fonts/**"
+      - "design/**"
       - ".github/workflows/site.yml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

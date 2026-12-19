@@ -3,35 +3,29 @@
 # bundle's file name: copies already installed look for updates by them, and
 # renaming would leave those copies behind. A decision for the owner.
 #
-# What is in it: the Odin app from linux/, Firefox (Mozilla's own release
-# build, unmodified: MPL-2.0) as the page engine, and sway with wlroots (MIT)
-# as the private compositor Iris keeps the browser in. Iris runs the browser
-# hidden, shows what it draws and controls it over Marionette.
+# What is in it: the Odin interface (linux/), Iris's Rust core (core/),
+# iris-engine, Falkon's engine (falkon/: Falkon's library with Iris's patches,
+# GPL 3.0) on Qt WebEngine, and sway with wlroots (MIT) as the private
+# compositor the engine draws into. Iris shows what it draws and talks to it
+# over one socket.
 #
 # Worth knowing, plainly:
-# - Firefox's own content sandbox is on inside the Flatpak: without the user
-#   namespaces a Flatpak does not give, Firefox keeps its seccomp-bpf filter
-#   on every content process (as Mozilla's own Flatpak does), and Flatpak's
-#   sandbox is around all of it. CI loads a page through it (linux.yml).
-# - Firefox is the en-US build. The browser's own words in pages follow the
-#   desktop only for what a page asks; a language pack is not bundled.
-# - Codecs: Firefox plays H.264 and AAC through the system's libavcodec, which
-#   is not in the GNOME runtime. The org.freedesktop.Platform.ffmpeg-full
-#   extension is not added here yet (VP8, VP9, AV1, Opus and Vorbis play).
-# - DRM: Widevine is not shipped. On a machine with a GPU Firefox's own
-#   switch for it is on (it would fetch the module from Google when a site
-#   asks); that path is not tested here.
-# - On a machine with a GPU (a render node) the private compositor and the
-#   browser use it; without one they draw on the CPU (IRIS_GECKO_SOFTWARE).
-#   What is verified is the CPU path in CI; the GPU path is not.
-# - Updates: packaging/firefox.lock holds the Firefox version this manifest
-#   pins, and .github/workflows/firefox-update.yml opens a pull request when
-#   Mozilla releases a newer one (checked against Mozilla's SHA256SUMS).
+# - Qt WebEngine comes from io.qt.qtwebengine.BaseApp. Its Chromium sandbox
+#   works inside Flatpak without zypak: the BaseApp carries the patches that
+#   start Chromium's render processes as sandboxed Flatpak subprocesses
+#   (flatpak-spawn through the session bus). That needs the session bus
+#   socket, which every Flatpak has (filtered); nothing extra is granted, and
+#   QTWEBENGINE_DISABLE_SANDBOX is never set.
+# - Codecs: what the BaseApp's Qt WebEngine was built with (proprietary
+#   codecs, through the runtime's ffmpeg). Widevine (DRM) is not shipped.
+# - Without a GPU (a render node) the compositor and the engine draw on the
+#   CPU (IRIS_SOFTWARE); CI checks that path.
 app-id: io.github.tulip_labs.Iris.Cef
-runtime: org.gnome.Platform
-runtime-version: "50"
-sdk: org.gnome.Sdk
-# Rust for Iris's core (core/: adblock-rust, the chat store, the bridge)
+runtime: org.kde.Platform
+runtime-version: "6.10"
+sdk: org.kde.Sdk
+base: io.qt.qtwebengine.BaseApp
+base-version: "6.10"
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
 command: iris
@@ -41,21 +35,25 @@ rename-icon: io.github.tulip_labs.Iris
 rename-appdata-file: io.github.tulip_labs.Iris.metainfo.xml
 
 finish-args:
-  - --share=ipc # the browser's shared memory (/dev/shm)
+  - --share=ipc
   - --share=network
   - --socket=wayland # Iris is Wayland only (no X11)
-  - --socket=pulseaudio # sound for pages, and Iris's optional voice: the microphone and speakers through libpulse-simple (linux/voice/pulse.odin); no other permission, and nothing of voice is on unless you install it
+  - --socket=pulseaudio # sound for pages
   - --device=dri # the GPU, when there is one
-  - --filesystem=xdg-run/pipewire-0
+  - --filesystem=xdg-run/pipewire-0 # screen sharing (WebRTC) through PipeWire
   - --filesystem=xdg-download
   - --talk-name=org.freedesktop.FileManager1 # "show in folder" for downloads
+  - --talk-name=org.freedesktop.Notifications # a page's notifications
 
 cleanup:
   - /include
   - /lib/pkgconfig
+  - /lib/cmake
   - /share/doc
   - /share/man
   - "*.a"
+cleanup-commands:
+  - /app/cleanup-BaseApp.sh
 
 modules:
   - name: json-c
@@ -130,45 +128,51 @@ modules:
         url: https://github.com/swaywm/sway/releases/download/1.11/sway-1.11.tar.gz
         sha256: 0e37a55b7c3379230e97e1ad982542b75016a0c7d6676198604e557f9b373dae
 
-  # Mozilla's own build, as released (packaging/firefox.lock says which)
-  - name: firefox
+  # Iris's Rust core (adblock-rust, the store): a static library the engine
+  # and the interface both link (the crates are pinned by core/Cargo.lock)
+  - name: iris-core
     buildsystem: simple
     build-options:
-      strip: false # already stripped
-      no-debuginfo: true
-    sources:
-      - type: archive
-        url: https://ftp.mozilla.org/pub/firefox/releases/161.0.1/linux-x86_64/en-US/firefox-161.0.1.tar.xz
-        sha256: 9ea2b36e5d7e5d2b73893d632dee3a74a6d3f35216a2f609b938cb1a8f5f91e9
-        dest: firefox
-        only-arches: [x86_64]
-    build-commands:
-      - install -d /app/lib/firefox
-      - cp -a firefox/. /app/lib/firefox/
-      # the updater and the crash reporter do not run here
-      - rm -f /app/lib/firefox/updater /app/lib/firefox/crashreporter /app/lib/firefox/crashreporter.ini /app/lib/firefox/minidump-analyzer /app/lib/firefox/pingsender
-
-  - name: iris
-    buildsystem: simple
-    build-options:
-      # cargo fetches the core's crates (pinned by core/Cargo.lock, --locked)
       build-args:
         - --share=network
       append-path: /usr/lib/sdk/rust-stable/bin
       env:
-        CARGO_HOME: /run/build/iris/cargo
+        CARGO_HOME: /run/build/iris-core/cargo
+    sources:
+      - type: dir
+        path: ../../core
+        skip:
+          - target
+    build-commands:
+      - cargo build --release --locked --lib
+      - install -Dm644 target/release/libiris_core.a /app/lib/libiris_core.a
+
+  # iris-engine: Falkon's library and the host process (falkon/)
+  - name: iris-engine
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DIRIS_CORE_LIB=/app/lib/libiris_core.a
+    sources:
+      - type: dir
+        path: ../../falkon
+        skip:
+          - build
+
+  # the interface (Odin), built by linux/build.nim
+  - name: iris
+    buildsystem: simple
+    build-options:
+      env:
         ODIN_ROOT: /run/build/iris/odin
-        # the SDK links with gcc (it has no clang)
         ODIN_CLANG_PATH: /usr/bin/gcc
+        CORE_PREBUILT: "1"
+        CORE_DIR: /run/build/iris/core
     sources:
       - type: dir
         path: ../../linux
         dest: linux
-      - type: dir
-        path: ../../core
-        dest: core
-        skip:
-          - target
       - type: dir
         path: ../../tools
         dest: tools
@@ -191,17 +195,17 @@ modules:
         dest-filename: iris.sh
         commands:
           - export TMPDIR="$XDG_RUNTIME_DIR/app/$FLATPAK_ID"
-          - export IRIS_GECKO_BIN=/app/lib/firefox/firefox
-          - export IRIS_GECKO_BRIDGE=/app/libexec/ipc_bridge
-          - exec /app/libexec/iris "$@"
+          - export IRIS_ENGINE_BIN=/app/libexec/iris/iris-engine
+          - exec /app/libexec/iris/iris "$@"
     build-commands:
-      - PATH="$PWD/odin:$PWD/nim/bin:$PATH" nim r linux/build.nim install /app
-      # the bridge (Marionette relay, content filter) is part of Iris's core
-      - cd core && cargo build --release --locked --bin ipc_bridge && install -Dm755 target/release/ipc_bridge /app/libexec/ipc_bridge
+      # the core's library where build.nim looks for it
+      - mkdir -p core/target/release && cp /app/lib/libiris_core.a core/target/release/
+      - PATH="$PWD/odin:$PWD/nim/bin:$PATH" nim r linux/build.nim install /app/libexec/iris-ui
+      - install -Dm755 /app/libexec/iris-ui/libexec/iris /app/libexec/iris/iris
+      - mkdir -p /app/share/iris && cp -r /app/libexec/iris-ui/share/iris/fonts /app/share/iris/ && rm -rf /app/libexec/iris-ui
       - install -Dm755 iris.sh /app/bin/iris
       - install -Dm644 linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg /app/share/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg
-      # the desktop entry and metainfo, with the app id this Flatpak keeps
-      # (the rename-* keys above move them to io.github.tulip_labs.Iris.Cef)
+      - for s in 48 64 128 256 512; do install -Dm644 linux/resources/icons/hicolor/${s}x${s}/apps/io.github.tulip_labs.Iris.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.tulip_labs.Iris.png; done
       - sed -e 's/^StartupWMClass=.*/StartupWMClass=io.github.tulip_labs.Iris.Cef/' desktop/io.github.tulip_labs.Iris.desktop > iris.desktop
       - install -Dm644 iris.desktop /app/share/applications/io.github.tulip_labs.Iris.desktop
       - sed -e 's|<id>io.github.tulip_labs.Iris</id>|<id>io.github.tulip_labs.Iris.Cef</id>|' -e 's|io.github.tulip_labs.Iris.desktop|io.github.tulip_labs.Iris.Cef.desktop|' desktop/io.github.tulip_labs.Iris.metainfo.xml > iris.metainfo.xml

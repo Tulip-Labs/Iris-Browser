@@ -2,12 +2,12 @@
 Type=Application
 Name=Iris
 GenericName=Web Browser
-Comment=A browser you talk to, with shields built in
+Comment=A quiet browser on Falkon's engine, with containers and Shields
 Exec=iris %U
 Icon=io.github.tulip_labs.Iris
 Terminal=false
 StartupNotify=true
 StartupWMClass=io.github.tulip_labs.Iris
-Categories=Network;WebBrowser;GTK;
-Keywords=web;browser;internet;iris;
+Categories=Network;WebBrowser;Qt;
+Keywords=web;browser;internet;iris;falkon;containers;
 MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;

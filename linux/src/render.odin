@@ -158,9 +158,10 @@ uniform float u_alpha;
 uniform float u_flip;   // 1: rows from the bottom (an FBO)
 uniform float u_bgra;
 uniform float u_premul;
+uniform vec4 u_uv;      // the part of the texture drawn: offset, size (0..1)
 ` + SDF + `
 void main() {
-	vec2 uv = (v_px - u_box.xy) / u_box.zw;
+	vec2 uv = u_uv.xy + (v_px - u_box.xy) / u_box.zw * u_uv.zw;
 	if (u_flip > 0.5) uv.y = 1.0 - uv.y;
 	vec4 c = texture(u_tex, uv);
 	if (u_bgra > 0.5) c = c.bgra;
@@ -372,7 +373,7 @@ renderer_init :: proc(d: egl.Display) {
 		} else if env("IRIS_PERF") == "1" {
 			fmt.eprintfln("iris: GL renderer %s", rnd_renderer)
 		}
-		diag_log("GL renderer: %s%s", rnd_renderer, rnd_software ? " (software)" : "")
+		engine_log("GL renderer: %s%s", rnd_renderer, rnd_software ? " (software)" : "")
 	}
 	rnd.create_image = auto_cast egl.GetProcAddress("eglCreateImageKHR")
 	rnd.destroy_image = auto_cast egl.GetProcAddress("eglDestroyImageKHR")
@@ -481,21 +482,14 @@ draw_dots :: proc(x, y, w, h, step, radius: f32, color: [4]f32) {
 draw_grain :: proc(x, y, w, h: f32, alpha: f32) {
 	p := &rnd.grain
 	common(p, x, y, w, h)
-	c := premul({tk.ink.r, tk.ink.g, tk.ink.b, alpha})
+	c := premul({TOKENS.strong.r, TOKENS.strong.g, TOKENS.strong.b, alpha})
 	gl.Uniform4f(loc(p, "u_color"), c.r, c.g, c.b, c.a)
 	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
 }
 
 /// the backdrop behind everything: paper
 draw_dawn :: proc() {
-	draw_fill(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, 0, tk.paper_top, tk.paper_bot)
-	if true do return
-	p := &rnd.dawn
-	gl.UseProgram(p.id)
-	gl.Uniform4f(loc(p, "u_rect"), 0, 0, f32(rnd.sw), f32(rnd.sh))
-	gl.Uniform2f(loc(p, "u_screen"), f32(rnd.sw), f32(rnd.sh))
-	gl.Uniform1f(loc(p, "u_dark"), theme.dark ? 1 : 0)
-	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
+	draw_fill(0, 0, f32(rnd.sw) / rnd.scale, f32(rnd.sh) / rnd.scale, 0, TOKENS.window)
 }
 
 premul :: proc(c: [4]f32) -> [4]f32 { return {c.r * c.a, c.g * c.a, c.b * c.a, c.a} }
@@ -508,14 +502,17 @@ draw_fill :: proc(x, y, w, h, radius: f32, top: [4]f32, bottom: Maybe([4]f32) = 
 	b := premul(bottom.? or_else top)
 	gl.Uniform4f(loc(p, "u_color"), a.r, a.g, a.b, a.a)
 	gl.Uniform4f(loc(p, "u_color2"), b.r, b.g, b.b, b.a)
-	// the design is square: only a disc (a dot, a mark) keeps its round
-	rr := (abs(w - h) < 1.5 && radius >= w / 2 - 1) ? min(radius, min(w, h) / 2) : f32(0)
-	gl.Uniform1f(loc(p, "u_radius"), rr * rnd.scale)
+	gl.Uniform1f(loc(p, "u_radius"), min(radius, min(w, h) / 2) * rnd.scale)
 	gl.Uniform1f(loc(p, "u_soft"), soft * rnd.scale)
 	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
 }
 
 draw_texture :: proc(t: Texture, x, y, w, h: f32, radius: f32 = 0, alpha: f32 = 1, flip := false) {
+	draw_texture_part(t, {0, 0, 1, 1}, x, y, w, h, radius, alpha, flip)
+}
+
+/// part of a texture (uv: offset and size, 0..1) into a rectangle
+draw_texture_part :: proc(t: Texture, uv: [4]f32, x, y, w, h: f32, radius: f32 = 0, alpha: f32 = 1, flip := false) {
 	if t.id == 0 do return
 	p := &rnd.tex
 	common(p, x, y, w, h)
@@ -526,35 +523,22 @@ draw_texture :: proc(t: Texture, x, y, w, h: f32, radius: f32 = 0, alpha: f32 = 
 	gl.Uniform1f(loc(p, "u_flip"), flip ? 1 : 0)
 	gl.Uniform1f(loc(p, "u_bgra"), t.bgra ? 1 : 0)
 	gl.Uniform1f(loc(p, "u_premul"), t.premultiplied ? 1 : 0)
+	gl.Uniform4f(loc(p, "u_uv"), uv[0], uv[1], uv[2], uv[3])
 	gl.Uniform1f(loc(p, "u_radius"), min(radius, min(w, h) / 2) * rnd.scale)
 	gl.DrawArrays(gl.TRIANGLE_STRIP, 0, 4)
 }
 
-/// Liquid Glass over what the scene has behind (x, y, w, h)
+/// frosted glass: what the scene has behind (the page, the window), blurred,
+/// under a tint (straight alpha). A menu over a page reads as a pane of it.
+draw_frost :: proc(x, y, w, h, radius: f32, tint: [4]f32) {
+	draw_glass(x, y, w, h, {radius = radius, tint = tint, frost = 1, lens = 1})
+}
+
+/// glass over what the scene has behind (x, y, w, h)
 draw_glass :: proc(x, y, w, h: f32, g: Glass) {
 	if w < 1 || h < 1 do return
 	if g.ring > 0 do return
-	// the paper design: solid surfaces, thin lines, a soft shadow. (The
-	// glass below is kept for the check that compiles every shader.)
 	r := min(g.radius, min(w, h) / 2)
-	line := tk.line
-	switch g.kind {
-	case 1: // panels and menus
-		draw_fill(x, y + 4, w, h, r, {0, 0, 0, tokens_dark ? 0.35 : 0.10}, soft = 14)
-		draw_fill(x, y, w, h, r, line)
-		draw_fill(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), tk.card)
-	case 2: // the selected tab
-		draw_fill(x, y, w, h, r, tk.a300)
-		draw_fill(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), tk.a100)
-	case 3: // a hovered button
-		draw_fill(x, y, w, h, r, tk.a100)
-	case:
-		// the strip and the bar: one paper band
-		if g.shadow > 0 do draw_fill(x, y + 2, w, h, r, {tk.ink.r, tk.ink.g, tk.ink.b, tokens_dark ? 0.25 : 0.07}, soft = 8)
-		draw_fill(x, y, w, h, r, line)
-		draw_fill(x + 1, y + 1, w - 2, h - 2, max(r - 1, 0), tk.rail)
-	}
-	if true do return
 	p := &rnd.glass
 	s := rnd.scale
 	common(p, x, y, w, h, g.shadow > 0 ? 18 : 1)
@@ -564,7 +548,7 @@ draw_glass :: proc(x, y, w, h: f32, g: Glass) {
 	gl.BindTexture(gl.TEXTURE_2D, rnd.scene_tex[2])
 	gl.Uniform1i(loc(p, "u_scene"), 0)
 	gl.Uniform1i(loc(p, "u_blurred"), 1)
-	gl.Uniform1f(loc(p, "u_radius"), min(g.radius, min(w, h) / 2) * s)
+	gl.Uniform1f(loc(p, "u_radius"), r * s)
 	gl.Uniform4f(loc(p, "u_tint"), g.tint.r, g.tint.g, g.tint.b, g.tint.a)
 	gl.Uniform1f(loc(p, "u_bend"), g.bend * s)
 	gl.Uniform1f(loc(p, "u_rim"), g.rim * s)
