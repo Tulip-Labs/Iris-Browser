@@ -1,0 +1,43 @@
+;; Iris's design tokens: the one source of every colour, radius and motion
+;; value in the browser (linux/src/tokens_gen.odin) and on the website
+;; (site/tokens.css). design/tokens.clj turns this into both:
+;;   bb design/tokens.clj
+;; Monochrome and light: greys carry the interface; one accent (purple unless
+;; the user picks another) marks what is active, focused or moving; the
+;; containers have colours of their own.
+{:surface
+ {:window      "#f4f4f5"   ; behind everything; translucent over the desktop (mica)
+  :window-alpha 0.82       ; how much of the desktop's blur shows through
+  :bar         "#fafafa"   ; the toolbar and the tab strip, when not translucent
+  :card        "#ffffff"   ; the active tab, the address field, menus
+  :card-alpha  0.92
+  :sunken      "#ececee"   ; hovered buttons, inactive fields
+  :line        "#e4e4e7"   ; hairlines
+  :page        "#ffffff"}  ; behind a page while it loads
+
+ :ink
+ {:strong "#18181b"        ; titles, the URL's host
+  :normal "#3f3f46"        ; text
+  :soft   "#71717a"        ; secondary text, idle icons
+  :faint  "#a1a1aa"}       ; placeholders, the URL's path
+
+ ;; the accent the user picks in the menu (purple is the default)
+ :accents
+ [{:id :purple   :name "Purple"   :base "#7c3aed" :soft "#ede9fe" :strong "#5b21b6"}
+  {:id :blue     :name "Blue"     :base "#2563eb" :soft "#dbeafe" :strong "#1e40af"}
+  {:id :teal     :name "Teal"     :base "#0d9488" :soft "#ccfbf1" :strong "#115e59"}
+  {:id :green    :name "Green"    :base "#16a34a" :soft "#dcfce7" :strong "#166534"}
+  {:id :amber    :name "Amber"    :base "#d97706" :soft "#fef3c7" :strong "#92400e"}
+  {:id :rose     :name "Rose"     :base "#e11d48" :soft "#ffe4e6" :strong "#9f1239"}
+  {:id :graphite :name "Graphite" :base "#3f3f46" :soft "#e4e4e7" :strong "#18181b"}]
+
+ ;; what a new container can be coloured (the four Brave starts with use the first four)
+ :containers
+ ["#3b82f6" "#f59e0b" "#ec4899" "#10b981" "#8b5cf6" "#ef4444" "#06b6d4" "#84cc16"]
+
+ :private   "#52525b"      ; the private container
+ :temporary "#a1a1aa"      ; temporary containers (drawn dashed)
+
+ :radius {:window 14 :page 12 :tab 10 :field 10 :menu 12 :button 8}
+ :motion {:fast 0.12 :normal 0.22 :slow 0.38}   ; seconds
+ :font   {:family "Space Grotesk" :ui 13 :small 11.5 :title 22}}

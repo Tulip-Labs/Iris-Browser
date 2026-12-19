@@ -1,10 +1,9 @@
-# Iris for Linux: builds the Odin app (linux/) and the Rust core, checks every
-# hand-written C binding against the real headers, runs the tests, draws one
-# frame offscreen, builds the Flatpak bundle (Firefox and sway inside), and
-# measures Speedometer in Firefox. gecko-view.yml runs Iris itself on a
-# headless compositor. release-cef.yml (tags cef-v*: the tag keeps its first
-# name) calls this too and publishes the bundle. The bench job is
-# informational; releases skip it.
+# Iris for Linux: the design tokens (Clojure), the Rust core, the Odin
+# interface (types, tests, every C binding against the real headers, the core's
+# ABI against both its users), Falkon's engine built and Iris run for real on
+# a headless compositor (a page loads, Shields block, a screenshot is kept),
+# and the Flatpak bundle, installed and started. release-linux.yml (tags v*)
+# calls this and publishes the bundle.
 name: Linux
 
 on:
@@ -15,7 +14,7 @@ on:
   workflow_call:
     inputs:
       release:
-        description: "Called by a release: skip the benchmark"
+        description: "Called by a release"
         type: boolean
         default: false
 
@@ -27,134 +26,50 @@ env:
   # Odin dev-2026-11a, pinned by checksum
   ODIN_URL: https://github.com/odin-lang/Odin/releases/download/dev-2026-11a/odin-linux-amd64-dev-2026-11a.tar.gz
   ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+  BB_URL: https://github.com/babashka/babashka/releases/download/v1.12.208/babashka-1.12.208-linux-amd64-static.tar.gz
 
 jobs:
-  # The static embedding model (minishlab/potion-base-8M, at a pinned revision)
-  # and what the model2vec package makes of a set of texts: token ids, vectors,
-  # and the ids of every character on its own. The Odin tests (odin) compare
-  # linux/src/embed.odin with it. Python is here and only here, only to make
-  # reference data and to read the model's files from Hugging Face: nothing in
-  # the repository is Python, and the app downloads nothing.
-  embed-ref:
+  tokens:
+    name: Design tokens (Clojure)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: model2vec, the model, and the reference
-        run: |
-          python3 -m venv /tmp/m2v && /tmp/m2v/bin/pip install -q model2vec==0.11.0 huggingface_hub
-          mkdir -p embed/model embed/ref
-          /tmp/m2v/bin/python - <<'PY'
-          import json, time
-          import numpy as np
-          from huggingface_hub import hf_hub_download
-          from model2vec import StaticModel
-          REV = "bf8b056651a2c21b8d2565580b8569da283cab23"
-          for f in ["config.json", "model.safetensors", "tokenizer.json"]:
-              hf_hub_download("minishlab/potion-base-8M", f, revision=REV, local_dir="embed/model")
-          sm = StaticModel.from_pretrained("embed/model")
-          print("max_length", sm.max_length, "median_token_length", sm.median_token_length, "normalize", sm.normalize)
-          texts = [
-              "cheap flights to Madrid",
-              "airfare",
-              "how does the rust borrow checker work",
-              "Flights to Madrid The web results",
-              "lofi beats - YouTube youtube.com video",
-              "¿Dónde puedo comprar boletos de avión baratos?",
-              "Una casa en venta en el barrio La Esperanza, Pamplona",
-              "naïve café résumé façade Ünïcödé Ñandú",
-              "Hello, World! It's 2026-12-01: 3.14159 & $100 (approx.)",
-              "日本語のテキスト and 中文 mixed with English",
-              "emoji \U0001F642 and symbols ™ © ® € £ ¥",
-              "[CLS] special [SEP] tokens in text [UNK] [MASK] [PAD]",
-              "supercalifragilisticexpialidocious antidisestablishmentarianism",
-              "a" * 120 + " ok",
-              "tabs\tand\nnewlines\r\nand   multiple    spaces",
-              "zero​width­soft hyphen﻿BOM",
-              "ǅ ǈ Ǌ ǆ ß æ ø đ ł ı İ",
-              "Tiếng Việt: Nguyễn Thị Minh Khai, Hà Nội, Đà Nẵng, phở",
-              "Привет, мир! Ёлка, йогурт",
-              "Ελληνικά: Ά έ ύ ώ ϊ ΐ",
-              "한국어 텍스트 입니다",
-              "مَرْحَبَا بِكَ",
-              "हिन्दी पाठ",
-              "Ａｂｃ　ｆｕｌｌ width １２３ plain",
-              "The quick brown fox jumps over the lazy dog. " * 120,
-              "!!! ???",
-              "THE QUICK BROWN FOX",
-              "don't won't can't y'all",
-              "https://example.org/path?q=a+b#frag user@mail.com",
-              "Ǻ ǻ Ǟ Ȁ Ȃ ǰ Ǵ",
-              "ガギグゲゴ ざじずぜぞ だぢづでど ばびぶべぼ ヴ",
-          ]
-          cut = sm.max_length * sm.median_token_length
-          def tok(t):
-              sm._set_max_length_in_tokenizer(sm.max_length)
-              return sm.tokenize([t])[0]
-          def mean_ids(ids):
-              v = sm.embedding[ids].mean(0)
-              return v / (np.linalg.norm(v) + 1e-32)
-          lines = []
-          for t in texts:
-              enc = sm.encode(t)
-              # model2vec cuts a long text by characters, then by tokens: say which one encode() matched
-              a, b = tok(t), tok(t[:cut])
-              ids = a if float(np.dot(mean_ids(a), enc)) >= float(np.dot(mean_ids(b), enc)) else b
-              lines.append(json.dumps({"text": t, "ids": [int(i) for i in ids], "vec": [float("%.6g" % x) for x in enc]}, ensure_ascii=False))
-          open("embed/ref/embed_ref.jsonl", "w", encoding="utf-8").write("\n".join(lines) + "\n")
-          # every BMP character, the first plane after it, and a sample of the rest, between two letters
-          cps = [c for c in range(0, 0x20000) if not 0xD800 <= c <= 0xDFFF] + list(range(0x20000, 0x30000, 16))
-          out = []
-          for i in range(0, len(cps), 2000):
-              chunk = cps[i:i + 2000]
-              sm._set_max_length_in_tokenizer(sm.max_length)
-              for c, ids in zip(chunk, sm.tokenize(["a" + chr(c) + "b" for c in chunk])):
-                  out.append("%x\t%s" % (c, " ".join(str(int(x)) for x in ids)))
-          open("embed/ref/chars.tsv", "w", encoding="utf-8").write("\n".join(out) + "\n")
-          # how long the package itself takes for a sentence, for comparison
-          s = "cheap flights to Madrid next week"
-          sm.encode(s)
-          t0 = time.perf_counter()
-          for _ in range(2000):
-              sm.encode(s)
-          print("model2vec (Python, Rust tokenizer): %.1f us per sentence" % ((time.perf_counter() - t0) / 2000 * 1e6))
-          print("wrote", len(lines), "texts and", len(out), "characters")
-          PY
-          ls -l embed/model embed/ref
-      - name: The committed fixtures (linux/testdata) are what model2vec makes
-        run: |
-          jq -c '[.text, .ids]' linux/testdata/embed_ref.jsonl > /tmp/committed.ids
-          jq -c '[.text, .ids]' embed/ref/embed_ref.jsonl > /tmp/fresh.ids
-          diff /tmp/committed.ids /tmp/fresh.ids
-          paste -d '\n' linux/testdata/embed_ref.jsonl embed/ref/embed_ref.jsonl \
-            | jq -s '[range(0; length; 2) as $i | [.[$i].vec, .[$i + 1].vec] | transpose | map((.[0] - .[1]) | fabs) | max] | max' | tee /tmp/maxdiff
-          jq -e '. < 1e-5' /tmp/maxdiff > /dev/null
+      - name: Babashka
+        run: curl -sSfL "$BB_URL" | tar xz -C /usr/local/bin bb
+      - name: tokens.edn and what is made of it agree (Odin, CSS)
+        run: bb design/tokens.clj check
+
+  core:
+    name: Rust core
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests (adblock-rust, the store)
+        run: cd core && cargo test --release --locked --lib
+      - name: The static library (libiris_core.a)
+        run: cd core && cargo build --release --locked
       - uses: actions/upload-artifact@v4
         with:
-          name: embed-ref
-          path: embed
-          retention-days: 7
+          name: core-lib
+          path: core/target/release/libiris_core.a
 
-  # The Odin app built and linked, every C binding checked against the real
-  # headers, the tests, and the binary started once (it answers --version and
-  # draws a frame offscreen).
   odin:
+    name: Odin interface
+    needs: core
     runs-on: ubuntu-24.04
-    needs: embed-ref
+    # Arch: a libwayland new enough for every protocol the window speaks
     container:
       image: archlinux:latest
-      options: --shm-size=1g --privileged
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: embed-ref
-          path: /opt/embed
+          name: core-lib
+          path: core/target/release
       - name: Wayland, EGL and the tools
         run: |
-          pacman -Syu --noconfirm --needed libsoup3 harfbuzz fontconfig wayland wayland-protocols libxkbcommon mesa libdrm \
-            pkgconf clang gcc nim python diffutils git rust > /dev/null
-      - name: Mojo (the format-string check; Python only installs it)
-        run: python -m venv /opt/mojo && /opt/mojo/bin/pip install -q mojo
+          pacman -Syu --noconfirm --needed harfbuzz fontconfig glib2 wayland wayland-protocols libxkbcommon mesa libdrm \
+            pkgconf clang gcc nim diffutils git > /dev/null
       - name: Odin
         run: |
           curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
@@ -162,175 +77,132 @@ jobs:
           mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
           echo /opt/odin >> $GITHUB_PATH
           echo ODIN_ROOT=/opt/odin >> $GITHUB_ENV
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            core/target
-          key: core-${{ hashFiles('core/Cargo.lock') }}
-      - name: "The Rust core (adblock-rust, the chat store): its exports match the Odin bindings, tests"
-        run: |
-          nim r tools/abi_rust.nim core/src linux/src/core_ffi.odin
-          cd core && cargo test --locked && cargo build --release --locked
-      - name: The build's own version (version.odin, release-notes-linux.md)
+      - name: Types
+        run: nim r linux/build.nim check-types
+      - name: The core's exports against the Odin bindings and the engine's header
+        run: nim r tools/abi_rust.nim core/src linux/src/core_ffi.odin falkon/iris/iris_core.h
+      - name: The build's own version and its release notes
         run: nim r tools/repocheck.nim versions-linux
-      - name: Every C binding against the real headers
+      - name: Every C binding and Wayland table against the real headers
         run: nim r linux/build.nim check
-      - name: No format string turns a page script into a syntax error
-        run: /opt/mojo/bin/mojo run linux/tools/check-fmt-braces.mojo linux/src linux/voice
-      - name: "Tests (adblock-rust and the chat store through the FFI; embed.odin against the real model and model2vec's reference)"
-        run: |
-          export IRIS_EMBED_MODEL=/opt/embed/model IRIS_EMBED_REF_DIR=/opt/embed/ref IRIS_EMBED_REQUIRED=1
-          CORE_PREBUILT=1 nim r linux/build.nim test
-      - name: "Embedding speed, optimised (the tests above are -o:none)"
-        run: |
-          export IRIS_EMBED_MODEL=/opt/embed/model IRIS_EMBED_REQUIRED=1
-          IRIS_TEST_FLAGS="-o:speed -define:ODIN_TEST_NAMES=iris.test_embed_speed" CORE_PREBUILT=1 nim r linux/build.nim test
-      - name: Build (optimised)
-        run: CORE_PREBUILT=1 nim r linux/build.nim release
-      - name: It starts
-        run: linux/iris --version
-      - name: The chrome offscreen (every shader compiles, the glass and text draw, clicks and keys work)
-        run: LIBGL_ALWAYS_SOFTWARE=1 linux/iris --render-check /tmp/iris-render.ppm
+      - name: Tests (the Odin ones; the core's ran in its own job)
+        run: odin test linux/src -collection:iris=linux -extra-linker-flags:"-L$PWD/core/target/release -pthread"
 
-  # Iris as a Flatpak (io.github.tulip_labs.Iris.Cef, the first app id), with Firefox
-  # and sway inside: Firefox is downloaded (Mozilla's build), sway and
-  # wlroots are built from source (a few minutes).
-  flatpak:
+  # Falkon's engine on the distribution's Qt (6.4 on Ubuntu 24.04; the Flatpak
+  # has 6.10), then Iris itself: a headless sway as the desktop, Iris inside
+  # it with its own private sway and iris-engine, a page that loads
+  engine:
+    name: Engine, and Iris run for real
+    needs: core
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: core-lib
+          path: core/target/release
       - uses: jiro4989/setup-nim-action@v2
         with:
           nim-version: stable
           repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Qt WebEngine, sway, Odin, and extra-cmake-modules 6
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends qt6-webengine-dev qt6-base-dev qt6-base-private-dev qt6-webchannel-dev qt6-declarative-dev qt6-wayland libqt6sql6-sqlite qt6-tools-dev libssl-dev ninja-build cmake pkg-config \
+            libwayland-dev wayland-protocols libxkbcommon-dev libegl-dev libgles-dev libharfbuzz-dev libfontconfig-dev libglib2.0-dev sway grim clang
+          git clone --depth 1 -b v6.9.0 https://github.com/KDE/extra-cmake-modules.git /tmp/ecm
+          cmake -S /tmp/ecm -B /tmp/ecm/b -G Ninja -DBUILD_TESTING=OFF -DBUILD_HTML_DOCS=OFF -DBUILD_MAN_DOCS=OFF -DBUILD_QTHELP_DOCS=OFF
+          sudo cmake --install /tmp/ecm/b
+          curl -sSfL "$ODIN_URL" -o /tmp/odin.tar.gz
+          echo "$ODIN_SHA256  /tmp/odin.tar.gz" | sha256sum -c -
+          mkdir -p /opt/odin && tar -xzf /tmp/odin.tar.gz -C /opt/odin --strip-components=1
+          echo /opt/odin >> $GITHUB_PATH
+      - name: Build (the engine, the interface, the test driver)
+        run: |
+          CORE_PREBUILT=1 nim r linux/build.nim dev
+          nim r linux/build.nim tools
+      - name: Iris on a headless compositor
+        run: |
+          export XDG_RUNTIME_DIR=$(mktemp -d) && chmod 700 $XDG_RUNTIME_DIR
+          printf 'default_border none\nxwayland disable\noutput * resolution 1440x900 scale 1\nfor_window [app_id=".*"] fullscreen enable\n' > /tmp/outer.conf
+          WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 sway -c /tmp/outer.conf > /tmp/outer.log 2>&1 &
+          for i in $(seq 1 50); do [ -S $XDG_RUNTIME_DIR/wayland-1 ] && break; sleep 0.2; done
+          mkdir -p /tmp/site/ads
+          printf '<!doctype html><meta charset="utf-8"><title>iris-ci-page</title><h1>Iris</h1><p>A page in Falkon'"'"'s engine.</p><img src="ads/x.png"><div class="ad">ad</div>\n' > /tmp/site/index.html
+          printf 'x' > /tmp/site/ads/x.png
+          nim c -d:release --hints:off -o:/tmp/serve tools/serve.nim && /tmp/serve /tmp/site 8765 > /tmp/http.log 2>&1 &
+          # the server is compiled first: start Iris only once it answers
+          for i in $(seq 1 120); do curl -sf http://127.0.0.1:8765/index.html > /dev/null && break; sleep 0.5; done
+          curl -sf http://127.0.0.1:8765/index.html | grep -q iris-ci-page || { echo "the test server did not answer"; cat /tmp/http.log; exit 1; }
+          # Shields' Brave engine from a local list (the CI does not fetch the real lists)
+          L=$HOME/.cache/iris-engine/shields/lists && mkdir -p $L
+          for f in filters privacy badware quick-fixes unbreak; do echo '! ci' > "$L/filters_$f.txt"; done
+          printf '/ads/*\n127.0.0.1##.ad\n' >> "$L/filters_filters.txt"
+          export WAYLAND_DISPLAY=wayland-1 IRIS_SOFTWARE=1 IRIS_NOSANDBOX=1 IRIS_ENGINE_DEBUG=1 LIBGL_ALWAYS_SOFTWARE=1
+          export IRIS_ENGINE_BIN=$PWD/falkon/build/bin/iris-engine IRIS_DATA_DIR=/tmp/iris-data
+          ./linux/iris http://127.0.0.1:8765/index.html > /tmp/iris.log 2>&1 &
+          for i in $(seq 1 90); do grep -q '"ev":"committed".*iris-ci-page' /tmp/iris.log && break; sleep 1; done
+          sleep 3
+          grim /tmp/iris-ci.png
+          grep -E 'state:|FAILED|committed|blocked' /tmp/iris.log | tail -20
+          grep -q '"ev":"committed".*iris-ci-page' /tmp/iris.log || { echo "the page did not load in iris-engine"; tail -80 /tmp/iris.log; exit 1; }
+          grep -q '"brave":[1-9]' /tmp/iris.log || { echo "Shields (Brave's engine) blocked nothing"; exit 1; }
+          pkill -f linux/iris || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iris-screenshot
+          path: /tmp/iris-ci.png
+
+  flatpak:
+    name: Flatpak bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
       - name: Flatpak, flatpak-builder and Weston
         run: |
-          sudo rm -f /var/lib/man-db/auto-update
-          apt_get() { timeout 600 sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "$@" || { sleep 30; timeout 600 sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "$@"; }; }
-          apt_get update
-          apt_get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold flatpak flatpak-builder elfutils librsvg2-common desktop-file-utils optipng weston dbus-user-session procps
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends flatpak flatpak-builder elfutils librsvg2-common desktop-file-utils weston dbus-user-session procps
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-      - name: "Checksums still a placeholder in the manifest (sources whose sum is not pinned yet): fetched, printed, filled in for this build"
-        run: |
-          m=packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml
-          Z=$(printf '0%.0s' $(seq 1 64))
-          awk -v z="$Z" '$1 == "url:" { u = $2 } $1 == "sha256:" && $2 == z { print u }' $m | while read -r url; do
-            curl -sSfL "$url" -o /tmp/src.bin
-            sum=$(sha256sum /tmp/src.bin | cut -d' ' -f1)
-            echo "::warning::pin this in $m: $url $sum"
-            awk -v u="$url" -v s="$sum" -v z="$Z" '$1 == "url:" && $2 == u { f = 1 } f && $1 == "sha256:" && $2 == z { sub(z, s); f = 0 } { print }' $m > /tmp/m.yml && cp /tmp/m.yml $m
-          done
-          grep -c "sha256: $Z" $m || true
-      - name: The Firefox pin (packaging/firefox.lock) is the one the manifest names
-        run: nim r tools/repocheck.nim firefox-pin
-      - name: The pinned Firefox checksum is the one Mozilla lists (SHA256SUMS)
-        run: |
-          v=$(sed -n 's/^firefox_version=//p' packaging/firefox.lock)
-          want=$(sed -n 's/^sha256=//p' packaging/firefox.lock)
-          curl -sSfL https://ftp.mozilla.org/pub/firefox/releases/$v/SHA256SUMS -o /tmp/SHA256SUMS
-          got=$(awk -v f="linux-x86_64/en-US/firefox-$v.tar.xz" '$2 == f { print $1 }' /tmp/SHA256SUMS)
-          echo "lock $want"; echo "mozilla ${got:-none}"
-          [ -n "$got" ] && [ "$got" = "$want" ]
       - name: Build the bundle
         run: |
           flatpak-builder --user --install-deps-from=flathub --force-clean --repo=repo --default-branch=stable \
-            build packaging/flatpak/io.github.tulip_labs.Iris.Cef.yml
+            build packaging/flatpak/io.github.tulip_labs.Iris.yml
           flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-            repo Iris-Cef-x86_64.flatpak io.github.tulip_labs.Iris.Cef stable
-          mkdir -p art && cp Iris-Cef-x86_64.flatpak art/ && ls -l art
+            repo Iris-x86_64.flatpak io.github.tulip_labs.Iris stable
+          mkdir -p art && cp Iris-x86_64.flatpak art/ && ls -l art
       - uses: actions/upload-artifact@v4
         with:
           name: linux-flatpak
-          path: art/Iris-Cef-x86_64.flatpak
-      - name: Install the bundle and start Iris on Wayland (the browser comes up inside it)
+          path: art/Iris-x86_64.flatpak
+      - name: Install the bundle and start Iris on Wayland (the engine comes up inside it, sandboxed)
         run: |
-          flatpak install --user -y --noninteractive ./Iris-Cef-x86_64.flatpak
-          export XDG_RUNTIME_DIR=$(mktemp -d)
-          chmod 700 $XDG_RUNTIME_DIR
+          flatpak install --user -y --noninteractive ./Iris-x86_64.flatpak
+          export XDG_RUNTIME_DIR=$(mktemp -d) && chmod 700 $XDG_RUNTIME_DIR
           weston --backend=headless --socket=wayland-1 --width=1280 --height=800 > /tmp/weston.txt 2>&1 &
           for i in $(seq 1 50); do [ -S $XDG_RUNTIME_DIR/wayland-1 ] && break; sleep 0.2; done
           export WAYLAND_DISPLAY=wayland-1
           mkdir -p /tmp/fpk /tmp/fpk-site
-          # a page on this machine, through Firefox's content sandbox (on inside the Flatpak)
           printf '<!doctype html><title>iris-flatpak-page</title><p>Iris in its Flatpak.</p>\n' > /tmp/fpk-site/index.html
           python3 -m http.server 8765 --bind 127.0.0.1 -d /tmp/fpk-site > /tmp/fpk-server.txt 2>&1 &
-          dbus-run-session -- flatpak run --user --filesystem=/tmp/fpk --env=IRIS_GECKO_SOFTWARE=1 --env=IRIS_GECKO_LOG=/tmp/fpk/gecko.log --env=IRIS_NO_UPDATE_CHECK=1 \
-            io.github.tulip_labs.Iris.Cef http://127.0.0.1:8765/index.html > /tmp/log.txt 2>&1 &
-          for i in $(seq 1 90); do grep -q 'ready:' /tmp/fpk/gecko.log 2>/dev/null && break; sleep 1; done
-          # the page drawn by a sandboxed content process: its title reaches Iris's tab list
-          for i in $(seq 1 60); do grep -q 'tabs: .*"iris-flatpak-page"' /tmp/fpk/gecko.log 2>/dev/null && break; sleep 1; done
-          alive=0; pgrep -f /app/libexec/iris >/dev/null && alive=1
-          grep -v dbus /tmp/log.txt | tail -40
-          echo "--- the engine's log"; tail -60 /tmp/fpk/gecko.log 2>/dev/null || true
-          flatpak kill io.github.tulip_labs.Iris.Cef 2>/dev/null || true
-          [ $alive = 1 ] || { echo "Iris from the Flatpak is not running"; exit 1; }
-          grep -q 'ready:' /tmp/fpk/gecko.log || { echo "the browser did not come up inside the Flatpak"; exit 1; }
-          grep -q 'tabs: .*"iris-flatpak-page"' /tmp/fpk/gecko.log || { echo "the page did not load inside the Flatpak (Firefox's content sandbox is on)"; grep -i 'sandbox\|crash' /tmp/log.txt | head -20; exit 1; }
-          ! grep -q 'tabcrashed' /tmp/fpk/gecko.log || { echo "a content process crashed inside the Flatpak"; exit 1; }
-          echo "Iris from the Flatpak: the private compositor, Firefox and Marionette came up on Wayland, and a page loaded with Firefox's content sandbox on."
-
-  # Speedometer 3.1 in Firefox, headless, on the same runner: the browser Iris
-  # runs, on its own. Runners have no GPU, so software GL: not a real-world
-  # score. What Iris's window adds is measured by gecko-view.yml (frame rate,
-  # latency, the window thread's stalls). Informational: it never fails the run.
-  bench:
-    # not for a release, and not for a run started by hand
-    if: ${{ github.event_name != 'workflow_dispatch' && !inputs.release }}
-    continue-on-error: true
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    env:
-      # WebKit/Speedometer has no tags: the head of its release/3.1 branch
-      SPEEDOMETER_REF: 1386415be8fef2f6b6bbdbe1828872471c5d802a
-      # 10 is Speedometer's default; fewer keeps the job short in software GL
-      BENCH_ITERATIONS: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: jiro4989/setup-nim-action@v2
-        with:
-          nim-version: stable
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Firefox (Mozilla's release build)
+          dbus-run-session -- flatpak run --user --filesystem=/tmp/fpk --env=IRIS_SOFTWARE=1 --env=IRIS_ENGINE_LOG=/tmp/fpk/engine.log \
+            io.github.tulip_labs.Iris http://127.0.0.1:8765/index.html > /tmp/log.txt 2>&1 &
+          for i in $(seq 1 120); do grep -q 'engine ready' /tmp/fpk/engine.log 2>/dev/null && break; sleep 1; done
+          for i in $(seq 1 60); do grep -q 'committed.*iris-flatpak-page' /tmp/fpk/engine.log 2>/dev/null && break; sleep 1; done
+          tail -40 /tmp/log.txt; echo "--- engine"; tail -40 /tmp/fpk/engine.log 2>/dev/null || true
+          flatpak kill io.github.tulip_labs.Iris 2>/dev/null || true
+          grep -q 'engine ready' /tmp/fpk/engine.log || { echo "iris-engine did not come up inside the Flatpak"; exit 1; }
+          grep -q 'committed.*iris-flatpak-page' /tmp/fpk/engine.log || { echo "the page did not load inside the Flatpak (Qt WebEngine's sandbox is on)"; exit 1; }
+          echo "Iris from the Flatpak: the private compositor and Falkon's engine came up on Wayland, and a page loaded with Chromium's sandbox on."
+      - name: Why the engine did not start (runs only when the step above failed)
+        if: failure()
         run: |
-          mkdir -p /opt/ff && curl -sSfL "https://download.mozilla.org/?product=firefox-latest&os=linux64&lang=en-US" -o /tmp/ff.tar.xz
-          tar -xf /tmp/ff.tar.xz -C /opt/ff
-          /opt/ff/firefox/firefox --version
-          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1 libxtst6 > /dev/null || true
-      - name: Speedometer, served on localhost
-        run: |
-          mkdir -p /tmp/speedometer && cd /tmp/speedometer
-          git init -q && git fetch -q --depth 1 https://github.com/WebKit/Speedometer "$SPEEDOMETER_REF" && git checkout -q FETCH_HEAD
-          cd $GITHUB_WORKSPACE
-          nim c -d:release -o:/tmp/serve tools/serve.nim && /tmp/serve /tmp/speedometer 8000 > /tmp/http.log 2>&1 &
-          for i in $(seq 1 50); do curl -sf http://127.0.0.1:8000/index.html >/dev/null && break; sleep 0.2; done
-          echo "BENCH_URL=http://127.0.0.1:8000/index.html?iterationCount=$BENCH_ITERATIONS&startAutomatically=true" >> $GITHUB_ENV
-      - name: Firefox (headless, Marionette)
-        timeout-minutes: 60
-        run: |
-          nim c -d:release -o:/tmp/spf packaging/check/speedometer_firefox.nim
-          MOZ_DISABLE_CONTENT_SANDBOX=1 LIBGL_ALWAYS_SOFTWARE=1 /tmp/spf "$BENCH_URL" /opt/ff/firefox/firefox | tee /tmp/firefox.txt
-          score=$(sed -n 's/^SPEEDOMETER \([0-9.]*\)$/\1/p' /tmp/firefox.txt | tail -1)
-          [ -n "$score" ] || { echo "no score from Firefox"; exit 1; }
-          echo "FIREFOX_SCORE=$score" >> $GITHUB_ENV
-      - name: The score, in the job summary
-        if: always()
-        run: |
-          {
-            echo "### Speedometer 3.1 ($BENCH_ITERATIONS iterations, software GL, no GPU)"
-            echo
-            echo "| Browser | Score |"
-            echo "| --- | --- |"
-            echo "| Firefox (Mozilla's release build, headless) | ${FIREFOX_SCORE:-no score} |"
-            echo
-            echo "Runners have no GPU: this is the browser Iris runs, in software, not a real-world score."
-          } >> $GITHUB_STEP_SUMMARY
-          cat $GITHUB_STEP_SUMMARY
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: linux-bench
-          path: /tmp/firefox.txt
-          if-no-files-found: ignore
+          export XDG_RUNTIME_DIR=$(mktemp -d) && chmod 700 $XDG_RUNTIME_DIR
+          flatpak run --command=sh io.github.tulip_labs.Iris -c '
+            echo "--- missing libraries"; ldd /app/libexec/iris/iris-engine | grep -i "not found"; echo "--- ldd done"
+            echo "--- the engine alone"; QT_QPA_PLATFORM=offscreen IRIS_DATA_DIR=/tmp/d QTWEBENGINE_DISABLE_SANDBOX=1 timeout 20 /app/libexec/iris/iris-engine; echo "exit=$?"
+            echo "--- the engine alone, sandbox on"; QT_QPA_PLATFORM=offscreen IRIS_DATA_DIR=/tmp/d timeout 20 /app/libexec/iris/iris-engine; echo "exit=$?"
+          ' 2>&1 | tail -80 || true

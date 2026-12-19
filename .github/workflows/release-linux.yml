@@ -1,0 +1,74 @@
+# Iris: the Linux Flatpak alone, as a release of its own. Runs when a tag
+# like v5.0.0 is pushed, or by hand from the Actions tab (give the tag).
+# Nothing else is built. The release is marked latest. Iris finds updates itself
+# (falkon/iris/host.cpp: the newest v* release in the list).
+# Its version is BUILD_VERSION in linux/src/version.odin, its notes
+# packaging/release-notes-linux.md ("Iris X.Y.Z: ..." on top).
+name: Release (Linux)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish, for example v5.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  # the release page, with its notes, before any file
+  create:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jiro4989/setup-nim-action@v2
+        with:
+          nim-version: stable
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: The tag is the version Iris carries
+        run: nim r tools/repocheck.nim versions-linux "$TAG"
+      - name: The release (the latest one)
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --latest \
+              --title "Iris ${TAG#v}" --notes-file packaging/release-notes-linux.md
+          else
+            gh release edit "$TAG" --latest
+          fi
+
+  # the jobs of linux.yml (odin, flatpak), no benchmark
+  linux:
+    uses: ./.github/workflows/linux.yml
+    with:
+      release: true
+
+  publish:
+    needs: [create, linux]
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-flatpak
+          path: art
+      - name: The bundle and its checksum (nothing else goes on this release)
+        run: |
+          ls -l art
+          cd art
+          sha256sum Iris-x86_64.flatpak > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" Iris-x86_64.flatpak SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+      - name: It is the latest release
+        run: |
+          gh release edit "$TAG" --latest --repo "$GITHUB_REPOSITORY"
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          echo "latest release: $latest"
+          test "$latest" = "$TAG"

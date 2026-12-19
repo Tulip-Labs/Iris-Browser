@@ -4,7 +4,7 @@ package iris
 // `iris URL` in a terminal, the launcher clicked again) hands its addresses
 // to the Iris already running, which opens them as tabs, and exits. Without
 // this a second Iris would start a second browser on the same profile, which
-// Firefox refuses (one process per profile).
+// the engine refuses (one process per profile).
 //
 // The socket lives in $XDG_RUNTIME_DIR/app/<APP_ID>/, which Flatpak shares
 // between instances of the same app (and nothing else), or in
@@ -125,14 +125,17 @@ instance_listen :: proc() {
 	if len(args) > INSTANCE_MAX_TABS do args = args[:INSTANCE_MAX_TABS]
 	opened := false
 	for a in args {
-		u := resolve_arg(a, cwd, context.temp_allocator)
+		u := resolve_arg(a, cwd)
 		if len(u) == 0 do continue
 		if !instance_budget_take(time.tick_now()) do break
-		browser_new_tab({url = u, select = true})
+		tab_new({url = u, select = true})
 		opened = true
 	}
 	// launched again with nothing to open (the launcher clicked twice): a new tab
-	if !opened && len(args) == 0 && instance_budget_take(time.tick_now()) do browser_new_tab({select = true})
+	if !opened && len(args) == 0 && instance_budget_take(time.tick_now()) {
+		tab_new({select = true})
+		ui_focus_new_tab()
+	}
 }
 
 /// the most tabs later launches open together in INSTANCE_WINDOW: a person's
@@ -155,7 +158,7 @@ instance_budget_take :: proc(now: time.Tick) -> bool {
 	if instance_budget.used >= INSTANCE_WINDOW_TABS {
 		if instance_budget.used == INSTANCE_WINDOW_TABS {
 			instance_budget.used += 1
-			browser_toast("Another program asked Iris to open many tabs at once; the rest were not opened.")
+			ui_toast("Another program asked Iris to open many tabs at once; the rest were not opened.")
 		}
 		return false
 	}

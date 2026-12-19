@@ -3,7 +3,8 @@
 //!
 //! - `adblock`: Brave's adblock-rust (network rules, redirects, removeparam,
 //!   cosmetic filters, scriptlets).
-//! - `store`: chats in SQLite, with search.
+//! - `store`: the browser's own records in SQLite: containers, the sites
+//!   where Shields are off, and history with search (FTS5).
 //!
 //! Only flat C types cross the boundary: `*const c_char`, `u8`, `u32`,
 //! `bool` and opaque pointers. Every opaque pointer has a `_create` (or a
@@ -12,7 +13,6 @@
 //! freed with `iris_string_free` / `iris_bytes_free`.
 
 pub mod adblock_ffi;
-pub mod ring;
 pub mod store;
 
 use std::ffi::{c_char, CStr, CString};

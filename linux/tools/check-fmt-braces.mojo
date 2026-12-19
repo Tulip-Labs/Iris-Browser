@@ -15,7 +15,7 @@ from std.pathlib import Path
 
 
 def B(c: String) -> UInt8:
-    return UInt8(ord(c))
+    return c.as_bytes()[0]
 
 
 

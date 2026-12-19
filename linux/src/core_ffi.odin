@@ -1,114 +1,120 @@
-// Bindings to Iris's Rust core (core/; tools/abi_rust.nim checks them against its exports): Brave's
-// adblock-rust and the chat store, behind flat C functions.
-// Each opaque pointer has a create and a destroy; the wrappers below are
-// what the rest of Iris calls, so the raw functions stay in this file.
+// Iris's Rust core (core/src/store.rs, lib.rs): the store, behind a flat C
+// interface. tools/abi_rust.nim checks these against the Rust.
 package iris
 
 import "core:encoding/json"
 import "core:strings"
 
-/// an engine: immutable, any thread may ask (opaque: the Rust core's)
-Adblock :: struct {}
-Adblock_Builder :: struct {}
-/// the store: chats (opaque: the Rust core's)
-Lib_Store :: struct {}
+foreign import core "system:iris_core"
 
-
-foreign import iris_core "system:iris_core"
-
-Core_Verdict :: struct {
-action:  u32,
-payload: [^]u8, // char*, freed with iris_verdict_free
-}
-#assert(size_of(Core_Verdict) == 16)
-
-CORE_ALLOW :: 0
-CORE_BLOCK :: 1
-CORE_REDIRECT :: 2
-CORE_REWRITE :: 3
+Store :: struct {}
 
 @(default_calling_convention = "c")
-foreign iris_core {
-iris_core_version :: proc() -> cstring ---
-iris_string_free :: proc(s: [^]u8) ---
-iris_bytes_free :: proc(p: [^]u8, n: uint) ---
-
-iris_adblock_builder_create :: proc() -> ^Adblock_Builder ---
-iris_adblock_builder_destroy :: proc(b: ^Adblock_Builder) ---
-iris_adblock_builder_add_list :: proc(b: ^Adblock_Builder, text: [^]u8, n: uint) -> bool ---
-iris_adblock_builder_set_resources :: proc(b: ^Adblock_Builder, json: [^]u8, n: uint) -> bool ---
-iris_adblock_build :: proc(b: ^Adblock_Builder) -> ^Adblock ---
-iris_adblock_destroy :: proc(e: ^Adblock) ---
-iris_adblock_check :: proc(e: ^Adblock, url, source_url, request_type: cstring, out: ^Core_Verdict) -> bool ---
-iris_verdict_free :: proc(v: ^Core_Verdict) ---
-iris_adblock_cosmetic :: proc(e: ^Adblock, url: cstring) -> [^]u8 ---
-iris_adblock_class_id_css :: proc(e: ^Adblock, classes, ids, exceptions: cstring) -> [^]u8 ---
-iris_adblock_serialize :: proc(e: ^Adblock, n: ^uint) -> [^]u8 ---
-iris_adblock_deserialize :: proc(p: [^]u8, n: uint) -> ^Adblock ---
-
-iris_store_open :: proc(path: cstring) -> ^Lib_Store ---
-iris_store_close :: proc(s: ^Lib_Store) ---
-iris_store_meta_get :: proc(s: ^Lib_Store, key: cstring) -> [^]u8 ---
-iris_store_meta_set :: proc(s: ^Lib_Store, key, value: cstring) -> bool ---
-iris_store_chat_new :: proc(s: ^Lib_Store, now: i64) -> i64 ---
-iris_store_chat_save :: proc(s: ^Lib_Store, id: i64, title, msgs: cstring, now: i64) -> bool ---
-iris_store_chats :: proc(s: ^Lib_Store, limit: i64) -> [^]u8 ---
-iris_store_chat_load :: proc(s: ^Lib_Store, id: i64) -> [^]u8 ---
-iris_store_chat_delete :: proc(s: ^Lib_Store, id: i64) -> bool ---
-iris_store_search :: proc(s: ^Lib_Store, query: cstring, limit: i64) -> [^]u8 ---
-iris_store_vec_get :: proc(s: ^Lib_Store, chat: i64, model, text: cstring, out: [^]f32, dim: uint) -> bool ---
-iris_store_vec_put :: proc(s: ^Lib_Store, chat: i64, model, text: cstring, v: [^]f32, dim: uint) -> bool ---
+foreign core {
+	iris_core_version :: proc() -> cstring ---
+	iris_string_free :: proc(s: cstring) ---
+	iris_store_open :: proc(path: cstring) -> ^Store ---
+	iris_store_close :: proc(s: ^Store) ---
+	iris_store_meta_get :: proc(s: ^Store, key: cstring) -> cstring ---
+	iris_store_meta_set :: proc(s: ^Store, key: cstring, value: cstring) -> bool ---
+	iris_store_containers :: proc(s: ^Store) -> cstring ---
+	iris_store_container_put :: proc(s: ^Store, id, name, color, icon: cstring, pos: i64) -> bool ---
+	iris_store_container_delete :: proc(s: ^Store, id: cstring) -> bool ---
+	iris_store_shields_off :: proc(s: ^Store) -> cstring ---
+	iris_store_shields_set :: proc(s: ^Store, host: cstring, off: bool) -> bool ---
+	iris_store_visit :: proc(s: ^Store, url, title: cstring, now: i64) -> bool ---
+	iris_store_set_title :: proc(s: ^Store, url, title: cstring) -> bool ---
+	iris_store_suggest :: proc(s: ^Store, query: cstring, limit: i64, now: i64) -> cstring ---
+	iris_store_top :: proc(s: ^Store, limit: i64, now: i64) -> cstring ---
+	iris_store_history_clear :: proc(s: ^Store, since: i64) -> bool ---
 }
 
-/// a string the core returned, copied; the core's is freed
-take_string :: proc(p: [^]u8, allocator := context.allocator) -> string {
-if p == nil do return ""
-defer iris_string_free(p)
-return strings.clone(string(cstring(p)), allocator)
+@(private="file") db: ^Store
+
+@(private="file") cs :: proc(s: string) -> cstring { return strings.clone_to_cstring(s, context.temp_allocator) }
+
+/// a string the core made, copied, and the core's freed
+@(private="file") take :: proc(p: cstring, allocator := context.temp_allocator) -> string {
+	if p == nil do return ""
+	s := strings.clone(string(p), allocator)
+	iris_string_free(p)
+	return s
 }
 
-/// a verdict for a request: what to do and what with (a payload the
-/// caller owns), or CORE_ALLOW
-core_adblock_check :: proc(e: ^Adblock, url, page, request_type: string, allocator := context.temp_allocator) -> (action: u32, payload: string) {
-if e == nil do return CORE_ALLOW, ""
-v: Core_Verdict
-if !iris_adblock_check(e, strings.clone_to_cstring(url, context.temp_allocator), strings.clone_to_cstring(page, context.temp_allocator), strings.clone_to_cstring(request_type, context.temp_allocator), &v) {
-	return CORE_ALLOW, ""
-}
-defer iris_verdict_free(&v)
-if v.payload != nil do payload = strings.clone(string(cstring(v.payload)), allocator)
-return v.action, payload
+store_open :: proc() -> bool {
+	db = iris_store_open(cs(data_path("iris.db", context.temp_allocator)))
+	return db != nil
 }
 
-/// the same, with the request type as a C string (any thread)
-core_adblock_check_c :: proc(e: ^Adblock, url, page: string, request_type: cstring, allocator := context.temp_allocator) -> (action: u32, payload: string) {
-if e == nil do return CORE_ALLOW, ""
-v: Core_Verdict
-if !iris_adblock_check(e, strings.clone_to_cstring(url, context.temp_allocator), strings.clone_to_cstring(page, context.temp_allocator), request_type, &v) {
-	return CORE_ALLOW, ""
-}
-defer iris_verdict_free(&v)
-if v.payload != nil do payload = strings.clone(string(cstring(v.payload)), allocator)
-return v.action, payload
+store_close :: proc() {
+	if db != nil do iris_store_close(db)
+	db = nil
 }
 
-/// what a page at url needs: the hiding style sheet and the scriptlets
-core_adblock_cosmetic :: proc(e: ^Adblock, url: string, allocator := context.temp_allocator) -> (css, script: string, generichide: bool) {
-if e == nil do return
-j := take_string(iris_adblock_cosmetic(e, strings.clone_to_cstring(url, context.temp_allocator)), context.temp_allocator)
-return cosmetic_fields(j, allocator)
+meta_get :: proc(key: string, allocator := context.temp_allocator) -> string {
+	if db == nil do return ""
+	return take(iris_store_meta_get(db, cs(key)), allocator)
 }
 
-Cosmetic :: struct {
-css:         string,
-script:      string,
-generichide: bool,
+meta_set :: proc(key, value: string) {
+	if db != nil do iris_store_meta_set(db, cs(key), cs(value))
 }
 
-/// {"css": "...", "script": "...", "generichide": true} (the core's JSON)
-cosmetic_fields :: proc(j: string, allocator := context.temp_allocator) -> (css, script: string, generichide: bool) {
-c: Cosmetic
-if json.unmarshal(transmute([]u8)j, &c, allocator = allocator) != nil do return
-return c.css, c.script, c.generichide
+Stored_Container :: struct {
+	id, name, color, icon: string,
+}
+
+store_containers :: proc(allocator := context.allocator) -> []Stored_Container {
+	if db == nil do return nil
+	text := take(iris_store_containers(db))
+	out: []Stored_Container
+	json.unmarshal_string(text, &out, allocator = allocator)
+	return out
+}
+
+store_container_put :: proc(c: Stored_Container, pos: int) -> bool {
+	if db == nil do return false
+	return iris_store_container_put(db, cs(c.id), cs(c.name), cs(c.color), cs(c.icon), i64(pos))
+}
+
+store_container_delete :: proc(id: string) {
+	if db != nil do iris_store_container_delete(db, cs(id))
+}
+
+store_shields_off :: proc(allocator := context.allocator) -> []string {
+	if db == nil do return nil
+	out: []string
+	json.unmarshal_string(take(iris_store_shields_off(db)), &out, allocator = allocator)
+	return out
+}
+
+store_shields_set :: proc(host: string, off: bool) {
+	if db != nil do iris_store_shields_set(db, cs(host), off)
+}
+
+store_visit :: proc(url, title: string) {
+	if db != nil do iris_store_visit(db, cs(url), cs(title), now_unix())
+}
+
+Suggestion :: struct {
+	url, title: string,
+}
+
+store_suggest :: proc(query: string, limit: int, allocator := context.temp_allocator) -> []Suggestion {
+	if db == nil do return nil
+	out: []Suggestion
+	json.unmarshal_string(take(iris_store_suggest(db, cs(query), i64(limit), now_unix())), &out, allocator = allocator)
+	return out
+}
+
+store_top :: proc(limit: int, allocator := context.temp_allocator) -> []Suggestion {
+	if db == nil do return nil
+	out: []Suggestion
+	json.unmarshal_string(take(iris_store_top(db, i64(limit), now_unix())), &out, allocator = allocator)
+	return out
+}
+
+store_history_clear :: proc(since: i64 = 0) {
+	if db != nil do iris_store_history_clear(db, since)
 }
 

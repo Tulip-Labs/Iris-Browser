@@ -20,7 +20,7 @@ Family :: enum u8 { Sans, Serif, Hand, Mono }
 
 /// Iris 3.4: the whole interface is set in characters on a grid, so the
 /// default family (Sans) is drawn in Mono. Set false for Inter again.
-ui_mono := true
+ui_mono := false
 
 @(private="file") WEIGHTS := [Weight]f32{.Regular = 400, .Medium = 500, .Semibold = 600, .Bold = 700, .Heavy = 800}
 @(private="file") FC_WEIGHTS := [Weight]string{.Regular = "regular", .Medium = "medium", .Semibold = "semibold", .Bold = "bold", .Heavy = "extrabold"}
@@ -127,7 +127,7 @@ fonts_init :: proc() {
 	for d in font_dirs() do FcConfigAppFontAddDir(cfg, strings.clone_to_cstring(d, context.temp_allocator))
 	// the regular face of each font, sorted by fontconfig: Instrument Sans
 	// where it is installed, else the desktop's sans-serif
-	pat := FcNameParse("Inter Variable,Inter,sans-serif:weight=regular")
+	pat := FcNameParse("Space Grotesk,Inter Variable,Inter,sans-serif:weight=regular")
 	FcConfigSubstitute(cfg, pat, FcMatchPattern)
 	FcDefaultSubstitute(pat)
 	res: i32
@@ -151,7 +151,7 @@ fonts_init :: proc() {
 	main := &fonts.faces[0]
 	for w in Weight {
 		if w == .Regular do continue
-		name := strings.concatenate({"Inter Variable,Inter,sans-serif:weight=", FC_WEIGHTS[w]}, context.temp_allocator)
+		name := strings.concatenate({"Space Grotesk,Inter Variable,Inter,sans-serif:weight=", FC_WEIGHTS[w]}, context.temp_allocator)
 		p := FcNameParse(strings.clone_to_cstring(name, context.temp_allocator))
 		FcConfigSubstitute(cfg, p, FcMatchPattern)
 		FcDefaultSubstitute(p)
@@ -166,7 +166,7 @@ fonts_init :: proc() {
 	}
 	// the serif and the pen: Iris's own where installed, else the desktop's serif
 	for fam in Family.Serif ..= Family.Mono {
-		sp := FcNameParse(fam == .Mono ? "DejaVu Sans Mono,monospace:weight=regular" : "Inter Variable,Inter,sans-serif:weight=regular")
+		sp := FcNameParse(fam == .Mono ? "DejaVu Sans Mono,monospace:weight=regular" : "Space Grotesk,Inter Variable,Inter,sans-serif:weight=regular")
 		FcConfigSubstitute(cfg, sp, FcMatchPattern)
 		FcDefaultSubstitute(sp)
 		ss := FcFontSort(cfg, sp, 1, nil, &res)
@@ -201,8 +201,8 @@ font_dirs :: proc() -> []string {
 }
 
 @(private="file") EMBEDDED_FONTS := [?]struct{ name: string, data: []u8 }{
+	{"SpaceGrotesk.ttf", #load("../resources/fonts/SpaceGrotesk.ttf")},
 	{"InterVariable.ttf", #load("../resources/fonts/InterVariable.ttf")},
-	{"DejaVuSansMono.ttf", #load("../resources/fonts/DejaVuSansMono.ttf")},
 }
 
 /// the fonts built into Iris, written to its data folder when missing or

@@ -1,16 +1,18 @@
-//! The store: chats in one SQLite file (`iris.db`), with full-text search
-//! (FTS5) across what was said in them. Iris keeps no page history and no
-//! bookmarks; a file from a version that did has those tables dropped.
+//! The store: what Iris itself keeps, in one SQLite file (`iris.db`).
 //!
-//! The caller owns the clock (every write that has a time takes `now`, in
-//! seconds), so the tests do not depend on it. Rows travel as JSON text:
-//! a chat message is stored as the JSON the interface made, and only its
-//! words are indexed. One connection behind a mutex; the bridge's threads and the
-//! UI thread may all ask.
+//! - containers: the named ones (Personal, Work, Social and School to start
+//!   with, as in Brave), each with a colour and a place in the list. The
+//!   private container and temporary ones are never written here.
+//! - the sites where Shields are off
+//! - history: one row per address, with its title, how often and when it was
+//!   last opened, searched with FTS5 for the address bar. Pages in the private
+//!   container never reach it.
+//!
+//! The caller owns the clock (writes take `now`, in seconds), so the tests do
+//! not depend on it. Rows travel as JSON text. One connection behind a mutex.
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use std::sync::Mutex;
 
 pub struct Store {
@@ -20,41 +22,51 @@ pub struct Store {
 const SCHEMA: &str = "
 PRAGMA journal_mode = WAL;
 PRAGMA synchronous = NORMAL;
-PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS chats (
+CREATE TABLE IF NOT EXISTS containers (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    color TEXT NOT NULL,
+    icon TEXT NOT NULL DEFAULT '',
+    pos INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS shields_off (host TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS history (
     id INTEGER PRIMARY KEY,
+    url TEXT NOT NULL UNIQUE,
     title TEXT NOT NULL DEFAULT '',
-    created INTEGER NOT NULL,
-    updated INTEGER NOT NULL
+    visits INTEGER NOT NULL DEFAULT 0,
+    last INTEGER NOT NULL DEFAULT 0
 );
-CREATE TABLE IF NOT EXISTS msgs (
-    chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
-    seq INTEGER NOT NULL,
-    body TEXT NOT NULL,
-    PRIMARY KEY (chat, seq)
-);
-CREATE TABLE IF NOT EXISTS vecs (
-    chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
-    model TEXT NOT NULL,
-    hash TEXT NOT NULL,
-    dim INTEGER NOT NULL,
-    v BLOB NOT NULL,
-    PRIMARY KEY (chat, model, hash)
-);
-CREATE VIRTUAL TABLE IF NOT EXISTS find USING fts5(
-    kind UNINDEXED, ref UNINDEXED, title, body,
+CREATE VIRTUAL TABLE IF NOT EXISTS history_find USING fts5(
+    url, title, content='history', content_rowid='id',
     tokenize = 'unicode61 remove_diacritics 2'
 );
-DROP TABLE IF EXISTS history;
-DROP TABLE IF EXISTS bookmarks;
-DELETE FROM find WHERE kind IN ('history', 'bookmark');
+CREATE TRIGGER IF NOT EXISTS history_ai AFTER INSERT ON history BEGIN
+    INSERT INTO history_find(rowid, url, title) VALUES (new.id, new.url, new.title);
+END;
+CREATE TRIGGER IF NOT EXISTS history_ad AFTER DELETE ON history BEGIN
+    INSERT INTO history_find(history_find, rowid, url, title) VALUES ('delete', old.id, old.url, old.title);
+END;
+CREATE TRIGGER IF NOT EXISTS history_au AFTER UPDATE ON history BEGIN
+    INSERT INTO history_find(history_find, rowid, url, title) VALUES ('delete', old.id, old.url, old.title);
+    INSERT INTO history_find(rowid, url, title) VALUES (new.id, new.url, new.title);
+END;
+DROP TABLE IF EXISTS msgs;
+DROP TABLE IF EXISTS vecs;
+DROP TABLE IF EXISTS chats;
+DROP TABLE IF EXISTS find;
 ";
 
-/// The chats are yours alone: the file is made readable by you only (0600)
-/// before SQLite opens it, and an older one made with the default mode is
-/// narrowed, and so are its -wal and -shm files. SQLite gives the -wal and
-/// -shm files it makes the database's mode.
+/// Brave's four to start with; colours from Iris's container palette (tokens.edn)
+pub const DEFAULT_CONTAINERS: [(&str, &str, &str); 4] = [
+    ("personal", "Personal", "#3b82f6"),
+    ("work", "Work", "#f59e0b"),
+    ("social", "Social", "#ec4899"),
+    ("school", "School", "#10b981"),
+];
+
+/// the file is yours alone (0600), and so are its -wal and -shm files
 fn private_file(path: &str) {
     if path.is_empty() || path == ":memory:" || path.starts_with("file:") {
         return;
@@ -63,8 +75,6 @@ fn private_file(path: &str) {
     {
         use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
         let _ = std::fs::OpenOptions::new().create(true).append(true).mode(0o600).open(path);
-        // the database, and the -wal and -shm files an older Iris left behind
-        // (SQLite opens an existing one as it is: it never narrows its mode)
         for f in [path.to_string(), format!("{path}-wal"), format!("{path}-shm")] {
             if let Ok(m) = std::fs::symlink_metadata(&f) {
                 if m.is_file() && m.permissions().mode() & 0o077 != 0 {
@@ -75,12 +85,30 @@ fn private_file(path: &str) {
     }
 }
 
+/// a word of what was typed, safe inside an FTS5 query (a prefix search)
+fn fts_term(w: &str) -> Option<String> {
+    let clean: String = w.chars().filter(|c| c.is_alphanumeric()).collect();
+    if clean.is_empty() {
+        None
+    } else {
+        Some(format!("\"{clean}\"*"))
+    }
+}
+
 impl Store {
-    /// opens (and makes) the file; `:memory:` is fine for tests
+    /// opens (and makes) the file; `:memory:` is fine for tests. The four
+    /// containers are made the first time only: one the user deletes stays gone.
     pub fn open(path: &str) -> Result<Store, rusqlite::Error> {
         private_file(path);
         let db = Connection::open(path)?;
         db.execute_batch(SCHEMA)?;
+        let seeded: Option<String> = db.query_row("SELECT v FROM meta WHERE k = 'containers_seeded'", [], |r| r.get(0)).optional()?;
+        if seeded.is_none() {
+            for (i, (id, name, color)) in DEFAULT_CONTAINERS.iter().enumerate() {
+                db.execute("INSERT OR IGNORE INTO containers(id, name, color, pos) VALUES(?1, ?2, ?3, ?4)", params![id, name, color, i as i64])?;
+            }
+            db.execute("INSERT INTO meta(k, v) VALUES('containers_seeded', '1')", [])?;
+        }
         Ok(Store { db: Mutex::new(db) })
     }
 
@@ -92,461 +120,133 @@ impl Store {
     // ---- meta ----
 
     pub fn meta_get(&self, k: &str) -> Option<String> {
-        self.with(|c| c.query_row("SELECT v FROM meta WHERE k = ?1", [k], |r| r.get(0)).optional())
-            .flatten()
+        self.with(|c| c.query_row("SELECT v FROM meta WHERE k = ?1", [k], |r| r.get(0)).optional()).flatten()
     }
 
     pub fn meta_set(&self, k: &str, v: &str) -> bool {
-        self.with(|c| c.execute("INSERT INTO meta(k, v) VALUES(?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v", [k, v]))
-            .is_some()
+        self.with(|c| c.execute("INSERT INTO meta(k, v) VALUES(?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v", [k, v])).is_some()
     }
 
-    // ---- chats ----
+    // ---- containers ----
 
-    /// a new, empty chat; its id
-    pub fn chat_new(&self, now: i64) -> Option<i64> {
+    /// [{id, name, color, icon}], in their order
+    pub fn containers(&self) -> String {
         self.with(|c| {
-            c.execute("INSERT INTO chats(title, created, updated) VALUES('', ?1, ?1)", [now])?;
-            Ok(c.last_insert_rowid())
-        })
-    }
-
-    /// replaces a chat's messages (a JSON array, one object per message) and
-    /// its title in one transaction, and re-indexes its words. Only the
-    /// messages that changed are written: a long chat saved after each new
-    /// message costs one row, not the whole chat again.
-    pub fn chat_save(&self, id: i64, title: &str, msgs: &str, now: i64) -> bool {
-        let Ok(Value::Array(list)) = serde_json::from_str::<Value>(msgs) else { return false };
-        let Ok(mut g) = self.db.lock() else { return false };
-        let run = |g: &mut Connection| -> rusqlite::Result<()> {
-            let tx = g.transaction()?;
-            if tx.execute("UPDATE chats SET title = ?2, updated = ?3 WHERE id = ?1", params![id, title, now])? == 0 {
-                return Ok(()); // no such chat
-            }
-            let kept: std::collections::HashMap<i64, String> = {
-                let mut s = tx.prepare("SELECT seq, body FROM msgs WHERE chat = ?1")?;
-                let rows = s.query_map([id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;
-                let kept = rows.collect::<rusqlite::Result<_>>()?;
-                kept
-            };
-            let mut words = String::new();
-            {
-                let mut put = tx.prepare("INSERT OR REPLACE INTO msgs(chat, seq, body) VALUES(?1, ?2, ?3)")?;
-                for (i, m) in list.iter().enumerate() {
-                    let body = m.to_string();
-                    if kept.get(&(i as i64)) != Some(&body) {
-                        put.execute(params![id, i as i64, body])?;
-                    }
-                    collect_words(m, &mut words);
-                }
-            }
-            tx.execute("DELETE FROM msgs WHERE chat = ?1 AND seq >= ?2", params![id, list.len() as i64])?;
-            let ref_ = format!("chat:{id}");
-            let indexed: Option<(String, String)> = tx
-                .query_row("SELECT title, body FROM find WHERE kind = 'chat' AND ref = ?1", [&ref_], |r| Ok((r.get(0)?, r.get(1)?)))
-                .optional()?;
-            let want = if words.trim().is_empty() { None } else { Some((title.to_string(), words)) };
-            if indexed != want {
-                tx.execute("DELETE FROM find WHERE kind = 'chat' AND ref = ?1", [&ref_])?;
-                if let Some((t, w)) = want {
-                    tx.execute("INSERT INTO find(kind, ref, title, body) VALUES('chat', ?1, ?2, ?3)", params![ref_, t, w])?;
-                }
-            }
-            tx.commit()
-        };
-        run(&mut g).is_ok()
-    }
-
-    /// the chats, oldest first, the last `limit` of them, as JSON
-    /// `[{id, title, updated}]`; chats with no messages are left out
-    pub fn chats(&self, limit: i64) -> String {
-        self.with(|c| {
-            let mut s = c.prepare(
-                "SELECT id, title, updated FROM (
-                    SELECT c.id, c.title, c.updated FROM chats c
-                    WHERE EXISTS (SELECT 1 FROM msgs m WHERE m.chat = c.id)
-                    ORDER BY c.updated DESC, c.id DESC LIMIT ?1
-                 ) ORDER BY updated ASC, id ASC",
-            )?;
-            let rows = s.query_map([limit], |r| {
-                Ok(json!({"id": r.get::<_, i64>(0)?, "title": r.get::<_, String>(1)?, "updated": r.get::<_, i64>(2)?}))
+            let mut s = c.prepare("SELECT id, name, color, icon FROM containers ORDER BY pos, name")?;
+            let rows = s.query_map([], |r| {
+                Ok(json!({"id": r.get::<_, String>(0)?, "name": r.get::<_, String>(1)?, "color": r.get::<_, String>(2)?, "icon": r.get::<_, String>(3)?}))
             })?;
-            Ok(Value::Array(rows.flatten().collect()).to_string())
+            Ok(Value::Array(rows.collect::<rusqlite::Result<Vec<_>>>()?).to_string())
         })
         .unwrap_or_else(|| "[]".into())
     }
 
-    /// a chat's messages as a JSON array, in order
-    pub fn chat_load(&self, id: i64) -> String {
-        self.with(|c| {
-            let mut s = c.prepare("SELECT body FROM msgs WHERE chat = ?1 ORDER BY seq")?;
-            let rows = s.query_map([id], |r| r.get::<_, String>(0))?;
-            let mut out = String::from("[");
-            for (i, b) in rows.flatten().enumerate() {
-                if i > 0 {
-                    out.push(',');
-                }
-                out.push_str(&b);
-            }
-            out.push(']');
-            Ok(out)
-        })
-        .unwrap_or_else(|| "[]".into())
-    }
-
-    pub fn chat_delete(&self, id: i64) -> bool {
-        self.with(|c| {
-            c.execute("DELETE FROM find WHERE kind = 'chat' AND ref = ?1", [format!("chat:{id}")])?;
-            c.execute("DELETE FROM chats WHERE id = ?1", [id])
-        })
-        .is_some_and(|n| n > 0)
-    }
-
-    // ---- vectors (what the embedding model made of a chat's text) ----
-
-    /// the vector kept for this text of this chat, made by this model, if it
-    /// has `dim` numbers. The key is the model's name and the text's hash, so
-    /// a changed text or another model finds nothing, and a deleted chat takes
-    /// its vectors with it.
-    pub fn vec_get(&self, chat: i64, model: &str, text: &str, dim: usize) -> Option<Vec<f32>> {
-        let (d, blob): (i64, Vec<u8>) = self
-            .with(|c| {
-                c.query_row(
-                    "SELECT dim, v FROM vecs WHERE chat = ?1 AND model = ?2 AND hash = ?3",
-                    params![chat, model, text_hash(text)],
-                    |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?)),
-                )
-                .optional()
-            })
-            .flatten()?;
-        if d < 0 || d as usize != dim || blob.len() != dim * 4 {
-            return None;
-        }
-        Some(blob.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect())
-    }
-
-    /// keeps a vector for this text of this chat; false if the chat is not there
-    pub fn vec_put(&self, chat: i64, model: &str, text: &str, v: &[f32]) -> bool {
-        if v.is_empty() {
+    /// makes or changes one; the ids "private" and "tmp-…" are the engine's own
+    pub fn container_put(&self, id: &str, name: &str, color: &str, icon: &str, pos: i64) -> bool {
+        if id.is_empty() || id == "private" || id.starts_with("tmp-") {
             return false;
         }
-        let blob: Vec<u8> = v.iter().flat_map(|x| x.to_le_bytes()).collect();
         self.with(|c| {
             c.execute(
-                "INSERT OR REPLACE INTO vecs(chat, model, hash, dim, v) VALUES(?1, ?2, ?3, ?4, ?5)",
-                params![chat, model, text_hash(text), v.len() as i64, blob],
+                "INSERT INTO containers(id, name, color, icon, pos) VALUES(?1, ?2, ?3, ?4, ?5)
+                 ON CONFLICT(id) DO UPDATE SET name = excluded.name, color = excluded.color, icon = excluded.icon, pos = excluded.pos",
+                params![id, name, color, icon, pos],
             )
         })
-        .is_some_and(|n| n > 0)
+        .is_some()
     }
 
-    // ---- search ----
+    pub fn container_delete(&self, id: &str) -> bool {
+        self.with(|c| c.execute("DELETE FROM containers WHERE id = ?1", [id])).map(|n| n > 0).unwrap_or(false)
+    }
 
-    /// words typed by a person, turned into a safe FTS5 query: every word
-    /// is a quoted prefix term, so `rust bor` finds "rust borrow checker"
-    /// and nothing typed can be FTS syntax. As JSON
-    /// `[{kind, ref, title, snippet}]`, best first.
-    pub fn search(&self, query: &str, limit: i64) -> String {
-        let q: Vec<String> = query
-            .split(|c: char| !c.is_alphanumeric())
-            .filter(|w| !w.is_empty())
-            // a pasted page is not a question: the first 32 words are enough,
-            // and a query of thousands of terms would hold the store's lock
-            .take(32)
-            .map(|w| format!("\"{w}\"*"))
-            .collect();
-        if q.is_empty() {
-            return "[]".into();
-        }
-        let q = q.join(" ");
+    // ---- Shields ----
+
+    /// the hosts where Shields are off, as a JSON array
+    pub fn shields_off(&self) -> String {
         self.with(|c| {
-            let mut s = c.prepare(
-                "SELECT kind, ref, title, snippet(find, 3, '', '', '…', 12)
-                 FROM find WHERE find MATCH ?1 ORDER BY rank LIMIT ?2",
-            )?;
-            let rows = s.query_map(params![q, limit], |r| {
-                Ok(json!({"kind": r.get::<_, String>(0)?, "ref": r.get::<_, String>(1)?,
-                          "title": r.get::<_, String>(2)?, "snippet": r.get::<_, String>(3)?}))
-            })?;
-            Ok(Value::Array(rows.flatten().collect()).to_string())
+            let mut s = c.prepare("SELECT host FROM shields_off ORDER BY host")?;
+            let rows = s.query_map([], |r| r.get::<_, String>(0))?;
+            Ok(Value::Array(rows.collect::<rusqlite::Result<Vec<String>>>()?.into_iter().map(Value::String).collect()).to_string())
         })
         .unwrap_or_else(|| "[]".into())
     }
-}
 
-/// the SHA-256 of a text, in hex: the key of its vector
-fn text_hash(text: &str) -> String {
-    format!("{:x}", Sha256::digest(text.as_bytes()))
-}
-
-/// every string in a message that a person wrote or read: what is under a
-/// key that is not a bare label (`kind`, `icon`, `state`, `thumb`)
-fn collect_words(v: &Value, out: &mut String) {
-    match v {
-        Value::String(s) => {
-            if !s.is_empty() {
-                if !out.is_empty() {
-                    out.push_str(" · ");
-                }
-                out.push_str(&s.split_whitespace().collect::<Vec<_>>().join(" "));
-            }
+    pub fn shields_set(&self, host: &str, off: bool) -> bool {
+        let host = host.trim().trim_start_matches("www.").to_lowercase();
+        if host.is_empty() {
+            return false;
         }
-        Value::Array(a) => a.iter().for_each(|x| collect_words(x, out)),
-        Value::Object(o) => {
-            for (k, x) in o {
-                if !matches!(k.as_str(), "kind" | "icon" | "state" | "thumb" | "url") {
-                    collect_words(x, out);
-                }
+        self.with(|c| {
+            if off {
+                c.execute("INSERT OR IGNORE INTO shields_off(host) VALUES(?1)", [&host])
+            } else {
+                c.execute("DELETE FROM shields_off WHERE host = ?1", [&host])
             }
+        })
+        .is_some()
+    }
+
+    // ---- history ----
+
+    /// a page was opened (or its title came)
+    pub fn visit(&self, url: &str, title: &str, now: i64) -> bool {
+        if !(url.starts_with("http://") || url.starts_with("https://")) {
+            return false; // falkon:, file:, data: and the like are not history
         }
-        _ => {}
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[cfg(unix)]
-    #[test]
-    fn the_file_is_private() {
-        use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("iris-store-mode-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&dir);
-        let path = dir.join("iris.db");
-        let p = path.to_str().unwrap();
-        drop(Store::open(p).expect("open"));
-        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
-        // one an older Iris made readable by others is narrowed
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
-        drop(Store::open(p).expect("open again"));
-        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
-        // and so is a -wal file it left behind
-        let wal = dir.join("iris.db-wal");
-        std::fs::write(&wal, b"").unwrap();
-        std::fs::set_permissions(&wal, std::fs::Permissions::from_mode(0o644)).unwrap();
-        private_file(p);
-        assert_eq!(std::fs::metadata(&wal).unwrap().permissions().mode() & 0o777, 0o600);
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    fn st() -> Store {
-        Store::open(":memory:").expect("open")
-    }
-
-    fn msgs() -> &'static str {
-        r#"[{"kind":"User","text":"how does the rust borrow checker work"},
-            {"kind":"Said","text":"Here is the results page."},
-            {"kind":"Nodes","nodes":[{"icon":"Search","title":"Search the web","detail":"rust borrow checker","state":"Done"}]}]"#
-    }
-
-    #[test]
-    fn a_chat_is_kept_and_read_back_in_order() {
-        let s = st();
-        let id = s.chat_new(10).unwrap();
-        assert!(s.chat_save(id, "rust borrow checker", msgs(), 11));
-        let back: Value = serde_json::from_str(&s.chat_load(id)).unwrap();
-        assert_eq!(back.as_array().unwrap().len(), 3);
-        assert_eq!(back[0]["text"], "how does the rust borrow checker work");
-        assert_eq!(back[2]["nodes"][0]["detail"], "rust borrow checker");
-    }
-
-    #[test]
-    fn saving_a_longer_chat_writes_only_what_changed() {
-        let s = st();
-        let id = s.chat_new(1).unwrap();
-        assert!(s.chat_save(id, "t", msgs(), 2));
-        let rowids = |s: &Store| -> Vec<i64> {
-            let g = s.db.lock().unwrap();
-            let mut q = g.prepare("SELECT rowid FROM msgs WHERE chat = ?1 ORDER BY seq").unwrap();
-            let v: Vec<i64> = q.query_map([id], |r| r.get(0)).unwrap().flatten().collect();
-            v
-        };
-        let before = rowids(&s);
-        let mut list: Vec<Value> = serde_json::from_str(msgs()).unwrap();
-        list.push(json!({"kind": "User", "text": "and lifetimes"}));
-        assert!(s.chat_save(id, "t", &Value::Array(list.clone()).to_string(), 3));
-        let after = rowids(&s);
-        assert_eq!(after.len(), 4);
-        assert_eq!(&after[..3], &before[..], "unchanged messages are not written again");
-        let back: Value = serde_json::from_str(&s.chat_load(id)).unwrap();
-        assert_eq!(back[3]["text"], "and lifetimes");
-        assert_eq!(serde_json::from_str::<Value>(&s.search("lifetimes", 10)).unwrap().as_array().unwrap().len(), 1);
-        // a changed message is written, a shorter chat loses its tail
-        list[0] = json!({"kind": "User", "text": "changed"});
-        list.truncate(2);
-        assert!(s.chat_save(id, "t", &Value::Array(list).to_string(), 4));
-        let back: Value = serde_json::from_str(&s.chat_load(id)).unwrap();
-        assert_eq!(back.as_array().unwrap().len(), 2);
-        assert_eq!(back[0]["text"], "changed");
-        assert_eq!(serde_json::from_str::<Value>(&s.search("lifetimes", 10)).unwrap().as_array().unwrap().len(), 0);
-        assert_eq!(serde_json::from_str::<Value>(&s.search("changed", 10)).unwrap().as_array().unwrap().len(), 1);
-    }
-
-    #[test]
-    fn saving_again_replaces_and_never_duplicates() {
-        let s = st();
-        let id = s.chat_new(1).unwrap();
-        s.chat_save(id, "t", msgs(), 2);
-        s.chat_save(id, "t", r#"[{"kind":"User","text":"one"}]"#, 3);
-        let back: Value = serde_json::from_str(&s.chat_load(id)).unwrap();
-        assert_eq!(back.as_array().unwrap().len(), 1);
-        assert_eq!(serde_json::from_str::<Value>(&s.search("borrow", 10)).unwrap().as_array().unwrap().len(), 0);
-    }
-
-    #[test]
-    fn empty_chats_are_not_listed_and_the_list_is_oldest_first() {
-        let s = st();
-        let a = s.chat_new(1).unwrap();
-        let b = s.chat_new(2).unwrap();
-        let _empty = s.chat_new(3).unwrap();
-        s.chat_save(a, "first", r#"[{"kind":"User","text":"a"}]"#, 5);
-        s.chat_save(b, "second", r#"[{"kind":"User","text":"b"}]"#, 9);
-        let l: Value = serde_json::from_str(&s.chats(40)).unwrap();
-        assert_eq!(l.as_array().unwrap().len(), 2);
-        assert_eq!(l[0]["title"], "first");
-        assert_eq!(l[1]["title"], "second");
-        let l: Value = serde_json::from_str(&s.chats(1)).unwrap();
-        assert_eq!(l[0]["title"], "second"); // the last one
-    }
-
-    #[test]
-    fn a_deleted_chat_is_gone_with_its_words() {
-        let s = st();
-        let id = s.chat_new(1).unwrap();
-        s.chat_save(id, "x", msgs(), 2);
-        assert!(s.chat_delete(id));
-        assert_eq!(s.chat_load(id), "[]");
-        assert_eq!(s.search("borrow", 10), "[]");
-        assert!(!s.chat_delete(id));
-    }
-
-    #[test]
-    fn saving_a_chat_that_does_not_exist_or_bad_json_fails() {
-        let s = st();
-        assert!(!s.chat_save(99, "x", "[]", 1) || s.chat_load(99) == "[]");
-        let id = s.chat_new(1).unwrap();
-        assert!(!s.chat_save(id, "x", "not json", 1));
-        assert!(!s.chat_save(id, "x", "{}", 1));
-    }
-
-    #[test]
-    fn search_finds_prefixes_across_chats() {
-        let s = st();
-        let id = s.chat_new(1).unwrap();
-        s.chat_save(id, "rust", msgs(), 2);
-        let r: Value = serde_json::from_str(&s.search("rust bor", 10)).unwrap();
-        assert!(r.as_array().unwrap().iter().any(|x| x["kind"] == "chat"));
-    }
-
-    #[test]
-    fn a_file_from_a_version_with_history_loses_it() {
-        let dir = std::env::temp_dir().join(format!("iris-store-old-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let p = dir.join("iris.db");
-        {
-            let s = Store::open(p.to_str().unwrap()).unwrap();
-            let g = s.db.lock().unwrap();
-            g.execute_batch(
-                "CREATE TABLE history (url TEXT PRIMARY KEY, title TEXT, visits INTEGER, last INTEGER);
-                 INSERT INTO history VALUES('https://a.test/', 'A', 1, 1);
-                 INSERT INTO find(kind, ref, title, body) VALUES('history', 'history:https://a.test/', 'A', 'https://a.test/');",
+        self.with(|c| {
+            c.execute(
+                "INSERT INTO history(url, title, visits, last) VALUES(?1, ?2, 1, ?3)
+                 ON CONFLICT(url) DO UPDATE SET visits = visits + 1, last = excluded.last,
+                   title = CASE WHEN excluded.title = '' THEN title ELSE excluded.title END",
+                params![url, title, now],
             )
-            .unwrap();
+        })
+        .is_some()
+    }
+
+    pub fn set_title(&self, url: &str, title: &str) -> bool {
+        if title.is_empty() {
+            return false;
         }
-        let s = Store::open(p.to_str().unwrap()).unwrap();
-        assert_eq!(s.search("a", 10), "[]");
-        let g = s.db.lock().unwrap();
-        assert!(g.prepare("SELECT 1 FROM history").is_err(), "the table is gone");
-        drop(g);
-        let _ = std::fs::remove_dir_all(&dir);
+        self.with(|c| c.execute("UPDATE history SET title = ?2 WHERE url = ?1 AND title <> ?2", params![url, title])).is_some()
     }
 
-    #[test]
-    fn typed_words_are_never_fts_syntax() {
-        let s = st();
-        let id = s.chat_new(1).unwrap();
-        s.chat_save(id, "example", msgs(), 1);
-        for q in ["\"", "*", "a OR b", "NEAR(", "title:x", "-", "(", "'; DROP TABLE chats;--", ""] {
-            let _ = s.search(q, 5); // must not panic (the core aborts on panic)
+    /// what the address bar offers for what was typed: [{url, title}], the
+    /// pages opened most and lately first
+    pub fn suggest(&self, query: &str, limit: i64, now: i64) -> String {
+        let terms: Vec<String> = query.split_whitespace().filter_map(fts_term).collect();
+        if terms.is_empty() {
+            return "[]".into();
         }
-        assert!(s.chat_load(id).contains("borrow checker"));
+        let q = terms.join(" ");
+        // frecency: visits, weighed down by days since the last one
+        self.with(|c| {
+            let mut s = c.prepare(
+                "SELECT h.url, h.title FROM history_find f JOIN history h ON h.id = f.rowid
+                 WHERE history_find MATCH ?1
+                 ORDER BY (h.visits * 1.0) / (1.0 + (?3 - h.last) / 86400.0) DESC
+                 LIMIT ?2",
+            )?;
+            let rows = s.query_map(params![q, limit, now], |r| Ok(json!({"url": r.get::<_, String>(0)?, "title": r.get::<_, String>(1)?})))?;
+            Ok(Value::Array(rows.collect::<rusqlite::Result<Vec<_>>>()?).to_string())
+        })
+        .unwrap_or_else(|| "[]".into())
     }
 
-    #[test]
-    fn meta_keeps_a_value() {
-        let s = st();
-        assert_eq!(s.meta_get("cur"), None);
-        assert!(s.meta_set("cur", "4"));
-        assert!(s.meta_set("cur", "5"));
-        assert_eq!(s.meta_get("cur").as_deref(), Some("5"));
+    /// the pages opened most (and lately): the new-tab page's tiles
+    pub fn top(&self, limit: i64, now: i64) -> String {
+        self.with(|c| {
+            let mut s = c.prepare("SELECT url, title FROM history ORDER BY (visits * 1.0) / (1.0 + (?2 - last) / 86400.0) DESC LIMIT ?1")?;
+            let rows = s.query_map(params![limit, now], |r| Ok(json!({"url": r.get::<_, String>(0)?, "title": r.get::<_, String>(1)?})))?;
+            Ok(Value::Array(rows.collect::<rusqlite::Result<Vec<_>>>()?).to_string())
+        })
+        .unwrap_or_else(|| "[]".into())
     }
 
-    #[test]
-    fn a_vector_is_kept_per_text_and_model_and_goes_with_its_chat() {
-        let s = st();
-        let id = s.chat_new(1).unwrap();
-        let other = s.chat_new(1).unwrap();
-        let v = [0.5f32, -1.25, 3.0e-7, 1.0];
-        assert_eq!(s.vec_get(id, "m1", "cheap flights", 4), None);
-        assert!(s.vec_put(id, "m1", "cheap flights", &v));
-        assert_eq!(s.vec_get(id, "m1", "cheap flights", 4).as_deref(), Some(&v[..]));
-        // another text, another model, another chat, another width: nothing
-        assert_eq!(s.vec_get(id, "m1", "cheap flight", 4), None);
-        assert_eq!(s.vec_get(id, "m2", "cheap flights", 4), None);
-        assert_eq!(s.vec_get(other, "m1", "cheap flights", 4), None);
-        assert_eq!(s.vec_get(id, "m1", "cheap flights", 3), None);
-        // putting again replaces
-        assert!(s.vec_put(id, "m1", "cheap flights", &[9.0, 8.0, 7.0, 6.0]));
-        assert_eq!(s.vec_get(id, "m1", "cheap flights", 4).unwrap()[0], 9.0);
-        // saving the chat again keeps its vectors; deleting it drops them
-        s.chat_save(id, "t", msgs(), 5);
-        assert!(s.vec_get(id, "m1", "cheap flights", 4).is_some());
-        assert!(s.chat_delete(id));
-        assert_eq!(s.vec_get(id, "m1", "cheap flights", 4), None);
-        // no such chat, nothing to keep; and no empty vector
-        assert!(!s.vec_put(id, "m1", "x", &v));
-        assert!(!s.vec_put(other, "m1", "x", &[]));
-    }
-
-    #[test]
-    fn the_c_functions_keep_a_vector() {
-        use std::ffi::CString;
-        let s = Box::into_raw(Box::new(st()));
-        let (model, text) = (CString::new("m").unwrap(), CString::new("airfare").unwrap());
-        unsafe {
-            let id = (*s).chat_new(1).unwrap();
-            let v = [1.0f32, 2.0, 3.0];
-            let mut out = [0.0f32; 3];
-            assert!(!iris_store_vec_get(s, id, model.as_ptr(), text.as_ptr(), out.as_mut_ptr(), 3));
-            assert!(iris_store_vec_put(s, id, model.as_ptr(), text.as_ptr(), v.as_ptr(), 3));
-            assert!(iris_store_vec_get(s, id, model.as_ptr(), text.as_ptr(), out.as_mut_ptr(), 3));
-            assert_eq!(out, v);
-            // nulls and sizes that make no sense are false, not a crash
-            assert!(!iris_store_vec_get(s, id, model.as_ptr(), text.as_ptr(), std::ptr::null_mut(), 3));
-            assert!(!iris_store_vec_put(s, id, model.as_ptr(), text.as_ptr(), v.as_ptr(), 0));
-            assert!(!iris_store_vec_put(s, id, model.as_ptr(), text.as_ptr(), v.as_ptr(), 1 << 40));
-            assert!(!iris_store_vec_put(s, id, std::ptr::null(), text.as_ptr(), v.as_ptr(), 3));
-            assert!(!iris_store_vec_put(std::ptr::null(), id, model.as_ptr(), text.as_ptr(), v.as_ptr(), 3));
-            iris_store_close(s);
-        }
-    }
-
-    #[test]
-    fn it_survives_a_restart() {
-        let dir = std::env::temp_dir().join(format!("iris-store-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("iris.db");
-        let p = path.to_str().unwrap();
-        let id = {
-            let s = Store::open(p).unwrap();
-            let id = s.chat_new(1).unwrap();
-            s.chat_save(id, "kept", msgs(), 2);
-            id
-        };
-        let s = Store::open(p).unwrap();
-        assert!(s.chat_load(id).contains("borrow checker"));
-        let _ = std::fs::remove_dir_all(&dir);
+    /// everything opened since `since` (seconds); 0 forgets all of it
+    pub fn history_clear(&self, since: i64) -> bool {
+        self.with(|c| c.execute("DELETE FROM history WHERE last >= ?1", [since])).is_some()
     }
 }
 
@@ -555,10 +255,8 @@ mod tests {
 use crate::{from_c, to_c};
 use std::ffi::c_char;
 
-/// opens the store at `path` (made if missing); NULL if it cannot be opened
-///
 /// # Safety
-/// `path` is a valid NUL-terminated string.
+/// `path` is a NUL-terminated string.
 #[no_mangle]
 pub unsafe extern "C" fn iris_store_open(path: *const c_char) -> *mut Store {
     let Some(p) = from_c(path) else { return std::ptr::null_mut() };
@@ -569,7 +267,7 @@ pub unsafe extern "C" fn iris_store_open(path: *const c_char) -> *mut Store {
 }
 
 /// # Safety
-/// `s` is null or came from `iris_store_open`, closed once.
+/// `s` is null or from `iris_store_open`, closed once.
 #[no_mangle]
 pub unsafe extern "C" fn iris_store_close(s: *mut Store) {
     if !s.is_null() {
@@ -577,104 +275,163 @@ pub unsafe extern "C" fn iris_store_close(s: *mut Store) {
     }
 }
 
-// the C functions below take raw pointers: each is `unsafe`, and the caller
-// passes a pointer from `iris_store_open` (or null) and valid C strings
-macro_rules! store {
-    ($s:expr, $or:expr) => {
+macro_rules! store_or {
+    ($s:expr, $v:expr) => {
         match $s.as_ref() {
             Some(s) => s,
-            None => return $or,
+            None => return $v,
         }
     };
 }
 
-macro_rules! text {
-    ($p:expr, $or:expr) => {
-        match from_c($p) {
-            Some(t) => t,
-            None => return $or,
-        }
-    };
-}
-
+/// # Safety
+/// `s` is live; `key` is NUL-terminated.
 #[no_mangle]
 pub unsafe extern "C" fn iris_store_meta_get(s: *const Store, key: *const c_char) -> *mut c_char {
-    let s = store!(s, std::ptr::null_mut());
-    let k = text!(key, std::ptr::null_mut());
+    let s = store_or!(s, std::ptr::null_mut());
+    let Some(k) = from_c(key) else { return std::ptr::null_mut() };
     s.meta_get(k).map(to_c).unwrap_or(std::ptr::null_mut())
 }
 
+/// # Safety
+/// `s` is live; the strings are NUL-terminated.
 #[no_mangle]
 pub unsafe extern "C" fn iris_store_meta_set(s: *const Store, key: *const c_char, value: *const c_char) -> bool {
-    let s = store!(s, false);
-    s.meta_set(text!(key, false), text!(value, false))
+    let s = store_or!(s, false);
+    let (Some(k), Some(v)) = (from_c(key), from_c(value)) else { return false };
+    s.meta_set(k, v)
 }
 
-/// a new chat's id, or 0
+/// # Safety
+/// `s` is live.
 #[no_mangle]
-pub unsafe extern "C" fn iris_store_chat_new(s: *const Store, now: i64) -> i64 {
-    store!(s, 0).chat_new(now).unwrap_or(0)
+pub unsafe extern "C" fn iris_store_containers(s: *const Store) -> *mut c_char {
+    let s = store_or!(s, std::ptr::null_mut());
+    to_c(s.containers())
 }
 
-/// `msgs` is a JSON array
+/// # Safety
+/// `s` is live; the strings are NUL-terminated.
 #[no_mangle]
-pub unsafe extern "C" fn iris_store_chat_save(s: *const Store, id: i64, title: *const c_char, msgs: *const c_char, now: i64) -> bool {
-    let s = store!(s, false);
-    s.chat_save(id, text!(title, false), text!(msgs, false), now)
+pub unsafe extern "C" fn iris_store_container_put(s: *const Store, id: *const c_char, name: *const c_char, color: *const c_char, icon: *const c_char, pos: i64) -> bool {
+    let s = store_or!(s, false);
+    let (Some(id), Some(n), Some(c), Some(i)) = (from_c(id), from_c(name), from_c(color), from_c(icon)) else { return false };
+    s.container_put(id, n, c, i, pos)
 }
 
-/// JSON `[{id, title, updated}]`, oldest first
+/// # Safety
+/// `s` is live; `id` is NUL-terminated.
 #[no_mangle]
-pub unsafe extern "C" fn iris_store_chats(s: *const Store, limit: i64) -> *mut c_char {
-    to_c(store!(s, std::ptr::null_mut()).chats(limit))
+pub unsafe extern "C" fn iris_store_container_delete(s: *const Store, id: *const c_char) -> bool {
+    let s = store_or!(s, false);
+    let Some(id) = from_c(id) else { return false };
+    s.container_delete(id)
 }
 
-/// a chat's messages, a JSON array
+/// # Safety
+/// `s` is live.
 #[no_mangle]
-pub unsafe extern "C" fn iris_store_chat_load(s: *const Store, id: i64) -> *mut c_char {
-    to_c(store!(s, std::ptr::null_mut()).chat_load(id))
+pub unsafe extern "C" fn iris_store_shields_off(s: *const Store) -> *mut c_char {
+    let s = store_or!(s, std::ptr::null_mut());
+    to_c(s.shields_off())
 }
 
+/// # Safety
+/// `s` is live; `host` is NUL-terminated.
 #[no_mangle]
-pub unsafe extern "C" fn iris_store_chat_delete(s: *const Store, id: i64) -> bool {
-    store!(s, false).chat_delete(id)
+pub unsafe extern "C" fn iris_store_shields_set(s: *const Store, host: *const c_char, off: bool) -> bool {
+    let s = store_or!(s, false);
+    let Some(h) = from_c(host) else { return false };
+    s.shields_set(h, off)
 }
 
-/// JSON `[{kind, ref, title, snippet}]`: what was said in chats
+/// # Safety
+/// `s` is live; the strings are NUL-terminated.
 #[no_mangle]
-pub unsafe extern "C" fn iris_store_search(s: *const Store, query: *const c_char, limit: i64) -> *mut c_char {
-    let s = store!(s, std::ptr::null_mut());
-    to_c(s.search(text!(query, std::ptr::null_mut()), limit))
+pub unsafe extern "C" fn iris_store_visit(s: *const Store, url: *const c_char, title: *const c_char, now: i64) -> bool {
+    let s = store_or!(s, false);
+    let (Some(u), Some(t)) = (from_c(url), from_c(title)) else { return false };
+    s.visit(u, t, now)
 }
 
-/// the vector kept for a text of a chat (made by `model`) is copied to `out`,
-/// which has room for `dim` floats; false if there is none, or one of another width
+/// # Safety
+/// `s` is live; the strings are NUL-terminated.
 #[no_mangle]
-pub unsafe extern "C" fn iris_store_vec_get(s: *const Store, chat: i64, model: *const c_char, text: *const c_char, out: *mut f32, dim: usize) -> bool {
-    let s = store!(s, false);
-    let (model, text) = (text!(model, false), text!(text, false));
-    if out.is_null() || dim == 0 || dim > VEC_MAX {
-        return false;
+pub unsafe extern "C" fn iris_store_set_title(s: *const Store, url: *const c_char, title: *const c_char) -> bool {
+    let s = store_or!(s, false);
+    let (Some(u), Some(t)) = (from_c(url), from_c(title)) else { return false };
+    s.set_title(u, t)
+}
+
+/// # Safety
+/// `s` is live; `query` is NUL-terminated.
+#[no_mangle]
+pub unsafe extern "C" fn iris_store_suggest(s: *const Store, query: *const c_char, limit: i64, now: i64) -> *mut c_char {
+    let s = store_or!(s, std::ptr::null_mut());
+    let Some(q) = from_c(query) else { return std::ptr::null_mut() };
+    to_c(s.suggest(q, limit, now))
+}
+
+/// # Safety
+/// `s` is live.
+#[no_mangle]
+pub unsafe extern "C" fn iris_store_top(s: *const Store, limit: i64, now: i64) -> *mut c_char {
+    let s = store_or!(s, std::ptr::null_mut());
+    to_c(s.top(limit, now))
+}
+
+/// # Safety
+/// `s` is live.
+#[no_mangle]
+pub unsafe extern "C" fn iris_store_history_clear(s: *const Store, since: i64) -> bool {
+    let s = store_or!(s, false);
+    s.history_clear(since)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn containers_start_with_four_and_stay_deleted() {
+        let s = Store::open(":memory:").unwrap();
+        let v: Value = serde_json::from_str(&s.containers()).unwrap();
+        assert_eq!(v.as_array().unwrap().len(), 4);
+        assert_eq!(v[0]["id"], "personal");
+        assert!(s.container_delete("work"));
+        assert!(s.container_put("bank", "Bank", "#111111", "", 9));
+        let v: Value = serde_json::from_str(&s.containers()).unwrap();
+        let ids: Vec<&str> = v.as_array().unwrap().iter().map(|c| c["id"].as_str().unwrap()).collect();
+        assert_eq!(ids, ["personal", "social", "school", "bank"]);
+        assert!(!s.container_put("private", "x", "#000", "", 0));
+        assert!(!s.container_put("tmp-3", "x", "#000", "", 0));
     }
-    match s.vec_get(chat, model, text, dim) {
-        Some(v) => {
-            std::ptr::copy_nonoverlapping(v.as_ptr(), out, dim);
-            true
-        }
-        None => false,
+
+    #[test]
+    fn shields_off_by_site() {
+        let s = Store::open(":memory:").unwrap();
+        assert!(s.shields_set("www.Example.com", true));
+        assert!(s.shields_set("news.site", true));
+        assert_eq!(s.shields_off(), r#"["example.com","news.site"]"#);
+        assert!(s.shields_set("example.com", false));
+        assert_eq!(s.shields_off(), r#"["news.site"]"#);
+    }
+
+    #[test]
+    fn history_suggests_by_words_and_frecency() {
+        let s = Store::open(":memory:").unwrap();
+        let day = 86400;
+        assert!(s.visit("https://docs.rust-lang.org/book/", "The Rust Book", 10 * day));
+        assert!(s.visit("https://www.rust-lang.org/", "Rust Programming Language", 10 * day));
+        assert!(s.visit("https://www.rust-lang.org/", "", 10 * day + 5));
+        assert!(!s.visit("falkon:about", "About", 0));
+        let v: Value = serde_json::from_str(&s.suggest("rust", 5, 11 * day)).unwrap();
+        assert_eq!(v[0]["url"], "https://www.rust-lang.org/");
+        assert_eq!(v[0]["title"], "Rust Programming Language");
+        let v: Value = serde_json::from_str(&s.suggest("book ru", 5, 11 * day)).unwrap();
+        assert_eq!(v.as_array().unwrap().len(), 1);
+        assert_eq!(s.suggest("\"*)(", 5, 0), "[]");
+        assert!(s.history_clear(0));
+        assert_eq!(s.suggest("rust", 5, 0), "[]");
     }
 }
-
-/// keeps the `dim` floats at `v` as the vector of a text of a chat; false if the chat is not there
-#[no_mangle]
-pub unsafe extern "C" fn iris_store_vec_put(s: *const Store, chat: i64, model: *const c_char, text: *const c_char, v: *const f32, dim: usize) -> bool {
-    let s = store!(s, false);
-    let (model, text) = (text!(model, false), text!(text, false));
-    if v.is_null() || dim == 0 || dim > VEC_MAX {
-        return false;
-    }
-    s.vec_put(chat, model, text, std::slice::from_raw_parts(v, dim))
-}
-
-/// the widest vector the store takes (a model's width, not a buffer to fill from the outside)
-const VEC_MAX: usize = 8192;
