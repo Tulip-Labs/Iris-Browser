@@ -1,157 +1,101 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-accent="purple">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Iris: a browser you talk to</title>
-<meta name="description" content="Iris is a chat-style browser for Linux. Say where to go or what to find; Iris plans it, checks it, and does it. Odin, Wayland and Firefox, drawn in characters.">
-<meta name="theme-color" content="#F8F3E8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#110607" media="(prefers-color-scheme: dark)">
+<title>Iris: a quiet browser, with Falkon underneath</title>
+<meta name="description" content="A light, monochrome browser for Linux on Falkon's engine: containers, temporary and private containers, two ad blockers, split view.">
+<meta name="theme-color" content="#f4f4f5">
 <link rel="canonical" href="https://tulip-labs.github.io/Iris-Browser/">
 <link rel="icon" type="image/svg+xml" href="assets/iris.svg">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Iris: a browser you talk to">
-<meta property="og:description" content="Iris is a chat-style browser for Linux. Say where to go or what to find; Iris plans it, checks it, and does it. Odin, Wayland and Firefox, drawn in characters.">
-<meta property="og:url" content="https://tulip-labs.github.io/Iris-Browser/">
+<meta property="og:title" content="Iris: a quiet browser, with Falkon underneath">
+<meta property="og:description" content="A light, monochrome browser for Linux on Falkon's engine: containers, temporary and private containers, two ad blockers, split view.">
+<meta property="og:image" content="https://tulip-labs.github.io/Iris-Browser/assets/screens/split.png">
 <link rel="stylesheet" href="style.css">
-<script src="assets/site.js"></script>
+<script src="assets/site.js" defer></script>
 </head>
 <body>
-<header class="top">
-<div class="wrap">
-<a class="brand" href="index.html" aria-label="Iris, home"><img src="assets/iris.svg" alt="">IRIS <small>ΑΓΓΕΛΟΣ</small></a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html" aria-label="Iris, home"><img src="assets/iris.svg" alt="">Iris</a>
 <ul class="nav">
-<li><a href="#window">Window</a></li>
-<li><a href="#say">Say it</a></li>
-<li><a href="#rest">Tabs</a></li>
-<li><a href="#install">Install</a></li>
+<li><a href="#features">Features</a></li>
+<li><a href="#look">Look</a></li>
+<li><a href="#made">How it is made</a></li>
 <li><a href="docs/index.html">Docs</a></li>
 <li><a href="https://github.com/Tulip-Labs/Iris-Browser">GitHub</a></li>
+<li><a class="cta" href="index.html#install">Get Iris</a></li>
 </ul>
-<button class="theme" type="button" aria-label="Switch between day and night">[ Night ]</button>
+</div></header>
+<main>
+<div class="hero wrap">
+<img class="mark" src="assets/iris.svg" alt="">
+<h1>A quiet browser.<br><em>Falkon</em> underneath.</h1>
+<p class="lede">Iris is a light, monochrome browser for Linux. Falkon's engine renders the web; an interface of its own, drawn in Odin, stays out of the way. Containers, two ad blockers, split view.</p>
+<div class="buttons"><a class="btn primary" href="#install">Get the Flatpak</a><a class="btn quiet" href="https://github.com/Tulip-Labs/Iris-Browser">Source on GitHub</a></div>
+<div class="shot rise"><img src="assets/screens/split.png" alt="Iris with two pages side by side, one of them in the Work container" width="1440" height="900"></div>
 </div>
-</header>
-<main id="main" class="wrap">
-<section class="hero">
-<div>
-<div class="eyebrow">ΙΡΙΣ ΑΓΓΕΛΟΣ</div>
-<h1 class="banner">WHERE<br>TO<span>?</span></h1>
-<p class="lede">Iris is a browser you talk to. Say where to go, or what you want to find, and Iris carries it to the web. No address bar, no tab strip: one window, one conversation.</p>
-<div class="cta">
-<a class="btn solid" href="#install">Install</a>
-<a class="btn" href="https://github.com/Tulip-Labs/Iris-Browser">Source</a>
-</div>
-</div>
-<div class="art">
-<figure class="portrait">
-<div id="portrait" role="img" aria-label="Iris, the messenger of the gods, drawn in characters"></div>
-<p class="cap"><span>move the pointer, click</span><span>Iris, in characters</span></p>
-</figure>
-<figure class="window">
-<pre class="sample" aria-label="A conversation: the question, Iris's steps, what it found, then the spaces and the input">
-<b>HOME</b> <i>/</i> what did I watch yesterday
-<i>─────────────────────────────────────────────────────</i>
-<i>YOU    </i> what did I watch yesterday
-<i>STEPS  </i> <u>Α</u> RECALL   yesterday
-<i>       </i> <u>Β</u> PLAN     rules: recall
-<i>       </i> <u>Γ</u> CHECK    1 step agrees with what is open
-<i>IRIS   </i> 2 things, from yesterday.
-<i>FOUND  </i> YOUTUBE.COM
-<i>       </i> <b>▌</b>lofi beats - YouTube
-<i>       </i> An open tab, last seen YESTERDAY 21:10.   <b>[ RESUME ]</b>
-<i>─────────────────────────────────────────────────────</i>
-<b>■ HOME 5 ▴</b>  ■ WORK 1 ▴  ◆ PRIVATE ▴  + SPACE
-<i>&gt;</i> Say where to go, or what you want to find   <b>[ SEND ↵ ]</b> [■] [↓]</pre>
-<p class="cap"><span>what the window looks like</span><span>drawn in characters</span></p>
-</figure>
-</div>
-</section>
 
-<section class="s" id="window">
-<h2><b>Α</b>The window</h2>
-<div>
-<h3>Everything happens in the chat.</h3>
-<p>What you type goes on the right. What Iris does comes back as a few short steps, then as a card you can open. A page opens over the chat; [CHAT] on the page brings the conversation back.</p>
-<div class="cols">
-<div><h3>Spaces</h3><p>A strip above the input, as many as you want. Each space is a dropdown of its tabs and chats. Each keeps its own cookies, storage and sign-ins, and Private keeps nothing.</p></div>
-<div><h3>Nothing else on screen</h3><p>No bar on the left. The palette and the downloads are two buttons beside the input.</p></div>
-<div><h3>In characters</h3><p>The whole interface is a grid of characters on a Swiss layout, drawn by Iris's own renderer: cream and crimson by day, black, crimson and gold by night.</p></div>
+<section id="features"><div class="wrap">
+<h2>Used like Falkon. With more.</h2>
+<p class="sub">Tabs, an address bar, back and forward: nothing to learn. What Iris adds is about keeping parts of your life apart and the web quiet.</p>
+<div class="grid">
+<div class="card rise"><div class="dot"><i></i></div><h3>Containers</h3><p>Each has its own cookies, storage and sign-ins, and its colour on the tab. Two accounts on one site, side by side.</p><div class="chips"><span class="chip" style="--c:#3b82f6">Personal</span><span class="chip" style="--c:#f59e0b">Work</span><span class="chip" style="--c:#ec4899">Social</span><span class="chip" style="--c:#10b981">School</span></div></div>
+<div class="card rise"><div class="dot"><i></i></div><h3>Temporary containers</h3><p>A fresh container in one click (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd>). It goes with its last tab, and so does everything it kept.</p></div>
+<div class="card rise"><div class="dot"><i></i></div><h3>Private, as a container</h3><p>No private windows. A private tab sits among the others and keeps nothing after its last tab closes, history included.</p></div>
+<div class="card rise"><div class="dot"><i></i></div><h3>Shields, two engines</h3><p>Falkon's AdBlock (EasyList, EasyPrivacy) and Brave's adblock-rust (uBlock Origin's lists) block together. Turn them off for the sites you choose.</p></div>
+<div class="card rise"><div class="dot"><i></i></div><h3>Split view</h3><p>Two tabs side by side, from different containers too. Drag the line between them (<kbd>Ctrl</kbd> <kbd>\</kbd>).</p></div>
+<div class="card rise"><div class="dot"><i></i></div><h3>Tabs on top, or at the side</h3><p>A strip above the page, or a list beside it. One click in the menu.</p></div>
+<div class="card rise"><div class="dot"><i></i></div><h3>Searches in AI Mode</h3><p>What you type goes to Google's AI Mode by default, answers with their sources. Google, DuckDuckGo, Brave Search or Startpage instead, if you like.</p></div>
+<div class="card rise"><div class="dot"><i></i></div><h3>Falkon's engine</h3><p>Qt WebEngine (Chromium), with Falkon's passwords, form filling and downloads. Chromium's sandbox stays on, in the Flatpak too.</p></div>
 </div>
-</div>
-</section>
+</div></section>
 
-<section class="s" id="say">
-<h2><b>Β</b>Say it</h2>
-<div>
-<h3>Sentences, not commands.</h3>
-<p>There are no slash commands. Iris reads what you wrote, plans the steps, checks the plan against what is open, and only then acts.</p>
-<table>
-<thead><tr><th>You say</th><th>Iris does</th></tr></thead>
-<tbody>
-<tr><td>open odin-lang.org</td><td>Opens the site in the current space.</td></tr>
-<tr><td>search rust borrow checker</td><td>Searches the web.</td></tr>
-<tr><td>youtube lofi beats</td><td>Searches YouTube.</td></tr>
-<tr><td>what did I watch yesterday</td><td>Looks through your chats and open tabs, by date, and shows what it found.</td></tr>
-<tr><td>go back to the video I had open</td><td>Finds the tab and resumes it where you left it.</td></tr>
-<tr><td>new space called Study</td><td>Makes a space and moves the conversation into it.</td></tr>
-<tr><td>I am done with the news tab</td><td>Finishes that tab (the only way a tab ends).</td></tr>
-<tr><td>night palette, show my downloads</td><td>Changes the palette; opens the downloads.</td></tr>
-</tbody>
-</table>
-<p class="fine">When a sentence is unclear, Iris asks one question instead of guessing. Iris keeps no page history: what it can recall is your own chats and the tabs that are open.</p>
+<section id="look"><div class="wrap">
+<h2>Monochrome. Light. One colour.</h2>
+<p class="sub">Greys carry the interface. One accent marks what is active and what is moving: purple, unless you pick another. Menus are frosted; where your desktop blurs behind windows, so does Iris.</p>
+<div class="buttons" style="justify-content:flex-start;margin:-14px 0 30px">
+<button class="btn quiet" data-pick="purple" style="color:#7c3aed">Purple</button><button class="btn quiet" data-pick="blue" style="color:#2563eb">Blue</button><button class="btn quiet" data-pick="teal" style="color:#0d9488">Teal</button><button class="btn quiet" data-pick="rose" style="color:#e11d48">Rose</button><button class="btn quiet" data-pick="graphite" style="color:#3f3f46">Graphite</button>
 </div>
-</section>
+<div class="gallery">
+<figure class="rise"><img src="assets/screens/start.png" alt="New tab" loading="lazy" width="1440" height="900"><figcaption><b>New tab.</b> Search, or one of the sites you open most.</figcaption></figure>
+<figure class="rise"><img src="assets/screens/containers.png" alt="Containers" loading="lazy" width="1440" height="900"><figcaption><b>Containers.</b> Brave's four to start with, temporary ones, a private tab, your own.</figcaption></figure>
+<figure class="rise"><img src="assets/screens/shields.png" alt="Shields" loading="lazy" width="1440" height="900"><figcaption><b>Shields.</b> What was blocked on this page, by which engine, and a switch for the site.</figcaption></figure>
+<figure class="rise"><img src="assets/screens/side.png" alt="Tabs at the side" loading="lazy" width="1440" height="900"><figcaption><b>Tabs at the side.</b> The same tabs, as a list beside the page.</figcaption></figure>
+<figure class="rise"><img src="assets/screens/settings.png" alt="Your accent" loading="lazy" width="1440" height="900"><figcaption><b>Your accent.</b> Seven solid colours; the details and the motion follow.</figcaption></figure>
+<figure class="rise"><img src="assets/screens/private.png" alt="Private" loading="lazy" width="1440" height="900"><figcaption><b>Private.</b> A tab like the others that forgets everything.</figcaption></figure>
+</div>
+</div></section>
 
-<section class="s" id="think">
-<h2><b>Γ</b>How it thinks</h2>
-<div>
-<h3>Four stages, and the last one can say no.</h3>
-<div class="cols">
-<div><h3>Recall</h3><p>Your chats and tabs are searched with BM25, with their dates: "last week" and "3 days ago" mean what they say.</p></div>
-<div><h3>Plan</h3><p>A small local model (FunctionGemma) turns the sentence into tool calls. Without the model file, plain rules do it.</p></div>
-<div><h3>Check and repair</h3><p>Each call must fit its schema and what is true: the tab exists, the name is unique, the address opens. If not, the plan is repaired, up to three times, with the reason.</p></div>
+<section id="made"><div class="wrap">
+<h2>How it is made</h2>
+<p class="sub">Iris shows the engine's pages inside its own window: the engine draws into a private compositor, Iris shows what it draws, and everything else goes over one socket.</p>
+<div class="stack">
+<div class="lang rise"><b>Odin</b><span>The interface: tabs, toolbar, menus, the new-tab page. Its own Wayland client and OpenGL renderer; no GTK, no X11.</span></div>
+<div class="lang rise"><b>C++ (Falkon)</b><span>iris-engine: Falkon's library, kept as an engine, on Qt WebEngine.</span></div>
+<div class="lang rise"><b>Rust</b><span>The core: Brave's adblock-rust, and the store of containers, Shields and history.</span></div>
+<div class="lang rise"><b>Nim</b><span>The build, the checks between the languages, and this website.</span></div>
+<div class="lang rise"><b>Clojure</b><span>The design tokens: one file of colours and sizes, made into the app's and the site's.</span></div>
 </div>
-<p class="fine">The model is optional and runs on your computer. Voice is optional too (see below); embeddings are not built yet.</p>
-</div>
-</section>
+</div></section>
 
-<section class="s" id="rest">
-<h2><b>Δ</b>Tabs</h2>
-<div>
-<h3>Leaving a page does not close it.</h3>
-<p>A tab stays until you finish it, and every tab stays awake. Your tabs are a list at the left of the page (pinned first), which folds to a strip in a narrow window. Tabs do not sleep yet.</p>
+<section id="install"><div class="wrap">
+<h2>Install</h2>
+<p class="sub">Linux, on Wayland. Download <code>Iris-x86_64.flatpak</code> from the newest release, then:</p>
+<div class="install">
+<pre><code>flatpak install --user Iris-x86_64.flatpak
+flatpak run io.github.tulip_labs.Iris</code></pre>
+<pre><code># or build it yourself
+git clone https://github.com/Tulip-Labs/Iris-Browser.git
+cd Iris-Browser
+nim r linux/build.nim release</code></pre>
 </div>
-</section>
-
-<section class="s" id="privacy">
-<h2><b>Ε</b>Privacy</h2>
-<div>
-<ul class="plain">
-<li><strong>Ads and trackers are blocked</strong> in Firefox, through a small add-on Iris installs, with Brave's adblock-rust and uBlock Origin's lists, before a request leaves.</li>
-<li><strong>No history, no bookmarks, no add-ons of yours.</strong> The one thing Iris keeps is your chats, in one file on your computer.</li>
-<li><strong>No account, no telemetry.</strong> The only thing Iris asks GitHub for is the newest release, once a day. <a href="https://github.com/Tulip-Labs/Iris-Browser/blob/main/PRIVACY.md">The privacy page</a> says the rest.</li>
-</ul>
-</div>
-</section>
-
-<section class="s" id="install">
-<h2><b>Ϛ</b>Install</h2>
-<div>
-<h3>Linux, as a Flatpak.</h3>
-<p>Download <code>Iris-Cef-x86_64.flatpak</code> from the newest release on the <a href="https://github.com/Tulip-Labs/Iris-Browser/releases">releases page</a>, then:</p>
-<pre><code>flatpak install --user Iris-Cef-x86_64.flatpak
-flatpak run io.github.tulip_labs.Iris.Cef</code></pre>
-<p class="fine">It needs the GNOME 50 runtime and a Wayland session. There is no X11 and no GTK. <a href="docs/index.html#build">Build it from source</a>, or read <a href="docs/index.html">the docs</a>.</p>
-</div>
-</section>
-
-<footer class="foot">
-<span>Iris, by Tulip Labs. GPL-3.0.</span>
-<span><a href="index.html">Home</a> · <a href="docs/index.html">Docs</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser/issues">Issues</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser/blob/main/THIRD_PARTY_NOTICES.md">Credits</a></span>
-<span>Portrait animation: p5.js, LGPL-2.1.</span>
-</footer>
+<div class="buttons" style="justify-content:flex-start;margin-top:18px"><a class="btn primary" href="https://github.com/Tulip-Labs/Iris-Browser/releases">Releases</a><a class="btn quiet" href="docs/index.html">Read the docs</a></div>
+</div></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js" integrity="sha384-fN6ZTti0XTr3VpiB6wpl+XOK8SAd8oa3WaMuDrOIQh7x1KuAXYjsp8nQag3IQ5xR" crossorigin="anonymous"></script>
-<script src="assets/portrait.js"></script>
+<footer class="foot"><div class="wrap">
+<span>Iris, by Tulip Labs. GPL-3.0. Built on Falkon, by KDE.</span>
+<span><a href="docs/index.html">Docs</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser/issues">Issues</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/Tulip-Labs/Iris-Browser/blob/main/THIRD_PARTY_NOTICES.md">Credits</a></span>
+</div></footer>
 </body>
 </html>
