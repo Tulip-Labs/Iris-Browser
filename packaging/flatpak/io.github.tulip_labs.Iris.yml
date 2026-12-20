@@ -38,6 +38,7 @@ finish-args:
   - --filesystem=xdg-download
   - --talk-name=org.freedesktop.FileManager1 # "show in folder" for downloads
   - --talk-name=org.freedesktop.Notifications # a page's notifications
+  - --env=QTWEBENGINEPROCESS_PATH=/app/bin/QtWebEngineProcess # the BaseApp keeps it here, where Qt does not look
 
 cleanup:
   - /include

@@ -202,7 +202,7 @@ jobs:
         run: |
           export XDG_RUNTIME_DIR=$(mktemp -d) && chmod 700 $XDG_RUNTIME_DIR
           flatpak run --command=sh io.github.tulip_labs.Iris -c '
-            echo "--- missing libraries"; ldd /app/libexec/iris/iris-engine | grep -i "not found"; echo "--- ldd done"
+            echo "--- where QtWebEngineProcess is"; find /app /usr/lib -name "QtWebEngineProcess*" 2>/dev/null; echo "--- missing libraries"; ldd /app/libexec/iris/iris-engine | grep -i "not found"; echo "--- ldd done"
             echo "--- the engine alone"; QT_QPA_PLATFORM=offscreen IRIS_DATA_DIR=/tmp/d QTWEBENGINE_DISABLE_SANDBOX=1 timeout 20 /app/libexec/iris/iris-engine; echo "exit=$?"
             echo "--- the engine alone, sandbox on"; QT_QPA_PLATFORM=offscreen IRIS_DATA_DIR=/tmp/d timeout 20 /app/libexec/iris/iris-engine; echo "exit=$?"
           ' 2>&1 | tail -80 || true
