@@ -233,6 +233,10 @@ engine_start :: proc() -> bool {
 
 @(private="file") engine_fail :: proc(reason: string) {
 	engine_log("FAILED: %s", reason)
+	// what the engine itself printed before it went (its stderr is that file)
+	if text, ok := read_file(fmt.tprintf("%s/engine.log", eng.dir), context.temp_allocator); ok && len(text) > 0 {
+		engine_log("engine output:\n%s", text[max(0, len(text) - 4000):])
+	}
 	engine_state(.Failed)
 	eng.tick = 0
 	text := strings.concatenate({"The page engine failed: ", reason}, context.temp_allocator)

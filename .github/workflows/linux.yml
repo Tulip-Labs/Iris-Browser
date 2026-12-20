@@ -192,7 +192,7 @@ jobs:
             io.github.tulip_labs.Iris http://127.0.0.1:8765/index.html > /tmp/log.txt 2>&1 &
           for i in $(seq 1 120); do grep -q 'engine ready' /tmp/fpk/engine.log 2>/dev/null && break; sleep 1; done
           for i in $(seq 1 60); do grep -q 'committed.*iris-flatpak-page' /tmp/fpk/engine.log 2>/dev/null && break; sleep 1; done
-          tail -40 /tmp/log.txt; echo "--- engine"; tail -40 /tmp/fpk/engine.log 2>/dev/null || true
+          tail -40 /tmp/log.txt; echo "--- engine"; tail -120 /tmp/fpk/engine.log 2>/dev/null || true
           flatpak kill io.github.tulip_labs.Iris 2>/dev/null || true
           grep -q 'engine ready' /tmp/fpk/engine.log || { echo "iris-engine did not come up inside the Flatpak"; exit 1; }
           grep -q 'committed.*iris-flatpak-page' /tmp/fpk/engine.log || { echo "the page did not load inside the Flatpak (Qt WebEngine's sandbox is on)"; exit 1; }
@@ -202,7 +202,7 @@ jobs:
         run: |
           export XDG_RUNTIME_DIR=$(mktemp -d) && chmod 700 $XDG_RUNTIME_DIR
           flatpak run --command=sh io.github.tulip_labs.Iris -c '
-            echo "--- missing libraries"; ldd /app/libexec/iris/iris-engine | grep -i "not found"; echo "--- ldd done"
+            echo "--- where QtWebEngineProcess is"; find /app /usr/lib -name "QtWebEngineProcess*" 2>/dev/null; echo "--- missing libraries"; ldd /app/libexec/iris/iris-engine | grep -i "not found"; echo "--- ldd done"
             echo "--- the engine alone"; QT_QPA_PLATFORM=offscreen IRIS_DATA_DIR=/tmp/d QTWEBENGINE_DISABLE_SANDBOX=1 timeout 20 /app/libexec/iris/iris-engine; echo "exit=$?"
             echo "--- the engine alone, sandbox on"; QT_QPA_PLATFORM=offscreen IRIS_DATA_DIR=/tmp/d timeout 20 /app/libexec/iris/iris-engine; echo "exit=$?"
           ' 2>&1 | tail -80 || true
