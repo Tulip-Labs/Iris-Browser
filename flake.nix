@@ -84,6 +84,13 @@
           dontUseNinjaCheck = true;
           CEF_PATH = "${cef}";
 
+          # aws-lc-sys comes in only through download-cef, a build dependency
+          # of cef-dll-sys that never downloads here (CEF_PATH is set): build
+          # its bundled copy instead of looking for a system AWS-LC
+          preBuild = ''
+            unset AWS_LC_SYS_USE_SYSTEM
+          '';
+
           # libcef.so and its resources sit next to the binary ($ORIGIN)
           postInstall = ''
             mkdir -p $out/lib/iris $out/share/applications $out/share/icons/hicolor/scalable/apps
