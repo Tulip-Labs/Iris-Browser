@@ -84,20 +84,18 @@
           dontUseNinjaCheck = true;
           CEF_PATH = "${cef}";
 
-          # aws-lc-sys comes in only through download-cef, a build dependency
-          # of cef-dll-sys that never downloads here (CEF_PATH is set): build
-          # its bundled copy instead of looking for a system AWS-LC
-          preBuild = ''
-            unset AWS_LC_SYS_USE_SYSTEM
-          '';
+          # build the crates' own copies of SQLite (rusqlite "bundled") and
+          # AWS-LC (only a build dependency of cef-dll-sys) instead of the
+          # system libraries nixpkgs' cargo hook would force on them
+          dontCargoUseSystemLibs = true;
 
           # libcef.so and its resources sit next to the binary ($ORIGIN)
           postInstall = ''
             mkdir -p $out/lib/iris $out/share/applications $out/share/icons/hicolor/scalable/apps
             mv $out/bin/iris $out/lib/iris/iris
             cp -r ${cef}/. $out/lib/iris/
-            rm -rf $out/lib/iris/include $out/lib/iris/cmake $out/lib/iris/libcef_dll $out/lib/iris/CMakeLists.txt $out/lib/iris/archive.json
             chmod -R u+w $out/lib/iris
+            rm -rf $out/lib/iris/include $out/lib/iris/cmake $out/lib/iris/libcef_dll $out/lib/iris/CMakeLists.txt $out/lib/iris/archive.json
             makeWrapper $out/lib/iris/iris $out/bin/iris \
               --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath (uiLibs pkgs)}
             install -m644 ${./browser/packaging/io.github.tulip_labs.Iris.desktop} $out/share/applications/io.github.tulip_labs.Iris.desktop
