@@ -96,6 +96,7 @@
             cp -r ${cef}/. $out/lib/iris/
             chmod -R u+w $out/lib/iris
             rm -rf $out/lib/iris/include $out/lib/iris/cmake $out/lib/iris/libcef_dll $out/lib/iris/CMakeLists.txt $out/lib/iris/archive.json
+            test -f $out/lib/iris/icudtl.dat && test -f $out/lib/iris/libcef.so && test -d $out/lib/iris/locales
             makeWrapper $out/lib/iris/iris $out/bin/iris \
               --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath (uiLibs pkgs)}
             install -m644 ${./browser/packaging/io.github.tulip_labs.Iris.desktop} $out/share/applications/io.github.tulip_labs.Iris.desktop

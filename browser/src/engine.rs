@@ -762,11 +762,26 @@ pub fn subprocess(args: &args::Args) -> Option<i32> {
 pub enum StartError {
     #[error("CEF did not initialize (another Iris on the same profile? see the log above)")]
     Initialize,
+    #[error("CEF's files (icudtl.dat, *.pak, locales/) are not in {0}; set IRIS_CEF_DIR to where they are")]
+    Runtime(PathBuf),
     #[error("the engine was started twice")]
     Twice,
 }
 
+/// where libcef.so's files are: beside the program (as cef-dll-sys and the
+/// Nix package put them), or IRIS_CEF_DIR
+fn runtime_dir() -> Result<(PathBuf, PathBuf), StartError> {
+    let exe = std::env::current_exe().and_then(|e| e.canonicalize()).map_err(|_| StartError::Runtime(PathBuf::from("/proc/self/exe")))?;
+    let dir = match std::env::var_os("IRIS_CEF_DIR") {
+        Some(d) => PathBuf::from(d),
+        None => exe.parent().map(PathBuf::from).unwrap_or_default(),
+    };
+    if dir.join("icudtl.dat").is_file() { Ok((exe, dir)) } else { Err(StartError::Runtime(dir)) }
+}
+
 pub fn start(args: &args::Args, start: Start) -> Result<Engine, StartError> {
+    let (exe, runtime) = runtime_dir()?;
+    let path = |p: &std::path::Path| CefString::from(p.to_string_lossy().as_ref());
     let (tx, rx) = mpsc::unbounded_channel();
     GLOBALS.set(Globals { events: tx, shields: start.shields, downloads: start.downloads }).map_err(|_| StartError::Twice)?;
     *RECEIVER.lock().unwrap_or_else(|p| p.into_inner()) = Some(rx);
@@ -774,6 +789,10 @@ pub fn start(args: &args::Args, start: Start) -> Result<Engine, StartError> {
     let settings = Settings {
         windowless_rendering_enabled: 1,
         multi_threaded_message_loop: 1,
+        // named outright, not found by CEF from where libcef.so was loaded
+        browser_subprocess_path: path(&exe),
+        resources_dir_path: path(&runtime),
+        locales_dir_path: path(&runtime.join("locales")),
         root_cache_path: CefString::from(start.root.to_string_lossy().as_ref()),
         cache_path: CefString::from(start.default_profile.to_string_lossy().as_ref()),
         persist_session_cookies: 1,
