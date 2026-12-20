@@ -192,7 +192,7 @@ jobs:
             io.github.tulip_labs.Iris http://127.0.0.1:8765/index.html > /tmp/log.txt 2>&1 &
           for i in $(seq 1 120); do grep -q 'engine ready' /tmp/fpk/engine.log 2>/dev/null && break; sleep 1; done
           for i in $(seq 1 60); do grep -q 'committed.*iris-flatpak-page' /tmp/fpk/engine.log 2>/dev/null && break; sleep 1; done
-          tail -40 /tmp/log.txt; echo "--- engine"; tail -40 /tmp/fpk/engine.log 2>/dev/null || true
+          tail -40 /tmp/log.txt; echo "--- engine"; tail -120 /tmp/fpk/engine.log 2>/dev/null || true
           flatpak kill io.github.tulip_labs.Iris 2>/dev/null || true
           grep -q 'engine ready' /tmp/fpk/engine.log || { echo "iris-engine did not come up inside the Flatpak"; exit 1; }
           grep -q 'committed.*iris-flatpak-page' /tmp/fpk/engine.log || { echo "the page did not load inside the Flatpak (Qt WebEngine's sandbox is on)"; exit 1; }
