@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Iris
+GenericName=Web Browser
+Comment=A calm, light browser with #tags and @containers
+Exec=iris %U
+Icon=io.github.tulip_labs.Iris
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=io.github.tulip_labs.Iris
+Keywords=web;browser;internet;
+Actions=new-private;
+
+[Desktop Action new-private]
+Name=New @private tab
+Exec=iris --private

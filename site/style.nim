@@ -1,6 +1,6 @@
 ## The site's stylesheet: monochrome and light, one accent (purple), Space
-## Grotesk. The colours and radii come from design/tokens.edn, through
-## site/tokens.css (made by design/tokens.clj); build.nim puts the two together.
+## Grotesk. The colours and radii are in site/tokens.css; build.nim puts the
+## two together.
 
 const Css* = """/* Iris: the website. Monochrome and light, purple details, Space Grotesk. */
 @font-face { font-family: "Space Grotesk"; src: url("assets/SpaceGrotesk.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }

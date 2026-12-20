@@ -32,7 +32,7 @@ proc checkFiles(outDir: string) =
       if EmDash in text(p): fail f & " has an em dash"
   let css = text(outDir / "style.css")
   for needle in ["--accent:", "--window:", "Space Grotesk", "[data-accent=\"blue\"]"]:
-    if needle notin css: fail "style.css does not have " & needle & " (design/tokens.clj made site/tokens.css?)"
+    if needle notin css: fail "style.css does not have " & needle & " (site/tokens.css)"
   let index = text(outDir / "index.html")
   var i = 0
   while true:

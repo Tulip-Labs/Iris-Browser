@@ -11,9 +11,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
-      - "linux/resources/icons/**"
-      - "linux/resources/fonts/**"
-      - "design/**"
+      - "browser/assets/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

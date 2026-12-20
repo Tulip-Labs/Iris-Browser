@@ -8,27 +8,27 @@ behalf. Tulipan Labs runs no servers for Iris.
 
 ## What stays on your device
 
-- Iris's own store (one SQLite file in its data folder, readable by you alone) keeps your
-  containers, the sites where Shields are off, your history and the tabs to open again.
-- The engine (iris-engine, Falkon's engine) keeps cookies, sign-ins, storage, cache and the
-  passwords you choose to save. Each container keeps its own, apart from the others.
-- **Private** and **temporary** containers keep nothing on disk: their cookies, storage and
-  cache live in memory and go when their last tab closes. Pages in the private container are
-  not added to history.
-- Files you download go to your Downloads folder.
+- `~/.local/share/iris/iris.db` (readable by you alone) keeps your saved pages and their
+  tags, your history and the sites where Shields are off.
+- `~/.config/iris` keeps your settings and your containers.
+- Each persistent container keeps its cookies, sign-ins, storage and cache in its own folder,
+  `~/.local/share/iris/containers/<name>`, apart from the others.
+- **`@private`** and **`@anon:name`** keep nothing on disk: their cookies, storage and cache
+  live in memory and go when their last tab closes. Their pages are not added to history,
+  and their favicons are not saved.
+- Files you download go to your Downloads folder, never over a file already there.
 
 ## What goes out, and to whom
 
 - **The sites you open** receive what any browser sends them. Their own policies apply.
-- **Google**, when you search: what you type in the address bar goes to Google's AI Mode,
-  unless you pick another engine in the menu (Google, DuckDuckGo, Brave Search, Startpage).
-- **GitHub**, once after Iris starts: the list of Iris's releases, to tell you about updates.
-  The request carries nothing about you beyond your network address.
-- **Filter lists** for Shields: uBlock Origin's lists from its mirror
-  (ublockorigin.github.io) every four days, and EasyList and EasyPrivacy from easylist.to,
-  which Falkon's AdBlock updates on its own schedule.
-- **The engine** is Qt WebEngine (Chromium). Iris turns on no Google service in it: no
-  sync, no Safe Browsing pings, no crash reporter. Widevine (DRM) is not shipped.
+- **Google**, when you search: what you type in the bar goes to Google's AI Mode, unless you
+  pick another engine in Settings (Google, DuckDuckGo, Brave Search, Startpage).
+- **Filter lists** for Shields, every four days: uBlock Origin's lists from its mirror
+  (ublockorigin.github.io), EasyList and EasyPrivacy from easylist.to.
+- **The engine** is Chromium (CEF). Iris starts it with sync, background networking,
+  component updates, default apps, domain reliability reports, client-side phishing checks,
+  hyperlink pings, Autofill's server queries and Optimization Hints turned off. There is no
+  Google account in Iris and no crash reporter.
 
 ## Contact
 
