@@ -1,10 +1,9 @@
 ## Small checks the CI runs on the repository.
 ##
-##   repocheck versions-linux [TAG]   Iris's version, its notes and a v tag agree
+##   repocheck versions-browser [TAG] Iris's version (browser/Cargo.toml), its notes and a v tag agree
 ##   repocheck versions-shell [TAG]   Iris Shell's version, its notes and a shell-v tag agree
 ##   repocheck versions-terminal [TAG] Iris Terminal's version, its notes, the version the emulator
 ##                                    reports (XTVERSION, TERM_PROGRAM_VERSION) and a terminal-v tag agree
-##   repocheck firefox-pin            packaging/firefox.lock (the Firefox the Flatpak bundles) agrees with the manifest
 ##   repocheck screenshot FILE.png    the file is a drawn screen (not empty): size and variety of its bytes
 ## Run from the repository root.
 import std/[os, strutils]
@@ -16,9 +15,9 @@ proc firstGroup(text, pattern: string): string =
 
 proc versions*(root, what, tag: string): (bool, string) =
   var (file, constPat, notesFile, notesPat, label, prefix) = ("", "", "", "", "", "")
-  if what == "linux":
-    (file, constPat) = ("linux/src/version.odin", r"^BUILD_VERSION :: ""(.*)""$")
-    (notesFile, notesPat, label, prefix) = ("packaging/release-notes-linux.md", r"^Iris ([0-9][0-9.]*):.*", "Iris", "v")
+  if what == "browser":
+    (file, constPat) = ("browser/Cargo.toml", r"^version = ""(.*)""$")
+    (notesFile, notesPat, label, prefix) = ("packaging/release-notes-browser.md", r"^Iris ([0-9][0-9.]*):.*", "Iris", "v")
   elif what == "terminal":
     (file, constPat) = ("terminal/src/version.odin", r"^VERSION :: ""(.*)""$")
     (notesFile, notesPat, label, prefix) = ("packaging/release-notes-terminal.md", r"^Iris Terminal ([0-9][0-9.]*):.*", "Iris Terminal", "terminal-v")
@@ -61,9 +60,9 @@ proc screenshot*(file: string): (bool, string) =
 
 when isMainModule:
   let a = commandLineParams()
-  if a.len == 0: quit("usage: repocheck versions-linux|versions-shell|versions-terminal|screenshot", 2)
+  if a.len == 0: quit("usage: repocheck versions-browser|versions-shell|versions-terminal|screenshot", 2)
   let (ok, o) = case a[0]
-    of "versions-linux": versions(".", "linux", if a.len > 1: a[1] else: "")
+    of "versions-browser": versions(".", "browser", if a.len > 1: a[1] else: "")
     of "versions-shell": versions(".", "shell", if a.len > 1: a[1] else: "")
     of "versions-terminal": versions(".", "terminal", if a.len > 1: a[1] else: "")
     of "screenshot": screenshot(a[1])

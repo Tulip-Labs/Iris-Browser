@@ -1,4 +1,4 @@
-/* Made by design/tokens.clj from design/tokens.edn: do not edit. */
+/* Iris's colours and radii, the same as the app's (browser/src/ui/style.rs). */
 :root {
   --window: #f4f4f5;
   --bar: #fafafa;

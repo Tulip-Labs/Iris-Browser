@@ -8,9 +8,7 @@ on:
   pull_request:
     paths:
       - "site/**"
-      - "linux/resources/icons/**"
-      - "linux/resources/fonts/**"
-      - "design/**"
+      - "browser/assets/**"
       - ".github/workflows/site.yml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

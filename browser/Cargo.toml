@@ -1,0 +1,31 @@
+[package]
+name = "iris"
+version = "6.0.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+license = "GPL-3.0-or-later"
+description = "Iris: a calm, light browser on Chromium (CEF), with #tags and @containers"
+
+[dependencies]
+cef = { version = "=158.1.1", default-features = false, features = ["sandbox"] }
+iced = { version = "0.14", default-features = false, features = ["wgpu", "tokio", "advanced", "svg", "image", "crisp", "web-colors", "thread-pool", "wayland", "x11"] }
+adblock = { version = "0.10", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+thiserror = "2"
+tokio = { version = "1", features = ["sync", "time"] }
+bytemuck = { version = "1", features = ["derive"] }
+ureq = { version = "3", default-features = false, features = ["rustls", "gzip"] }
+url = "2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2

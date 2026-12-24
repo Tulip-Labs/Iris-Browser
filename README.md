@@ -1,19 +1,19 @@
 <p align="center">
-  <img src="linux/resources/icons/hicolor/scalable/apps/io.github.tulip_labs.Iris.svg" width="112" alt="Iris">
+  <img src="browser/assets/iris.svg" width="112" alt="Iris">
 </p>
 
 <h1 align="center">Iris</h1>
 
 <p align="center">
-  <b>A quiet browser. Falkon underneath.</b><br>
-  Light and monochrome, with containers, two ad blockers and split view.<br>
-  Linux and Wayland. Odin, Rust, Nim and Falkon's engine.
+  <b>A calm browser. <code>#tags</code> and <code>@containers</code>.</b><br>
+  Light and airy, in Rust from end to end, on Chromium 158 with every codec.<br>
+  NixOS first.
 </p>
 
 <p align="center">
-  <img alt="Falkon engine" src="https://img.shields.io/badge/engine-Falkon%20%2F%20Qt%20WebEngine-7c3aed?style=flat-square">
-  <img alt="Odin" src="https://img.shields.io/badge/Odin-dev--2026--11-3f3f46?style=flat-square">
-  <img alt="Wayland" src="https://img.shields.io/badge/Wayland-native-3f3f46?style=flat-square">
+  <img alt="CEF 158" src="https://img.shields.io/badge/CEF-158%20%2B%20codecs-7c3aed?style=flat-square">
+  <img alt="Rust" src="https://img.shields.io/badge/Rust-iced%20%C2%B7%20cef-3f3f46?style=flat-square">
+  <img alt="Nix flake" src="https://img.shields.io/badge/Nix-flake-3f3f46?style=flat-square">
   <img alt="License: GPL 3.0" src="https://img.shields.io/badge/license-GPL%203.0-3f3f46?style=flat-square">
 </p>
 
@@ -26,94 +26,101 @@
 </p>
 
 <p align="center">
-  <img src="site/assets/screens/split.png" width="880" alt="Iris with two pages side by side, one in the Work container">
+  <img src="site/assets/screens/tableau.png" width="880" alt="The Tableau: spaces, tags and saved pages on a new tab">
 </p>
 
 ## What it is
 
-Iris is used like Falkon: tabs, an address bar, back and forward. Its pages run in **iris-engine**, a fork of KDE's Falkon kept as an engine only (Qt WebEngine, Chromium); its interface is its own, drawn in Odin.
+Tabs, a bar, back and forward. What Iris changes is how you keep things: in the bar, `#` means what a page is about and `@` means which session it lives in.
 
-- **Containers.** Personal, Work, Social and School to start with, as in Brave. Each keeps its own cookies, storage and sign-ins, and shows its colour on the tab and in the address bar. Make your own, move a tab to another, open a link in one.
-- **Temporary containers.** A fresh container in one click (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd>). It goes, with everything it kept, when its last tab closes.
-- **Private is a container.** There are no private windows: a private tab (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd>) sits among the others and keeps nothing on disk, not even history.
-- **Shields, two engines.** Falkon's AdBlock (EasyList, EasyPrivacy) and Brave's adblock-rust (uBlock Origin's lists) block together. The shield in the address bar counts what each blocked and turns them off for the sites you choose; Standard, Aggressive or Off for the rest.
-- **Split view.** Two tabs side by side, from different containers too (<kbd>Ctrl</kbd> <kbd>\\</kbd>). Drag the line between them.
-- **Tabs on top or at the side.**
-- **Searches in Google's AI Mode** by default; Google, DuckDuckGo, Brave Search or Startpage in the menu.
-- **The look.** Monochrome and light, frosted menus, mica where the desktop blurs behind windows, small animations in one accent: purple, or blue, teal, green, amber, rose or graphite. Space Grotesk.
+- **`@containers`.** Each keeps its own cookies, storage and sign-ins, in its own folder, and shows its colour on the tab and as a chip in the bar. `@personal`, `@work`, `@shopping` and `@dev` to start with; type `@anyname` and it is made.
+- **`@private`, not private windows.** `@private` and `@anon:name` keep everything in memory. Their tabs sit among the others, drawn with a dashed line, and their cookies and storage go when the last one closes.
+- **`#tags`, not bookmark folders.** <kbd>Ctrl</kbd> <kbd>D</kbd> saves a page with a few tags. `#rust #docs` in the bar finds it again; `@dev #rust` narrows it to a container.
+- **The Tableau.** A new tab is a calm page of your spaces, your tags, pinned tags and what you saved last.
+- **A smart bar.** While you read it shows the domain alone; click it and it opens into the full address, with suggestions from your tabs, saved pages, tags and history.
+- **Shields.** Brave's adblock-rust with uBlock Origin's lists, EasyList and EasyPrivacy, before every request a page makes. Off for the sites you choose.
+- **Split view**, **tabs on top or in a sidebar**, and **an accent of your choice**: purple, or any solid colour.
+- **Every video plays.** CEF built from source with `proprietary_codecs=true` and `ffmpeg_branding=Chrome`: H.264, AAC and HEVC.
+- **Lean Chromium.** No sync, no background networking, no component updates, no default apps.
 
 <p align="center">
-  <img src="site/assets/screens/containers.png" width="430" alt="The new-tab menu: containers, a temporary container, a private tab">
-  <img src="site/assets/screens/shields.png" width="430" alt="Shields: what was blocked on this page, by which engine">
+  <img src="site/assets/screens/bar.png" width="430" alt="The @ switcher in the bar">
+  <img src="site/assets/screens/private.png" width="430" alt="A @private tab beside a @work tab">
 </p>
-<p align="center">
-  <img src="site/assets/screens/side.png" width="430" alt="Tabs at the side">
-  <img src="site/assets/screens/settings.png" width="430" alt="The menu: accent, tabs, search engine, containers">
-</p>
-
-No account, no telemetry. Iris asks GitHub for its newest release once after it starts; that is all it sends on its own. See [PRIVACY.md](PRIVACY.md).
 
 ## Install
 
-Download `Iris-x86_64.flatpak` from the newest release on the [releases](https://github.com/Tulip-Labs/Iris-Browser/releases) page:
+```sh
+nix run github:Tulip-Labs/Iris-Browser
+```
 
-    flatpak install --user Iris-x86_64.flatpak
-    flatpak run io.github.tulip_labs.Iris
+In a NixOS configuration (flake):
 
-It needs a Wayland session and the KDE 6.10 runtime with the Qt WebEngine BaseApp (Flathub installs them). Chromium's sandbox stays on inside the Flatpak: the BaseApp starts its render processes as sandboxed Flatpak subprocesses, so no zypak is needed. On niri and other compositors with background blur, the window is translucent.
+```nix
+inputs.iris.url = "github:Tulip-Labs/Iris-Browser";
+# ...
+environment.systemPackages = [ inputs.iris.packages.${pkgs.system}.default ];
+```
 
+The flake builds for `x86_64-linux` and `aarch64-linux`. Chromium's sandbox uses user namespaces, which NixOS allows by default.
 
 ## Keys
 
 | | |
 |---|---|
-| New tab, reopen closed | <kbd>Ctrl</kbd> <kbd>T</kbd>, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>T</kbd> |
-| Private tab, temporary container | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd>, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd> |
-| Close tab | <kbd>Ctrl</kbd> <kbd>W</kbd> |
-| Address bar, find | <kbd>Ctrl</kbd> <kbd>L</kbd>, <kbd>Ctrl</kbd> <kbd>F</kbd> |
+| New tab, new `@private` tab | <kbd>Ctrl</kbd> <kbd>T</kbd>, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd> |
+| Reopen closed tab, close tab | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>T</kbd>, <kbd>Ctrl</kbd> <kbd>W</kbd> |
+| The bar | <kbd>Ctrl</kbd> <kbd>L</kbd>, <kbd>F6</kbd>, <kbd>Alt</kbd> <kbd>D</kbd> |
+| Save with tags | <kbd>Ctrl</kbd> <kbd>D</kbd> |
+| Find in page | <kbd>Ctrl</kbd> <kbd>F</kbd> |
 | Split view | <kbd>Ctrl</kbd> <kbd>\\</kbd> |
-| Back, forward | <kbd>Alt</kbd> <kbd>←</kbd> <kbd>→</kbd> |
-| Next tab, tab 1 to 8 | <kbd>Ctrl</kbd> <kbd>Tab</kbd>, <kbd>Ctrl</kbd> <kbd>1</kbd>..<kbd>8</kbd> |
-| Zoom | <kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> |
+| Next, previous tab; tab 1 to 8, last | <kbd>Ctrl</kbd> <kbd>Tab</kbd>; <kbd>Ctrl</kbd> <kbd>1</kbd> to <kbd>9</kbd> |
+| Zoom | <kbd>Ctrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd>, or <kbd>Ctrl</kbd> and the wheel |
+| Settings, full screen, developer tools | <kbd>Ctrl</kbd> <kbd>,</kbd>, <kbd>F11</kbd>, <kbd>F12</kbd> |
 
 ## Build
 
-You need Odin (dev-2026-11 or newer), Nim 2, Rust, CMake and Ninja, extra-cmake-modules 6, Qt 6.4 or newer with WebEngine and Wayland, and the development files of Wayland, xkbcommon, EGL, GLES, HarfBuzz and fontconfig. At run time, sway.
+```sh
+nix build                 # result/bin/iris
+nix develop               # cargo, cmake, ninja; CEF_PATH points at CEF with the codecs
+cd browser
+cargo run -- https://example.com
+cargo test
+```
 
-    nim r linux/build.nim              # the core, the engine and the interface
-    nim r linux/build.nim test         # the Odin and Rust tests
-    nim r linux/build.nim check        # every C binding, and the core's ABI, against the real headers
-    nim r linux/build.nim tokens       # design/tokens.edn into Odin and CSS (Babashka)
-    IRIS_ENGINE_BIN=falkon/build/bin/iris-engine linux/iris
-
-Or the Flatpak, as CI builds it:
-
-    flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.tulip_labs.Iris.yml
+Without Nix: put CEF 158 from [anomalyco/cef-builds](https://github.com/anomalyco/cef-builds/releases) in a folder laid out as the `cef` crate expects (what `.github/workflows/browser.yml` does in its "CEF with the codecs" step), set `CEF_PATH` to it, and `cargo build --release`. `libcef.so` and its resources are copied next to the binary, which finds them through its `$ORIGIN` rpath.
 
 ## How it is made
 
 ```
- Iris (Odin)                                     iris-engine (C++, Falkon)
- ┌──────────────────────────────┐   one socket   ┌──────────────────────────────┐
- │ tabs, toolbar, menus, start  │ ◀── JSON ────▶ │ Falkon's library, no window  │
- │ page, dialogs; its own       │                │ of its own: profiles per     │
- │ Wayland client and renderer  │                │ container, AdBlock, Brave's  │
- │                              │   pixels       │ engine, downloads, passwords │
- │ shows the page area  ◀───────┼── private ─────┤ draws its pages into a       │
- │ sends keys and pointer ──────┼── sway ───────▶│ full-screen stage            │
- └──────────────┬───────────────┘                └──────────────┬───────────────┘
-                └──────────── Rust core (adblock-rust, the store) ┘
+ iris (one process for the interface, Rust)          CEF 158 (Chromium)
+ ┌────────────────────────────────────────────┐      ┌──────────────────────────┐
+ │ iced on wgpu: tabs, the bar, the Tableau,   │ Cmd  │ its own UI thread         │
+ │ menus, dialogs                              │ ───▶ │ (multi-threaded loop)     │
+ │                                             │      │ one RequestContext per    │
+ │ each page: a wgpu texture drawn in a        │ ◀─── │ @container; in memory for │
+ │ shader widget, with rounded corners         │ Event│ @private                  │
+ │                       ▲                     │      │                           │
+ │                       └── on_paint writes only the rectangles that changed,   │
+ │                           straight from CEF's buffer to the GPU queue          │
+ └────────────────────────────────────────────┘      └──────────────────────────┘
+  SQLite: saved pages, #tags, history     adblock-rust on CEF's IO thread: Shields
 ```
 
-| Folder | Language | What |
-|---|---|---|
-| `linux/` | Odin | the interface: `src/ui*.odin` (drawing and input), `app.odin` (tabs, containers, split view), `engine.odin` (the engine, the private sway, the socket), `nested.odin` (the page's pixels and input), `render.odin` and `text.odin` (OpenGL ES, HarfBuzz) |
-| `falkon/` | C++ | Falkon's library with Iris's changes (`lib/app/enginehooks.h`), and the host process in `falkon/iris/` ([its protocol](falkon/iris/protocol.md)) |
-| `core/` | Rust | adblock-rust behind a flat C interface, and the store (containers, Shields, history in SQLite with FTS5) |
-| `tools/`, `linux/build.nim`, `site/` | Nim | the build, the checks between the languages, the website |
-| `design/` | Clojure | `tokens.edn`, every colour and size; `tokens.clj` writes `linux/src/tokens_gen.odin` and `site/tokens.css` |
-| `packaging/` | | the Flatpak manifest, desktop file, metainfo, release notes |
+| File | What |
+|---|---|
+| `browser/src/main.rs` | CEF's helper processes branch off first; then the store, Shields, the engine, the window |
+| `browser/src/engine.rs` | CEF: the app and its flags, the per-tab handlers, the `RequestContext` of each container and when a private one is dropped |
+| `browser/src/gpu.rs`, `page.wgsl` | frames from CEF into wgpu textures; the shader that draws a page |
+| `browser/src/ui/` | the interface: `mod.rs` (state and updates), `view.rs` (layout), `page.rs` (mouse into CEF), `style.rs` (the look) |
+| `browser/src/query.rs` | what the bar understands: `#tags`, `@containers`, addresses and searches |
+| `browser/src/store.rs` | saved pages and their tags, history (FTS5), Shields per site |
+| `browser/src/shields.rs` | adblock-rust and its lists |
+| `browser/src/keys.rs` | keys into Chromium's key codes |
+| `flake.nix` | CEF with the codecs, patched for NixOS; the browser; a development shell; an FHS environment |
+
+The rest of this repository holds Iris Shell (`shell/`), Iris Terminal (`terminal/`), the automation engine (`engine/`) and the website (`site/`).
 
 ## License
 
-GPL 3.0. See [LICENSE](LICENSE), [NOTICE](NOTICE), [PRIVACY.md](PRIVACY.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Falkon is GPL-3.0-or-later; Space Grotesk and Inter are OFL 1.1.
+GPL 3.0. See [LICENSE](LICENSE), [NOTICE](NOTICE), [PRIVACY.md](PRIVACY.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). H.264, AAC and HEVC are covered by patents in many countries; whoever distributes a build with them answers for the licences that apply.
