@@ -1,3 +1,8 @@
+Iris 5.0.1: the page engine no longer dies a minute into a search on some computers.
+
+- **A steadier private compositor.** The compositor Iris keeps for the page engine now always draws in software. On some GPU setups (a Flatpak on NixOS) its GPU path crashed, and the engine went with it ("reading from the nested compositor failed").
+- **A clearer error.** If the compositor or the engine does fail, Iris keeps what each of them printed, so the cause can be found.
+
 Iris 5.0.0: a new browser underneath and a new face on top. Iris now runs on Falkon's engine (Qt WebEngine, Chromium) and is used like Falkon: tabs, an address bar, back and forward. Monochrome, light, with purple details.
 
 - **Falkon's engine.** Pages run in iris-engine, a fork of KDE's Falkon kept as an engine only: Qt WebEngine, Falkon's AdBlock, passwords and form filling, downloads. Firefox is gone from Iris.

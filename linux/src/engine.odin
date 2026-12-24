@@ -154,7 +154,9 @@ engine_start :: proc() -> bool {
 	write_file(conf, transmute([]u8)sway_config())
 	add := make([dynamic]string, context.temp_allocator)
 	append(&add, fmt.tprintf("XDG_RUNTIME_DIR=%s", eng.dir), "WLR_BACKENDS=headless", "WLR_LIBINPUT_NO_DEVICES=1", "WLR_HEADLESS_OUTPUTS=1")
-	if engine_software() do append(&add, "WLR_RENDERER=pixman")
+	// the private compositor only shows one surface the engine drew: software is enough, and a GPU
+	// renderer there brought it down on some drivers (a Flatpak on NixOS)
+	append(&add, "WLR_RENDERER=pixman")
 	pid, ok := spawn_process({eng.sway_bin, "-c", conf}, child_env(add[:]), fmt.tprintf("%s/sway.log", eng.dir), {guard_fd = -1, new_group = true, die_with_parent = true})
 	if !ok {
 		fmt.eprintln("Iris could not start sway")
@@ -233,6 +235,10 @@ engine_start :: proc() -> bool {
 
 @(private="file") engine_fail :: proc(reason: string) {
 	engine_log("FAILED: %s", reason)
+	// what sway printed (it is that file), for a compositor that went with it
+	if text, ok := read_file(fmt.tprintf("%s/sway.log", eng.dir), context.temp_allocator); ok && len(text) > 0 {
+		engine_log("sway output:\n%s", text[max(0, len(text) - 4000):])
+	}
 	// what the engine itself printed before it went (its stderr is that file)
 	if text, ok := read_file(fmt.tprintf("%s/engine.log", eng.dir), context.temp_allocator); ok && len(text) > 0 {
 		engine_log("engine output:\n%s", text[max(0, len(text) - 4000):])
